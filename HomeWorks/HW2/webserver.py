@@ -23,16 +23,16 @@ while True:
     # Fill-in-start: Accept incoming connection
     connectionSocket, addr = serverSocket.accept()
     # Fill-in-end
-    
+
     try:
         # Fill-in-start: Receive HTTP request message from client
         message = connectionSocket.recv(1024).decode()
         # Fill-in-end
-        
+
         # Validate message format
         if not message or len(message.split()) < 2:
             raise IOError
-        
+
         # Extract filename from HTTP request
         filename = message.split()[1]
         f = open(filename[1:])
@@ -64,7 +64,7 @@ while True:
         # Send the content of the requested file to the client
         connectionSocket.sendall(outputdata.encode())
         connectionSocket.close()
-        
+
     except IOError:
         # Send response message for file not found
         # Fill-in-start
