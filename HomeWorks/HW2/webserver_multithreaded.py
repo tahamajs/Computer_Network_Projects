@@ -79,7 +79,7 @@ def main():
     server_socket.setsockopt(SOL_SOCKET, SO_REUSEADDR, 1)
 
     # Bind to port
-    server_port = 6789
+    server_port = 6770
     server_socket.bind(("", server_port))
     server_socket.listen(5)  # Allow up to 5 pending connections
     print(f"Web server listening on port {server_port}...")
