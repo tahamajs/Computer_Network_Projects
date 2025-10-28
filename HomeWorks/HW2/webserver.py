@@ -18,6 +18,8 @@ while True:
     connectionSocket, addr = serverSocket.accept()  # Fill-in-start to Fill-in-end
     try:
         message = connectionSocket.recv(1024).decode()  # Fill-in-start to Fill-in-end
+        if not message or len(message.split()) < 2:
+            raise IOError
         filename = message.split()[1]
         f = open(filename[1:])
         outputdata = f.read()  # Fill-in-start to Fill-in-end
@@ -25,18 +27,36 @@ while True:
 
         # Send one HTTP header line into socket
         # Fill-in-start
-        connectionSocket.send("HTTP/1.1 200 OK\r\n\r\n".encode())
+        # Determine content type
+        content_type = "text/html"
+        if filename.endswith(".js"):
+            content_type = "application/javascript"
+        elif filename.endswith(".css"):
+            content_type = "text/css"
+        elif filename.endswith(".png"):
+            content_type = "image/png"
+        elif filename.endswith(".jpg") or filename.endswith(".jpeg"):
+            content_type = "image/jpeg"
+        elif filename.endswith(".gif"):
+            content_type = "image/gif"
+
+        response = f"HTTP/1.1 200 OK\r\nContent-Type: {content_type}\r\n\r\n"
+        connectionSocket.send(response.encode())
         # Fill-in-end
 
         # Send the content of the requested file to the client
-        for i in range(0, len(outputdata)):
-            connectionSocket.send(outputdata[i].encode())
-        connectionSocket.send("\r\n".encode())
+        connectionSocket.sendall(outputdata.encode())
         connectionSocket.close()
     except IOError:
         # Send response message for file not found
         # Fill-in-start
-        connectionSocket.send("HTTP/1.1 404 Not Found\r\n\r\n".encode())
+        errorMessage = "HTTP/1.1 404 Not Found\r\nContent-Type: text/html\r\n\r\n"
+        errorMessage += "<html><head><title>404 Not Found</title></head>"
+        errorMessage += "<body><h1>404 Not Found</h1>"
+        errorMessage += (
+            "<p>The requested file was not found on this server.</p></body></html>"
+        )
+        connectionSocket.send(errorMessage.encode())
         # Fill-in-end
 
         # Close client socket
