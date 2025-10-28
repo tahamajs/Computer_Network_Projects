@@ -31,11 +31,13 @@ CN/
 ## 📂 Current Content Overview
 
 ### Study Materials (01_Study_Materials/)
+
 - **Books/**: PDF textbooks including Kurose, Peterson & Davie, etc.
 - **Slides/**: Lecture presentations for all chapters
 - **Lecture_Notes/**: Additional study materials
 
 ### Assignments (02_Assignments/)
+
 - **Homeworks/HW2/**: Web server implementation
   - `webserver.py` - Basic HTTP server
   - `webserver_multithreaded.py` - Multithreaded server
@@ -46,7 +48,9 @@ CN/
 ## 🎯 Recent Work
 
 ### HW2 - Web Server Implementation
+
 Complete implementation of Question 10:
+
 - ✅ Basic HTTP/1.1 web server
 - ✅ Multithreaded server for concurrent requests
 - ✅ HTTP test client
@@ -55,6 +59,7 @@ Complete implementation of Question 10:
 - ✅ English documentation
 
 **Files**:
+
 - `webserver.py` - Single-threaded server
 - `webserver_multithreaded.py` - Concurrent request handling
 - `test_client.py` - Command-line HTTP client
@@ -63,6 +68,7 @@ Complete implementation of Question 10:
 ## 🚀 Quick Start
 
 ### Running the Web Server
+
 ```bash
 # Basic server
 cd 02_Assignments/Homeworks/HW2
@@ -73,12 +79,14 @@ python3 webserver_multithreaded.py
 ```
 
 ### Testing with Browser
+
 ```
 http://localhost:6789/HelloWorld.html
 http://localhost:6789/index.html
 ```
 
 ### Using Test Client
+
 ```bash
 python3 test_client.py localhost 6789 HelloWorld.html
 ```
@@ -86,6 +94,7 @@ python3 test_client.py localhost 6789 HelloWorld.html
 ## 📖 Course Topics
 
 This repository covers:
+
 - Network layer and routing
 - Transport layer (TCP/UDP)
 - Application layer protocols (HTTP, FTP, SMTP)
