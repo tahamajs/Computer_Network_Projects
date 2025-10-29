@@ -116,11 +116,15 @@ curl -v http://localhost:6790/index.html
 
 ## مستندات
 
+### فایل‌های توضیحات
 - [خلاصه پیاده‌سازی](./docs/IMPLEMENTATION_SUMMARY.md) - توضیحات کامل پیاده‌سازی
 - [طرح سازماندهی](./docs/reorganization_plan.md) - طرح سازماندهی پروژه
+
+### فایل‌های تمرین
 - [سوالات تمرین](./papers/HW2_CN%202.pdf) - متن سوالات
-- [پاسخ‌ها](./papers/HomeWork2.tex) - پاسخ نوشتاری
+- [پاسخ تمرین](./papers/HomeWork2.tex) - پاسخ نوشتاری
 - [پاسخ‌های تفصیلی](./papers/solutions.tex) - پاسخ‌های مشروح فارسی
+- [قالب LaTeX](./papers/Template___Student/) - قالب آماده برای گزارش‌نویسی
 
 ## نکات فنی
 
