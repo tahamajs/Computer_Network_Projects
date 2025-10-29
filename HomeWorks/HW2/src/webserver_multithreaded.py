@@ -25,8 +25,9 @@ def handle_client(connection_socket, addr):
         filename = message.split()[1]
         print(f"[{threading.current_thread().name}] Request from {addr}: {filename}")
 
-        # Try to open the file
-        f = open(filename[1:], "rb")  # Open in binary mode
+        # Try to open the file - add ../static/ prefix since we're in src/
+        filepath = "../static" + filename
+        f = open(filepath, "rb")  # Open in binary mode
         outputdata = f.read()
         f.close()
 

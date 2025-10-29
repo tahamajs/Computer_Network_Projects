@@ -1,0 +1,290 @@
+
+
+
+
+\section*{سؤال ۱: سوئیچینگ بسته‌ای و مداری }
+
+\begin{enumerate}[(a)]
+
+\item \textbf{مزیت شبکه سوئیچینگ بسته‌ای ($Packet\ Switching$) نسبت به سوئیچینگ مداری ($Circuit\ Switching$):}
+
+ مهم‌ترین برتری سوئیچینگ بسته‌ای، بحث استفاده بهینه از منابع یا همون تسهیم آماری ($Statistical\ Multiplexing$) هست.
+
+\explanation{سوئیچینگ مداری خیلی محافظه‌کاره؛ یه خط اختصاصی رو از اول تا آخر مسیر برای ما رزرو می‌کنه و قفل می‌کنه. اما ما تو دنیای امروز بیشتر ترافیک‌های فوران‌دار ($Bursty\ Traffic$) داریم؛ یعنی مثل وب‌گردی، بیشتر وقت‌ها ساکتیم و ناگهان کلی داده می‌فرستیم. تو این حالت، تو روش مداری، اون خط اختصاصی موقع سکوت ما بیکار می‌مونه. سوئیچینگ بسته‌ای اجازه می‌ده که همه کاربران به صورت پویا از کل ظرفیت لینک استفاده کنن، که باعث می‌شه بتونیم کاربران بیشتری رو روی یک زیرساخت مشترک داشته باشیم و پهنای باند کمتر هدر بره. در واقع، سود و اقتصاد قضیه اینجاست! }
+
+\item \textbf{مزیت $FDM$ نسبت به $TDM$ در سوئیچینگ مداری:}
+
+   
+هر دوی این‌ها راهی هستن که تو سوئیچینگ مداری، یه لینک رو به تیکه تقسیم کنیم:
+\begin{itemize}
+        \persianitem \textbf{انعطاف‌پذیری در نرخ داده ($Variable\ Rate$):} تو $FDM$ (تقسیم فرکانسی)، هر کس یه کانال فرکانسی داره. اگه یکی بخواد با سرعت بیشتری بفرسته، راحت می‌تونه پهنای باند فرکانسی بیشتری رو اختصاص بده. اما تو $TDM$ (تقسیم زمانی)، چون زمان به اسلات‌های ثابتی تقسیم شده، تنظیم نرخ‌های متغیر سخت‌تر و غیر منعطفه.
+        
+        \persianitem \textbf{راحتی در همگام‌سازی ($Synchronization$):} $TDM$ نیاز به همگام‌سازی خیلی دقیق و سخت‌گیرانه زمانی داره تا فرستنده و گیرنده کاملاً مطمئن باشن که اسلات زمانی کی شروع و تموم می‌شه. $FDM$ چون با فرکانس کار می‌کنه، این دغدغه همگام‌سازی سخت در سطح بیت رو نداره و پیاده‌سازی‌اش تو سیستم‌های آنالوگ راحت‌تره.
+    \end{itemize}
+\end{enumerate}
+
+\hrulefill
+
+\section*{سؤال ۲: ترافیک، صف و احتمال (باید و نبایدها)}
+
+\textbf{داده‌ها:} ظرفیت لینک $R = 2 \text{$Mbps$}$, نرخ ارسال هر کاربر $R_{user} = 1 \text{$Mbps$}$, احتمال ارسال هر کاربر $p = 0.2$.
+
+\begin{enumerate}[(a)]
+    \item \textbf{تعداد کاربران در سوئیچینگ مداری ($Circuit\ Switching$):}
+
+   
+    چون باید $1 \text{$Mbps$}$ رو برای هر نفر تضمین کنیم:
+    $$N = \frac{R}{R_{user}}$$
+   $$N = \frac{2 \text{ $Mbps$}}{1 \text{ $Mbps$}} = \mathbf{2} \text{ کاربر}$$
+    \explanation{فقط دو نفر، چون اگه نفر سوم بیاد، $3 \text{$Mbps$}$ می‌خوایم که لینک ظرفیتش رو نداره.}
+
+    \item \textbf{چرا تأخیر صف ($Queuing\ Delay$) برای دو کاربر وجود نداره؟}
+
+    در سوئیچینگ بسته‌ای، اگه دو نفر همزمان بفرستن، نرخ ورود داده می‌شه $2 \times 1 \text{ $Mbps$} = 2 \text{$Mbps$}$. این نرخ دقیقاً مساوی با توانایی لینک ($2 \text{$Mbps$}$) برای خارج کردن داده‌هاست. بنابراین، لینک می‌تونه بسته‌ها رو با همان سرعتی که وارد بافر می‌شن، خارج کنه و صف تشکیل نمی‌شه.
+
+    \item \textbf{چرا برای سه کاربر تأخیر صف ایجاد می‌شه؟}
+
+    نرخ ورودی سه‌تایی می‌شه $3 \times 1 \text{$Mbps$} = 3 \text{$Mbps$}$.
+    
+    \explanation{اینجا ورودی ($3 \text{$Mbps$}$) بیشتر از خروجی ($2 \text{$Mbps$}$) هست. بسته‌ها دارن سریع‌تر از توان لینک به بافر می‌رسن و همین باعث می‌شه بسته‌ها پشت هم جمع بشن و تأخیر صف به وجود بیاد.}
+
+    \item \textbf{احتمال انتقال یک کاربر:}
+
+    این داده‌ای بود که خود مسئله بهمون داد: $\mathbf{0.2}$.
+
+    \item \textbf{احتمال انتقال همزمان سه کاربر و کسر زمان رشد صف:}
+    \begin{itemize}
+        \persianitem \textbf{احتمال ارسال همزمان هر سه:} چون هر کاربر مستقله:
+        $$P(\text{$All three transmit$}) = p \times p \times p$$
+        $$P(\text{$All three transmit$}) = (0.2)^3 = \mathbf{0.008}$$
+        \persianitem \textbf{کسر زمان رشد صف:} صف فقط وقتی رشد می‌کنه که $3 \text{$Mbps$}$ وارد شه.
+        $$\text{کسر زمان رشد صف} = P(\text{$All three transmit$}) = \mathbf{0.008}$$
+    \end{itemize}
+\end{enumerate}
+
+\hrulefill
+
+\section*{سؤال ۳: محاسبه تأخیر (چهار فاکتور اصلی)}
+
+\textbf{داده‌ها:} $L = 1000 \text{ بایت} = 8000 \text{ بیت}$, $d = 2500 \text{$ km$} = 2.5 \times 10^6 \text{ $m$}$, $s = 2.5 \times 10^8 \text{$m/s$}$, $R = 2 \text{$Mbps$} = 2 \times 10^6 \text{$bps$}$.
+
+\begin{enumerate}
+    \item \textbf{محاسبه تأخیر برای مقادیر مشخص:}
+    \begin{itemize}
+        \persianitem \textbf{تأخیر انتشار ($d_{prop}$):} .
+        $$d_{prop} = \frac{d}{s} = \frac{2.5 \times 10^6 \text{ $m$}}{2.5 \times 10^8 \text{$m/s$}} = 0.01 \text{ $s$} = \mathbf{10 \text{$ms$}}$$
+        \persianitem \textbf{تأخیر انتقال ($d_{trans}$):} چقدر طول می‌کشه کل بسته رو از کارت شبکه بیرون بفرسته.
+        $$d_{trans} = \frac{L}{R} = \frac{8000 \text{ $bits$}}{2 \times 10^6 \text{$bps$}} = 0.004 \text{ $s$} = \mathbf{4 \text{$ms$}}$$
+        \persianitem \textbf{تأخیر کل ($D_{total}$):}
+        $$D_{total} = d_{prop} + d_{trans} = 10 \text{$ms$} + 4 \text{$ms$} = \mathbf{14 \text{$ms$}}$$
+    \end{itemize}
+
+    \item \textbf{عبارت کلی برای زمان ارسال بسته:}
+    $$D_{total} = \mathbf{\frac{L}{R} + \frac{d}{s}}$$
+
+    \item \textbf{وابستگی‌ها:}
+    \begin{itemize}
+        \persianitem آیا تأخیر به طول بسته ($L$) بستگی دارد؟ 
+        \textbf{بله،} چون $L$ مستقیماً در تأخیر انتقال ($d_{trans}$) تأثیر داره.
+        
+        \persianitem آیا تأخیر به نرخ انتقال ($R$) بستگی دارد؟ 
+        \textbf{بله،} چون $R$ هم مستقیماً در $d_{trans}$ دخیل هست (رابطه معکوس).
+    \end{itemize}
+\end{enumerate}
+
+\hrulefill
+
+\section*{سؤال ۴: گلوگاه ($Bottleneck$) و توان عملیاتی}
+
+\textbf{نرخ لینک‌ها:} $R_1 = 500 \text{$kbps$}$, $R_2 = 2 \text{$Mbps$}$, $R_3 = 1 \text{$Mbps$}$.
+
+\textbf{حجم فایل:} $F = 4 \text{ میلیون بایت} = 32,000,000 \text{ بیت}$.
+
+\begin{enumerate}[(a)]
+    \item \textbf{توان عملیاتی ($Throughput$) اولیه:}
+    
+    \explanation{تو یه زنجیره، سرعت کل رو کندترین حلقه تعیین می‌کنه .}
+    $$T = \min(R_1, R_2, R_3)$$
+   $$T = \min(500 \text{$kbps$}, 2000 \text{$kbps$}, 1000 \text{$kbps$}) = \mathbf{500 \text{$kbps$}}$$
+
+    \item \textbf{زمان انتقال فایل (اولیه):}
+    $$\text{زمان} \approx \frac{F}{T} = \frac{32,000,000 \text{ $bits$}}{500,000 \text{$bps$}} = \mathbf{64 \text{ ثانیه}}$$
+
+    \item \textbf{تکرار با $R_2 = 100 \text{$kbps$}$:}
+    \begin{itemize}
+        \persianitem \textbf{توان عملیاتی جدید:} $R_2$ با $100 \text{$kbps$}$ تبدیل به کندترین شده.
+        $$T_{new} = \min(500, 100, 1000) \text{$kbps$} = \mathbf{100 \text{$kbps$}}$$
+        \persianitem \textbf{زمان انتقال جدید:}
+        $$\text{زمان} \approx \frac{32,000,000 \text{ $bits$}}{100,000 \text{$bps$}} = \mathbf{320 \text{ ثانیه}}$$
+    \end{itemize}
+\end{enumerate}
+
+\hrulefill
+
+\section*{سؤال ۵: حجم لینک ($BDP$) و عرض بیت (سناریو پرسرعت)}
+
+\textbf{داده‌ها:} $R = 500 \text{$Mbps$}$, $L_{\text{file}} = 800,000 \text{ بیت}$. (فرض حدودی $d \approx 4100 \text{ $km$}$ و $s \approx 2.0 \times 10^8 \text{$m/s$}$)
+
+\begin{enumerate}[(a)]
+    \item \textbf{محاسبه حاصلضرب پهنای باند-تأخیر ($Bandwidth$-$Delay\ Product$ یا $BDP$):}
+    
+    \explanation{$BDP$ یعنی ظرفیت سیم یا حجم لوله‌ای که داده‌ها توش جریان دارن.}
+    \begin{itemize}
+        \persianitem \textbf{تأخیر انتشار:} $d_{prop} = \frac{d}{s} = 0.0205 \text{$ s$}$
+        \persianitem \textbf{$BDP$:} 
+        $$\text{$BDP$} = R \times d_{prop}$$
+        $$\text{$BDP$} = (500 \times 10^6 \text{$bps$}) \times (0.0205 \text{$ s$}) \approx \mathbf{10,250,000 \text{ بیت}}$$
+    \end{itemize}
+
+    \item \textbf{حداکثر بیت در لینک (برای فایل $800,000$ بیت):}
+
+
+    چون فایل ما ($800,000$ بیت) از ظرفیت لینک ($10$ میلیون بیت) خیلی کوچک‌تره، وقتی فرستنده کارش تموم شه، کل فایل روی سیم قرار می‌گیره.
+    $$\min(\text{حجم فایل}, \text{$BDP$}) = \mathbf{800,000 \text{ بیت}}$$
+
+    \item \textbf{عرض یک بیت ($Bit\ Width$):}
+
+   
+    \explanation{عرض بیت می‌گه یک بیت چقدر از طول فیزیکی سیم رو اشغال می‌کنه.}
+    $$\text{$Bit\ Width$} = \frac{s}{R}$$
+   $$\text{$Bit\ Width$} = \frac{2.0 \times 10^8 \text{$m/s$}}{500 \times 10^6 \text{$bps$}} = \mathbf{0.4 \text{ متر}}$$
+\end{enumerate}
+
+\hrulefill
+
+\section*{سؤال ۶: تفسیر $BDP$ و عرض بیت (سناریو طولانی)}
+
+\textbf{داده‌ها:} 
+
+$d = 20,000 \text{ $km$} = 20 \times 10^6 \text{$ m$}$, $R = 5 \text{$Mbps$} = 5 \times 10^6 \text{$bps$}$, $s = 2.5 \times 10^8 \text{$m/s$}$.
+
+\begin{enumerate}[(a)]
+    \item \textbf{محاسبه $BDP$:}
+    \begin{itemize}
+        \persianitem \textbf{تأخیر انتشار:} $d_{prop} = \frac{d}{s} = 0.08 \text{ $s$}$
+        \persianitem \textbf{$BDP$:} 
+        $$\text{$BDP$} = R \times d_{prop}$$
+        $$\text{$BDP$} = (5 \times 10^6 \text{$bps$}) \times (0.08 \text{ s}) = \mathbf{400,000 \text{ بیت}}$$
+    \end{itemize}
+
+    \item \textbf{حداکثر بیت در لینک (برای فایل $800,000$ بیت):}
+
+   
+    اینجا فایل ($800,000$ بیت) بزرگ‌تر از $BDP$ ($\unit{400,000}{bits}$) هست. یعنی لینک کاملاً پر می‌شه و در هر لحظه، فقط به اندازه ظرفیت لینک ($BDP$) روی سیم می‌مونه.
+    $$\min(\text{حجم فایل}, \text{$BDP$}) = \mathbf{400,000 \text{ بیت}}$$
+
+    \item \textbf{تفسیر حاصلضرب پهنای باند-تأخیر:}
+
+    $BDP$ در واقع حجم لوله‌ داده یا \textbf{ظرفیت ذخیره‌سازی} لینک رو نشون می‌ده. اگه یه فایل بزرگ‌تر از $BDP$ بفرستیم، یعنی هنوز اولین بیت نرسیده، فرستنده شروع به ارسال تکراری می‌کنه (اگه از پروتکل‌های مطمئن استفاده کنیم).
+
+    \item \textbf{عرض یک بیت:}
+
+    $$\text{$Bit\ Width$} = \frac{s}{R}$$
+   $$\text{$Bit\ Width$} = \frac{2.5 \times 10^8 \text{$m/s$}}{5 \times 10^6 \text{$bps$}} = \mathbf{50 \text{ متر}}$$
+
+    \item \textbf{عبارت کلی برای عرض یک بیت:}
+
+    $$\text{$Bit\ Width$} = \mathbf{\frac{s}{R}}$$
+\end{enumerate}
+
+\hrulefill
+
+\section*{سؤال ۷: موقعیت‌یابی بیت‌ها}
+
+\textbf{داده‌ها:} نرخ $R$, فاصله $m$, سرعت انتشار $s$, طول بسته $L$.
+
+\begin{enumerate}[(a)]
+    \item \textbf{تأخیر انتشار ($d_{prop}$):}
+    $$d_{prop} = \mathbf{\frac{m}{s}}$$
+
+    \item \textbf{زمان انتقال ($d_{trans}$):}
+    $$d_{trans} = \mathbf{\frac{L}{R}}$$
+
+    \item \textbf{عبارت تأخیر انتها به انتها:}
+    $$D_{end-to-end} = \mathbf{\frac{L}{R} + \frac{m}{s}}$$
+
+    \item \textbf{موقعیت آخرین بیت در $t = d_{trans}$:}
+
+   
+    \explanation{سفر آخرین بیت تازه در این لحظه شروع شده.}
+    
+    \answer{در \textbf{ابتدای لینک} (خروج از میزبان $A$).}
+
+    \item \textbf{موقعیت اولین بیت در $t = d_{trans}$ اگر $d_{prop} > d_{trans}$:}
+
+   
+    \explanation{بیت اول هنوز نرسیده، چون تأخیر سفرش طولانی‌تر از زمان پمپاژ بسته بوده.}
+    
+    \answer{در فاصله $\mathbf{s \times \frac{L}{R}}$ متری از میزبان $A$ (در حال حرکت).}
+
+    \item \textbf{موقعیت اولین بیت در $t = d_{trans}$ اگر $d_{prop} < d_{trans}$:}
+
+   
+    \explanation{بیت اول زودتر رسیده و الآن تو مقصده.}
+    
+    \answer{در \textbf{میزبان $B$} (انتهای لینک).}
+
+    \item \textbf{یافتن فاصله $m$ به طوری که $d_{prop} = d_{trans}$:}
+
+    
+    \textbf{داده‌ها:} $s = 2.5 \times 10^8 \text{$m/s$}$, $L = 12000 \text{ بیت}$, $R = 10 \times 10^6 \text{$bps$}$.
+    $$m = s \times \frac{L}{R}$$
+    $$m = (2.5 \times 10^8 \text{$m/s$}) \times \frac{12000 \text{ $bits$}}{10 \times 10^6 \text{$bps$}} = \mathbf{300,000 \text{ متر} \text{ یا } 300 \text{ کیلومتر}}$$
+\end{enumerate}
+
+\section*{تحلیل داده‌های $\text{$Wireshark$}$ ( سؤال ۸)}
+
+
+\hrulefill
+
+\subsection*{شواهد و مدارک: نمای کلی ترافیک}
+
+\imgbox{3.png}{1}{نمای کلی بسته‌های $\text{$Wireshark$}$ پس از اعمال فیلتر $\text{$http$}$}
+
+\hrulefill
+
+\subsection*{پاسخ‌های تحلیلی بر اساس ردیابی}
+
+\begin{itemize}
+    \item \textbf{پروتکل‌های مشاهده شده و زمان $\text{$RTT$}$:}
+    
+    \explanation{بر اساس تصویر ۱، پروتکل‌های لایه کاربرد $\text{$HTTP$}$ و پروتکل‌های لایه انتقال و شبکه شامل $\text{$TCP$}$ و $\text{$IP$}$ هستند. همچنین برای تبدیل نام میزبان به آدرس $\text{$IP$}$، ترافیک $\text{$DNS$}$ مبتنی بر $\text{$UDP$}$ نیز مشاهده می‌شود. $\text{$RTT$}$ (زمان رفت و برگشت) با محاسبه اختلاف زمانی بین ارسال $\text{$GET$}$ و دریافت $\text{$200\ OK$}$ مشخص می‌شود.}
+    
+    \answer{پروتکل‌ها: $\mathbf{\text{$TCP$}}$، $\mathbf{\text{$HTTP$}}$، $\mathbf{\text{$DNS$}}$، $\mathbf{\text{$UDP$}}$.}
+
+    \item \textbf{آدرس‌های $\text{$IP$}$ سرور و کامپیوتر ما:}
+    
+    \explanation{این آدرس‌ها در هدر $\text{$IP$}$ بسته‌ها ثبت شده‌اند:}
+    \begin{itemize}
+        \item \textbf{آدرس $\text{$IP$}$ سرور ($\text{$gaia.cs.umass.edu$}$):} $\mathbf{128.119.245.12}$
+    \end{itemize}
+
+    \item \textbf{نوع مرورگر (سؤال ۴ لابراتوار):}
+    
+    \explanation{نوع مرورگر در فیلد $\mathbf{\text{$User-Agent$}}$ در هدر $\text{$HTTP$}$ بسته درخواست مشخص است (تصویر ۲).}
+    
+    \imgbox{4.png}{$2$}{هدر $\text{$HTTP$}$ در بسته $\text{$GET$}$، شامل فیلد $\mathbf{\text{$User-Agent$}}$}
+    
+    \answer{نوع مرورگر از فیلد $\mathbf{\text{$User-Agent$}}$ در تصویر ۲ استخراج می‌شود.}
+
+    \item \textbf{شماره پورت مقصد $\text{$TCP$}$ (سؤال ۵ لابراتوار):}
+    
+    \explanation{این شماره در بخش $\mathbf{\text{$Transmission\ Control\ Protocol$}}$ بسته $\text{$GET$}$ قرار دارد (تصویر ۳).}
+    
+    \imgbox{5.png}{$3$}{هدر $\text{$TCP$}$ در بسته $\text{$GET$}$، نشان‌دهنده $\mathbf{\text{$Dest\ Port$}}$}
+
+    \answer{شماره پورت مقصد: $\mathbf{80}$ (پورت استاندارد $\text{$HTTP$}$).}
+
+    \item \textbf{چاپ دو پیام $\text{$HTTP$}$ ($\text{$GET$}$ و $\text{$OK$}$) (سؤال ۶ لابراتوار):}
+    
+    \explanation{تصاویر زیر خروجی جزئیات دو پیام $\text{$HTTP$}$ را نشان می‌دهند که شامل هدرهای کامل $\text{$HTTP$}$ هستند:}
+    
+    \imgbox{6.png}{$4$}{جزئیات پیام $\mathbf{\text{$GET$}}$ (درخواست)، شامل خط $\mathbf{\text{$GET\ /wireshark-labs/INT...$}}$}
+    
+    \imgbox{7.png}{$5$}{جزئیات پیام $\mathbf{\text{200\ $OK$}}$ (پاسخ)، شامل کد وضعیت $\mathbf{200}$ و $\mathbf{\text{$Content-Length$}}$}
+    
+    \answer{پیام‌های $\text{$GET$}$ و $\text{$200\ OK$}$ در تصاویر $\mathbf{4}$ و $\mathbf{5}$ مشخص شده‌اند. پیام $\text{$OK$}$ (تصویر ۵) نشان می‌دهد که محتوای فایل با موفقیت دریافت شده و $\mathbf{\text{$Content-Length: 81$}}$ است.}
+\end{itemize}
+
+
+\cite{1}

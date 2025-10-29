@@ -1,0 +1,119 @@
+\documentclass[12pt]{article}
+\usepackage{geometry}
+\geometry{
+	letterpaper,
+	left=20mm,
+	right=20mm,
+	top=25mm,
+	bottom=30mm,
+}
+\usepackage{graphicx} % برای درج تصاویر
+\usepackage{float} % برای قرارگیری دقیق تصاویر
+
+\usepackage{amsmath}
+\usepackage{geometry}
+
+\usepackage{graphicx}
+\usepackage{tikz}
+\usepackage{tikzscale}
+\usepackage{pgfplots}
+\usepackage{amsmath,amssymb}
+\usepackage{enumitem}
+\usepackage{algorithm}
+\usepackage{algorithmicx}
+\usepackage{algpseudocode}
+\usepackage{subcaption}
+\usepackage{mathtools}
+\usepackage{amsthm}
+\usepackage{nccmath} %for fleqn
+\makeatletter
+\def\verbatim@font{\linespread{1}\normalfont\ttfamily}
+\makeatother
+\usepackage[breaklinks]{hyperref} 
+\hypersetup{
+	colorlinks   = true,
+	citecolor    = blue
+}
+\hypersetup{linkcolor=blue}
+\usepackage[T1]{fontenc}
+\DeclarePairedDelimiter{\ceil}{\lceil}{\rceil}
+\mathchardef\mhyphen="2D
+\newcommand\makeset{\mathop{make\mhyphen set}}
+\newcommand\findset{\mathop{find\mhyphen set}}
+\newcommand*{\Comb}[2]{{}^{#1}C_{#2}}
+\usepackage{mdframed}
+\usepackage{fancyhdr} 
+\fancyhf{}
+\chead{\courseName}
+
+% تنظیم دستورات سفارشی برای زیبایی و خوانایی بیشتر
+\newcommand{\explanation}[1]{\textit{\small #1}}
+\newcommand{\answer}[1]{\textbf{#1}}
+\newcommand{\persianitem}{\item[\textbf{*}]}
+
+% تعریف دستور برای درج تصاویر با استفاده از نام‌های ارسالی شما
+% توجه: نام فایل‌ها باید دقیقا همان نامی باشد که آپلود شده است.
+\newcommand{\imgbox}[3]{%
+    \begin{figure}[H]
+        \centering
+        \includegraphics[width=\textwidth]{#1}
+        \caption{\text{تصویر \# #2: } #3}
+        \label{fig:#2}
+    \end{figure}
+}
+
+
+
+\lhead{\thepage}  
+\rhead{\homeworkName}
+\renewcommand{\headrulewidth}{1pt}
+\renewcommand{\footrulewidth}{0pt} 
+\fancypagestyle{first}{% 
+	\fancyhf{} % clear all header and footer fields 
+	\chead{
+		\small
+		} % except the center 
+	\renewcommand{\headrulewidth}{0pt} 
+	\renewcommand{\footrulewidth}{0pt}
+} 
+\fancypagestyle{second}{% 
+	\fancyhf{} % clear all header and footer fields 
+	\chead{} % except the center 
+	\renewcommand{\headrulewidth}{0pt} 
+	\renewcommand{\footrulewidth}{0pt}
+}
+\pagestyle{fancy} 
+	
+\usepackage{xepersian}
+\settextfont[Scale=1.2]{B Nazanin.ttf}
+
+\settextfont[
+  Scale=1.2,
+  BoldFont = B Nazanin Bold.ttf
+]{B Nazanin.ttf}
+
+\setlatintextfont[Scale=1.1]{Latin Modern Roman}
+%\setdigitfont[Scale=1.4]{Times New Roman}
+\setlength\parindent{0pt}
+
+\newcommand{\courseName}{شبکه‌های کامپیوتری}
+\newcommand{\studentName}{محمد طاها مجلسی }
+\newcommand{\homeworkName}{2 تمرین  شماره}
+\newcommand{\studentNumber}{۸۱۰۱۰۱۵۰۴}
+
+\renewcommand{\baselinestretch}{1.5} 
+
+\begin{document}
+	\graphicspath{{../LaTeX_Common/cover/},{img/}}
+	\pagenumbering{gobble} 
+	\input{../LaTeX_Common/cover/hwcover.tex}
+
+	\pagenumbering{arabic}  
+	\input{Template - Student/Content/HomeWork2}
+	{
+		\small
+		\bibliographystyle{ieeetr-fa}
+		\bibliography{MyReferences}
+	}
+    
+\end{document}

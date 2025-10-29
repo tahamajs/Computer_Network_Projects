@@ -35,7 +35,9 @@ while True:
 
         # Extract filename from HTTP request
         filename = message.split()[1]
-        f = open(filename[1:])
+        # Add ../static/ to the path since we're running from src/ directory
+        filepath = "../static" + filename
+        f = open(filepath)
         # Fill-in-start: Read the file content
         outputdata = f.read()
         # Fill-in-end
