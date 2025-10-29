@@ -12,7 +12,7 @@ serverSocket = socket(AF_INET, SOCK_STREAM)
 
 # Prepare a server socket
 # Fill-in-start
-serverPort = 6789
+serverPort = 6790
 serverSocket.bind(("", serverPort))
 serverSocket.listen(1)
 # Fill-in-end
