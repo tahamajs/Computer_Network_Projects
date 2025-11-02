@@ -4,15 +4,15 @@
 پیام پاسخ $\text{$HTTP$}$ که از سرور به کلاینت (معمولاً مرورگر) ارسال میشه، اطلاعات حیاتی در مورد وضعیت درخواست، نوع محتوا و نحوه مدیریت اتصال رو حمل می‌کنه.
 
 \begin{verbatim}
-HTTP /1.1 200 OK
-Date: Sat , 18 Oct 2025 18:43:30 +0000
-Server: Apache /2.2.3 (CentOS)
-Last - Modified : Sat , 18 Oct 2025 18:56:50 +0000
-ETag :17dc6 -a5c - bf716880 .
-Content -Length: 53993
-Keep -Alive: timeout =43, max =70
-Connection : Keep -alive
-Content -type: image/html
+HTTP/1.1 200 OK
+Date: Sat, 18 Oct 2025 18:43:30 +0000
+Server: Apache/2.2.3 (CentOS)
+Last-Modified: Sat, 18 Oct 2025 18:56:50 +0000
+ETag: "17dc6-a5c-bf716880"
+Content-Length: 53993
+Keep-Alive: timeout=43, max=70
+Connection: Keep-alive
+Content-type: image/html
 \end{verbatim}
 
 \subsection{نسخه پروتکل \text{$HTTP$}}
@@ -43,17 +43,17 @@ Content -type: image/html
 \textbf{پاسخ:} اندازه سند \mathbf{$53993$} بایت هست.
 
 \textbf{توضیح تفصیلی:}
-این مقدار از روی فیلد سرآیند \mathbf{$Content-Length$} استخراج میشه: \text{$Content -Length: 53993$}
+این مقدار از روی فیلد سرآیند \mathbf{$Content-Length$} استخراج میشه: \text{$Content-Length: 53993$}
 این فیلد برای کلاینت حیاتیه، چون بهش میگه \textbf{طول بایت محتوای ارسالی} چقدره. کلاینت با دونستن این طول، میتونه مطمئن بشه که تمام بسته‌های مربوط به بدنه پیام ($\text{$Entity \ Body$}$) رو دریافت کرده و اتصال رو در زمان مناسب ببنده یا برای درخواست بعدی آماده کنه.
 
 \subsection{نوع فایل ارسالی}
 نوع فایلی که سرور در پاسخ ارسال می‌کند چیست؟
 
-\textbf{پاسخ:} نوع فایل ارسالی \mathbf{$r$} هست.
+\textbf{پاسخ:} نوع فایل ارسالی \mathbf{$image/html$} هست.
 
 \textbf{توضیح تفصیلی:}
 فیلد $$\mathbf{Content-type}$$ مشخص‌کننده $MIME \ Type$ (نوع رسانه) محتوای ارسالیه. این فیلد به مرورگر میگه که چگونه محتوا رو تفسیر کنه:
-\text{$Content -type: image/html$}
+\text{$Content-type: image/html$}
 در حالت عادی، برای یک صفحه وب، انتظار \mathbf{$text/html$} رو داریم و برای یک تصویر خالص، انتظار \mathbf{$image/jpeg$} یا \mathbf{$image/png$} رو. وجود \mathbf{$image/html$} کمی عجیب هست و می‌تونه نشون‌دهنده یک سند \text{$HTML$} باشه که بخشی از یک فرآیند تولید محتوای گرافیکی پیچیده است، یا ساده‌تر بگم، احتمالاً یک خطای پیکربندی در سرور $\text{$Apache$}$ بوده. اما در پاسخ به سوال، ما بر اساس داده‌های موجود، همین نوع رو اعلام می‌کنیم.
 
 \newpage
@@ -115,7 +115,7 @@ $$\mathbf{D_{\text{$CS$}} = 512 \text{ ثانیه}}$$
     \item[$\bullet$] \textbf{ارجاع سرور \text{$TLD$} (مرحله ۴ و ۵):}
     \text{$Local DNS$} به سرور $\text{$TLD$}$ (مسئول \mathbf{$.edu$}) مراجعه می‌کنه. سرور \text{$TLD$} آدرس سرور \textbf{معتبر} (\mathbf{$Authoritative$ \ $DNS$}) رو که مسئول دامنه $\text{$umass.edu$} یا \text{$cs.umass.edu$} هست، به $\text{$Local DNS$}$ \textbf{ارجاع} میده.
 
-    \item[$\bullet] \textbf{رکورد بازگردانده شده (مرحله ۶ و ۷):}
+    \item[$\bullet$] \textbf{رکورد بازگردانده شده (مرحله ۶ و ۷):}
     \text{$Local DNS$} به سرور \textbf{معتبر} مراجعه می‌کنه و این سرور نهایتاً آدرس \text{$IP$} میزبان \text{$gaia.cs.umass.edu$} رو به عنوان یک رکورد \mathbf{$A \ Record$} (رکورد آدرس) به \text{$Local DNS$} برمی‌گردونه. رکورد \mathbf{$A$} هدف نهایی ماست.
 \end{enumerate}
 
