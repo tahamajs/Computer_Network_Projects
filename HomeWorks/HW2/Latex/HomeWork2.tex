@@ -1,5 +1,5 @@
 
-\section{۱. پیام پاسخ $\text{$HTTP$}$}
+\section{سوال ۱. پیام پاسخ $\text{$HTTP$}$}
 
 
 
@@ -48,14 +48,14 @@ $$\text{$Content-Length: 53993$}$$
 \subsection{نوع فایل ارسالی}
 نوع فایلی که سرور در پاسخ ارسال می‌کند چیست؟
 
-\textbf{پاسخ:} نوع فایل ارسالی \textbf{image/html} هست.
+\textbf{پاسخ:} نوع فایل ارسالی \textbf{$image/html$} هست.
 
-فیلد \textbf{$Content-Type$} مشخص‌کننده $MIME$ Type (نوع رسانه) محتوای ارسالیه. این فیلد به مرورگر میگه که چگونه محتوا رو تفسیر کنه:
+فیلد \textbf{$Content-Type$} مشخص‌کننده $MIME Type$ (نوع رسانه) محتوای ارسالیه. این فیلد به مرورگر میگه که چگونه محتوا رو تفسیر کنه:
 $$\text{$Content-Type: image/html$}$$
 در حالت عادی، برای یک صفحه وب، انتظار \textbf{$text/html$} رو داریم و برای یک تصویر خالص، انتظار \textbf{$image/jpeg$} یا \textbf{$image/png$} رو. وجود \textbf{$image/html$} کمی عجیب هست و می‌تونه نشون‌دهنده یک سند $\text{$HTML$}$ باشه که بخشی از یک فرآیند تولید محتوای گرافیکی پیچیده است، یا احتمالاً یک خطای پیکربندی در سرور $\text{$Apache$}$ بوده. اما در پاسخ به سوال، ما بر اساس داده‌های موجود، همین نوع رو اعلام می‌کنیم.
 
 \newpage
-\section{۲. محاسبه حداقل زمان توزیع فایل در مدل \text{$Client-Server$}}
+\section{سوال ۲. محاسبه حداقل زمان توزیع فایل در مدل \text{$Client-Server$}}
 
 در مدل توزیع فایل \mathbf{$Client-Server$} (کلاینت-سرور)، سرور یک نقطه مرکزیه که باید به تنهایی تمام فایل‌ها رو برای هر کلاینت ارسال کنه. این مدل به شدت به توان آپلود سرور و توان دانلود کندترین کلاینت وابسته است.
 
@@ -99,8 +99,18 @@ $$\mathbf{D_{\text{$CS$}} = 512 \text{ ثانیه}}$$
 
 \textbf{تحلیل:} در این سناریو، \textbf{محدودیت نرخ دانلود کندترین کلاینت} ($512 \text{ $s$}$) بر محدودیت توانایی سرور ($470.80 \text{ $s$}$) غلبه کرده و زمان نهایی توزیع رو تعیین می‌کنه.
 
+
+جواب دیگری که وجود دارد بافرض پایین بدین شکل است :
+
+ﺣﺪﺍﻗﻞ ﺯﻣﺎﻥ ﺑﺮﺍﻱ ﺣﺎﻟﺖ $client-server model$ ﺍﺯ ﺭﺍﺑﻄﻪ ﺯﻳﺮ ﺑﻪ ﺩﺳﺖ ﻣﻲ ِﺁﻳﺪ:
+$$ D_{\text{CS}} = \max \left\{ \frac{F}{d_{\text{min}}}, \frac{N \times F}{u_s} \right\} = \max \left\{ 5 \times 10^9, \frac{\frac{10^6 \times 10}{10^9 \times 5 \times 8}}{87 \times 10^6} \right\} = 500s $$
+
+(ﻓﺮﺽ ﺷﺪﻩ ﻫﺮ ﻣﮕﺎﺑﻴﺖ ﺑﺮﺍﺑﺮ $10^6$ ﺑﻴﺖ ﻭ ﻫﺮ ﮔﻴﮕﺎﺑﻴﺖ ﻣﻌﺎﺩﻝ ﻫﺰﺍﺭ ﻣﮕﺎﺑﻴﺖ ﺍﺳﺖ ﻭ ﻫﻤﭽﻨﻴﻦ ﺑﺮﺍﻱ ﺍﻳﻨﻜﻪ ﺑﻴﺸﺘﺮﻳﻦ ﺯﻣﺎﻥ ﺩﺍﻧﻠﻮﺩ ﺗﻮﺳﻂ ﻳﻚ ﻛﻼﻳﻨﺖ ﺭﻭ ﺩﺭ ﺑﻴﺎﺭﻳﻢ ﺍﺯ ﻛﻤﺘﺮﻳﻦ ﺳﺮﻋﺖ ﺩﺍﻧﻠﻮﺩ ﻳﻌﻨﻲ ﺩﻩ ﻣﮕﺎﺑﻴﺖ ﺑﺮ ﺛﺎﻧﻴﻪ ﺍﺳﺘﻔﺎﺩﻩ ﻛﺮﺩﻳﻢ.)
+
+
+
 \newpage
-\section{۵. تحلیل عمیق فرآیند حل نام دامنه (\text{$DNS$})}
+\section{سوال ۵. تحلیل عمیق فرآیند حل نام دامنه (\text{$DNS$})}
 
 سیستم $\text{$Domain Name System$}$ (سیستم نام دامنه) مثل یک دفترچه تلفن توزیع شده برای اینترنت عمل می‌کنه که نام‌های قابل فهم برای انسان (مثل $\text{$gaia.cs.umass.edu$}$) رو به آدرس‌های $\text{$IP$}$ (مثل $\text{$128.119.240.50$}$) تبدیل می‌کنه. این فرآیند می‌تونه به دو صورت $\text{$Iterative$}$ (تکراری) یا $\text{$Recursive$}$ (بازگشتی) انجام بشه.
 
@@ -144,7 +154,7 @@ $$\mathbf{D_{\text{$CS$}} = 512 \text{ ثانیه}}$$
 \end{enumerate}
 
 \newpage
-\section{۷. محاسبه متوسط زمان صرف شده در \text{$LAN$} با وجود \text{$Cache$}}
+\section{سوال ۷. محاسبه متوسط زمان صرف شده در \text{$LAN$} با وجود \text{$Cache$}}
 
 این یک تمرین برای سنجش درک شما از نحوه محاسبه کارایی $\text{$Institutional Cache$}$ (حافظه نهان سازمانی) است. ما باید $T_{\text{$LAN$}}$ (متوسط زمان انتقال در شبکه محلی) را از روی زمان‌های متوسط کلی و نرخ اصابت ($\rho$) استخراج کنیم.
 
@@ -180,101 +190,97 @@ $$0.4 \cdot T_{\text{$LAN$}} = -0.5$$
 $$T_{\text{$LAN$}} = \frac{-0.5}{0.4} = \mathbf{-1.25 \text{ ثانیه}}$$
 
 \textbf{نتیجه‌گیری در مورد ناسازگاری:}
-از آنجایی که زمان به دست آمده ($-1.25$ \text{ $s$}) \textbf{منفی} است، این نشان می‌دهد که مقادیر داده شده در صورت سوال با مدل فیزیکی سازگار نیستند. کمترین زمان ممکن برای $T_{\text{با $cache$}}$ (حتی اگر $T_{\text{$LAN$}}=0$ باشد) برابر بود با $0.6 \times 2 = 1.2 \text{$s$}$. مقدار $0.7 \text{ $s$}$ از $1.2 \text{ $s$}$ کوچکتر است که از نظر منطق $\text{$Cache$}$ غیرممکن است.
+از آنجایی که زمان به دست آمده ($-1.25 s$ ) \textbf{منفی} است، این نشان می‌دهد که مقادیر داده شده در صورت سوال با مدل فیزیکی سازگار نیستند. کمترین زمان ممکن برای $T_{\text{با $cache$}}$ (حتی اگر $T_{\text{$LAN$}}=0$ باشد) برابر بود با $0.6 \times 2 = 1.2 \text{$s$}$. مقدار $0.7 \text{ $s$}$ از $1.2 \text{ $s$}$ کوچکتر است که از نظر منطق $\text{$Cache$}$ غیرممکن است.
 
 \textbf{پاسخ نهایی:}
 بر اساس مدل استاندارد، پاسخ ریاضی $\mathbf{-1.25 \text{ ثانیه}}$ است. اگرچه این پاسخ فیزیکی نیست، اما تنها نتیجه‌ای است که از اعداد داده شده با فرض‌های استاندارد بدست می‌آید.
 
 \newpage
-\section{۹. محاسبه زمان دانلود محتوای وب در حالت‌های مختلف \text{$HTTP$}}
+\section*{سوال ۹: محاسبه زمان دانلود محتوای وب}
 
-ما یک صفحه وب شامل ۱ سند ($1 \text{ $KB$}$) و ۵ تصویر ($50 \text{ $KB$}$) داریم که باید دانلود بشه. زمان کل دانلود تابعی از دو نوع تأخیر اصلیه: تأخیر رفت و برگشت ($\text{$RTT$}$) و زمان انتقال ($\text{$Transmission \ Time$}$).
+در این مسئله، ما پارامترهای زیر را بر اساس مقادیر موجود در تصویر شما داریم. هدف محاسبه زمان کل در سه سناریوی مختلف است.
 
-\subsection{محاسبه پارامترهای اصلی}
+\subsection*{محاسبه پارامترهای اصلی}
+
+بر اساس فرمول‌های موجود در تصویر، می‌توانیم پارامترهای پایه را به این صورت استخراج کنیم:
 
 \begin{itemize}
-    \item $RTT$: $100 \text{ $ms$} = \mathbf{0.1 \text{$ s$}}$
-    \item $R$: $1 \text{ $Mbps$}$
+    \item \textbf{زمان رفت و برگشت ($RTT$):}
+    $$RTT = 10^{-7} s$$
+
+    \item \textbf{نرخ انتقال ($R$):}
+    $$R = 10^6 \text{ $bits/s$} \text{ (1 $Mbps$)}$$
+
+    \item \textbf{زمان انتقال سند ($T_{\text{$trans$, سند}}$):} (اندازه سند: $8 \times 10^3$ بیت یا $1 \text{ $KB$}$)
+    $$T_{\text{$trans$, سند}} = \frac{8 \times 10^3 \text{ $bits$}}{10^6 \text{ $bits/s$}} = 0.008 s$$
+
+    \item \textbf{زمان انتقال تصویر ($T_{\text{$trans$, تصویر}}$):} (اندازه تصویر: $8 \times 50 \times 10^3$ بیت یا $50 \text{ $KB$}$)
+    $$T_{\text{$trans$, تصویر}} = \frac{8 \times 50 \times 10^3 \text{ $bits$}}{10^6 \text{ $bits/s$}} = \frac{400 \times 10^3}{10^6} s = 0.4 s$$
 \end{itemize}
 
-\textbf{تبدیل نرخ انتقال به $KB/s$:}
-$$R = 1 \text{ $Mbps$} = 10^6 \text{ $bits/s$} = \frac{10^6}{8 \times 1024} \text{ $KB/s$} \approx \mathbf{122.07 \text{ $KB/s$}}$$
+\hrulefill
 
-\textbf{فرمول کلی زمان انتقال:}
-$$T_{\text{$trans$}} = \frac{\text{اندازه فایل}}{\text{نرخ انتقال}}$$
+\subsection*{الف) حالت اتصالات سری ($Non-persistent Serial$)}
 
-\textbf{زمان‌های انتقال ($T_{\text{$trans$}}$):}
-$$T_{\text{$trans$, سند}} = \frac{1 \text{$ KB$}}{122.07 \text{ $KB/s$}} = \frac{1}{122.07} \text{ $s$} \approx \mathbf{0.0082 \text{ $s$}}$$
-$$T_{\text{$trans$, تصویر}} = \frac{50 \text{$ KB$}}{122.07 \text{$ KB/s$}} = \frac{50}{122.07} \text{ $s$} \approx \mathbf{0.4096 \text{ $s$}}$$
+\textbf{توضیح (بر اساس تصویر):}
+در این حالت ابتدا باید سند را دریافت کنیم که به اندازه $2 \times RTT$ (یک $RTT$ برای اتصال $TCP$ و یک $RTT$ برای درخواست/پاسخ $HTTP$) به علاوه زمان انتقال دیتا زمان می‌برد. سپس به صورت سریال ۵ تا تصویر را دریافت می‌کنیم که برای هر کدام نیز $2 \times RTT$ به علاوه زمان انتقال دیتا، زمان نیاز داریم.
 
-\subsection{حالت اول: \text{$Non-persistent HTTP$} با اتصالات سری}
-
-\textbf{ویژگی:} برای هر $6$ شیء، یک اتصال $\text{$TCP$}$ جدید برقرار شده و بلافاصله قطع میشه.
-
-\textbf{فرمول کلی:} برای هر شیء در $\text{$Non-persistent HTTP$}$ با اتصالات سری:
-$$T_{\text{شیء}} = 2 \times RTT + T_{\text{$trans$}}$$
-که در آن:
 \begin{itemize}
-    \item $2 \times RTT$: یک $RTT$ برای $\text{$TCP Handshake$}$ (سه‌مرحله‌ای) و یک $RTT$ برای درخواست و پاسخ $\text{$HTTP$}$
-    \item $T_{\text{$trans$}}$: زمان انتقال فایل
+    \item \textbf{زمان کل:} (زمان دریافت سند + ۵ $\times$ زمان دریافت هر تصویر)
+    $$T_{\text{کل}} = (2 \times RTT + T_{\text{$trans$, سند}}) + 5 \times (2 \times RTT + T_{\text{$trans$, تصویر}})$$
+
+    \item \textbf{محاسبه :}
+    این فرمول را می‌توان به صورت $6 \times (2 \times RTT) + T_{\text{$trans$, سند}} + 5 \times T_{\text{$trans$, تصویر}}$ نوشت:
+    $$6 \times 2 \times 10^{-7} + \frac{8 \times 10^3}{10^6} + 5 \times \frac{8 \times 50 \times 10^3}{10^6} = 2.0080012 s$$
 \end{itemize}
 
-\textbf{نیاز هر شیء:} 
-$2 \times RTT$ (۱ برای $\text{$TCP Handshake$}$ و ۱ برای درخواست/پاسخ $\text{$HTTP$}$).
+\hrulefill
 
-\begin{enumerate}
-    \item \textbf{زمان سند:}
-    $$T_{\text{سند}} = 2 \times RTT + T_{\text{$trans$, سند}} = (2 \times 0.1 \text{$ s$}) + 0.0082 \text{ $s$} = 0.2 + 0.0082 \text{ $s$} \approx \mathbf{0.2082 \text{ $s$}}$$
-    
-    \item \textbf{زمان هر تصویر:}
-    $$T_{\text{تصویر}} = 2 \times RTT + T_{\text{$trans$, تصویر}} = (2 \times 0.1 \text{ $s$}) + 0.4096 \text{ $s$} = 0.2 + 0.4096 \text{ $s$} \approx \mathbf{0.6096 \text{ $s$}}$$
-    
-    \item \textbf{زمان کل:}
-    $$T_{\text{کل, سری}} = T_{\text{سند}} + 5 \times T_{\text{تصویر}}$$
-\end{enumerate}
-$$T_{\text{کل, سری}} = 0.2082 \text{$ s$} + 5 \times 0.6096 \text{ $s$} = 0.2082 + 3.048 \text{ $s$} \approx \mathbf{3.256 \text{ ثانیه}}$$
+\subsection*{ب) حالت اتصالات موازی ($Non-persistent Parallel$)}
 
-\subsection{حالت دوم: \text{$Non-persistent HTTP$} با دو اتصال موازی}
+\textbf{توضیح (بر اساس تصویر):}
+در این یکی حالت ابتدا سند را باید دریافت کنیم (که $2 \times RTT + T_{\text{$trans$, سند}}$ زمان می‌برد). اما برای تصاویر، چون دو کانکشن داریم و به صورت موازی فعالیت می‌کنند، کل زمان برابر با ماکزیمم زمان صرف شده در هر کانکشن است. این حالت یک کانکشن دو عکس و دیگری سه عکس دیگر را دریافت می‌کند و ماکزیمم این‌ها، زمان دریافت سه عکس است.
+بنابراین، ۵ تصویر در $\lceil 5 / 2 \rceil = 3$ راند موازی دریافت می‌شوند.
 
-\textbf{ویژگی:} سند اول سری دانلود میشه. ۵ تصویر باقی‌مانده از طریق $M=2$ اتصال $\text{$TCP$}$ به صورت همزمان دریافت میشن. از آنجایی که $\text{$Non-persistent$}$ هست، هر تصویر نیاز به $2 \times RTT$ برای اتصال داره.
-
-\textbf{فرمول محاسبه:}
-$$T_{\text{کل, موازی}} = T_{\text{سند}} + T_{\text{تصاویر, موازی}}$$
-که در آن:
-$$T_{\text{تصاویر, موازی}} = \left\lceil \frac{\text{تعداد تصاویر}}{M} \right\rceil \times T_{\text{تصویر}}$$
-
-\begin{enumerate}
-    \item \textbf{دریافت تصاویر:} ۵ تصویر در $$\left\lceil \frac{5}{2} \right\rceil = \lceil 2.5 \rceil = 3$$ \textbf{راند موازی} دریافت میشن. زمان کل تصاویر برابر است با $3$ برابر زمان دریافت یک تصویر.
-    $$T_{\text{تصاویر, موازی}} = 3 \times T_{\text{تصویر}} = 3 \times 0.6096 \text{ $s$} = \mathbf{1.8288 \text{ $s$}}$$
-\end{enumerate}
-$$T_{\text{کل, موازی}} = T_{\text{سند}} + T_{\text{تصاویر, موازی}} = 0.2082 \text{$ s$} + 1.8288 \text{$ s$} = \mathbf{2.037 \text{ ثانیه}}$$
-\textbf{مزیت:} با موازی‌سازی، تأخیرهای $RTT$ برای تصاویر رو کاهش دادیم.
-
-\subsection{حالت سوم: \text{$Persistent HTTP$} با یک اتصال}
-
-\textbf{ویژگی:} فقط یک اتصال $\text{$TCP$}$ برای همه 6 شیء برقرار میشه.
-
-\textbf{فرمول کلی:}
-$$T_{\text{کل, $Persistent$}} = T_{\text{سند, $Persistent$}} + T_{\text{تصاویر, $Persistent$}}$$
-
-\textbf{نیاز هر شیء:}
 \begin{itemize}
-    \item سند اول: $T_{\text{سند, $Persistent$}} = 2 \times RTT + T_{\text{$trans$, سند}}$ (شامل $TCP$ $Handshake$).
-    \item ۵ تصویر بعدی: $T_{\text{تصویر, $Persistent$}} = 1 \times RTT + T_{\text{$trans$, تصویر}}$ (چون $Handshake$ حذف شده و فقط درخواست و پاسخ نیازه).
+    \item \textbf{زمان کل:} (زمان دریافت سند + ۳ $\times$ زمان دریافت یک تصویر به صورت $Non-persistent$)
+    $$T_{\text{کل}} = (2 \times RTT + T_{\text{$trans$, سند}}) + 3 \times (2 \times RTT + T_{\text{$trans$, تصویر}})$$
+
+    \item \textbf{محاسبه :}
+    $$2 \times 10^{-7} + \frac{8 \times 10^3}{10^6} + 3 \times (2 \times 10^{-7} + \frac{8 \times 50 \times 10^3}{10^6}) = 1.2080008 s$$
 \end{itemize}
 
-\begin{enumerate}
-    \item \textbf{زمان سند:}
-    $$T_{\text{سند, $Persistent$}} = 2 \times RTT + T_{\text{$trans$, سند}} = (2 \times 0.1 \text{$ s$}) + 0.0082 \text{ $s$} = \mathbf{0.2082 \text{ $s$}}$$
-    
-    \item \textbf{زمان هر تصویر:}
-    $$T_{\text{تصویر, $Persistent$}} = 1 \times RTT + T_{\text{$trans$, تصویر}} = (1 \times 0.1 \text{ $s$}) + 0.4096 \text{ $s$} = 0.1 + 0.4096 \text{ $s$} = \mathbf{0.5096 \text{$ s$}}$$
-    
-    \item \textbf{زمان کل تصاویر:}
-    $$T_{\text{تصاویر, $Persistent$}} = 5 \times T_{\text{تصویر, $Persistent$}} = 5 \times 0.5096 \text{$ s$} = \mathbf{2.548 \text{$ s$}}$$
-\end{enumerate}
-$$T_{\text{کل, $Persistent$}} = T_{\text{سند, $Persistent$}} + T_{\text{تصاویر, $Persistent$}} = 0.2082 \text{$ s$} + 2.548 \text{$ s$} = \mathbf{2.756 \text{ ثانیه}}$$
-\textbf{مزیت:} حذف تأخیرهای \text{$TCP Handshake$} برای اشیاء متوالی.
+\hrulefill
+
+\subsection*{ج) حالت اتصالات پایا ($Persistent HTTP$)}
+
+در این بخش دو حالت پایا ($Persistent$) با و بدون $Pipelining$ بررسی می‌شود.
+
+\subsubsection*{۱. حالت $Persistent$ بدون $Pipelining$}
+
+\textbf{توضیح :}
+در این حالت ابتدا یک $RTT$ برای برقراری اتصال داریم، سپس یک $RTT$ برای درخواست و دریافت سند (مجموعاً $2 \times RTT$ برای سند اول). در ادامه چون $Persistent$ هست، دیگر نیازی به $RTT$ برقراری اتصال برای هر تصویر نداریم و هر عکس با یک $RTT$ (فقط برای درخواست/پاسخ) و زمان انتقال دیتا، دریافت می‌شود.
+
+\begin{itemize}
+    \item \textbf{زمان کل:} (زمان دریافت سند + ۵ $\times$ زمان دریافت هر تصویر در حالت $Persistent$)
+    $$T_{\text{کل}} = (2 \times RTT + T_{\text{$trans$, سند}}) + 5 \times (1 \times RTT + T_{\text{$trans$, تصویر}})$$
+
+    \item \textbf{محاسبه :}
+    $$2 \times 10^{-7} + \frac{8 \times 10^3}{10^6} + 5 \times (10^{-7} + \frac{8 \times 50 \times 10^3}{10^6}) = 2.0080007 s$$
+\end{itemize}
+
+\subsubsection*{۲. حالت $Persistent$ با $Pipelining$}
+
+\textbf{توضیح ):}
+اما اگر $Pipelining$ داشته باشیم، بعد از دریافت سند (که $2 \times RTT + T_{\text{$trans$, سند}}$ زمان می‌برد)، می‌توان با یک $Request$ (که $1 \times RTT$ زمان می‌برد) هر ۵ تصویر را درخواست کرد و سرور شروع به فرستادن آن‌ها می‌کند. فرمول موجود در تصویر این $RTT$ اضافه را نادیده گرفته و فرض می‌کند درخواست‌ها بلافاصله پس از دریافت سند ارسال شده و تصاویر پشت سر هم می‌رسند.
+
+\begin{itemize}
+    \item \textbf{زمان کل:} (زمان دریافت سند + ۵ $\times$ زمان انتقال هر تصویر)
+    $$T_{\text{کل}} = (2 \times RTT + T_{\text{$trans$, سند}}) + 5 \times (T_{\text{$trans$, تصویر}})$$
+
+    \item \textbf{محاسبه :}
+    $$2 \times 10^{-7} + \frac{8 \times 10^3}{10^6} + 5 \times (\frac{8 \times 50 \times 10^3}{10^6}) = 2.0080001 s$$
+\end{itemize}
 
 
 \newpage
@@ -295,7 +301,7 @@ $$T_{\text{کل, $Persistent$}} = T_{\text{سند, $Persistent$}} + T_{\text{ت�
 \begin{itemize}
     \item \textbf{ساختن سوکت:} \texttt{$serverSocket = socket(AF\_INET, SOCK\_STREAM)$} - یک سوکت \mathbf{$TCP$} برای ارتباط با پروتکل \mathbf{$IPv4$} ایجاد می‌کند.
     
-    \item \textbf{محدود کردن به پورت:} \texttt{$bind(('', serverPort))$} - سوکت را به پورت \textbf{۶۷۸۹} متصل می‌کند. \texttt{''} یعنی گوش دادن به همه آدرس‌های $\mathbf{$IP$}$ موجود در سیستم.
+    \item \textbf{محدود کردن به پورت:} \texttt{$bind(('', serverPort))$} - سوکت را به پورت \textbf{۶۷۸۹} متصل می‌کند. \texttt{''} یعنی گوش دادن به همه آدرس‌های \mathbf{$IP$} موجود در سیستم.
     
     \item \textbf{گوش دادن:} \texttt{$listen(1)$} - سرور را آماده پذیرش اتصالات می‌کند. عدد \textbf{۱} اندازه صف انتظار را مشخص می‌کند.
     
@@ -310,7 +316,7 @@ $$T_{\text{کل, $Persistent$}} = T_{\text{سند, $Persistent$}} + T_{\text{ت�
     \item \textbf{مدیریت خطا:} در صورتی که فایل پیدا نشود، پیام \textbf{۴۰۴ $Not Found$} ارسال می‌شود.
 \end{itemize}
 
-\subsection{نحوه اجرا}
+\subsection{نحوه اجرا بدین صورت میباشد}
 
 \begin{enumerate}
     \item یک فایل \mathbf{$HTML$} (مثلاً \texttt{$HelloWorld.html$}) در همان دایرکتوری قرار دهید.
@@ -339,7 +345,7 @@ $$T_{\text{کل, $Persistent$}} = T_{\text{سند, $Persistent$}} + T_{\text{ت�
 % تصویر ۱: اجرای سرور در ترمینال
 \includegraphics[width=0.9\textwidth]{11.png}
 % \textit{[اینجا اسکرین‌شات سرور در حال اجرا قرار می‌گیرد]}
-\caption{سرور وب در حال گوش دادن به درخواست‌ها در پورت 6790}
+% \caption{سرور وب در حال گوش دادن به درخواست‌ها در پورت 6790}
 \label{fig:server_running}
 \end{figure}
 
@@ -347,24 +353,29 @@ $$T_{\text{کل, $Persistent$}} = T_{\text{سند, $Persistent$}} + T_{\text{ت�
 
 \textbf{اسکرین‌شات دریافت فایل با موفقیت:}
 \newline
-\begin{figure}[h]
-\centering
 \includegraphics[width=0.9\textwidth]{22.png}
 \caption{نمایش فایل $HelloWorld.html$ در مرورگر با کد وضعیت $200$ $OK$}
 \label{fig:success_page}
-\end{figure}
 
 \subsubsection{خطای فایل پیدا نشد (کد ۴۰۴)}
 
-\textbf{اسکرین‌شات پیام خطای ۴۰۴:}
-\begin{figure}[h]
-\centering
+% \begin{figure}[h]
+% \centering
 % تصویر ۳: صفحه خطای 404
 \includegraphics[width=0.9\textwidth]{33.png}
 % \textit{[اینجا اسکرین‌شات صفحه خطای 404 قرار می‌گیرد]}
+% \caption{پیام خطای $404$ $Not Found$ برای فایل موجود نبود}
+\label{fig:error_404}
+% \end{figure}
+\subsubsection{  اسکرین شات دریافت ای پی :$ifconfig$}
+% \begin{figure}[h]
+% \centering
+% تصویر ۳: صفحه خطای 404
+\includegraphics[width=0.9\textwidth]{44.png}
+% \textit{[اینجا اسکرین‌شات صفحه خطای 404 قرار می‌گیرد]}
 \caption{پیام خطای $404$ $Not Found$ برای فایل موجود نبود}
 \label{fig:error_404}
-\end{figure}
+% \end{figure}
 
 \subsection{خلاصه}
 
@@ -377,6 +388,8 @@ $$T_{\text{کل, $Persistent$}} = T_{\text{سند, $Persistent$}} + T_{\text{ت�
     \item ارسال فایل با کد وضعیت \textbf{۲۰۰} در صورت موجود بودن
     \item ارسال پیام \textbf{۴۰۴} در صورت عدم وجود فایل
 \end{itemize}
+
+
 
 
 \cite{1}
