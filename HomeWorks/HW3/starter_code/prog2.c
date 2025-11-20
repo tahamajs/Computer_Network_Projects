@@ -2,6 +2,12 @@
 #include <stdlib.h>
 #include <string.h>
 
+/* Global variables */
+int seqnum;
+int timer_running;
+struct pkt last_packet;
+int expected_seqnum;
+
 /* ******************************************************************
  ALTERNATING BIT AND GO-BACK-N NETWORK EMULATOR: VERSION 1.1  J.F.Kurose
 
@@ -18,6 +24,9 @@
 
 #define BIDIRECTIONAL 0    /* change to 1 if you're doing extra credit */
                            /* and write a routine called B_output */
+
+#define A 0
+#define B 1
 
 /* a "msg" is the data unit passed from layer 5 (teachers code) to layer  */
 /* 4 (students' code).  It contains the data (characters) to be delivered */
@@ -48,8 +57,7 @@ int checksum(struct pkt p) {
 }
 
 /* called from layer 5, passed the data to be sent to other side */
-A_output(message)
-  struct msg message;
+void A_output(struct msg message)
 {
   if (timer_running) return;
   last_packet.seqnum = seqnum;
@@ -61,15 +69,13 @@ A_output(message)
   timer_running = 1;
 }
 
-B_output(message)  /* need be completed only for extra credit */
-  struct msg message;
+void B_output(struct msg message)  /* need be completed only for extra credit */
 {
 
 }
 
 /* called from layer 3, when a packet arrives for layer 4 */
-A_input(packet)
-  struct pkt packet;
+void A_input(struct pkt packet)
 {
   if (packet.checksum != checksum(packet))
     return;
@@ -81,7 +87,7 @@ A_input(packet)
 }
 
 /* called when A's timer goes off */
-A_timerinterrupt()
+void A_timerinterrupt()
 {
     tolayer3(A, last_packet);
     starttimer(A, 20.0);
@@ -89,7 +95,7 @@ A_timerinterrupt()
 
 /* the following routine will be called once (only) before any other */
 /* entity A routines are called. You can use it to do any initialization */
-A_init()
+void A_init()
 {
     seqnum = 0;
     timer_running = 0;
@@ -98,8 +104,7 @@ A_init()
 /* Note that with simplex transfer from a-to-B, there is no B_output() */
 
 /* called from layer 3, when a packet arrives for layer 4 at B*/
-B_input(packet)
-  struct pkt packet;
+void B_input(struct pkt packet)
 {
     struct pkt ack;
   if (packet.checksum != checksum(packet)) {
@@ -123,13 +128,13 @@ B_input(packet)
 }
 
 /* called when B's timer goes off */
-B_timerinterrupt()
+void B_timerinterrupt()
 {
 }
 
 /* the following rouytine will be called once (only) before any other */
 /* entity B routines are called. You can use it to do any initialization */
-B_init()
+void B_init()
 {
   expected_seqnum = 0;
   /* initialize any other B state if needed */
@@ -169,13 +174,6 @@ struct event *evlist = NULL;   /* the event list */
 
 #define  OFF             0
 #define  ON              1
-#define   A    0
-#define   B    1
-
-int seqnum;
-int timer_running;
-struct pkt last_packet;
-int expected_seqnum;
 
 int TRACE = 1;             /* for my debugging */
 int nsim = 0;              /* number of messages from 5 to 4 so far */ 
@@ -298,7 +296,7 @@ init()                         /* initialize the simulator */
     printf("It is likely that random number generation on your machine\n" ); 
     printf("is different from what this emulator expects.  Please take\n");
     printf("a look at the routine jimsrand() in the emulator code. Sorry. \n");
-    exit();
+    exit(0);
     }
 
    ntolayer3 = 0;
@@ -330,7 +328,6 @@ generate_next_arrival()
 {
    double x,log(),ceil();
    struct event *evptr;
-    char *malloc();
    float ttime;
    int tempint;
 
@@ -441,7 +438,6 @@ float increment;
 
  struct event *q;
  struct event *evptr;
- char *malloc();
 
  if (TRACE>2)
     printf("          START TIMER: starting timer at %f\n",time);
@@ -469,7 +465,6 @@ struct pkt packet;
 {
  struct pkt *mypktptr;
  struct event *evptr,*q;
- char *malloc();
  float lastime, x, jimsrand();
  int i;
 
