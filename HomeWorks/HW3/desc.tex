@@ -1,0 +1,197 @@
+\documentclass[12pt]{article}
+\usepackage[utf8]{inputenc}
+\usepackage{geometry}
+\usepackage{amsmath}
+\usepackage{amsfonts}
+\usepackage{enumitem}
+\usepackage{graphicx}
+\usepackage{booktabs}
+\usepackage{fancyhdr}
+
+% Page configuration
+\geometry{a4paper, margin=1in}
+\pagestyle{fancy}
+\fancyhf{}
+\rhead{Computer Networks}
+\lhead{Assignment 3}
+\rfoot{Page \thepage}
+
+\title{\textbf{Computer Networks - Assignment 3}}
+\author{Fall 2025}
+\date{Deadline: November 25, 2025}
+
+\begin{document}
+
+\maketitle
+
+\section*{1. The Role of the Port Number}
+
+The Network Layer (IP) is responsible for \textbf{Host-to-Host} delivery, identifying devices using IP addresses. The Transport Layer extends this to achieve \textbf{Process-to-Process} delivery through the use of \textbf{Port Numbers}.
+
+\begin{itemize}
+    \item \textbf{Mechanism:} A host often runs multiple application processes simultaneously. The Transport Layer assigns a 16-bit identifier, known as a Port Number, to each process.
+    \item \textbf{Demultiplexing:} When a segment arrives at a host, the Transport Layer examines the \textbf{Destination Port Number} in the header to direct the data to the specific application socket associated with that port. This ensures the data reaches the correct application (e.g., Web Server vs. Email Client) on the destination machine.
+\end{itemize}
+
+\hrulefill
+
+\section*{2. Flow Control vs. Congestion Control}
+
+TCP utilizes two distinct mechanisms to limit the sender's transmission rate:
+
+\begin{enumerate}
+    \item \textbf{Flow Control}
+    \begin{itemize}
+        \item \textbf{Primary Goal:} To prevent the sender from overflowing the \textbf{receiver's buffer}. It ensures the receiving application can process data at the rate it is arriving.
+        \item \textbf{Component Protected:} The \textbf{Receiver} (specifically, the receiver's application buffer).
+    \end{itemize}
+    
+    \item \textbf{Congestion Control}
+    \begin{itemize}
+        \item \textbf{Primary Goal:} To prevent the \textbf{network infrastructure} (links and routers) from becoming overwhelmed with too much traffic, which causes queueing delays and packet loss.
+        \item \textbf{Component Protected:} The \textbf{Routers} and the Network links.
+    \end{itemize}
+\end{enumerate}
+
+\hrulefill
+
+\section*{3. UDP Services}
+
+Although UDP is a "no-frills" protocol, it provides two essential services:
+
+\begin{enumerate}
+    \item \textbf{Process-to-Process Delivery (Demultiplexing):} Using Source and Destination Port Numbers to distinguish between different applications running on the same host.
+    \item \textbf{Error Checking (Integrity):} Using a \textbf{Checksum} to detect bit errors that may have occurred in the packet header or payload during transmission.
+\end{enumerate}
+
+\hrulefill
+
+\section*{4. Multiplexing/Demultiplexing in UDP}
+
+\begin{enumerate}
+    \item \textbf{Sender (Multiplexing):} The sender gathers data chunks from different application sockets, encapsulates each chunk with a header containing the source and destination port numbers, and passes the resulting segments to the Network Layer.
+    \item \textbf{Receiver (Demultiplexing):} Upon receiving a segment, the receiver examines the \textbf{Destination Port Number}. It uses this number to direct the segment to the specific socket associated with that port.
+    \item \textbf{Identifiers Required:} UDP requires \textbf{two} identifiers in the segment for these operations: the Source Port and the Destination Port.
+\end{enumerate}
+
+\hrulefill
+
+\section*{5. Sequence and Acknowledgment Numbers in TCP}
+
+\begin{enumerate}
+    \item \textbf{Sequence Number:} Refers to the byte-stream number of the \textbf{first byte} of data in the segment.
+    \[ \text{Next Seq Num} = \text{Current Seq Num} + \text{Data Size (bytes)} \]
+    
+    \item \textbf{Acknowledgment (ACK):} The ACK number indicates the sequence number of the \textbf{next byte} the receiver is expecting to receive. TCP uses \textbf{Cumulative ACKs}, meaning an ACK of $N$ confirms receipt of all bytes up to $N-1$.
+    
+    \item \textbf{Calculation:}
+    \begin{itemize}
+        \item Current Sequence Number: 1000
+        \item Data Size: 100 bytes
+        \item Next Sequence Number: $1000 + 100 = \mathbf{1100}$
+    \end{itemize}
+\end{enumerate}
+
+\hrulefill
+
+\section*{6. Segment Loss Calculation}
+
+\textbf{Given:} Initial Sequence Number (ISN) = 402, Segment Size = 343 bytes.
+\\
+\textbf{Scenario:} 5 segments sent. Segments 2, 4, and 5 are lost (based on typical loss patterns for this problem type). Segments 1 and 3 arrive.
+
+\subsection*{Question 1: Sequence Numbers Sent}
+\begin{table}[h]
+\centering
+\begin{tabular}{c c l}
+\toprule
+\textbf{Segment} & \textbf{Sequence Number} & \textbf{Calculation} \\
+\midrule
+1 & \textbf{402} & ISN \\
+2 & \textbf{745} & $402 + 343$ \\
+3 & \textbf{1088} & $745 + 343$ \\
+4 & \textbf{1431} & $1088 + 343$ \\
+5 & \textbf{1774} & $1431 + 343$ \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\subsection*{Question 2: ACK Numbers Sent by Receiver}
+Assuming Segments 2, 4, and 5 are lost:
+\begin{itemize}
+    \item \textbf{Segment 1 arrives:} Bytes 402-744 received correctly. Next expected is 745.
+    \item \textbf{ACK Sent:} \textbf{745}
+    \item \textbf{Segment 3 arrives:} Out of order. Receiver buffers it but sends a Duplicate ACK for the last in-order byte received.
+    \item \textbf{ACK Sent:} \textbf{745} (Duplicate ACK)
+\end{itemize}
+
+\hrulefill
+
+\section*{7. RDT 3.0 Receiver FSM}
+
+The Receiver FSM for RDT 3.0 (Alternating Bit Protocol) consists of two main states.
+
+\begin{description}
+    \item[State 0: Wait for Call 0 from Below]
+    \begin{itemize}
+        \item \textbf{Event:} Packet 0 received ($rcvpkt0$) \&\& not corrupt.
+        \item \textbf{Action:} Extract data, deliver to application, send $ACK_0$.
+        \item \textbf{Transition:} Go to State 1.
+        \item \textbf{Event:} Packet 1 received OR Packet Corrupt.
+        \item \textbf{Action:} Send $ACK_1$ (Ack of last correctly received packet).
+        \item \textbf{Transition:} Stay in State 0.
+    \end{itemize}
+    
+    \item[State 1: Wait for Call 1 from Below]
+    \begin{itemize}
+        \item \textbf{Event:} Packet 1 received ($rcvpkt1$) \&\& not corrupt.
+        \item \textbf{Action:} Extract data, deliver to application, send $ACK_1$.
+        \item \textbf{Transition:} Go to State 0.
+        \item \textbf{Event:} Packet 0 received OR Packet Corrupt.
+        \item \textbf{Action:} Send $ACK_0$.
+        \item \textbf{Transition:} Stay in State 1.
+    \end{itemize}
+\end{description}
+
+\hrulefill
+
+\section*{8. High-Speed Satellite Link Challenge}
+
+\textbf{Data:} $R = 10 \text{ Gbps}$, $RTT = 600 \text{ ms}$, $p = 10^{-4}$.
+
+\subsection*{1. Bandwidth-Delay Product (BDP)}
+\[ \text{BDP} = R \times RTT = (10 \times 10^9 \text{ bits/s}) \times (0.6 \text{ s}) = 6 \times 10^9 \text{ bits} \]
+Converting to Bytes:
+\[ \frac{6 \times 10^9}{8} = 750,000,000 \text{ bytes} = \mathbf{750 \text{ MB}} \]
+\textbf{Significance:} This is the maximum amount of data the sender can have "in flight" (unacknowledged) in the network.
+
+\subsection*{2. Go-Back-N (GBN) Bottleneck}
+With a high BDP (750 MB) and a non-zero error rate ($10^{-4}$), GBN performs poorly. When a single packet is lost, GBN requires the retransmission of the lost packet \textbf{and all subsequent packets} currently in the pipeline. Retransmitting megabytes of correctly received data due to a single error wastes massive bandwidth and drastically reduces throughput.
+
+\subsection*{3. Why Selective Repeat (SR) is Superior}
+SR is superior because it buffers out-of-order packets at the receiver and only retransmits the specific packets that were lost or corrupted. In a link with high BDP, avoiding the retransmission of the entire window allows the protocol to maintain high link utilization and throughput.
+
+\hrulefill
+
+\section*{9. Port Numbers in TCP Connection}
+
+For a connection defined by Host A ($x$) $\to$ Host B ($y$):
+\begin{itemize}
+    \item \textbf{Segments A $\to$ B:} Source: $x$, Destination: $y$.
+    \item \textbf{Segments B $\to$ A:} Source: $y$, Destination: $x$.
+\end{itemize}
+The port numbers are swapped for the return path.
+
+\hrulefill
+
+\section*{10. Programming Assignment (Summary)}
+
+You are required to implement the \textbf{Alternating-Bit Protocol (rdt 3.0)} in C or Python.
+\begin{itemize}
+    \item \textbf{Entities:} Sender (A) and Receiver (B).
+    \item \textbf{Key Functions:} \texttt{A\_output}, \texttt{A\_input}, \texttt{A\_timerinterrupt}, \texttt{B\_input}.
+    \item \textbf{Requirements:} Use checksums for error detection, a timer for loss detection, and sequence numbers (0 and 1) for flow control.
+    \item \textbf{Bonus:} Implement Go-Back-N with a window size of 8.
+\end{itemize}
+
+\end{document}
