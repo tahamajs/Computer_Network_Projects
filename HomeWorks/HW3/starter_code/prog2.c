@@ -2,31 +2,6 @@
 #include <stdlib.h>
 #include <string.h>
 
-/* Global variables */
-int seqnum;
-int timer_running;
-struct pkt last_packet;
-int expected_seqnum;
-int base;
-int nextseqnum;
-int window_size;
-struct pkt buffer[50];
-int buffer_size;
-
-/* ******************************************************************
- ALTERNATING BIT AND GO-BACK-N NETWORK EMULATOR: VERSION 1.1  J.F.Kurose
-
-   This code should be used for PA2, unidirectional or bidirectional
-   data transfer protocols (from A to B. Bidirectional transfer of data
-   is for extra credit and is not required).  Network properties:
-   - one way network delay averages five time units (longer if there
-     are other messages in the channel for GBN), but can be larger
-   - packets can be corrupted (either the header or the data portion)
-     or lost, according to user-defined probabilities
-   - packets will be delivered in the order in which they were sent
-     (although some can be lost).
-**********************************************************************/
-
 #define BIDIRECTIONAL 0    /* change to 1 if you're doing extra credit */
                            /* and write a routine called B_output */
 
@@ -50,6 +25,18 @@ struct pkt {
    char payload[20];
     };
 
+/* Global variables */
+int seqnum;
+int timer_running;
+struct pkt last_packet;
+int expected_seqnum;
+int base;
+int nextseqnum;
+int window_size;
+struct pkt buffer[50];
+int buffer_size;
+int seqnum_limit;
+
 /********* STUDENTS WRITE THE NEXT SEVEN ROUTINES *********/
 
 int checksum(struct pkt p) {
@@ -64,14 +51,20 @@ int checksum(struct pkt p) {
 /* called from layer 5, passed the data to be sent to other side */
 void A_output(struct msg message)
 {
-  if (timer_running) return;
-  last_packet.seqnum = seqnum;
-  last_packet.acknum = 0;
-  memcpy(last_packet.payload, message.data, 20);
-  last_packet.checksum = checksum(last_packet);
-  tolayer3(A, last_packet);
-  starttimer(A, 20.0);
-  timer_running = 1;
+    struct pkt packet;
+    if (nextseqnum < base + window_size) {
+        packet.seqnum = nextseqnum % seqnum_limit;
+        packet.acknum = 0;
+        memcpy(packet.payload, message.data, 20);
+        packet.checksum = checksum(packet);
+        buffer[buffer_size] = packet;
+        buffer_size++;
+        tolayer3(A, packet);
+        if (base == nextseqnum) {
+            starttimer(A, 20.0);
+        }
+        nextseqnum++;
+    }
 }
 
 void B_output(struct msg message)  /* need be completed only for extra credit */
@@ -82,28 +75,47 @@ void B_output(struct msg message)  /* need be completed only for extra credit */
 /* called from layer 3, when a packet arrives for layer 4 */
 void A_input(struct pkt packet)
 {
-  if (packet.checksum != checksum(packet))
-    return;
-  if (packet.acknum == seqnum) {
-    stoptimer(A);
-    timer_running = 0;
-    seqnum = 1 - seqnum;
-  }
+    int acknum;
+    if (packet.checksum != checksum(packet))
+        return;
+    acknum = packet.acknum;
+    if (base <= acknum && acknum < nextseqnum) {
+        base = acknum + 1;
+        // remove acked packets from buffer
+        while (buffer_size > 0 && buffer[0].seqnum < base) {
+            int i;
+            for (i = 0; i < buffer_size - 1; i++) {
+                buffer[i] = buffer[i+1];
+            }
+            buffer_size--;
+        }
+        if (base == nextseqnum) {
+            stoptimer(A);
+        } else {
+            starttimer(A, 20.0);
+        }
+    }
 }
 
 /* called when A's timer goes off */
 void A_timerinterrupt()
 {
-    tolayer3(A, last_packet);
+    int i;
     starttimer(A, 20.0);
+    for (i = 0; i < buffer_size; i++) {
+        tolayer3(A, buffer[i]);
+    }
 }  
 
 /* the following routine will be called once (only) before any other */
 /* entity A routines are called. You can use it to do any initialization */
 void A_init()
 {
-    seqnum = 0;
-    timer_running = 0;
+    base = 0;
+    nextseqnum = 0;
+    window_size = 8;
+    buffer_size = 0;
+    seqnum_limit = 16;
 }
 
 /* Note that with simplex transfer from a-to-B, there is no B_output() */
@@ -112,24 +124,21 @@ void A_init()
 void B_input(struct pkt packet)
 {
     struct pkt ack;
-  if (packet.checksum != checksum(packet)) {
-    /* send ACK for last in-order packet (duplicate ACK) */
-    ack.seqnum = 0;
-    ack.acknum = 1 - expected_seqnum;
-    memset(ack.payload, 0, 20);
-    ack.checksum = checksum(ack);
-    tolayer3(B, ack);
-    return;
-  }
-    if (packet.seqnum == expected_seqnum) {
-        tolayer5(B, packet.payload);
-        expected_seqnum = 1 - expected_seqnum;
+    if (packet.checksum != checksum(packet)) {
+        return;
     }
-  ack.seqnum = 0;
-  ack.acknum = packet.seqnum;
-  memset(ack.payload, 0, 20);
-  ack.checksum = checksum(ack);
-  tolayer3(B, ack);
+    if (expected_seqnum <= packet.seqnum && packet.seqnum < expected_seqnum + window_size) {
+        if (packet.seqnum == expected_seqnum) {
+            tolayer5(B, packet.payload);
+            expected_seqnum++;
+        }
+        // send cumulative ACK
+        ack.seqnum = 0;
+        ack.acknum = expected_seqnum - 1;
+        memset(ack.payload, 0, 20);
+        ack.checksum = checksum(ack);
+        tolayer3(B, ack);
+    }
 }
 
 /* called when B's timer goes off */
