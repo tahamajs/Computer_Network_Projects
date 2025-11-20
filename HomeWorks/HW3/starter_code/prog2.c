@@ -7,6 +7,11 @@ int seqnum;
 int timer_running;
 struct pkt last_packet;
 int expected_seqnum;
+int base;
+int nextseqnum;
+int window_size;
+struct pkt buffer[50];
+int buffer_size;
 
 /* ******************************************************************
  ALTERNATING BIT AND GO-BACK-N NETWORK EMULATOR: VERSION 1.1  J.F.Kurose
