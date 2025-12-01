@@ -1,0 +1,177 @@
+This is how I run the code:
+python3 rdtsim.py -n 6 -d 1000 -l 0.1 -c 0.2 -v 2
+##########################################################################################
+And this is the output of the code:
+
+➜  CN git:(main) % python3 rdtsim.py -n 6 -d 1000 -l 0.1 -c 0.2 -v 2
+SIMULATION CONFIGURATION
+--------------------------------------
+(-n) # layer5 msgs to be provided:      6
+(-d) avg layer5 msg interarrival time:  1000.0
+(-z) transport protocol seqnum limit:   16
+(-l) layer3 packet loss prob:           0.1
+(-c) layer3 packet corruption prob:     0.2
+(-s) simulation random seed:            1763893021329149000
+--------------------------------------
+
+===== SIMULATION BEGINS
+[t=1787.107] A | SEND_DATA        seq=0 cks=1940
+[t=1795.399] B | RECV_DATA        seq=0
+[t=1795.399] B | IN_ORDER         seq=0 → deliver_to_L5
+[t=1795.399] B | SEND_ACK         seq=0
+          TO_LAYER3: packet being corrupted
+[t=1801.676] A | RECV_CTRL        acknum=0
+[t=1801.676] A | CORRUPTED        action=retx_last
+          TO_LAYER3: packet being corrupted
+[t=1809.160] B | RECV_DATA        seq=0
+[t=1809.160] B | CORRUPTED        exp=1 → SEND_NACK
+[t=1809.160] B | SEND_NACK        seq=1
+[t=1810.215] A | RECV_CTRL        acknum=1
+[t=1810.215] A | CTRL_IGNORED     acknum=1
+[t=1821.676] A | TIMEOUT          pending=True
+[t=1821.676] A | RETX_DATA        seq=0
+[t=1828.692] B | RECV_DATA        seq=0
+[t=1828.692] B | DUPLICATE        seq=0 → resend_ACK(0)
+[t=1828.692] B | SEND_ACK         seq=0
+          TO_LAYER3: packet being corrupted
+[t=1835.205] A | RECV_CTRL        acknum=0
+[t=1835.205] A | CORRUPTED        action=retx_last
+          TO_LAYER3: packet being corrupted
+[t=1838.963] B | RECV_DATA        seq=0
+[t=1838.963] B | CORRUPTED        exp=1 → SEND_NACK
+[t=1838.963] B | SEND_NACK        seq=1
+[t=1843.162] A | RECV_CTRL        acknum=1
+[t=1843.162] A | CTRL_IGNORED     acknum=1
+[t=1855.205] A | TIMEOUT          pending=True
+[t=1855.205] A | RETX_DATA        seq=0
+[t=1857.790] B | RECV_DATA        seq=0
+[t=1857.790] B | DUPLICATE        seq=0 → resend_ACK(0)
+[t=1857.790] B | SEND_ACK         seq=0
+[t=1861.576] A | RECV_CTRL        acknum=0
+[t=1861.576] A | ACK_OK           seq=0
+[t=3786.288] A | SEND_DATA        seq=1 cks=1961
+[t=3790.541] B | RECV_DATA        seq=1
+[t=3790.541] B | IN_ORDER         seq=1 → deliver_to_L5
+[t=3790.541] B | SEND_ACK         seq=1
+[t=3792.432] A | RECV_CTRL        acknum=1
+[t=3792.432] A | ACK_OK           seq=1
+[t=3933.956] A | SEND_DATA        seq=0 cks=1980
+          TO_LAYER3: packet being lost
+[t=3953.956] A | TIMEOUT          pending=True
+[t=3953.956] A | RETX_DATA        seq=0
+[t=3961.871] B | RECV_DATA        seq=0
+[t=3961.871] B | IN_ORDER         seq=0 → deliver_to_L5
+[t=3961.871] B | SEND_ACK         seq=0
+[t=3966.202] A | RECV_CTRL        acknum=0
+[t=3966.202] A | ACK_OK           seq=0
+[t=4773.282] A | SEND_DATA        seq=1 cks=2001
+          TO_LAYER3: packet being corrupted
+[t=4777.090] B | RECV_DATA        seq=1
+[t=4777.090] B | CORRUPTED        exp=1 → SEND_NACK
+[t=4777.090] B | SEND_NACK        seq=1
+          TO_LAYER3: packet being corrupted
+[t=4780.438] A | RECV_CTRL        acknum=1
+[t=4780.438] A | CORRUPTED        action=retx_last
+[t=4787.446] B | RECV_DATA        seq=1
+[t=4787.446] B | IN_ORDER         seq=1 → deliver_to_L5
+[t=4787.446] B | SEND_ACK         seq=1
+[t=4794.762] A | RECV_CTRL        acknum=1
+[t=4794.762] A | ACK_OK           seq=1
+[t=5505.900] A | SEND_DATA        seq=0 cks=2020
+[t=5509.479] B | RECV_DATA        seq=0
+[t=5509.479] B | IN_ORDER         seq=0 → deliver_to_L5
+[t=5509.479] B | SEND_ACK         seq=0
+[t=5513.269] A | RECV_CTRL        acknum=0
+[t=5513.269] A | ACK_OK           seq=0
+[t=5683.692] A | SEND_DATA        seq=1 cks=2041
+          TO_LAYER3: packet being lost
+===== SIMULATION ENDS
+
+SIMULATION SUMMARY
+--------------------------------
+# layer5 msgs provided to A:      6
+# elapsed time units:             5683.692072603042
+
+# layer3 packets sent by A:       12
+# layer3 packets sent by B:       10
+# layer3 packets lost:            2
+# layer3 packets corrupted:       6
+# layer5 msgs delivered by A:     0
+# layer5 msgs delivered by B:     5
+# layer5 msgs by B/elapsed time:  0.0008797098674823314
+--------------------------------
+
+##########################################################################################
+And here is the explanation of different part of the code:
+---
+Enhanced Alternating-Bit Protocol (ABP) Walk-Through:
+
+The output log demonstrates the Alternating-Bit Protocol (ABP) (also known as stop-and-wait with sequence numbers 0 and 1) operating on a very noisy channel (10% loss, 20% corruption). The noise forces repeated retransmissions, confirming the protocol's robustness.
+
+1. Protocol Dynamics: Sequence 0 Transmission Failure (t=1787 to t=1861)
+The first message demonstrates the protocol's core mechanism for handling both corrupted and delayed ACKs over multiple rounds.
+
+Round 1: Corrupted ACK (t=1787 to t=1801)
+A sends seq=0.
+
+B receives it, delivers it to Layer 5, and sends ACK=0.
+
+Crucial Event: The ACK=0 is corrupted (TO_LAYER3: packet being corrupted).
+
+A receives the corrupted control packet. The log shows A treats this as a NACK and immediately retransmits the last packet: A CORRUPTED action=retx_last. This is a common implementation choice for corrupted control packets in ABP.
+
+Round 2: Corrupted Data and Ignored NACK (t=1801 to t=1810)
+A's retransmission of seq=0 is also corrupted on the way to B: (TO_LAYER3: packet being corrupted).
+
+B receives the corrupted data. Since B has already delivered seq=0, B's expected sequence number is now 1 (exp=1).
+
+B sends NACK seq=1. B's NACK logic is based on the expected sequence number.
+
+A receives the uncorrupted NACK=1. Since A is still waiting for ACK=0, it views ACK/NACK=1 as out of turn and ignores it: A CTRL_IGNORED acknum=1.
+
+Round 3: Timeout and Duplicate Handlers (t=1821 to t=1861)
+The initial timer for the first seq=0 finally expires: A TIMEOUT pending=True. A retransmits seq=0.
+
+B receives this third copy of seq=0. Since B has already delivered it (exp=1), B correctly identifies it as a DUPLICATE and just resends ACK=0.
+
+This resend of ACK=0 is corrupted. A responds with another retransmission.
+
+This cycle repeats until finally, at t=1861, A receives an uncorrupted ACK=0 and moves on to send seq=1.
+
+This sequence (t=1787 to t=1861) demonstrates the combined effects of the timer, duplicate detection, and corruption handling, resulting in three retransmissions for the first application message.
+
+2. Sequence 1 Transmission Success (t=3786)
+The second application message (seq=1) is sent, received, ACKed, and the ACK is received cleanly.
+
+The entire process takes less than 7 time units, highlighting the efficiency of ABP when the channel is quiet.
+
+3. Sequence 0 Transmission Failure Due to Loss (t=3933 to t=3966)
+A sends seq=0.
+
+Crucial Event: The data packet is lost (TO_LAYER3: packet being lost).
+
+B receives nothing. A's timer expires: A TIMEOUT pending=True.
+
+A retransmits seq=0. This copy arrives at B correctly, B delivers it, and ACK=0 arrives at A correctly.
+
+This is the standard ABP response to a lost data packet: timeout and retransmit.
+
+4. Sequence 1 Transmission Failure Due to Data/ACK Corruption (t=4773 to t=4794)
+A sends seq=1. The data packet is corrupted.
+
+B receives the corrupted data and sends NACK=1. The NACK itself is corrupted.
+
+A receives the corrupted control packet and treats it as a NACK, retransmitting seq=1.
+
+The second copy of seq=1 arrives correctly. B delivers it, and the ACK=1 arrives correctly at A, allowing A to move on.
+
+This showcases how two separate corruption events (data packet then control packet) are both overcome by the timer/retransmission logic.
+
+5. Final State: Simulation Ends Prematurely
+The fifth message (seq=0) transfers successfully.
+
+The sixth and final message (seq=1) is sent at t=5683, but the data packet is immediately lost (TO_LAYER3: packet being lost).
+
+The simulation ends immediately thereafter (===== SIMULATION ENDS).
+
+Conclusion: Only 5 out of 6 messages were successfully delivered by B because the final message was lost, and the simulation time ran out before the sender's timer could fire for a retransmission. This accounts for the summary showing 5 delivered messages.
