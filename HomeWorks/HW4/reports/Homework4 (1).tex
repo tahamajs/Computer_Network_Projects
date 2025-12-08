@@ -1,7 +1,7 @@
 % Start of content
 % =========================================================
 
-\section{پاسخ تشریحی و کامل سوال ۱: مسیریابی با طولانی‌ترین تطابق پیشوند (\lr{Longest Prefix Matching})}
+\section{ سوال ۱: مسیریابی با طولانی‌ترین تطابق پیشوند (\lr{Longest Prefix Matching})}
 
 \subsection{مقدمه و مفاهیم پایه}
 
@@ -354,8 +354,8 @@ $$ R_{class3} = \frac{0.2}{0.5 + 0.3 + 0.2} \times R = \frac{0.2}{1.0} \times R 
 
 \subsubsection*{(ب) حداکثر میزبان در /24 و علت کسر ۲ آدرس}
 \textbf{محاسبه:} در یک پیشوند $/24$، تعداد بیت‌های میزبان ($Host\ Bits$) برابر است با $32 - 24 = 8$ بیت.
-$$ \text{Total IPs} = 2^8 = 256 $$
-$$ \text{Usable Hosts} = 2^8 - 2 = 254 $$
+$$ \text{$Total IPs$} = 2^8 = 256 $$
+$$ \text{$Usable Hosts$} = 2^8 - 2 = 254 $$
 
 \textbf{علت کم کردن ۲ آدرس:}
 \begin{enumerate}
@@ -546,8 +546,8 @@ $$ \text{Usable Hosts} = 2^8 - 2 = 254 $$
 
 \textbf{پاسخ:}
 زمانی که روتر آدرس مبدأ یک بسته خروجی را تغییر می‌دهد، شماره پورت مبدأ آن را نیز تغییر می‌دهد (یا ثبت می‌کند) و این نگاشت را در \textbf{جدول ترجمه \lr{NAT}} ذخیره می‌کند:
-$$ \{ \text{WAN Side: } (\text{PublicIP}, \text{NewPort}) \leftrightarrow \text{LAN Side: } (\text{PrivateIP}, \text{OriginalPort}) \} $$
-وقتی پاسخی از سمت اینترنت می‌آید، مقصد آن $(\text{PublicIP}, \text{NewPort})$ است. روتر با دیدن پورت مقصد، به جدول خود مراجعه کرده، آن را پیدا می‌کند و آدرس مقصد بسته را به آدرس میزبان داخلی مربوطه تغییر می‌دهد و بسته را به شبکه داخلی هدایت می‌کند.
+$$ \{ \text{\lr{WAN Side}: } (\text{\lr{PublicIP}}, \text{\lr{NewPort}}) \leftrightarrow \text{\lr{LAN Side}: } (\text{\lr{PrivateIP}}, \text{\lr{OriginalPort}}) \} $$
+وقتی پاسخی از سمت اینترنت می‌آید، مقصد آن $(\text{\lr{PublicIP}}, \text{\lr{NewPort}})$ است. روتر با دیدن پورت مقصد، به جدول خود مراجعه کرده، آن را پیدا می‌کند و آدرس مقصد بسته را به آدرس میزبان داخلی مربوطه تغییر می‌دهد و بسته را به شبکه داخلی هدایت می‌کند.
 
 \hrulefill
 
@@ -602,7 +602,7 @@ $$ \{ \text{WAN Side: } (\text{PublicIP}, \text{NewPort}) \leftrightarrow \text{
 
 \subsection{مقدمه و مفاهیم پایه}
 
-در این سناریو، هدف برقراری ارتباط بین دو جزیره \lr{IPv6} (زیرشبکه‌های A و D) است که توسط یک زیرساخت قدیمی \lr{IPv4} (روترهای میانی a و b) از هم جدا شده‌اند. برای عبور از این ناحیه ناسازگار، از تکنیک \textbf{تونل‌زنی (\lr{Tunneling})} استفاده می‌شود.
+در این سناریو، هدف برقراری ارتباط بین دو جزیره \lr{IPv6} (زیرشبکه‌های $A$ و $D$) است که توسط یک زیرساخت قدیمی \lr{IPv4} (روترهای میانی $a$ و $b$) از هم جدا شده‌اند. برای عبور از این ناحیه ناسازگار، از تکنیک \textbf{تونل‌زنی (\lr{Tunneling})} استفاده می‌شود.
 
 مسیر ارسال دیتاگرام به صورت زیر است:
 $$ D \rightarrow F \rightarrow b \rightarrow a \rightarrow C \rightarrow A $$
@@ -621,14 +621,6 @@ $$ D \rightarrow F \rightarrow b \rightarrow a \rightarrow C \rightarrow A $$
 \subsubsection{مفهوم کپسوله‌سازی (\lr{Encapsulation})}
 کپسوله‌سازی فرآیند قرار دادن یک بسته کامل درون بسته دیگری است. در این حالت، بسته اصلی به عنوان داده (\lr{Payload}) بسته جدید عمل می‌کند.
 
-\textbf{ساختار بسته کپسوله شده:}
-\begin{center}
-\begin{lstlisting}[language={}, basicstyle=\ttfamily\small, frame=none]
-[\lr{IPv4 Header}] [\lr{IPv6 Header}] [\lr{Data}]
-     ↑              ↑
-  \lr{Outer}      \lr{Inner}
-\end{lstlisting}
-\end{center}
 
 \textbf{مراحل تونل‌زنی:}
 \begin{enumerate}
@@ -693,15 +685,15 @@ $$ D \rightarrow F \rightarrow b \rightarrow a \rightarrow C \rightarrow A $$
 روتر $C$ هدر بیرونی را برداشته و بسته \lr{IPv6} خالص را آزاد کرده است.
 \begin{itemize}
     \item \textbf{نوع دیتاگرام:} \lr{IPv6}
-    \item \textbf{آدرس مبدأ (\lr{Source}):} آدرس \lr{IPv6} میزبان D.
-    \item \textbf{آدرس مقصد (\lr{Destination}):} آدرس \lr{IPv6} میزبان A.
+    \item \textbf{آدرس مبدأ (\lr{Source}):} آدرس \lr{IPv6} میزبان $D$.
+    \item \textbf{آدرس مقصد (\lr{Destination}):} آدرس \lr{IPv6} میزبان $A$.
     \item \textbf{وضعیت کپسوله‌سازی:} \textbf{خیر} (دیتاگرام اصلی).
 \end{itemize}
 
 \subsubsection*{(د) مشخصات نهایی تونل}
 \begin{itemize}
-    \item \textbf{ورودی تونل:} روتر \textbf{F}
-    \item \textbf{خروجی تونل:} روتر \textbf{C}
+    \item \textbf{ورودی تونل:} روتر \textbf{$F$}
+    \item \textbf{خروجی تونل:} روتر \textbf{$C$}
     \item \textbf{ساختار پروتکل:} پروتکل \lr{$IPv6$} درون پروتکل \lr{IPv4} قرار گرفته است.
 \end{itemize}
 
@@ -849,9 +841,9 @@ $$ D \rightarrow F \rightarrow b \rightarrow a \rightarrow C \rightarrow A $$
         \hline
         \textbf{\lr{In Port}} & \textbf{\lr{Src IP}} & \textbf{\lr{Dst IP}} & \textbf{\lr{IP Proto}} & \textbf{\lr{Src Port}} & \textbf{\lr{Dst Port}} & \textbf{\lr{Action}} \\
         \hline
-        3 & 128.120/16 & 128.121/16 & \textbf{TCP} & * & * & \textbf{Forward(1)} \\
+        3 & 128.120/16 & 128.121/16 & \textbf{$TCP$} & * & * & \textbf{Forward(1)} \\
         \hline
-        4 & 128.120/16 & 128.121/16 & \textbf{UDP} & * & * & \textbf{Forward(1)} \\
+        4 & 128.120/16 & 128.121/16 & \textbf{$UDP$} & * & * & \textbf{Forward(1)} \\
         \hline
     \end{tabular}
 \end{table}
@@ -1088,7 +1080,7 @@ $$ \text{\lr{Number of Fragments}} = \lceil \frac{2380}{680} \rceil = \lceil 3.5
     \item \textbf{کل فضای حالت:} با ۲ بیت می‌توان $2^2 = 4$ حالت مختلف داشت:
     $$ \{ 00, 01, 10, 11 \} $$
     \item \textbf{شماره‌های اشغال شده:} $\{ 00, 01 \}$
-    \item \textbf{شماره‌های آزاد (Available):} $\{ 10, 11 \}$
+    \item \textbf{شماره‌های آزاد ($Available$):} $\{ 10, 11 \}$
 \end{itemize}
 بنابراین، روی هر لینک دقیقاً \textbf{۲ انتخاب} آزاد داریم.
 
@@ -1138,7 +1130,7 @@ $$ \text{\lr{Total Combinations}} = 2 \times 2 \times 2 \times 2 = 2^4 = 16 $$
 \vspace{0.5cm}
 \footnotesize{
 \textbf{مثال یک ترکیب:}
-لینک A (10) $\rightarrow$ لینک B (11) $\rightarrow$ لینک C (10) $\rightarrow$ لینک D (10)
+لینک $A$ (10) $\rightarrow$ لینک $B$ (11) $\rightarrow$ لینک $C$ (10) $\rightarrow$ لینک $D$ (10)
 }
 
 
@@ -1212,7 +1204,7 @@ $$ \text{\lr{Total Combinations}} = 2 \times 2 \times 2 \times 2 = 2^4 = 16 $$
 
 \textbf{تحلیل تشریحی:}
 اگرچه سوییچ \lr{Crossbar} توانایی برقراری چندین مسیر همزمان را دارد، اما محدودیت اصلی در اینجا \textbf{رقابت بر سر خروجی (\lr{Output Port Contention})} است.
-یک لینک خروجی در یک لحظه واحد تنها قادر به ارسال یک بسته است. بنابراین، یکی از بسته‌ها عبور می‌کند و بسته دیگر باید در سمت ورودی یا در بافرهای میانی \textbf{بلاک (Block)} شده و در صف منتظر بماند تا نوبتش شود.
+یک لینک خروجی در یک لحظه واحد تنها قادر به ارسال یک بسته است. بنابراین، یکی از بسته‌ها عبور می‌کند و بسته دیگر باید در سمت ورودی یا در بافرهای میانی \textbf{بلاک ($Block$)} شده و در صف منتظر بماند تا نوبتش شود.
 
 \vspace{1cm}
 
@@ -1295,53 +1287,8 @@ $$ D_x(y) = \min_{v \in N(x)} \{ c(x,v) + D_v(y) \} $$
 \end{itemize}
 }
 
-\subsubsection{نمایش گرافیکی توپولوژی}
-شبکه را می‌توان به صورت زیر نمایش داد:
-
-\begin{center}
-\begin{lstlisting}[language={}, basicstyle=\ttfamily\small, frame=none]
-        1
-    0 -------- 1
-    |          |
-    | 3        | 1
-    |          |
-    2 -------- 2
-    |    2     |
-    |          |
-    3
-\end{lstlisting}
-\end{center}
-
-\textbf{توضیحات نمودار:}
-\begin{itemize}
-    \item گره‌ها با اعداد ۰، ۱، ۲ و ۳ نشان داده شده‌اند.
-    \item لینک‌ها با هزینه‌های مربوطه برچسب‌گذاری شده‌اند.
-    \item لینک بین گره ۱ و ۳ وجود ندارد (هزینه ۹۹۹).
-    \item گره ۲ به عنوان هاب مرکزی عمل می‌کند و به همه گره‌ها متصل است.
-\end{itemize}
-
-\textbf{ماتریس مجاورت:}
-\begin{table}[H]
-\centering
-\small
-\caption{ماتریس مجاورت شبکه}
-\begin{tabular}{|c|c|c|c|c|}
-\hline
- & \textbf{0} & \textbf{1} & \textbf{2} & \textbf{3} \\
-\hline
-\textbf{0} & - & 1 & 3 & 7 \\
-\hline
-\textbf{1} & 1 & - & 1 & $\infty$ \\
-\hline
-\textbf{2} & 3 & 1 & - & 2 \\
-\hline
-\textbf{3} & 7 & $\infty$ & 2 & - \\
-\hline
-\end{tabular}
-\end{table}
-
 % =========================================================
-\subsection{تشریح دقیق پیاده‌سازی (\lr{Implementation Details})}
+\subsection{تشریح  پیاده‌سازی (\lr{Implementation Details})}
 
 کد پروژه در فایل‌های جداگانه‌ای به نام‌های \lr{node0.c} تا \lr{node3.c} نوشته شده است تا توزیع‌شدگی سیستم حفظ شود. هیچ متغیر سراسری مشترکی بین فایل‌ها وجود ندارد. این طراحی باعث می‌شود که هر گره به عنوان یک موجودیت کاملاً مستقل عمل کند و هیچ وابستگی به سایر گره‌ها نداشته باشد.
 
@@ -1362,8 +1309,8 @@ $$ D_x(y) = \min_{v \in N(x)} \{ c(x,v) + D_v(y) \} $$
     \textbf{مثال عملی:} برای گره ۰، اگر بخواهد به گره ۳ برود:
     \begin{itemize}
         \item از طریق همسایه ۱: $\text{\lr{costs[3][1]}} = 1 + D_1(3)$
-        \item از طریق همسایه ۲: $\text{costs}[3][2] = 3 + D_2(3)$
-        \item از طریق همسایه ۳: $\text{costs}[3][3] = 7 + D_3(3) = 7 + 0 = 7$ (مسیر مستقیم)
+        \item از طریق همسایه ۲: $\text{\lr{costs}}[3][2] = 3 + D_2(3)$
+        \item از طریق همسایه ۳: $\text{\lr{costs}}[3][3] = 7 + D_3(3) = 7 + 0 = 7$ (مسیر مستقیم)
     \end{itemize}
     
     \item \textbf{بردار کمترین هزینه (\lr{mincost}):}
@@ -1420,7 +1367,7 @@ struct rtpkt {
     \small
     \begin{tabular}{|c|c|c|c|c|}
     \hline
-    \textbf{مقصد} & \textbf{via 0} & \textbf{via 1} & \textbf{via 2} & \textbf{via 3} \\
+    \textbf{مقصد} & \textbf{$via 0$} & \textbf{$via 1$} & \textbf{$via 2$} & \textbf{$via 3$} \\
     \hline
     0 & 0 & 999 & 999 & 999 \\
     1 & 999 & 1 & 999 & 999 \\
@@ -1482,13 +1429,13 @@ void rtinit0()
     \item \textbf{بازیابی هزینه لینک:} هزینه لینک مستقیم به فرستنده ($link\_cost = \text{$connectcosts$}[src]$) بازیابی می‌شود. این هزینه برای محاسبه هزینه کل مسیر از طریق این همسایه ضروری است.
     
     \item \textbf{به‌روزرسانی جدول فاصله:} برای هر مقصد $i$، هزینه مسیر پیشنهادی همسایه محاسبه می‌شود:
-    \[ \text{$new\_cost$} = link\_cost + pkt.mincost[i] \]
+    \[ \text{\lr{new\_cost}} = \text{\lr{link\_cost}} + pkt.mincost[i] \]
     این مقدار در ستون مربوط به $src$ در جدول \lr{dt} ذخیره می‌شود. اگر مقدار محاسبه شده بیشتر از ۹۹۹ باشد، آن را به ۹۹۹ محدود می‌کنیم (بی‌نهایت).
     
     \textbf{مثال عددی:} فرض کنید گره ۰ یک بسته از گره ۲ دریافت می‌کند که بردار فاصله آن $[3, 1, 0, 2]$ است:
     \begin{itemize}
-        \item برای مقصد ۱: $\text{$new\_cost$} = 3 + 1 = 4$ (از طریق گره ۲)
-        \item برای مقصد ۳: $\text{$new\_cost$} = 3 + 2 = 5$ (از طریق گره ۲)
+        \item برای مقصد ۱: $\text{\lr{new\_cost}} = 3 + 1 = 4$ (از طریق گره ۲)
+        \item برای مقصد ۳: $\text{\lr{new\_cost}} = 3 + 2 = 5$ (از طریق گره ۲)
     \end{itemize}
     این مقادیر در $\text{\lr{dt0.costs}}[1][2]$ و $\text{\lr{dt0.costs}}[3][2]$ ذخیره می‌شوند.
     
@@ -1532,7 +1479,7 @@ void rtinit0()
     \small
     \begin{tabular}{|c|c|c|c|}
     \hline
-    \textbf{مقصد} & \textbf{via 1} & \textbf{via 2} & \textbf{via 3} \\
+    \textbf{مقصد} & \textbf{$via 1$} & \textbf{$via 2$} & \textbf{$via 3$} \\
     \hline
     1 & 1 & 4 & 999 \\
     2 & 2 & 3 & 999 \\
