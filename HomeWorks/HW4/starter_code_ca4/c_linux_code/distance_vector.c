@@ -2,6 +2,22 @@
 #include <stdlib.h> // M. Yuksel
 
 #define LINKCHANGES 1
+
+/* Link-change scripting support */
+struct link_change_config
+{
+  float evtime;
+  int node_a;
+  int node_b;
+  int newcost;
+};
+
+static const struct link_change_config LINK_CHANGE_SCRIPT[] = {
+    {10000.0, 0, 1, 20},
+    {20000.0, 0, 1, 1},
+};
+
+static const int LINK_CHANGE_COUNT = sizeof(LINK_CHANGE_SCRIPT) / sizeof(LINK_CHANGE_SCRIPT[0]);
 /* ******************************************************************
 Programming assignment 3: implementing distributed, asynchronous,
                           distance vector routing.
@@ -24,11 +40,24 @@ int TRACE = 1; /* for my debugging */
 int YES = 1;
 int NO = 0;
 
-creatertpkt(initrtpkt, srcid, destid, mincosts) struct rtpkt *initrtpkt;
-int srcid;
-int destid;
-int mincosts[];
+struct event;
 
+void linkhandler0(int linkid, int newcost);
+void linkhandler1(int linkid, int newcost);
+void init(void);
+void rtinit0();
+void rtinit1();
+void rtinit2();
+void rtinit3();
+void rtupdate0(struct rtpkt *rcvdpkt);
+void rtupdate1(struct rtpkt *rcvdpkt);
+void rtupdate2(struct rtpkt *rcvdpkt);
+void rtupdate3(struct rtpkt *rcvdpkt);
+void insertevent(struct event *p);
+void printevlist(void);
+static void apply_link_change(int script_index);
+
+void creatertpkt(struct rtpkt *initrtpkt, int srcid, int destid, int mincosts[])
 {
   int i;
   initrtpkt->sourceid = srcid;
@@ -69,7 +98,7 @@ struct event *evlist = NULL; /* the event list */
 
 float clocktime = 0.000;
 
-main()
+int main(void)
 {
   struct event *eventptr;
 
@@ -116,16 +145,12 @@ main()
     }
     else if (eventptr->evtype == LINK_CHANGE)
     {
-      if (clocktime < 10001.0)
+      if (eventptr->eventity < 0 || eventptr->eventity >= LINK_CHANGE_COUNT)
       {
-        linkhandler0(1, 20);
-        linkhandler1(0, 20);
+        printf("Panic: unknown link change index\n");
+        exit(0);
       }
-      else
-      {
-        linkhandler0(1, 1);
-        linkhandler1(0, 1);
-      }
+      apply_link_change(eventptr->eventity);
     }
     else
     {
@@ -139,9 +164,10 @@ main()
 
 terminate:
   printf("\nSimulator terminated at t=%f, no packets in medium\n", clocktime);
+  return 0;
 }
 
-init() /* initialize the simulator */
+void init(void) /* initialize the simulator */
 {
   int i;
   float sum, avg;
@@ -173,17 +199,15 @@ init() /* initialize the simulator */
   /* initialize future link changes */
   if (LINKCHANGES == 1)
   {
-    evptr = (struct event *)malloc(sizeof(struct event));
-    evptr->evtime = 10000.0;
-    evptr->evtype = LINK_CHANGE;
-    evptr->eventity = -1;
-    evptr->rtpktptr = NULL;
-    insertevent(evptr);
-    evptr = (struct event *)malloc(sizeof(struct event));
-    evptr->evtype = LINK_CHANGE;
-    evptr->evtime = 20000.0;
-    evptr->rtpktptr = NULL;
-    insertevent(evptr);
+    for (i = 0; i < LINK_CHANGE_COUNT; i++)
+    {
+      evptr = (struct event *)malloc(sizeof(struct event));
+      evptr->evtime = LINK_CHANGE_SCRIPT[i].evtime;
+      evptr->evtype = LINK_CHANGE;
+      evptr->eventity = i;   /* index into LINK_CHANGE_SCRIPT */
+      evptr->rtpktptr = NULL;
+      insertevent(evptr);
+    }
   }
 }
 
@@ -204,7 +228,7 @@ float jimsrand()
 /*  The next set of routines handle the event list   */
 /*****************************************************/
 
-insertevent(p) struct event *p;
+void insertevent(struct event *p)
 {
   struct event *q, *qold;
 
@@ -247,7 +271,7 @@ insertevent(p) struct event *p;
   }
 }
 
-printevlist()
+void printevlist(void)
 {
   struct event *q;
   printf("--------------\nEvent List Follows:\n");
@@ -343,4 +367,23 @@ void tolayer2(struct rtpkt packet)
   if (TRACE > 2)
     printf("    TOLAYER2: scheduling arrival on other side\n");
   insertevent(evptr);
+}
+
+/* Apply a scripted link change (both directions) */
+static void apply_link_change(int script_index)
+{
+  const struct link_change_config *cfg = &LINK_CHANGE_SCRIPT[script_index];
+  int a = cfg->node_a;
+  int b = cfg->node_b;
+  int newcost = cfg->newcost;
+
+  if (a == 0)
+    linkhandler0(b, newcost);
+  else if (a == 1)
+    linkhandler1(b, newcost);
+
+  if (b == 0)
+    linkhandler0(a, newcost);
+  else if (b == 1)
+    linkhandler1(a, newcost);
 }

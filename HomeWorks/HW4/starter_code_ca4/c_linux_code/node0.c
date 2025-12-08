@@ -1,11 +1,7 @@
 #include <stdio.h>
+#include "dv_shared.h"
 
-struct rtpkt
-{
-  int sourceid;   /* id of sending router sending this pkt */
-  int destid;     /* id of router to which pkt being sent */
-  int mincost[4]; /* min cost to node 0 ... 3 */
-};
+#define POISON_REVERSE 1
 
 extern int TRACE;
 extern int YES;
@@ -13,122 +9,90 @@ extern int NO;
 extern float clocktime;
 
 /* Global variables for Node 0 (File Scope) */
-struct distance_table
-{
-  int costs[4][4];
-} dt0;
+static struct distance_table dt0;
 
 /* Direct link costs to neighbors */
-int connectcosts0[4] = {0, 1, 3, 7};
-int mincost0[4];
+static int connectcosts0[NODES] = {0, 1, 3, 7};
+static int mincost0[NODES];
+static int nexthop0[NODES];
+static int last_sent0[NODES][NODES];
+static const int neighbors0[] = {1, 2, 3};
+static const int neighbor_count0 = 3;
 
 /* Forward declarations */
 void tolayer2(struct rtpkt packet);
 void printdt0(struct distance_table *dtptr);
+static void sendUpdate0(void);
+static void buildPacket0(struct rtpkt *pkt, int neighbor);
 
-/* Helper to calculate minimum costs based on current table */
-void computeMinCosts0()
+/* Build packet for a specific neighbor, applying poison reverse */
+static void buildPacket0(struct rtpkt *pkt, int neighbor)
 {
-  int i, j;
-  for (i = 0; i < 4; i++)
-  {
-    int min = 999;
-    for (j = 0; j < 4; j++)
-    {
-      if (dt0.costs[i][j] < min)
-      {
-        min = dt0.costs[i][j];
-      }
-    }
-    mincost0[i] = min;
-  }
+  int i;
+  int vector[NODES];
+  pkt->sourceid = 0;
+  pkt->destid = neighbor;
+  dv_build_vector(mincost0, nexthop0, neighbor, POISON_REVERSE, vector);
+  for (i = 0; i < NODES; i++)
+    pkt->mincost[i] = vector[i];
 }
 
-/* Helper to send updates to neighbors */
-void sendUpdate0()
+/* Helper to send updates to neighbors (only if vector changed for that neighbor) */
+static void sendUpdate0(void)
 {
   struct rtpkt pkt;
-  int i;
+  int i, j;
+  int sent = 0;
+  int vector[NODES];
 
-  pkt.sourceid = 0;
-  for (i = 0; i < 4; i++)
-    pkt.mincost[i] = mincost0[i];
+  for (i = 0; i < neighbor_count0; i++)
+  {
+    int neighbor = neighbors0[i];
+    buildPacket0(&pkt, neighbor);
+    for (j = 0; j < NODES; j++)
+      vector[j] = pkt.mincost[j];
 
-  /* Send to neighbors 1, 2, 3 */
-  pkt.destid = 1;
-  tolayer2(pkt);
-  pkt.destid = 2;
-  tolayer2(pkt);
-  pkt.destid = 3;
-  tolayer2(pkt);
+    if (!dv_vector_differs(vector, last_sent0[neighbor]))
+      continue;
 
-  if (TRACE > 1)
+    tolayer2(pkt);
+    dv_copy_vector(last_sent0[neighbor], vector);
+    sent = 1;
+  }
+
+  if (sent && TRACE > 1)
     printf("At time t=%.3f, node 0 sending updates.\n", clocktime);
 }
 
 void rtinit0()
 {
-  int i, j;
+  int i;
   printf("rtinit0 called at t=%.3f\n", clocktime);
 
-  /* Initialize distance table with infinity */
-  for (i = 0; i < 4; i++)
+  dv_init_table(&dt0, connectcosts0);
+  dv_init_last_sent(last_sent0);
+  for (i = 0; i < NODES; i++)
   {
-    for (j = 0; j < 4; j++)
-    {
-      dt0.costs[i][j] = 999;
-    }
+    mincost0[i] = INF;
+    nexthop0[i] = -1;
   }
 
-  /* Initialize direct costs (diagonal of the table logic or direct neighbors) */
-  /* We assume column 0 is via 0, column 1 via 1, etc. */
-  dt0.costs[0][0] = 0;
-  dt0.costs[1][1] = 1;
-  dt0.costs[2][2] = 3;
-  dt0.costs[3][3] = 7;
-
-  computeMinCosts0();
+  dv_recompute(&dt0, mincost0, nexthop0);
   sendUpdate0();
 }
 
 void rtupdate0(struct rtpkt *rcvdpkt)
 {
   int src = rcvdpkt->sourceid;
-  int i;
-  int changed = 0;
 
   if (TRACE > 1)
   {
     printf("rtupdate0 called at t=%.3f. Received pkt from %d\n", clocktime, src);
   }
-  for (i = 0; i < 4; i++)
-  {
-    int new_cost = connectcosts0[src] + rcvdpkt->mincost[i];
-    if (new_cost > 999)
-      new_cost = 999;
 
-    if (dt0.costs[i][src] != new_cost)
-    {
-      dt0.costs[i][src] = new_cost;
-    }
-  }
-  for (i = 0; i < 4; i++)
-  {
-    int current_min = 999;
-    int j;
-    for (j = 0; j < 4; j++)
-    {
-      if (dt0.costs[i][j] < current_min)
-        current_min = dt0.costs[i][j];
-    }
+  dv_apply_update(&dt0, connectcosts0, src, rcvdpkt->mincost);
 
-    if (current_min != mincost0[i])
-    {
-      changed = 1;
-      mincost0[i] = current_min;
-    }
-  }
-  if (changed)
+  if (dv_recompute(&dt0, mincost0, nexthop0))
   {
     if (TRACE > 1)
       printf("Node 0: Min costs changed, sending updates.\n");
@@ -157,9 +121,9 @@ void linkhandler0(int linkid, int newcost)
   printf("linkhandler0 called at t=%.3f. Link %d cost changed from %d to %d\n",
          clocktime, linkid, old_link_cost, newcost);
   connectcosts0[linkid] = newcost;
-  for (i = 0; i < 4; i++)
+  for (i = 0; i < NODES; i++)
   {
-    if (dt0.costs[i][linkid] != 999)
+    if (dt0.costs[i][linkid] != INF)
     {
       dt0.costs[i][linkid] = dt0.costs[i][linkid] - old_link_cost + newcost;
     }
@@ -167,22 +131,8 @@ void linkhandler0(int linkid, int newcost)
       dt0.costs[i][linkid] = newcost;
   }
 
-  /* Recompute min costs */
-  for (i = 0; i < 4; i++)
-  {
-    int current_min = 999;
-    int j;
-    for (j = 0; j < 4; j++)
-    {
-      if (dt0.costs[i][j] < current_min)
-        current_min = dt0.costs[i][j];
-    }
-    if (current_min != mincost0[i])
-    {
-      changed = 1;
-      mincost0[i] = current_min;
-    }
-  }
+  if (dv_recompute(&dt0, mincost0, nexthop0))
+    changed = 1;
 
   if (changed)
     sendUpdate0();

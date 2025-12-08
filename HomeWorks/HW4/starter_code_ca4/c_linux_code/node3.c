@@ -1,111 +1,88 @@
 #include <stdio.h>
-
-struct rtpkt
-{
-  int sourceid;
-  int destid;
-  int mincost[4];
-};
+#include "dv_shared.h"
 
 extern int TRACE;
 extern int YES;
 extern int NO;
 extern float clocktime;
 
-struct distance_table
-{
-  int costs[4][4];
-} dt3;
-
-int connectcosts3[4] = {7, 999, 2, 0};
-int mincost3[4];
+static struct distance_table dt3;
+static int connectcosts3[NODES] = {7, INF, 2, 0};
+static int mincost3[NODES];
+static int nexthop3[NODES];
+static int last_sent3[NODES][NODES];
+static const int neighbors3[] = {0, 2};
+static const int neighbor_count3 = 2;
+static const int POISON_REVERSE_3 = 0;
 
 void tolayer2(struct rtpkt packet);
 void printdt3(struct distance_table *dtptr);
+static void sendUpdate3(void);
+static void buildPacket3(struct rtpkt *pkt, int neighbor);
 
-void computeMinCosts3()
+static void buildPacket3(struct rtpkt *pkt, int neighbor)
 {
-  int i, j;
-  for (i = 0; i < 4; i++)
-  {
-    int min = 999;
-    for (j = 0; j < 4; j++)
-    {
-      if (dt3.costs[i][j] < min)
-        min = dt3.costs[i][j];
-    }
-    mincost3[i] = min;
-  }
+  int i;
+  int vector[NODES];
+  pkt->sourceid = 3;
+  pkt->destid = neighbor;
+  dv_build_vector(mincost3, nexthop3, neighbor, POISON_REVERSE_3, vector);
+  for (i = 0; i < NODES; i++)
+    pkt->mincost[i] = vector[i];
 }
 
-void sendUpdate3()
+static void sendUpdate3(void)
 {
   struct rtpkt pkt;
-  int i;
-  pkt.sourceid = 3;
-  for (i = 0; i < 4; i++)
-    pkt.mincost[i] = mincost3[i];
+  int i, j;
+  int sent = 0;
+  int vector[NODES];
 
-  /* Send to neighbors 0 and 2 */
-  pkt.destid = 0;
-  tolayer2(pkt);
-  pkt.destid = 2;
-  tolayer2(pkt);
+  for (i = 0; i < neighbor_count3; i++)
+  {
+    int neighbor = neighbors3[i];
+    buildPacket3(&pkt, neighbor);
+    for (j = 0; j < NODES; j++)
+      vector[j] = pkt.mincost[j];
+
+    if (!dv_vector_differs(vector, last_sent3[neighbor]))
+      continue;
+
+    tolayer2(pkt);
+    dv_copy_vector(last_sent3[neighbor], vector);
+    sent = 1;
+  }
+
+  if (sent && TRACE > 1)
+    printf("At time t=%.3f, node 3 sending updates.\n", clocktime);
 }
 
 void rtinit3()
 {
-  int i, j;
+  int i;
   printf("rtinit3 called at t=%.3f\n", clocktime);
 
-  for (i = 0; i < 4; i++)
+  dv_init_table(&dt3, connectcosts3);
+  dv_init_last_sent(last_sent3);
+  for (i = 0; i < NODES; i++)
   {
-    for (j = 0; j < 4; j++)
-      dt3.costs[i][j] = 999;
+    mincost3[i] = INF;
+    nexthop3[i] = -1;
   }
 
-  dt3.costs[0][0] = 7;
-  dt3.costs[2][2] = 2;
-  dt3.costs[3][3] = 0;
-
-  computeMinCosts3();
+  dv_recompute(&dt3, mincost3, nexthop3);
   sendUpdate3();
 }
 
 void rtupdate3(struct rtpkt *rcvdpkt)
 {
   int src = rcvdpkt->sourceid;
-  int i;
-  int changed = 0;
-
   if (TRACE > 1)
     printf("rtupdate3 called at t=%.3f. Received pkt from %d\n", clocktime, src);
 
-  for (i = 0; i < 4; i++)
-  {
-    int new_cost = connectcosts3[src] + rcvdpkt->mincost[i];
-    if (new_cost > 999)
-      new_cost = 999;
-    dt3.costs[i][src] = new_cost;
-  }
+  dv_apply_update(&dt3, connectcosts3, src, rcvdpkt->mincost);
 
-  for (i = 0; i < 4; i++)
-  {
-    int current_min = 999;
-    int j;
-    for (j = 0; j < 4; j++)
-    {
-      if (dt3.costs[i][j] < current_min)
-        current_min = dt3.costs[i][j];
-    }
-    if (current_min != mincost3[i])
-    {
-      changed = 1;
-      mincost3[i] = current_min;
-    }
-  }
-
-  if (changed)
+  if (dv_recompute(&dt3, mincost3, nexthop3))
   {
     if (TRACE > 1)
       printf("Node 3: Min costs changed, sending updates.\n");
