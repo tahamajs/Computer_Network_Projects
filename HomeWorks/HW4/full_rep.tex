@@ -1,21 +1,18 @@
+
 \documentclass[12pt,a4paper]{article}
-\usepackage{xepersian}
-\usepackage{amsmath,amssymb}
+
+\usepackage{amsmath}
 \usepackage{graphicx}
-\usepackage[table]{xcolor}
+\usepackage{xcolor}
 \usepackage{colortbl}
 \usepackage{longtable}
 \usepackage{hyperref}
 \usepackage{geometry}
 \usepackage{booktabs}
 \usepackage{listings}
-\geometry{margin=1in}
 
-\settextfont{B Nazanin.ttf}
-\setlatintextfont{Latin Modern Roman}
-
-\title{گزارش کامل تمرین شبکه کامپیوتری}
-\author{نام و نام خانوادگی}
+\title{گزارش کامل درس شبکه‌های کامپیوتری}
+\author{نام و نام خانوادگی: [نام شما] \\ شماره دانشجویی: [شماره] \\ ترم: [ترم]}
 \date{\today}
 
 \begin{document}
@@ -143,8 +140,8 @@
 
     \item \textbf{گام دوم: اعمال قانون \lr{Longest Prefix Match}}
     اکنون بین کاندیداها مقایسه انجام می‌دهیم:
-    $$ \text{Length}(\text{Interface 1}) = 2 \text{ bits} $$
-    $$ \text{Length}(\text{Interface 3}) = 3 \text{ bits} $$
+    $$ \text{Length}(\text{$Interface 1$}) = 2 \text{ bits} $$
+    $$ \text{Length}(\text{$Interface 3$}) = 3 \text{ bits} $$
     چون $3 > 2$، پیشوند مربوط به اینترفیس ۳ اختصاصی‌تر (\lr{More Specific}) است و اولویت دارد.
 
     \item \textbf{خروجی نهایی:} \fcolorbox{black}{gray!10}{\textbf{\lr{Interface 3}}}
@@ -236,24 +233,23 @@ $$ R_{class3} = \frac{0.2}{0.5 + 0.3 + 0.2} \times R = \frac{0.2}{1.0} \times R 
     \hline
     \textbf{زمان ($t$)} & \textbf{بسته‌های موجود در صف (\lr{VFT})} & \textbf{مقایسه مقادیر \lr{VFT}} & \textbf{خروجی} \\
     \hline
-    1 & \lr{P1}(2), \lr{P2}(4) & $\min(2, 4)$ & \textbf{\lr{P1}} \\
-    2 & \lr{P2}(4), \lr{P3}(6), \lr{P4}(8), \lr{P5}(10) & $\min(4, 6, 8, 10)$ & \textbf{\lr{P2}} \\
-    3 & \lr{P3}(6), \lr{P4}(8), \lr{P5}(10), \textcolor{blue}{\lr{P6}(3.33)} & $\min(6, 8, 10, 3.33)$ & \textbf{\lr{P6}} \\
-    4 & \lr{P3}(6), \lr{P4}(8), \lr{P5}(10), \lr{P7}(6.66), \lr{P8}(10), \lr{P9}(12) & $\min(6, 8, 10, 6.66, 10, 12)$ & \textbf{\lr{P3}} \\
-    5 & \lr{P4}(8), \lr{P5}(10), \lr{P7}(6.66), \lr{P8}(10), \lr{P9}(12), \textcolor{red}{\lr{P11}(5)} & $\min(8, 10, 6.66, 10, 12, \mathbf{5})$ & \textbf{\lr{P11}} \\
-    6 & \lr{P4}(8), \lr{P5}(10), \lr{P7}(6.66), \lr{P8}(10), \lr{P9}(12), \lr{P12}(10) & $\min(8, 10, \mathbf{6.66}, 10, 12, 10)$ & \textbf{\lr{P7}} \\
-    7 & \lr{P4}(8), \lr{P5}(10), \lr{P8}(10), \lr{P9}(12), \lr{P12}(10), \lr{P13}(15) & $\min(\mathbf{8}, 10, 10, 12, 10, 15)$ & \textbf{\lr{P4}} \\
-    8 & \lr{P5}(10), \lr{P8}(10), \lr{P9}(12), \lr{P12}(10), \lr{P13}(15) & $\min(\mathbf{10}, 10, 12, 10, 15)$ \footnotesize{(\lr{P5} زودتر رسیده)} & \textbf{\lr{P5}} \\
-    9 & \lr{P8}(10), \lr{P9}(12), \lr{P10}(14), \lr{P12}(10), \lr{P13}(15) & $\min(\mathbf{10}, 12, 14, 10, 15)$ \footnotesize{(\lr{P8} زودتر رسیده)} & \textbf{\lr{P8}} \\
-    10 & \lr{P9}(12), \lr{P10}(14), \lr{P12}(10), \lr{P13}(15), \lr{P14}(13.33) & $\min(12, 14, \mathbf{10}, 15, 13.33)$ & \textbf{\lr{P12}} \\
-    11 & \lr{P9}(12), \lr{P10}(14), \lr{P13}(15), \lr{P14}(13.33) & $\min(\mathbf{12}, 14, 15, 13.33)$ & \textbf{\lr{P9}} \\
-    12 & \lr{P10}(14), \lr{P13}(15), \lr{P14}(13.33) & $\min(14, 15, \mathbf{13.33})$ & \textbf{\lr{P14}} \\
-    13 & \lr{P10}(14), \lr{P13}(15), \lr{P15}(16.66) & $\min(\mathbf{14}, 15, 16.66)$ & \textbf{\lr{P10}} \\
-    14 & \lr{P13}(15), \lr{P15}(16.66) & $\min(\mathbf{15}, 16.66)$ & \textbf{\lr{P13}} \\
-    15 & \lr{P15}(16.66) & - & \textbf{\lr{P15}} \\
+    1 & \lr{P1(2)}, \lr{P2(4)} & $\min(2, 4)$ & \textbf{\lr{P1}} \\
+    2 & \lr{P2(4)}, \lr{P3(6)}, \lr{P4(8)}, \lr{P5(10)} & $\min(4, 6, 8, 10)$ & \textbf{\lr{P2}} \\
+    3 & \lr{P3(6)}, \lr{P4(8)}, \lr{P5(10)}, \textcolor{blue}{\lr{P6(3.33)}} & $\min(6, 8, 10, 3.33)$ & \textbf{\lr{P6}} \\
+    4 & \lr{P3(6)}, \lr{P4(8)}, \lr{P5(10)}, \lr{P7(6.66)}, \lr{P8(10)}, \lr{P9(12)} & $\min(6, 8, 10, 6.66, 10, 12)$ & \textbf{\lr{P3}} \\
+    5 & \lr{P4(8)}, \lr{P5(10)}, \lr{P7(6.66)}, \lr{P8(10)}, \lr{P9(12)}, \textcolor{red}{\lr{P11(5)}} & $\min(8, 10, 6.66, 10, 12, \mathbf{5})$ & \textbf{\lr{P11}} \\
+    6 & \lr{P4(8)}, \lr{P5(10)}, \lr{P7(6.66)}, \lr{P8(10)}, \lr{P9(12)}, \lr{P12(10)} & $\min(8, 10, \mathbf{6.66}, 10, 12, 10)$ & \textbf{\lr{P7}} \\
+    7 & \lr{P4(8)}, \lr{P5(10)}, \lr{P8(10)}, \lr{P9(12)}, \lr{P12(10)}, \lr{P13(15)} & $\min(\mathbf{8}, 10, 10, 12, 10, 15)$ & \textbf{\lr{P4}} \\
+    8 & \lr{P5(10)}, \lr{P8(10)}, \lr{P9(12)}, \lr{P12(10)}, \lr{P13(15)} & $\min(\mathbf{10}, 10, 12, 10, 15)$ \footnotesize{(\lr{P5} زودتر رسیده)} & \textbf{\lr{P5}} \\
+    9 & \lr{P8(10)}, \lr{P9(12)}, \lr{P10(14)}, \lr{P12(10)}, \lr{P13(15)} & $\min(\mathbf{10}, 12, 14, 10, 15)$ \footnotesize{(\lr{P8} زودتر رسیده)} & \textbf{\lr{P8}} \\
+    10 & \lr{P9(12)}, \lr{P10(14)}, \lr{P12(10)}, \lr{P13(15)}, \lr{P14(13.33)} & $\min(12, 14, \mathbf{10}, 15, 13.33)$ & \textbf{\lr{P12}} \\
+    11 & \lr{P9(12)}, \lr{P10(14)}, \lr{P13(15)}, \lr{P14(13.33)} & $\min(\mathbf{12}, 14, 15, 13.33)$ & \textbf{\lr{P9}} \\
+    12 & \lr{P10(14)}, \lr{P13(15)}, \lr{P14(13.33)} & $\min(14, 15, \mathbf{13.33})$ & \textbf{\lr{P14}} \\
+    13 & \lr{P10(14)}, \lr{P13(15)}, \lr{P15(16.66)} & $\min(\mathbf{14}, 15, 16.66)$ & \textbf{\lr{P10}} \\
+    14 & \lr{P13(15)}, \lr{P15(16.66)} & $\min(\mathbf{15}, 16.66)$ & \textbf{\lr{P13}} \\
+    15 & \lr{P15(16.66)} & - & \textbf{\lr{P15}} \\
     \hline
 \end{tabular}
-\end{center}
 
 \vspace{0.5cm}
 
@@ -285,7 +281,7 @@ $$ R_{class3} = \frac{0.2}{0.5 + 0.3 + 0.2} \times R = \frac{0.2}{1.0} \times R 
 
 \hrulefill
 
-\subsection*{۳.۱. مفاهیم اولیه}
+\subsection{۳.۱. مفاهیم اولیه}
 
 \subsubsection*{(آ) عمومی یا خصوصی بودن آدرس}
 \textbf{سوال:} آیا آدرس $216.135.46.0/24$ عمومی (\lr{Public}) است یا خصوصی (\lr{Private})؟
@@ -312,7 +308,7 @@ $$ \text{Usable Hosts} = 2^8 - 2 = 254 $$
 
 \hrulefill
 
-\subsection*{۳.۲. طراحی گام‌به‌گام زیرشبکه‌ها}
+\subsection{۳.۲. طراحی گام‌به‌گام زیرشبکه‌ها}
 
 \subsubsection*{گام ۱: زیرشبکه A (نیاز: ۱۲۱ میزبان)}
 \begin{itemize}
@@ -351,72 +347,72 @@ $$ \text{Usable Hosts} = 2^8 - 2 = 254 $$
 
 \newpage
 
-\subsection*{پاسخ نهایی بخش‌های (ب)، (ج) و (د)}
+\subsection{پاسخ نهایی بخش‌های (ب)، (ج) و (د)}
 
 در جداول زیر، جزئیات کامل هر زیرشبکه طراحی شده آورده شده است.
 
-\subsubsection*{(ب) جزئیات زیرشبکه A}
+\subsubsection*{(ب) جزئیات زیرشبکه $A$}
 \begin{table}[H]
     \centering
     \begin{tabular}{|l|c|}
         \hline
         \rowcolor{gray!20} \textbf{پارامتر} & \textbf{مقدار} \\
         \hline
-        CIDR Prefix & \textbf{216.135.46.0/25} \\
+        $CIDR Prefix$ & \textbf{216.135.46.0/25} \\
         \hline
-        Subnet Mask & 255.255.255.128 \\
+        $Subnet Mask$ & 255.255.255.128 \\
         \hline
-        Network Address & 216.135.46.0 \\
+        $Network Address$ & 216.135.46.0 \\
         \hline
-        First Usable Host & 216.135.46.1 \\
+        $First Usable Host$ & 216.135.46.1 \\
         \hline
-        Last Usable Host & 216.135.46.126 \\
+        $Last Usable Host$ & 216.135.46.126 \\
         \hline
-        Broadcast Address & 216.135.46.127 \\
+        $Broadcast Address$ & 216.135.46.127 \\
         \hline
     \end{tabular}
 \end{table}
 
-\subsubsection*{(ج) جزئیات زیرشبکه B}
+\subsubsection*{(ج) جزئیات زیرشبکه $B$}
 \begin{table}[H]
     \centering
     \begin{tabular}{|l|c|}
         \hline
         \rowcolor{gray!20} \textbf{پارامتر} & \textbf{مقدار} \\
         \hline
-        CIDR Prefix & \textbf{216.135.46.128/26} \\
+        $CIDR Prefix$ & \textbf{216.135.46.128/26} \\
         \hline
-        Subnet Mask & 255.255.255.192 \\
+        $Subnet Mask$ & 255.255.255.192 \\
         \hline
-        Network Address & 216.135.46.128 \\
+        $Network Address$ & 216.135.46.128 \\
         \hline
-        First Usable Host & 216.135.46.129 \\
+        $First Usable Host$ & 216.135.46.129 \\
         \hline
-        Last Usable Host & 216.135.46.190 \\
+        $Last Usable Host$ & 216.135.46.190 \\
         \hline
-        Broadcast Address & 216.135.46.191 \\
+        $Broadcast Address$ & 216.135.46.191 \\
         \hline
     \end{tabular}
 \end{table}
 
-\subsubsection*{(د) جزئیات زیرشبکه C}
+\subsubsection*{(د) جزئیات زیرشبکه $C$}
 \begin{table}[H]
     \centering
     \begin{tabular}{|l|c|}
         \hline
         \rowcolor{gray!20} \textbf{پارامتر} & \textbf{مقدار} \\
         \hline
-        CIDR Prefix & \textbf{216.135.46.192/27} \\
+        $CIDR Prefix$ & \textbf{216.135.46.192/27} \\
         \hline
-        Subnet Mask & 255.255.255.224 \\
+        $Subnet Mask$ & 255.255.255.224 \\
         \hline
-        Network Address & 216.135.46.192 \\
+        $Network Address$ & 216.135.46.192 \\
         \hline
-        First Usable Host & 216.135.46.193 \\
+        $First Usable Host$ & 216.135.46.193 \\
         \hline
-        Last Usable Host & 216.135.46.222 \\
+        $Last Usable Host$ & 216.135.46.222 \\
         \hline
-        Broadcast Address & 216.135.46.223 \\
+        $Broadcast Address$ & 216.135.46.223 \\
         \hline
     \end{tabular}
 \end{table}
@@ -428,36 +424,36 @@ $$ \text{Usable Hosts} = 2^8 - 2 = 254 $$
 \rowcolors{2}{white}{gray!10}
 \begin{tabular}{c c c c c}
     \toprule
-    \textbf{Subnet} & \textbf{Hosts Req} & \textbf{Block Size} & \textbf{Range} & \textbf{Status} \\
+    \textbf{$Subnet$} & \textbf{$Hosts Req$} & \textbf{$Block Size$} & \textbf{$Range$} & \textbf{$Status$} \\
     \midrule
-    A & 121 & 128 (/25) & .0 -- .127 & Used \\
-    B & 49  & 64 (/26)  & .128 -- .191 & Used \\
-    C & 21  & 32 (/27)  & .192 -- .223 & Used \\
-    \textbf{Free} & - & 32 (/27) & .224 -- .255 & \textbf{Available} \\
+    A & 121 & 128 (/25) & .0 -- .127 & $Used$ \\
+    B & 49  & 64 (/26)  & .128 -- .191 & $Used$ \\
+    C & 21  & 32 (/27)  & .192 -- .223 & $Used$ \\
+    \textbf{$Free$} & - & 32 (/27) & .224 -- .255 & \textbf{$Available$} \\
     \bottomrule
 \end{tabular}
 \end{center}
 
 % ---------------------------------------------------------
-\section*{سوال ۴: ترجمه آدرس شبکه (\lr{Network Address Translation - NAT})}
+\section{سوال ۴: ترجمه آدرس شبکه (\lr{Network Address Translation - NAT})}
 
-در این سناریو، یک شبکه خانگی (LAN) داریم که از آدرس‌های خصوصی استفاده می‌کند و از طریق یک روتر با قابلیت \lr{NAT} به اینترنت متصل است.
+در این سناریو، یک شبکه خانگی ($LAN$) داریم که از آدرس‌های خصوصی استفاده می‌کند و از طریق یک روتر با قابلیت \lr{NAT} به اینترنت متصل است.
 اطلاعات کلیدی مسئله به شرح زیر است:
 \begin{itemize}
-    \item \textbf{میزبان داخلی (Client):} آدرس خصوصی $10.0.1.14$ و پورت $3364$.
-    \item \textbf{روتر (NAT Router):} آدرس سمت شبکه داخلی $10.0.1.26$ و آدرس سمت اینترنت (WAN) $135.122.203.205$.
-    \item \textbf{سرور مقصد (Server):} آدرس $128.119.171.185$ و پورت $80$ (HTTP).
+    \item \textbf{میزبان داخلی ($Client$):} آدرس خصوصی $10.0.1.14$ و پورت $3364$.
+    \item \textbf{روتر ($NAT Router$):} آدرس سمت شبکه داخلی $10.0.1.26$ و آدرس سمت اینترنت ($WAN$) $135.122.203.205$.
+    \item \textbf{سرور مقصد ($Server$):} آدرس $128.119.171.185$ و پورت $80$ ($HTTP$).
 \end{itemize}
 
 \hrulefill
 
-\subsection*{۴.۱. پاسخ به پرسش‌های مفهومی}
+\subsection{۴.۱. پاسخ به پرسش‌های مفهومی}
 
 \subsubsection*{(آ) دلیل تغییر آدرس مبدأ توسط روتر}
 \textbf{سوال:} چرا روتر \lr{NAT} باید آدرس مبدأ را هنگام خروج بسته از شبکه محلی تغییر دهد؟
 
 \textbf{پاسخ:}
-آدرس‌های استفاده شده در شبکه داخلی (مانند $10.0.1.x$)، آدرس‌های \textbf{خصوصی (\lr{Private IP})} هستند. طبق استانداردها، این آدرس‌ها در اینترنت جهانی قابل مسیریابی نیستند (Invalid on Internet).
+آدرس‌های استفاده شده در شبکه داخلی (مانند $10.0.1.x$)، آدرس‌های \textbf{خصوصی (\lr{Private IP})} هستند. طبق استانداردها، این آدرس‌ها در اینترنت جهانی قابل مسیریابی نیستند ($Invalid on Internet$).
 اگر بسته‌ای با آدرس فرستنده $10.0.1.14$ وارد اینترنت شود، روترهای اینترنت آن را حذف می‌کنند زیرا نمی‌دانند پاسخ را به کدام شبکه در دنیا برگردانند.
 بنابراین، روتر \lr{NAT} باید آدرس مبدأ بسته را با تنها آدرس معتبر و \textbf{عمومی (\lr{Public IP})} خود (یعنی $135.122.203.205$) جایگزین کند تا سرور مقصد بتواند پاسخ را به روتر برگرداند.
 
@@ -466,19 +462,19 @@ $$ \text{Usable Hosts} = 2^8 - 2 = 254 $$
 
 \textbf{پاسخ:}
 زمانی که روتر آدرس مبدأ یک بسته خروجی را تغییر می‌دهد، شماره پورت مبدأ آن را نیز تغییر می‌دهد (یا ثبت می‌کند) و این نگاشت را در \textbf{جدول ترجمه \lr{NAT}} ذخیره می‌کند:
-$$ \{ \text{WAN Side: } (PublicIP, NewPort) \leftrightarrow \text{LAN Side: } (PrivateIP, OriginalPort) \} $$
+$$ \{ \text{$WAN Side$: } (PublicIP, NewPort) \leftrightarrow \text{$LAN Side$: } (PrivateIP, OriginalPort) \} $$
 وقتی پاسخی از سمت اینترنت می‌آید، مقصد آن $(PublicIP, NewPort)$ است. روتر با دیدن پورت مقصد، به جدول خود مراجعه کرده، آن را پیدا می‌کند و آدرس مقصد بسته را به آدرس میزبان داخلی مربوطه تغییر می‌دهد و بسته را به شبکه داخلی هدایت می‌کند.
 
 \hrulefill
 
-\subsection*{۴.۲. ردیابی بسته‌ها در ۴ مرحله (تکمیل جدول)}
+\subsection{۴.۲. ردیابی بسته‌ها در ۴ مرحله (تکمیل جدول)}
 
 در این بخش، مقادیر دقیق آدرس‌ها و پورت‌ها در هر مرحله از ارسال و دریافت بسته مشخص شده است.
-\textit{(فرض: روتر برای این اتصال، پورت آزاد \textbf{5001} را در سمت WAN اختصاص می‌دهد).}
+\textit{(فرض: روتر برای این اتصال، پورت آزاد \textbf{5001} را در سمت $WAN$ اختصاص می‌دهد).}
 
 \begin{table}[H]
     \centering
-    \caption{وضعیت هدر IP و TCP در مراحل مختلف سناریوی NAT}
+    \caption{وضعیت هدر $IP$ و $TCP$ در مراحل مختلف سناریوی $NAT$}
     \renewcommand{\arraystretch}{1.5}
     \begin{tabular}{|c|p{5cm}|c|c|}
         \hline
@@ -518,7 +514,7 @@ $$ \{ \text{WAN Side: } (PublicIP, NewPort) \leftrightarrow \text{LAN Side: } (P
 
 
 % ---------------------------------------------------------
-\section*{سوال ۵: تونل‌زنی و کپسوله‌سازی $IPv6$ روی شبکه $IPv4$}
+\section{سوال ۵: تونل‌زنی و کپسوله‌سازی $IPv6$ روی شبکه $IPv4$}
 
 در این سناریو، هدف برقراری ارتباط بین دو جزیره \lr{IPv6} (زیرشبکه‌های A و D) است که توسط یک زیرساخت قدیمی \lr{IPv4} (روترهای میانی a و b) از هم جدا شده‌اند. برای عبور از این ناحیه ناسازگار، از تکنیک \textbf{تونل‌زنی (\lr{Tunneling})} استفاده می‌شود.
 
@@ -527,7 +523,7 @@ $$ D \rightarrow F \rightarrow b \rightarrow a \rightarrow C \rightarrow A $$
 
 \hrulefill
 
-\subsection*{۵.۱. مفاهیم اولیه}
+\subsection{۵.۱. مفاهیم اولیه}
 
 \subsubsection*{(آ) چرایی کپسوله‌سازی $IPv6$ درون $IPv4$}
 \textbf{سوال:} چرا در بخشی از مسیر، دیتاگرام \lr{IPv6} باید داخل یک دیتاگرام \lr{IPv4} قرار گیرد؟
@@ -547,7 +543,7 @@ $$ D \rightarrow F \rightarrow b \rightarrow a \rightarrow C \rightarrow A $$
 
 \hrulefill
 
-\subsection*{۵.۲. تحلیل گام‌به‌گام بسته‌ها در مسیر}
+\subsection{۵.۲. تحلیل گام‌به‌گام بسته‌ها در مسیر}
 
 با توجه به شکل ۳، آدرس‌های مهم به شرح زیر است:
 \begin{itemize}
@@ -559,26 +555,26 @@ $$ D \rightarrow F \rightarrow b \rightarrow a \rightarrow C \rightarrow A $$
 در این مرحله، بسته وارد تونل شده و کپسوله شده است.
 \begin{itemize}
     \item \textbf{نوع دیتاگرام:} \lr{IPv4} (حامل \lr{IPv6})
-    \item \textbf{آدرس مبدأ (Source):} $234.108.233.156$ (آدرس فیزیکی روتر F)
-    \item \textbf{آدرس مقصد (Destination):} $247.96.164.230$ (آدرس فیزیکی روتر C - انتهای تونل)
+    \item \textbf{آدرس مبدأ ($Source$):} $234.108.233.156$ (آدرس فیزیکی روتر F)
+    \item \textbf{آدرس مقصد ($Destination$):} $247.96.164.230$ (آدرس فیزیکی روتر C - انتهای تونل)
     \item \textbf{وضعیت کپسوله‌سازی:} \textbf{بله}.
 \end{itemize}
 
 \subsubsection*{(ب) گام دوم: ارسال از b به a (میانه تونل)}
-بسته همچنان در شبکه \lr{IPv4} در حرکت است. روترهای میانی به محتوای داخلی (IPv6) کاری ندارند.
+بسته همچنان در شبکه \lr{IPv4} در حرکت است. روترهای میانی به محتوای داخلی ($IPv6$) کاری ندارند.
 \begin{itemize}
     \item \textbf{نوع دیتاگرام:} \lr{IPv4}
-    \item \textbf{آدرس مبدأ ($Source$):} $234.108.233.156$ (همان F)
-    \item \textbf{آدرس مقصد ($Destination$):} $247.96.164.230$ (همان C)
+    \item \textbf{آدرس مبدأ ($Source$):} $234.108.233.156$ (همان $F$)
+    \item \textbf{آدرس مقصد ($Destination$):} $247.96.164.230$ (همان $C$)
     \item \textbf{آدرس‌های درونی ($Inner Addresses$):}
     \begin{itemize}
-        \item \textbf{Src:} آدرس \lr{IPv6} میزبان در شبکه D.
-        \item \textbf{Dst:} آدرس \lr{IPv6} میزبان در شبکه A.
+        \item \textbf{$Src$:} آدرس \lr{IPv6} میزبان در شبکه $D$.
+        \item \textbf{$Dst$:} آدرس \lr{IPv6} میزبان در شبکه $A$.
     \end{itemize}
 \end{itemize}
 
-\subsubsection*{(ج) گام سوم: ارسال از C به A (خروج از تونل)}
-روتر C هدر بیرونی را برداشته و بسته \lr{IPv6} خالص را آزاد کرده است.
+\subsubsection*{(ج) گام سوم: ارسال از $C$ به $A$ (خروج از تونل)}
+روتر $C$ هدر بیرونی را برداشته و بسته \lr{IPv6} خالص را آزاد کرده است.
 \begin{itemize}
     \item \textbf{نوع دیتاگرام:} \lr{IPv6}
     \item \textbf{آدرس مبدأ ($Source$):} آدرس \lr{IPv6} میزبان D.
@@ -615,7 +611,7 @@ $$ D \rightarrow F \rightarrow b \rightarrow a \rightarrow C \rightarrow A $$
 
 
 % ---------------------------------------------------------
-\section*{سوال ۶: جداول فلو در \lr{OpenFlow} (شبکه‌های \lr{SDN})}
+\section{سوال ۶: جداول فلو در \lr{OpenFlow} (شبکه‌های \lr{SDN})}
 
 در این سوال، با یک شبکه مبتنی بر \lr{SDN} سروکار داریم که در آن تصمیم‌گیری برای هدایت بسته‌ها بر اساس جداول فلو (\lr{Flow Tables}) انجام می‌شود. هدف، پیاده‌سازی سیاست‌های مسیریابی متفاوت برای ترافیک \lr{TCP} و \lr{UDP} بین دو زیرشبکه خاص است.
 
@@ -628,7 +624,7 @@ $$ D \rightarrow F \rightarrow b \rightarrow a \rightarrow C \rightarrow A $$
 
 \hrulefill
 
-\subsection*{۶.۱. مفاهیم اولیه}
+\subsection{۶.۱. مفاهیم اولیه}
 
 \subsubsection*{(آ) مفهوم قانون \lr{Match + Action}}
 \textbf{سوال:} منظور از یک قانون \lr{Match + Action} چیست و چرا باید دقیق باشد؟
@@ -649,13 +645,13 @@ $$ D \rightarrow F \rightarrow b \rightarrow a \rightarrow C \rightarrow A $$
 
 \hrulefill
 
-\subsection*{۶.۲. طراحی جداول فلو (\lr{Flow Tables})}
+\subsection{۶.۲. طراحی جداول فلو (\lr{Flow Tables})}
 
 در جداول زیر، علامت \textbf{*} به معنی \lr{Wildcard} (هر مقداری) است.
 \\ اطلاعات پورت‌ها طبق نمودار:
 \begin{itemize}
-    \item \textbf{آدرس مبدأ ($s2$ subnet):} $128.120.0.0/16$
-    \item \textbf{آدرس مقصد ($s3$ subnet):} $128.121.0.0/16$
+    \item \textbf{آدرس مبدأ ($s2$ $subnet$):} $128.120.0.0/16$
+    \item \textbf{آدرس مقصد ($s3$ $subnet$):} $128.121.0.0/16$
 \end{itemize}
 
 \subsubsection*{(آ) جدول فلو در روتر $s1$ (واسط مسیر \lr{TCP})}
@@ -719,7 +715,7 @@ $$ D \rightarrow F \rightarrow b \rightarrow a \rightarrow C \rightarrow A $$
 
 
 % ---------------------------------------------------------
-\section*{سوال ۷: تکه‌تکه سازی بسته \lr{IP} (\lr{IP Fragmentation})}
+\section{سوال ۷: تکه‌تکه سازی بسته \lr{IP} (\lr{IP Fragmentation})}
 
 در این مسئله، یک دیتاگرام \lr{IP} با مشخصات زیر باید از لینکی با \lr{MTU} محدود عبور کند:
 \begin{itemize}
@@ -731,14 +727,14 @@ $$ D \rightarrow F \rightarrow b \rightarrow a \rightarrow C \rightarrow A $$
 
 \hrulefill
 
-\subsection*{۷.۱. محاسبات اولیه}
+\subsection{۷.۱. محاسبات اولیه}
 
 \subsubsection*{گام ۱: محاسبه حجم داده خالص (\lr{Payload})}
 برای به دست آوردن حجم داده‌ای که باید تقسیم شود، هدر \lr{IP} را از طول کل کم می‌کنیم:
 $$ \text{$Total Payload$} = 2400 - 20 = \mathbf{2380} \text{ $Bytes$} $$
 
 \subsubsection*{گام ۲: محاسبه ظرفیت هر تکه}
-هر تکه (Fragment) نیز به یک هدر ۲۰ بایتی نیاز دارد. بنابراین فضای باقیمانده برای داده در هر تکه برابر است با:
+هر تکه ($Fragment$) نیز به یک هدر ۲۰ بایتی نیاز دارد. بنابراین فضای باقیمانده برای داده در هر تکه برابر است با:
 $$ \text{$Max Payload per Frag$} = 700 (\text{$MTU$}) - 20 (\text{$Header$}) = 680 \text{ $Bytes$} $$
 
 \textbf{بررسی شرط ضریب ۸:}
@@ -752,7 +748,7 @@ $$ \text{$Number of Fragments$} = \lceil \frac{2380}{680} \rceil = \lceil 3.5 \r
 
 \hrulefill
 
-\subsection*{۷.۲. جدول مشخصات تکه‌ها}
+\subsection{۷.۲. جدول مشخصات تکه‌ها}
 
 در جدول زیر، مقادیر فیلدهای مهم هدر \lr{IP} برای هر ۴ تکه محاسبه شده است.
 \begin{itemize}
@@ -787,19 +783,19 @@ $$ \text{$Number of Fragments$} = \lceil \frac{2380}{680} \rceil = \lceil 3.5 \r
 \textbf{توضیح محاسبات تکه آخر:}
 \begin{itemize}
     \item داده باقیمانده: $2380 - (3 \times 680) = 2380 - 2040 = 340$ بایت.
-    \item طول کل بسته آخر: $340 (\text{Data}) + 20 (\text{Header}) = 360$ بایت.
+    \item طول کل بسته آخر: $340 (\text{$Data$}) + 20 (\text{$Header$}) = 360$ بایت.
 \end{itemize}
 
 
 % ---------------------------------------------------------
-\section*{سوال ۸: تاثیر \lr{NAT} بر برنامه‌های همتا-به-همتا (\lr{P2P})}
+\section{سوال ۸: تاثیر \lr{NAT} بر برنامه‌های همتا-به-همتا (\lr{P2P})}
 
 \textbf{صورت مسئله:}
 فرض کنید آلیس و باب هر دو در شبکه‌های خصوصی متفاوت و پشت روترهای \lr{NAT} قرار دارند. هر دو می‌خواهند یک اتصال \lr{TCP} مستقیم برای انتقال فایل برقرار کنند. مشکل اینجاست که هیچ‌کدام دارای آدرس \lr{IP} عمومی (\lr{Public}) نیستند و روترهای \lr{NAT} ترافیک ورودیِ درخواست‌نشده (مانند بسته \lr{TCP SYN} اولیه) را مسدود می‌کنند.
 
 \hrulefill
 
-\subsection*{۸.۱. روش پیشنهادی: سوراخ‌کاری \lr{TCP} (\lr{TCP Hole Punching})}
+\subsection{۸.۱. روش پیشنهادی: سوراخ‌کاری \lr{TCP} (\lr{TCP Hole Punching})}
 
 برای برقراری این اتصال بدون نیاز به تنظیمات دستی (مانند \lr{Port Forwarding})، به یک **سرور واسط (\lr{Rendezvous Server})** نیاز داریم که دارای \lr{IP} عمومی باشد. فرآیند به شرح زیر است:
 
@@ -832,7 +828,7 @@ $$ \text{$Number of Fragments$} = \lceil \frac{2380}{680} \rceil = \lceil 3.5 \r
 
 \hrulefill
 
-\subsection*{۸.۲. محدودیت‌ها و دلیل شکست احتمالی}
+\subsection{۸.۲. محدودیت‌ها و دلیل شکست احتمالی}
 
 \textbf{سوال:} اگر در طراحی چنین روشی مشکل دارید، دلیل آن را توضیح دهید.
 
@@ -856,7 +852,7 @@ $$ \text{$Number of Fragments$} = \lceil \frac{2380}{680} \rceil = \lceil 3.5 \r
 
 
 % ---------------------------------------------------------
-\section*{سوال ۹: مدار مجازی و شماره‌های \lr{VC} (\lr{Virtual Circuits})}
+\section{سوال ۹: مدار مجازی و شماره‌های \lr{VC} (\lr{Virtual Circuits})}
 
 در این مسئله، با یک شبکه مبتنی بر مدار مجازی روبرو هستیم که می‌خواهد یک اتصال جدید را روی مسیری متشکل از چهار لینک $A, B, C, D$ برقرار کند.
 پارامترهای مسئله:
@@ -867,7 +863,7 @@ $$ \text{$Number of Fragments$} = \lceil \frac{2380}{680} \rceil = \lceil 3.5 \r
 
 \hrulefill
 
-\subsection*{۹.۱. تحلیل فضای آدرس‌دهی}
+\subsection{۹.۱. تحلیل فضای آدرس‌دهی}
 
 ابتدا باید ببینیم چه شماره‌هایی در دسترس هستند.
 \begin{itemize}
@@ -880,13 +876,13 @@ $$ \text{$Number of Fragments$} = \lceil \frac{2380}{680} \rceil = \lceil 3.5 \r
 
 \hrulefill
 
-\subsection*{۹.۲. پاسخ به بخش (الف): شماره \lr{VC} یکسان (سراسری)}
+\subsection{۹.۲. پاسخ به بخش (الف): شماره \lr{VC} یکسان (سراسری)}
 
 \textbf{صورت سوال:} اگر همه لینک‌های در امتداد یک مسیر بایستی شماره \lr{VC} یکسان داشته باشند، چه شماره‌ای را می‌توان اختصاص داد؟
 
 \textbf{تحلیل:}
 در این حالت، ما به دنبال یک شناسه جهانی (\lr{Global Identifier}) هستیم که در تمام طول مسیر معتبر و آزاد باشد. این یعنی باید اشتراک مجموعه‌های آزاد در تمام لینک‌ها را پیدا کنیم.
-$$ \text{Free}_A \cap \text{Free}_B \cap \text{Free}_C \cap \text{Free}_D $$
+$$ \text{$Free$}_A \cap \text{$Free$}_B \cap \text{$Free$}_C \cap \text{$Free$}_D $$
 $$ \{10, 11\} \cap \{10, 11\} \cap \{10, 11\} \cap \{10, 11\} = \{10, 11\} $$
 
 \textbf{پاسخ:}
@@ -898,7 +894,7 @@ $$ \{10, 11\} \cap \{10, 11\} \cap \{10, 11\} \cap \{10, 11\} = \{10, 11\} $$
 
 \hrulefill
 
-\subsection*{۹.۳. پاسخ به بخش (ب): شماره \lr{VC} متفاوت (تعویض برچسب)}
+\subsection{۹.۳. پاسخ به بخش (ب): شماره \lr{VC} متفاوت (تعویض برچسب)}
 
 \textbf{صورت سوال:} اگر لینک‌ها بتوانند شماره‌های متفاوت داشته باشند (استفاده از جدول ترجمه)، از چه تعداد ترکیب می‌توان استفاده کرد؟
 
@@ -914,7 +910,7 @@ $$ \{10, 11\} \cap \{10, 11\} \cap \{10, 11\} \cap \{10, 11\} = \{10, 11\} $$
 \end{itemize}
 
 طبق \textbf{اصل ضرب} در احتمالات، تعداد کل ترکیبات ممکن برابر است با:
-$$ \text{Total Combinations} = 2 \times 2 \times 2 \times 2 = 2^4 = 16 $$
+$$ \text{$Total Combinations$} = 2 \times 2 \times 2 \times 2 = 2^4 = 16 $$
 
 \textbf{پاسخ نهایی:}
 \begin{center}
@@ -929,14 +925,14 @@ $$ \text{Total Combinations} = 2 \times 2 \times 2 \times 2 = 2^4 = 16 $$
 
 
 % ---------------------------------------------------------
-\section*{سوال ۱۰: معماری سوییچ داخلی در مسیریاب (\lr{Router Switching Fabric})}
+\section{سوال ۱۰: معماری سوییچ داخلی در مسیریاب (\lr{Router Switching Fabric})}
 
 \textbf{صورت مسئله:}
 فرض کنید دو بسته مختلف دقیقاً در یک لحظه به دو پورت ورودی متفاوت یک روتر می‌رسند. می‌خواهیم بدانیم آیا این دو بسته می‌توانند به صورت همزمان از سازه سوییچینگ (\lr{Switching Fabric}) عبور کنند یا خیر؟ سه سناریوی زیر را بررسی می‌کنیم.
 
 \hrulefill
 
-\subsection*{الف. معماری گذرگاه مشترک (\lr{Shared Bus}) - مقصد متفاوت}
+\subsection{الف. معماری گذرگاه مشترک (\lr{Shared Bus}) - مقصد متفاوت}
 
 \textbf{سناریو:} سوییچ از نوع گذرگاه مشترک است و بسته‌ها به دو پورت خروجی متفاوت می‌روند.
 
@@ -948,7 +944,7 @@ $$ \text{Total Combinations} = 2 \times 2 \times 2 \times 2 = 2^4 = 16 $$
 
 \hrulefill
 
-\subsection*{ب. معماری نوار متقاطع (\lr{Crossbar}) - مقصد متفاوت}
+\subsection{ب. معماری نوار متقاطع (\lr{Crossbar}) - مقصد متفاوت}
 
 \textbf{سناریو:} سوییچ از نوع نوار متقاطع است و بسته‌ها به دو پورت خروجی متفاوت می‌روند.
 
@@ -960,7 +956,7 @@ $$ \text{Total Combinations} = 2 \times 2 \times 2 \times 2 = 2^4 = 16 $$
 
 \hrulefill
 
-\subsection*{پ. معماری نوار متقاطع (\lr{Crossbar}) - مقصد یکسان}
+\subsection{پ. معماری نوار متقاطع (\lr{Crossbar}) - مقصد یکسان}
 
 \textbf{سناریو:} سوییچ از نوع نوار متقاطع است، اما هر دو بسته می‌خواهند به یک پورت خروجی واحد بروند.
 
@@ -1080,7 +1076,7 @@ void rtupdate0(struct rtpkt *rcvdpkt) {
     int linkcost = connectcosts0[src];
 
     // 2. به‌روزرسانی جدول بر اساس اطلاعات جدید همسایه
-    // Cost(to dst via src) = link\_cost + neighbor\_advertised\_cost
+    // Cost(to dst via src) = link_cost + neighbor_advertised_cost
     for (int i = 0; i < 4; i++) {
         int newc = linkcost + rcvdpkt->mincost[i];
         if (newc > 999) newc = 999; // جلوگیری از سرریز
@@ -1141,6 +1137,74 @@ void rtupdate0(struct rtpkt *rcvdpkt) {
 \end{enumerate}
 
 % ---------------------------------------------------------
+\section{سوال ۱۱: پیاده‌سازی مسیریابی بردار فاصله (Distance Vector Routing)}
+% ------------------ گزارش پیاده‌سازی (فارسی) ------------------
+\subsection{خلاصه (Overview)}
+این بخش پیاده‌سازی کامل الگوریتم \lr{Distance Vector} برای توپولوژی چهار راسی را شرح می‌دهد. پیاده‌سازی در پوشه \texttt{starter\_code\_ca4/c\_linux\_code} انجام شده است و از مکانیزم کلاسیک بلمن-فورد به‌صورت توزیعی و ناهمگام استفاده می‌کند. هدف اصلی: هر گره فقط بردار کمترین هزینهٔ خود را با همسایگان مستقیم مبادله کند و در صورت تغییر مینیمم‌ها، آپدیت‌های محرک (triggered) ارسال شوند.
+
+\subsection{توپولوژی شبکه}
+هزینه‌های ناهمسو و متقارن بین رئوس به‌صورت زیر است (999 نشان‌دهنده بی‌نهایت):
+\begin{center}
+\begin{tabular}{c|cccc}
+ & 0 & 1 & 2 & 3 \\
+\hline
+0 & 0 & 1 & 3 & 7 \\
+1 & 1 & 0 & 1 & 999 \\
+2 & 3 & 1 & 0 & 2 \\
+3 & 7 & 999 & 2 & 0 \\
+\end{tabular}
+\end{center}
+
+\subsection{مبانی مفهومی}
+\begin{itemize}
+    \item \textbf{بردار فاصله:} هر گره \lr{mincost[i]} را نگهداری می‌کند و تنها همین بردار را با همسایگان مستقیم ارسال می‌کند.
+    \item \textbf{معادله بلمن-فورد:} $D_x(y)=\min_{v\in N(x)}\big(c(x,v)+D_v(y)\big)$ که در کد برای هر مقصد اعمال می‌شود.
+    \item \textbf{آپدیت محرک:} تنها زمانی که بردار کمترین یک گره تغییر کند، آن گره بردار جدید را ارسال می‌کند تا از تولید ترافیک بی‌جهت جلوگیری شود.
+    \item \textbf{بی‌نهایت و جلوگیری از سرریز:} مقدار 999 به عنوان بی‌نهایت استفاده و هر مقدار محاسبه‌شده در بازه $[0,999]$ کلامپ می‌شود.
+\end{itemize}
+
+\subsection{چکیدهٔ پیاده‌سازی فایل‌ها}
+کد در فایل‌های \texttt{distance\_vector.c}, \texttt{node0.c}, \texttt{node1.c}, \texttt{node2.c}, و \texttt{node3.c} قرار دارد. هر فایل ساختار مشابهی دارد:
+\begin{itemize}
+    \item \textbf{init/rtinitX:} مقداردهی اولیه جدول فاصله و ارسال بردار اولیه به همسایگان.
+    \item \textbf{rtupdateX:} دریافت بسته از لایهٔ دوم، محاسبهٔ هزینهٔ کاندید برای هر مقصد، به‌روزرسانی ستون مربوط به فرستنده و محاسبهٔ مجدد مینیمم‌ها. در صورت تغییر مینیمم‌ها، ارسال آپدیت.
+    \item \textbf{linkhandlerX:} (فقط برای گره‌های درگیر) رسیدگی به تغییرات دینامیک هزینهٔ لینک و انتشار آپدیت در صورت لزوم.
+\end{itemize}
+
+\subsection{نمونهٔ منطقی: rtupdate0}
+وقتی گرهٔ 0 بسته‌ای از همسایهٔ src دریافت می‌کند، کد به‌طور خلاصه این مراحل را انجام می‌دهد:
+\begin{enumerate}
+    \item src = rcvdpkt->sourceid، linkcost = connectcosts0[src]
+    \item برای هر مقصد i: newcost = linkcost + rcvdpkt->mincost[i] (کلامپ شود)
+    \item اگر dt0.costs[i][src] متفاوت بود آن را به newcost تغییر داده و بعد از پایان، computeMinCosts0() فراخوانی می‌شود.
+    \item اگر mincost0 تغییر کرد، sendUpdates0() اجرا می‌شود وگرنه ارسال متوقف می‌ماند.
+\end{enumerate}
+
+\subsection{نتایج شبیه‌سازی}
+\begin{itemize}
+    \item در فاز اولیه (t\approx0) گره‌ها همگرا می‌شوند و بردارهای نهایی عبارت‌اند از:
+    \begin{itemize}
+        \item گره 0: [0, 1, 2, 4]
+        \item گره 1: [1, 0, 1, 3]
+        \item گره 2: [2, 1, 0, 2]
+        \item گره 3: [4, 3, 2, 0]
+    \end{itemize}
+    \item در t=10000، لینک 0--1 از 1 به 20 تغییر می‌کند؛ گره‌ها مسیرهای جایگزین (مثلاً $0\to2\to1$) را پیدا کرده و جداول به‌روز می‌شوند.
+    \item در t=20000، لینک برگشت داده می‌شود و شبکه دوباره به حل اولیه بازمی‌گردد.
+\end{itemize}
+
+\subsection{چگونگی بازتولید (Build \\ Run)}
+برای کامپایل و اجرای شبیه‌ساز از دستورات زیر استفاده کنید:
+\begin{verbatim}
+gcc -Wno-return-type -Wno-implicit-int -Wno-implicit-function-declaration \\
+        distance_vector.c node0.c node1.c node2.c node3.c -o dv_routing
+echo "2" | ./dv_routing > output.txt 2>&1
+\end{verbatim}
+
+\subsection{نتیجه‌گیری کوتاه}
+پیاده‌سازی به‌درستی بردار فاصلهٔ توزیعی را پیاده‌سازی کرده است؛ همگرایی در حالت ایستا تضمین شده و تغییرات دینامیک لینک نیز با آپدیت‌های محرک مدیریت می‌شوند.
+
+% ---------------------------------------------------------
 \section{تصاویر کد و توضیحات}
 
 در این بخش، تصاویر کدهای کلیدی پیاده‌سازی هر بخش از گزارش قرار داده شده است. هر تصویر با توضیح مختصر همراه است تا نحوه عملکرد کد روشن شود.
@@ -1161,5 +1225,85 @@ void rtupdate0(struct rtpkt *rcvdpkt) {
 % \includegraphics[width=\textwidth]{code_dv.png}
 \textbf{توضیح:} این کد الگوریتم \lr{Distance Vector} را پیاده‌سازی می‌کند. هر گره بردار کمترین هزینه خود را با همسایگان تبادل کرده و با استفاده از معادله \lr{Bellman-Ford} جداول را به‌روز می‌کند.
 
-\end{document}
+\subsubsection{کد نمونه: به‌روزرسانی دریافت‌شده (\texttt{rtupdate0})}
+در زیر، پیاده‌سازی نمونهٔ تابع \texttt{rtupdate0} آورده شده است. این تابع بستهٔ دریافتی از همسایه را پردازش و جدول فاصلهٔ محلی را به‌روز می‌کند.
+\begin{lstlisting}[language=C, caption={منطق به‌روزرسانی جدول فاصله (node0)}]
+void rtupdate0(struct rtpkt *rcvdpkt) {
+        int src = rcvdpkt->sourceid;                // فرستنده
+        int linkcost = connectcosts0[src];          // هزینه لینک مستقیم به فرستنده
+        int oldmin[4];
+        for (int i = 0; i < 4; i++) oldmin[i] = mincost0[i];
 
+        for (int i = 0; i < 4; i++) {
+                int newcost = linkcost + rcvdpkt->mincost[i];
+                if (newcost < 0 || newcost > 999) newcost = 999; // کلامپ به بازه معتبر
+                if (dt0.costs[i][src] != newcost) {
+                        dt0.costs[i][src] = newcost;    // به‌روزرسانی ستون مربوط به فرستنده
+                }
+        }
+
+        computeMinCosts0();  // بازمحاسبهٔ مینیمم‌ها
+
+        int changed = 0;
+        for (int i = 0; i < 4; i++) if (mincost0[i] != oldmin[i]) changed = 1;
+        if (changed) sendUpdates0();
+        else printf("  Distance table updated but minimum costs unchanged...\n");
+}
+\end{lstlisting}
+
+\subsubsection{کد نمونه: هندلر تغییر لینک (\texttt{linkhandler0})}
+این تابع هنگام وقوع رویداد تغییر هزینهٔ لینک فراخوانی می‌شود و ستون/قطعات جدول را مطابق هزینهٔ جدید تنظیم می‌کند.
+\begin{lstlisting}[language=C, caption={هندلر تغییر لینک (node0)}]
+void linkhandler0(int linkid, int newcost) {
+        int oldmin[4];
+        for (int i = 0; i < 4; i++) oldmin[i] = mincost0[i];
+
+        connectcosts0[linkid] = newcost;            // بروزرسانی هزینهٔ مستقیم
+        dt0.costs[linkid][linkid] = newcost;        // ستونِ خودِ لینک
+
+        // اصلاح مسیرهای متاثر از این لینک
+        for (int i = 0; i < 4; i++) {
+                if (i != linkid && dt0.costs[i][linkid] != 999) {
+                        int via_old = dt0.costs[i][linkid];
+                        int diff = via_old - oldmin[linkid];
+                        if (diff >= 0) dt0.costs[i][linkid] = newcost + diff;
+                }
+        }
+
+        computeMinCosts0();
+
+        int changed = 0; for (int i=0;i<4;i++) if (mincost0[i] != oldmin[i]) changed = 1;
+        if (changed) { printf("  Sending updated distance vector to neighbors\n"); sendUpdates0(); }
+}
+\end{lstlisting}
+
+\subsubsection{تحلیل خط‌به‌خط}
+در هر کدام از توابع بالا نکات زیر اهمیت دارد:
+\begin{itemize}
+    \item حفظ ستون مربوط به فرستنده: هر گره باید اطلاعاتی که همسایه اعلام کرده را در ستون مجزا نگهداری کند تا بتواند چندین مسیر کاندید را نگه دارد.
+    \item کلامپِ مقدارها به 999: جلوگیری از overflow و نمایش «بی‌نهایت» برای مسیرهای ناموجود.
+    \item مقایسهٔ مینیمم‌ها پیش و پس از به‌روزرسانی: تنها در صورت تغییر مقادیر مصرف‌شده (mincost) آپدیت ارسال می‌شود.
+\end{itemize}
+
+\subsubsection{ضمیمه: امضاهای کلیدی توابع}
+\begin{itemize}
+    \item \texttt{void rtinitX(void);} --- مقداردهی اولیهٔ جدول و ارسال بردار آغازین.
+    \item \texttt{void rtupdateX(struct rtpkt *rcvdpkt);} --- پردازش بستهٔ دریافتی.
+    \item \texttt{void linkhandlerX(int linkid, int newcost);} --- رسیدگی به تغییرات هزینهٔ لینک.
+    \item \texttt{void sendUpdatesX(void);} --- ارسال بردار کمترین کنونی به همسایگان.
+    \item \texttt{void computeMinCostsX(void);} --- بازمحاسبهٔ بردار mincost از جدول فاصله.
+\end{itemize}
+
+\subsubsection{اشکالات رایج و نکات دیباگ}
+\begin{itemize}
+    \item اطمینان از این‌که \texttt{tolayer2} فقط به همسایگان معتبر بسته می‌فرستد (هزینه != 999).
+    \item چاپ جدول فاصله بعد از هر رویداد (TRACE=2) برای دنبال‌کردن تکامل جداول.
+    \item مراقب حلقه‌های زمانی (count-to-infinity) در توپولوژی‌های پیچیده‌تر؛ استفاده از poison reverse می‌تواند کمک کند.
+    \item در LaTeX: از پکیج \texttt{listings} برای نمایش کد و \texttt{booktabs} برای جدول‌ها استفاده کنید (هر دو در سربرگ اضافه شده‌اند).
+\end{itemize}
+
+\subsubsection{منابع}
+\begin{itemize}
+    \item کتاب کامپیوتر نتورک: Tanenbaum و Wetherall — فصل‌های مربوطه به مسیریابی برداری.
+    \item اسناد دوره و یادداشت‌های درس شبکه.
+\end{itemize}
