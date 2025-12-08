@@ -211,68 +211,67 @@ void printdt0(dtptr) struct distance_table *dtptr;
          dtptr->costs[3][2], dtptr->costs[3][3]);
 }
 
-void linkhandler0(linkid, newcost) int linkid, newcost;
-
-/* called when cost from 0 to linkid changes from current value to newcost*/
-/* You can leave this routine empty if you're an undergrad. If you want */
-/* to use this routine, you'll need to change the value of the LINKCHANGE */
-/* constant definition in prog3.c from 0 to 1 */
-
+void linkhandler0(int linkid, int newcost)
 {
   int i;
   int oldmincost[4];
-  int updated = 0;
+  int old_link_cost;
+  int min_changed = 0;
 
-  printf("linkhandler0 called at time t=%.3f: link to %d changed to cost %d\n",
-         clocktime, linkid, newcost);
+  printf("LINK_CHANGE at Node 0: Link to %d changed to %d at t=%.3f\n", linkid, newcost, clocktime);
 
-  /* Save old minimum costs */
+  /* 1. Save current minimums to check for changes later */
   for (i = 0; i < 4; i++)
   {
     oldmincost[i] = mincost0[i];
   }
 
-  /* Update the direct link cost */
+  /* 2. Capture the old link cost before updating */
+  old_link_cost = connectcosts0[linkid];
+
+  /* 3. Update the direct link cost variable */
   connectcosts0[linkid] = newcost;
 
-  /* Update direct cost entry */
-  dt0.costs[linkid][linkid] = newcost;
-
-  /* Recalculate all costs that go through linkid */
+  /* 4. Update the Distance Table (dt0) */
   for (i = 0; i < 4; i++)
   {
-    if (i != linkid && dt0.costs[i][linkid] != 999)
+    if (i == linkid)
     {
-      int old_linkcost = oldmincost[linkid];
-      int neighbors_cost_to_i = dt0.costs[i][linkid] - old_linkcost;
-      if (neighbors_cost_to_i >= 0)
+      /* The cost to reach the neighbor itself via the neighbor is just the new link cost */
+      dt0.costs[i][linkid] = newcost;
+    }
+    else
+    {
+      /* For other destinations 'i' reached VIA 'linkid':
+         adjust their via-linkid entry by the difference between new and old link cost */
+      if (dt0.costs[i][linkid] < 999)
       {
-        dt0.costs[i][linkid] = newcost + neighbors_cost_to_i;
+        dt0.costs[i][linkid] = dt0.costs[i][linkid] - old_link_cost + newcost;
       }
     }
   }
 
-  /* Recompute minimum costs */
+  /* 5. Recompute Minimum Costs (Bellman-Ford) */
   computeMinCosts0();
 
-  printf("  Distance table at node 0 after link change:\n");
-  printdt0(&dt0);
-
-  /* Check if minimum costs changed */
+  /* 6. Check if minimums changed and send updates if necessary */
   for (i = 0; i < 4; i++)
   {
     if (mincost0[i] != oldmincost[i])
     {
-      printf("  Minimum cost to node %d changed from %d to %d\n",
-             i, oldmincost[i], mincost0[i]);
-      updated = 1;
+      min_changed = 1;
+      break;
     }
   }
 
-  /* Send updates if costs changed */
-  if (updated == 1)
+  if (min_changed)
   {
-    printf("  Sending updated distance vector to neighbors\n");
+    printf("  Link change caused mincost change. Sending updates...\n");
     sendUpdates0();
   }
+  else
+  {
+    printf("  Link change processed, but mincosts did not change.\n");
+  }
 }
+
