@@ -217,49 +217,56 @@ linkhandler1(linkid, newcost) int linkid, newcost;
   int i;
   int oldmincost[4];
   int updated = NO;
-  
+
   printf("linkhandler1 called at time t=%.3f: link to %d changed to cost %d\n",
          clocktime, linkid, newcost);
-  
+
   /* Save old minimum costs */
-  for (i = 0; i < 4; i++) {
+  for (i = 0; i < 4; i++)
+  {
     oldmincost[i] = mincost1[i];
   }
-  
+
   /* Update the direct link cost */
   connectcosts1[linkid] = newcost;
-  
+
   /* Update direct cost entry */
   dt1.costs[linkid][linkid] = newcost;
-  
+
   /* Recalculate all costs that go through linkid */
-  for (i = 0; i < 4; i++) {
-    if (i != linkid && dt1.costs[i][linkid] != 999) {
+  for (i = 0; i < 4; i++)
+  {
+    if (i != linkid && dt1.costs[i][linkid] != 999)
+    {
       int old_linkcost = oldmincost[linkid];
       int neighbors_cost_to_i = dt1.costs[i][linkid] - old_linkcost;
-      if (neighbors_cost_to_i >= 0) {
+      if (neighbors_cost_to_i >= 0)
+      {
         dt1.costs[i][linkid] = newcost + neighbors_cost_to_i;
       }
     }
   }
-  
+
   /* Recompute minimum costs */
   computeMinCosts1();
-  
+
   printf("  Distance table at node 1 after link change:\n");
   printdt1(&dt1);
-  
+
   /* Check if minimum costs changed */
-  for (i = 0; i < 4; i++) {
-    if (mincost1[i] != oldmincost[i]) {
+  for (i = 0; i < 4; i++)
+  {
+    if (mincost1[i] != oldmincost[i])
+    {
       printf("  Minimum cost to node %d changed from %d to %d\n",
              i, oldmincost[i], mincost1[i]);
       updated = YES;
     }
   }
-  
+
   /* Send updates if costs changed */
-  if (updated == YES) {
+  if (updated == YES)
+  {
     printf("  Sending updated distance vector to neighbors\n");
     sendUpdates1();
   }
