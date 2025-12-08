@@ -1,0 +1,1165 @@
+\documentclass[12pt,a4paper]{article}
+\usepackage{xepersian}
+\usepackage{amsmath,amssymb}
+\usepackage{graphicx}
+\usepackage[table]{xcolor}
+\usepackage{colortbl}
+\usepackage{longtable}
+\usepackage{hyperref}
+\usepackage{geometry}
+\usepackage{booktabs}
+\usepackage{listings}
+\geometry{margin=1in}
+
+\settextfont{B Nazanin.ttf}
+\setlatintextfont{Latin Modern Roman}
+
+\title{گزارش کامل تمرین شبکه کامپیوتری}
+\author{نام و نام خانوادگی}
+\date{\today}
+
+\begin{document}
+
+\maketitle
+\tableofcontents
+\newpage
+
+\section{پاسخ تشریحی و کامل سوال ۱: مسیریابی با طولانی‌ترین تطابق پیشوند (\lr{Longest Prefix Matching})}
+
+در این مسئله، عملکرد یک روتر در لایه شبکه (\lr{Network Layer}) مورد بررسی قرار می‌گیرد. روتر از آدرس‌دهی ۸ بیتی استفاده کرده و جدول فورواردینگ (\lr{Forwarding Table}) آن به شرح زیر است. منطق تصمیم‌گیری روتر بر اساس قانون «طولانی‌ترین تطابق پیشوند» استوار است؛ به این معنا که در صورت وجود چندین مسیر برای یک مقصد، مسیری انتخاب می‌شود که بیشترین تعداد بیت مشترک (از سمت چپ) را با آدرس مقصد داشته باشد.
+
+\begin{table}[h!]
+    \centering
+    \caption{جدول فورواردینگ روتر}
+    \begin{tabular}{c c l}
+        \toprule
+        \textbf{\lr{Interface}} & \textbf{\lr{Prefix Match}} & \textbf{\lr{Binary Pattern}} \\
+        \midrule
+        1 & \lr{10} & \lr{10* * * * * *} \\
+        2 & \lr{11} & \lr{11* * * * * *} \\
+        3 & \lr{100} & \lr{100* * * * *} \\
+        4 & \lr{111} & \lr{111* * * * *} \\
+        5 & \lr{000} & \lr{000* * * * *} \\
+        6 & \lr{otherwise} & \lr{Default Route} \\
+        \bottomrule
+    \end{tabular}
+\end{table}
+
+\subsection{۱.۱. تحلیل مفاهیم نظری مسیریابی}
+
+\subsubsection{(آ) معیار انتخاب مسیر در شرایط تساوی طول پیشوند}
+\textbf{پرسش:} اگر روتر برای یک آدرس مقصد خاص، دو ورودی در جدول بیابد که طول پیشوند هر دو دقیقاً برابر باشد (مثلاً هر دو پیشوند با طول ۵ بیت باشند)، بر اساس چه معیارهایی تصمیم‌گیری می‌کند؟
+
+\textbf{پاسخ تشریحی:}
+زمانی که قانون \lr{Longest Prefix Match} به تنهایی قادر به تفکیک مسیرها نباشد (حالت \lr{Tie}), روتر از یک سلسله مراتب اولویت‌بندی شده برای انتخاب «بهترین مسیر» (\lr{Best Path Selection}) استفاده می‌کند:
+
+\begin{enumerate}
+    \item \textbf{فاصله مدیریتی (\lr{Administrative Distance - AD}):}
+    این معیار نشان‌دهنده «میزان اعتماد» به منبع یادگیری مسیر است. روتر به پروتکل‌های مختلف امتیازهای متفاوتی می‌دهد. هرچه مقدار $AD$ کمتر باشد، آن مسیر معتبرتر است.
+    \begin{itemize}
+        \item \textbf{مثال:} اگر یک مسیر از طریق اتصال مستقیم (\lr{Connected}, $AD=0$) و مسیر دیگر از طریق پروتکل \lr{OSPF} ($AD=110$) یاد گرفته شده باشد، مسیر مستقیم انتخاب می‌شود.
+        \item \textbf{مثال ۲:} مسیرهای دستی (\lr{Static Routes}) معمولاً $AD=1$ دارند و بر پروتکل‌های پویا ارجحیت دارند.
+    \end{itemize}
+
+    \item \textbf{متریک یا هزینه مسیر (\lr{Metric/Cost}):}
+    اگر هر دو مسیر از یک پروتکل یکسان (و در نتیجه $AD$ برابر) یاد گرفته شده باشند، روتر به «هزینه» رسیدن به مقصد نگاه می‌کند. متریک بسته به پروتکل متفاوت است:
+    \begin{itemize}
+        \item در \lr{RIP}: تعداد گام‌ها (\lr{Hop Count}).
+        \item در \lr{OSPF}: پهنای باند (\lr{Bandwidth}) معکوس (معمولاً $10^8/BW$).
+        \item در \lr{EIGRP}: ترکیبی از پهنای باند، تاخیر، بار ترافیکی و قابلیت اطمینان.
+    \end{itemize}
+    مسیری که کمترین متریک را داشته باشد، انتخاب می‌شود.
+
+    \item \textbf{توزیع بار (\lr{Load Balancing}):}
+    اگر هم طول پیشوند، هم $AD$ و هم متریک دقیقاً برابر باشند، روترهای مدرن (مانند سیسکو) از قابلیت \lr{ECMP (Equal-Cost Multi-Path)} استفاده می‌کنند. در این حالت، روتر ترافیک را بین این مسیرهای موازی تقسیم می‌کند تا بهره‌وری شبکه افزایش یابد.
+\end{enumerate}
+
+\subsubsection{(ب) حذف مسیر پیش‌فرض (\lr{Default Route})}
+\textbf{پرسش:} اگر سطر \lr{otherwise} (مسیر پیش‌فرض) حذف شود و بسته‌ای وارد شود که با هیچ‌یک از پیشوندهای جدول تطابق نداشته باشد، سرنوشت بسته چیست؟
+
+\textbf{پاسخ تشریحی:}
+مسیر پیش‌فرض (\lr{Gateway of Last Resort}) توری ایمنی روتر است. اگر این ورودی حذف شود، رفتار روتر مطابق استاندارد پروتکل $IP$ به شرح زیر است:
+
+\begin{enumerate}
+    \item \textbf{حذف فیزیکی بسته (\lr{Packet Drop}):}
+    روتر وظیفه ندارد بسته‌های سرگردان را ذخیره کند. اگر مقصدی پیدا نشود، بسته بلافاصله از بافر حذف (\lr{Discard}) می‌شود. به این پدیده گاهی \lr{Bit Bucket} یا \lr{Null Interface} گفته می‌شود.
+
+    \item \textbf{اعلام خطا به فرستنده (\lr{ICMP Notification}):}
+    روتر برای اطلاع دادن به فرستنده اصلی بسته، یک پیام کنترلی از پروتکل \lr{ICMP} تولید می‌کند.
+    \begin{itemize}
+        \item \textbf{نوع پیام:} \lr{Type 3 (Destination Unreachable)}
+        \item \textbf{کد پیام:} معمولاً \lr{Code 0 (Network Unreachable)}
+    \end{itemize}
+    این پیام به آدرس \lr{Source IP} بسته اصلی ارسال می‌شود تا فرستنده بداند مسیر ارتباطی قطع است.
+\end{enumerate}
+
+\subsection{۱.۲. محاسبات تعیین اینترفیس خروجی}
+در این بخش، هر آدرس داده شده را بیت‌به‌بیت با الگوهای جدول مقایسه می‌کنیم.
+
+\subsubsection{(آ) آدرس مقصد: \lr{00000011}}
+\begin{itemize}
+    \item \textbf{تحلیل:}
+    سه بیت اول این آدرس \lr{000} است.
+    \item \textbf{مقایسه با جدول:}
+    \begin{itemize}
+        \item سطر ۱ (\lr{10...}): عدم تطابق (بیت اول متفاوت).
+        \item سطر ۵ (\lr{000...}): \textcolor{green!60!black}{\textbf{تطابق کامل}} در ۳ بیت اول.
+        \item سایر سطرها: شروع با ۱ هستند و رد می‌شوند.
+    \end{itemize}
+    \item \textbf{نتیجه:} تنها یک تطابق وجود دارد.
+    \item \textbf{خروجی نهایی:} \fcolorbox{black}{gray!10}{\textbf{\lr{Interface 5}}}
+\end{itemize}
+
+\subsubsection{(ب) آدرس مقصد: \lr{10101110}}
+\begin{itemize}
+    \item \textbf{تحلیل:}
+    الگوی باینری آدرس به صورت \lr{1 0 1 0 ...} است.
+    \item \textbf{مقایسه با جدول:}
+    \begin{itemize}
+        \item سطر ۱ (\lr{10...}): دو بیت اول \lr{10} است. $\leftarrow$ \textcolor{blue}{\textbf{تطابق دارد}} (طول = ۲).
+        \item سطر ۳ (\lr{100...}): سه بیت اول آدرس \lr{101} است اما الگوی جدول \lr{100} است. $\leftarrow$ \textcolor{red}{\textbf{عدم تطابق}} در بیت سوم.
+        \item سطر ۴ (\lr{111...}): بیت دوم آدرس $0$ است اما الگو $1$ است. $\leftarrow$ \textcolor{red}{\textbf{عدم تطابق}}.
+    \end{itemize}
+    \item \textbf{نتیجه:} تنها پیشوند منطبق، سطر ۱ است.
+    \item \textbf{خروجی نهایی:} \fcolorbox{black}{gray!10}{\textbf{\lr{Interface 1}}}
+\end{itemize}
+
+\subsubsection{(ج) آدرس مقصد: \lr{10001100}}
+این مورد چالش‌برانگیزترین بخش سوال است زیرا دارای چندین تطابق است.
+
+\begin{itemize}
+    \item \textbf{تحلیل:}
+    الگوی باینری آدرس: \lr{1 0 0 0 ...}
+    \item \textbf{گام اول: شناسایی تمام تطابق‌ها (\lr{Finding Candidates})}
+    \begin{itemize}
+        \item \textbf{بررسی سطر ۱ (\lr{Prefix 10}):}
+        دو بیت اول آدرس \lr{10} است. این با الگوی سطر ۱ همخوانی دارد.
+        \\ $\Rightarrow$ \textbf{تطابق ۱:} اینترفیس ۱ با طول ۲ بیت.
+
+        \item \textbf{بررسی سطر ۳ (\lr{Prefix 100}):}
+        سه بیت اول آدرس \lr{100} است. این نیز با الگوی سطر ۳ همخوانی دارد.
+        \\ $\Rightarrow$ \textbf{تطابق ۲:} اینترفیس ۳ با طول ۳ بیت.
+    \end{itemize}
+
+    \item \textbf{گام دوم: اعمال قانون \lr{Longest Prefix Match}}
+    اکنون بین کاندیداها مقایسه انجام می‌دهیم:
+    $$ \text{Length}(\text{Interface 1}) = 2 \text{ bits} $$
+    $$ \text{Length}(\text{Interface 3}) = 3 \text{ bits} $$
+    چون $3 > 2$، پیشوند مربوط به اینترفیس ۳ اختصاصی‌تر (\lr{More Specific}) است و اولویت دارد.
+
+    \item \textbf{خروجی نهایی:} \fcolorbox{black}{gray!10}{\textbf{\lr{Interface 3}}}
+\end{itemize}
+
+
+
+
+% ---------------------------------------------------------
+\section{سوال ۲: زمان‌بندی بسته‌ها در روتر (\lr{Packet Scheduling - WFQ})}
+
+در این مسئله، عملکرد زمان‌بند روتر (\lr{Router Scheduler}) با استفاده از الگوریتم «صف‌بندی عادلانه وزن‌دار» (\lr{Weighted Fair Queueing - WFQ}) بررسی می‌شود.
+پارامترهای مسئله به شرح زیر است:
+\begin{itemize}
+    \item \textbf{کلاس ۱:} وزن $w_1 = 0.5$ (اولویت بالا)
+    \item \textbf{کلاس ۲:} وزن $w_2 = 0.3$ (اولویت متوسط)
+    \item \textbf{کلاس ۳:} وزن $w_3 = 0.2$ (اولویت پایین)
+    \item \textbf{طول بسته‌ها:} تمام بسته‌ها طول واحد دارند ($L=1$).
+\end{itemize}
+
+\hrulefill
+
+\subsection{۲.۱. پاسخ به پرسش‌های مفهومی}
+
+\subsubsection{(آ) ایده اصلی \lr{WFQ} و مقایسه انصاف با \lr{Priority Queueing}}
+
+\textbf{۱. ایده اصلی الگوریتم \lr{WFQ}:}
+الگوریتم \lr{WFQ} تلاش می‌کند پهنای باند لینک خروجی را بین چندین جریان ترافیکی (\lr{Flow}) یا کلاس مختلف به اشتراک بگذارد. برخلاف روش‌های ساده (مثل \lr{Round Robin} که به همه سهم مساوی می‌دهد)، \lr{WFQ} پهنای باند را دقیقاً \textbf{به نسبت وزن‌های تعیین شده} تقسیم می‌کند.
+این الگوریتم مدل ایده‌آل «اشتراک پردازنده تعمیم‌یافته» (\lr{GPS}) را شبیه‌سازی می‌کند که در آن ترافیک مانند جریان سیال به صورت همزمان از لوله عبور می‌کند. چون در دنیای واقعی بسته‌ها گسسته هستند، \lr{WFQ} برای هر بسته یک «زمان ختم مجازی» ($Virtual\ Finish\ Time$) محاسبه می‌کند و در هر لحظه، بسته‌ای را ارسال می‌کند که کمترین زمان ختم مجازی را داشته باشد.
+
+\textbf{۲. مقایسه انصاف (\lr{Fairness}):}
+\begin{itemize}
+    \item \textbf{در \lr{Priority Queueing}:} این روش \textbf{غیرمنصفانه} است. تا زمانی که در صف «اولویت بالا» بسته وجود داشته باشد، صف‌های اولویت پایین هیچ سرویسی دریافت نمی‌کنند. این می‌تواند منجر به خفگی کامل ترافیک کم‌اهمیت شود.
+    \item \textbf{در \lr{WFQ}:} این روش \textbf{منصفانه} است. حتی کلاسی که کمترین وزن را دارد (مثلاً کلاس ۳)، تضمین می‌شود که سهمی از لینک را دریافت کند. هیچ کلاسی نمی‌تواند لینک را به طور کامل تصاحب کند و پهنای باند متناسب با وزن‌ها توزیع می‌شود.
+\end{itemize}
+
+\subsubsection{(ب) بررسی احتمال \lr{Starvation} (قحطی)}
+\textbf{پرسش:} آیا با وزن‌های داده شده، امکان \lr{Starvation} برای کلاس ۳ وجود دارد؟
+
+\textbf{پاسخ:} \textbf{خیر}.
+\\ \textbf{استدلال:} ویژگی بنیادین \lr{WFQ} جلوگیری از قحطی است. سهم تضمین شده پهنای باند برای هر کلاس ($R_i$) از رابطه زیر محاسبه می‌شود ($R$ نرخ کل لینک است):
+$$ R_i = \frac{w_i}{\sum_{j=1}^{N} w_j} \times R $$
+برای کلاس ۳:
+$$ R_{class3} = \frac{0.2}{0.5 + 0.3 + 0.2} \times R = \frac{0.2}{1.0} \times R = \mathbf{20\%} \times R $$
+بنابراین، الگوریتم به صورت ریاضی تضمین می‌کند که ۲۰ درصد از ظرفیت لینک همیشه در اختیار کلاس ۳ باشد (در صورت وجود تقاضا). حتی اگر کلاس ۱ و ۲ اشباع باشند، کلاس ۳ سهم خود را دریافت کرده و دچار قحطی نمی‌شود.
+
+\hrulefill
+
+\subsection{۲.۲. محاسبات عددی و جدول زمان‌بندی}
+
+\subsubsection{گام اول: محاسبه نرخ افزایش زمان ختم مجازی}
+از آنجا که طول همه بسته‌ها یکسان فرض شده است، مقدار افزوده شده به برچسب زمانی ($VFT$) برای هر بسته جدید در یک کلاس، برابر است با معکوس وزن آن کلاس:
+
+\begin{itemize}
+    \item \textbf{کلاس ۱:} $\Delta VFT_1 = \frac{1}{0.5} = \mathbf{2}$
+    \item \textbf{کلاس ۲:} $\Delta VFT_2 = \frac{1}{0.3} \approx \mathbf{3.33}$
+    \item \textbf{کلاس ۳:} $\Delta VFT_3 = \frac{1}{0.2} = \mathbf{5}$
+\end{itemize}
+
+\subsubsection{گام دوم: محاسبه برچسب زمانی برای ۱۵ بسته}
+با توجه به نمودار ورود بسته‌ها، برچسب $VFT$ برای هر بسته به صورت تجمعی در کلاس خودش محاسبه می‌شود:
+
+\begin{table}[H]
+    \centering
+    \caption{محاسبه \lr{Virtual Finish Time} برای بسته‌ها}
+    \begin{tabular}{c | c | c || c | c | c || c | c | c}
+        \toprule
+        \multicolumn{3}{c||}{\cellcolor{blue!10}\textbf{کلاس ۱ (گام افزایشی: ۲)}} & \multicolumn{3}{c||}{\cellcolor{green!10}\textbf{کلاس ۲ (گام افزایشی: ۳.۳۳)}} & \multicolumn{3}{c}{\cellcolor{red!10}\textbf{کلاس ۳ (گام افزایشی: ۵)}} \\
+        \midrule
+        \textbf{بسته} & \textbf{ورود} & \textbf{\lr{VFT}} & \textbf{بسته} & \textbf{ورود} & \textbf{\lr{VFT}} & \textbf{بسته} & \textbf{ورود} & \textbf{\lr{VFT}} \\
+        \midrule
+        1 & 0.37 & \textbf{2}     & 6  & 2.21 & \textbf{3.33}  & 11 & 4.04 & \textbf{5} \\
+        2 & 0.73 & \textbf{4}     & 7  & 2.70 & \textbf{6.66}  & 12 & 4.32 & \textbf{10} \\
+        3 & 1.03 & \textbf{6}     & 8  & 2.99 & \textbf{10.0}  & 13 & 4.68 & \textbf{15} \\
+        4 & 1.38 & \textbf{8}     & 14 & 5.00 & \textbf{13.33} &    &      &    \\
+        5 & 1.77 & \textbf{10}    & 15 & 5.65 & \textbf{16.66} &    &      &    \\
+        9 & 3.29 & \textbf{12}    &    &      &                &    &      &    \\
+        10& 3.64 & \textbf{14}    &    &      &                &    &      &    \\
+        \bottomrule
+    \end{tabular}
+\end{table}
+
+\subsubsection{گام سوم: شبیه‌سازی اسلات به اسلات}
+در هر اسلات زمانی $t$، روتر به صف نگاه می‌کند. بسته‌هایی که زمان ورودشان (\lr{Arrival Time}) کمتر از زمان فعلی باشد کاندیدا هستند. از بین کاندیداها، بسته‌ای با کمترین $VFT$ انتخاب می‌شود.
+
+\begin{center}
+\rowcolors{2}{gray!10}{white}
+\begin{tabular}{|c|l|l|c|}
+    \hline
+    \textbf{زمان ($t$)} & \textbf{بسته‌های موجود در صف (\lr{VFT})} & \textbf{مقایسه مقادیر \lr{VFT}} & \textbf{خروجی} \\
+    \hline
+    1 & \lr{P1}(2), \lr{P2}(4) & $\min(2, 4)$ & \textbf{\lr{P1}} \\
+    2 & \lr{P2}(4), \lr{P3}(6), \lr{P4}(8), \lr{P5}(10) & $\min(4, 6, 8, 10)$ & \textbf{\lr{P2}} \\
+    3 & \lr{P3}(6), \lr{P4}(8), \lr{P5}(10), \textcolor{blue}{\lr{P6}(3.33)} & $\min(6, 8, 10, 3.33)$ & \textbf{\lr{P6}} \\
+    4 & \lr{P3}(6), \lr{P4}(8), \lr{P5}(10), \lr{P7}(6.66), \lr{P8}(10), \lr{P9}(12) & $\min(6, 8, 10, 6.66, 10, 12)$ & \textbf{\lr{P3}} \\
+    5 & \lr{P4}(8), \lr{P5}(10), \lr{P7}(6.66), \lr{P8}(10), \lr{P9}(12), \textcolor{red}{\lr{P11}(5)} & $\min(8, 10, 6.66, 10, 12, \mathbf{5})$ & \textbf{\lr{P11}} \\
+    6 & \lr{P4}(8), \lr{P5}(10), \lr{P7}(6.66), \lr{P8}(10), \lr{P9}(12), \lr{P12}(10) & $\min(8, 10, \mathbf{6.66}, 10, 12, 10)$ & \textbf{\lr{P7}} \\
+    7 & \lr{P4}(8), \lr{P5}(10), \lr{P8}(10), \lr{P9}(12), \lr{P12}(10), \lr{P13}(15) & $\min(\mathbf{8}, 10, 10, 12, 10, 15)$ & \textbf{\lr{P4}} \\
+    8 & \lr{P5}(10), \lr{P8}(10), \lr{P9}(12), \lr{P12}(10), \lr{P13}(15) & $\min(\mathbf{10}, 10, 12, 10, 15)$ \footnotesize{(\lr{P5} زودتر رسیده)} & \textbf{\lr{P5}} \\
+    9 & \lr{P8}(10), \lr{P9}(12), \lr{P10}(14), \lr{P12}(10), \lr{P13}(15) & $\min(\mathbf{10}, 12, 14, 10, 15)$ \footnotesize{(\lr{P8} زودتر رسیده)} & \textbf{\lr{P8}} \\
+    10 & \lr{P9}(12), \lr{P10}(14), \lr{P12}(10), \lr{P13}(15), \lr{P14}(13.33) & $\min(12, 14, \mathbf{10}, 15, 13.33)$ & \textbf{\lr{P12}} \\
+    11 & \lr{P9}(12), \lr{P10}(14), \lr{P13}(15), \lr{P14}(13.33) & $\min(\mathbf{12}, 14, 15, 13.33)$ & \textbf{\lr{P9}} \\
+    12 & \lr{P10}(14), \lr{P13}(15), \lr{P14}(13.33) & $\min(14, 15, \mathbf{13.33})$ & \textbf{\lr{P14}} \\
+    13 & \lr{P10}(14), \lr{P13}(15), \lr{P15}(16.66) & $\min(\mathbf{14}, 15, 16.66)$ & \textbf{\lr{P10}} \\
+    14 & \lr{P13}(15), \lr{P15}(16.66) & $\min(\mathbf{15}, 16.66)$ & \textbf{\lr{P13}} \\
+    15 & \lr{P15}(16.66) & - & \textbf{\lr{P15}} \\
+    \hline
+\end{tabular}
+\end{center}
+
+\vspace{0.5cm}
+
+\subsubsection{پاسخ نهایی (ترتیب خروجی)}
+بر اساس جدول شبیه‌سازی بالا، ترتیب ارسال بسته‌ها روی محور زمان ($t=1$ تا $t=15$) به صورت زیر است:
+
+\begin{equation*}
+    \mathbf{1 \rightarrow 2 \rightarrow 6 \rightarrow 3 \rightarrow 11 \rightarrow 7 \rightarrow 4 \rightarrow 5 \rightarrow 8 \rightarrow 12 \rightarrow 9 \rightarrow 14 \rightarrow 10 \rightarrow 13 \rightarrow 15}
+\end{equation*}
+
+\fcolorbox{black}{gray!10}{
+    \parbox{\textwidth}{
+    \textbf{نتیجه‌گیری:} همانطور که مشاهده می‌شود، بسته‌های \textbf{کلاس ۱} (وزن ۰.۵) تقریباً ۵۰ درصد اسلات‌ها را اشغال کرده‌اند، در حالی که \textbf{کلاس ۳} (وزن ۰.۲) با فواصل زمانی بیشتری سرویس گرفته است، اما هرگز متوقف نشده است.
+    }
+}
+
+% ---------------------------------------------------------
+\section{سوال ۳: آدرس‌دهی زیرشبکه (\lr{Subnet Addressing - VLSM})}
+
+در این مسئله، ما یک بلوک آدرس $216.135.46.0/24$ داریم و باید آن را بین سه زیرشبکه با نیازهای متفاوت تقسیم کنیم. برای جلوگیری از هدررفت آدرس‌ها و حفظ یکپارچگی فضای خالی، از روش \textbf{\lr{VLSM (Variable Length Subnet Masking)}} استفاده می‌کنیم.
+استراتژی کلیدی در \lr{VLSM} این است که همیشه طراحی را از \textbf{بزرگترین زیرشبکه به کوچکترین} انجام دهیم.
+
+\textbf{ترتیب طراحی:}
+\begin{enumerate}
+    \item \textbf{زیرشبکه A:} ۱۲۱ میزبان
+    \item \textbf{زیرشبکه B:} ۴۹ میزبان
+    \item \textbf{زیرشبکه C:} ۲۱ میزبان
+\end{enumerate}
+
+\hrulefill
+
+\subsection*{۳.۱. مفاهیم اولیه}
+
+\subsubsection*{(آ) عمومی یا خصوصی بودن آدرس}
+\textbf{سوال:} آیا آدرس $216.135.46.0/24$ عمومی (\lr{Public}) است یا خصوصی (\lr{Private})؟
+
+\textbf{پاسخ:} این آدرس \textbf{عمومی (\lr{Public})} است.
+\\ \textbf{دلیل:} آدرس‌های خصوصی که در اینترنت مسیریابی نمی‌شوند، طبق استاندارد \lr{RFC 1918} تنها شامل بازه‌های زیر هستند:
+\begin{itemize}
+    \item کلاس A: از $10.0.0.0$ تا $10.255.255.255$
+    \item کلاس B: از $172.16.0.0$ تا $172.31.255.255$
+    \item کلاس C: از $192.168.0.0$ تا $192.168.255.255$
+\end{itemize}
+آدرس $216.135.46.0$ در هیچ‌یک از این بازه‌ها قرار ندارد، بنابراین یک آدرس معتبر جهانی است.
+
+\subsubsection*{(ب) حداکثر میزبان در /24 و علت کسر ۲ آدرس}
+\textbf{محاسبه:} در یک پیشوند $/24$، تعداد بیت‌های میزبان ($Host\ Bits$) برابر است با $32 - 24 = 8$ بیت.
+$$ \text{Total IPs} = 2^8 = 256 $$
+$$ \text{Usable Hosts} = 2^8 - 2 = 254 $$
+
+\textbf{علت کم کردن ۲ آدرس:}
+\begin{enumerate}
+    \item \textbf{آدرس شبکه (\lr{Network Address}):} اولین آدرس بازه (تمام بیت‌های میزبان = 0) که شناسه کل زیرشبکه است.
+    \item \textbf{آدرس پخش همگانی (\lr{Broadcast Address}):} آخرین آدرس بازه (تمام بیت‌های میزبان = 1) که برای ارسال پیام به همه اعضا استفاده می‌شود.
+\end{enumerate}
+
+\hrulefill
+
+\subsection*{۳.۲. طراحی گام‌به‌گام زیرشبکه‌ها}
+
+\subsubsection*{گام ۱: زیرشبکه A (نیاز: ۱۲۱ میزبان)}
+\begin{itemize}
+    \item \textbf{محاسبه:} کوچکترین توان ۲ که بتواند $121 + 2$ آدرس را تأمین کند، $2^7 = 128$ است.
+    \item \textbf{تعداد بیت میزبان:} $h = 7$ بیت.
+    \item \textbf{پیشوند جدید:} $/25$ (چون $32 - 7 = 25$).
+    \item \textbf{بازه:} از $.0$ تا $.127$ (تعداد ۱۲۸ آدرس).
+\end{itemize}
+\fcolorbox{black}{blue!5}{
+    \textbf{تخصیص:} $216.135.46.0/25$
+}
+
+\subsubsection*{گام ۲: زیرشبکه B (نیاز: ۴۹ میزبان)}
+\begin{itemize}
+    \item \textbf{نقطه شروع:} بلافاصله بعد از زیرشبکه A، یعنی از $.128$.
+    \item \textbf{محاسبه:} نیاز به $49 + 2$ آدرس. $2^5=32$ کم است. $2^6 = 64$ کافی است.
+    \item \textbf{تعداد بیت میزبان:} $h = 6$ بیت.
+    \item \textbf{پیشوند جدید:} $/26$ (چون $32 - 6 = 26$).
+    \item \textbf{بازه:} از $.128$ تا $.191$ ($128 + 64 - 1$).
+\end{itemize}
+\fcolorbox{black}{blue!5}{
+    \textbf{تخصیص:} $216.135.46.128/26$
+}
+
+\subsubsection*{گام ۳: زیرشبکه C (نیاز: ۲۱ میزبان)}
+\begin{itemize}
+    \item \textbf{نقطه شروع:} بلافاصله بعد از زیرشبکه B، یعنی از $.192$.
+    \item \textbf{محاسبه:} نیاز به $21 + 2$ آدرس. $2^5 = 32$ کافی است.
+    \item \textbf{تعداد بیت میزبان:} $h = 5$ بیت.
+    \item \textbf{پیشوند جدید:} $/27$ (چون $32 - 5 = 27$).
+    \item \textbf{بازه:} از $.192$ تا $.223$ ($192 + 32 - 1$).
+\end{itemize}
+\fcolorbox{black}{blue!5}{
+    \textbf{تخصیص:} $216.135.46.192/27$
+}
+
+\newpage
+
+\subsection*{پاسخ نهایی بخش‌های (ب)، (ج) و (د)}
+
+در جداول زیر، جزئیات کامل هر زیرشبکه طراحی شده آورده شده است.
+
+\subsubsection*{(ب) جزئیات زیرشبکه A}
+\begin{table}[H]
+    \centering
+    \begin{tabular}{|l|c|}
+        \hline
+        \rowcolor{gray!20} \textbf{پارامتر} & \textbf{مقدار} \\
+        \hline
+        CIDR Prefix & \textbf{216.135.46.0/25} \\
+        \hline
+        Subnet Mask & 255.255.255.128 \\
+        \hline
+        Network Address & 216.135.46.0 \\
+        \hline
+        First Usable Host & 216.135.46.1 \\
+        \hline
+        Last Usable Host & 216.135.46.126 \\
+        \hline
+        Broadcast Address & 216.135.46.127 \\
+        \hline
+    \end{tabular}
+\end{table}
+
+\subsubsection*{(ج) جزئیات زیرشبکه B}
+\begin{table}[H]
+    \centering
+    \begin{tabular}{|l|c|}
+        \hline
+        \rowcolor{gray!20} \textbf{پارامتر} & \textbf{مقدار} \\
+        \hline
+        CIDR Prefix & \textbf{216.135.46.128/26} \\
+        \hline
+        Subnet Mask & 255.255.255.192 \\
+        \hline
+        Network Address & 216.135.46.128 \\
+        \hline
+        First Usable Host & 216.135.46.129 \\
+        \hline
+        Last Usable Host & 216.135.46.190 \\
+        \hline
+        Broadcast Address & 216.135.46.191 \\
+        \hline
+    \end{tabular}
+\end{table}
+
+\subsubsection*{(د) جزئیات زیرشبکه C}
+\begin{table}[H]
+    \centering
+    \begin{tabular}{|l|c|}
+        \hline
+        \rowcolor{gray!20} \textbf{پارامتر} & \textbf{مقدار} \\
+        \hline
+        CIDR Prefix & \textbf{216.135.46.192/27} \\
+        \hline
+        Subnet Mask & 255.255.255.224 \\
+        \hline
+        Network Address & 216.135.46.192 \\
+        \hline
+        First Usable Host & 216.135.46.193 \\
+        \hline
+        Last Usable Host & 216.135.46.222 \\
+        \hline
+        Broadcast Address & 216.135.46.223 \\
+        \hline
+    \end{tabular}
+\end{table}
+
+\hrulefill
+
+\subsubsection*{خلاصه وضعیت فضای آدرس}
+\begin{center}
+\rowcolors{2}{white}{gray!10}
+\begin{tabular}{c c c c c}
+    \toprule
+    \textbf{Subnet} & \textbf{Hosts Req} & \textbf{Block Size} & \textbf{Range} & \textbf{Status} \\
+    \midrule
+    A & 121 & 128 (/25) & .0 -- .127 & Used \\
+    B & 49  & 64 (/26)  & .128 -- .191 & Used \\
+    C & 21  & 32 (/27)  & .192 -- .223 & Used \\
+    \textbf{Free} & - & 32 (/27) & .224 -- .255 & \textbf{Available} \\
+    \bottomrule
+\end{tabular}
+\end{center}
+
+% ---------------------------------------------------------
+\section*{سوال ۴: ترجمه آدرس شبکه (\lr{Network Address Translation - NAT})}
+
+در این سناریو، یک شبکه خانگی (LAN) داریم که از آدرس‌های خصوصی استفاده می‌کند و از طریق یک روتر با قابلیت \lr{NAT} به اینترنت متصل است.
+اطلاعات کلیدی مسئله به شرح زیر است:
+\begin{itemize}
+    \item \textbf{میزبان داخلی (Client):} آدرس خصوصی $10.0.1.14$ و پورت $3364$.
+    \item \textbf{روتر (NAT Router):} آدرس سمت شبکه داخلی $10.0.1.26$ و آدرس سمت اینترنت (WAN) $135.122.203.205$.
+    \item \textbf{سرور مقصد (Server):} آدرس $128.119.171.185$ و پورت $80$ (HTTP).
+\end{itemize}
+
+\hrulefill
+
+\subsection*{۴.۱. پاسخ به پرسش‌های مفهومی}
+
+\subsubsection*{(آ) دلیل تغییر آدرس مبدأ توسط روتر}
+\textbf{سوال:} چرا روتر \lr{NAT} باید آدرس مبدأ را هنگام خروج بسته از شبکه محلی تغییر دهد؟
+
+\textbf{پاسخ:}
+آدرس‌های استفاده شده در شبکه داخلی (مانند $10.0.1.x$)، آدرس‌های \textbf{خصوصی (\lr{Private IP})} هستند. طبق استانداردها، این آدرس‌ها در اینترنت جهانی قابل مسیریابی نیستند (Invalid on Internet).
+اگر بسته‌ای با آدرس فرستنده $10.0.1.14$ وارد اینترنت شود، روترهای اینترنت آن را حذف می‌کنند زیرا نمی‌دانند پاسخ را به کدام شبکه در دنیا برگردانند.
+بنابراین، روتر \lr{NAT} باید آدرس مبدأ بسته را با تنها آدرس معتبر و \textbf{عمومی (\lr{Public IP})} خود (یعنی $135.122.203.205$) جایگزین کند تا سرور مقصد بتواند پاسخ را به روتر برگرداند.
+
+\subsubsection*{(ب) مکانیزم تحویل بسته‌های برگشتی}
+\textbf{سوال:} روتر \lr{NAT} چگونه با استفاده از جدول ترجمه، بسته‌های برگشتی را به میزبان صحیح تحویل می‌دهد؟
+
+\textbf{پاسخ:}
+زمانی که روتر آدرس مبدأ یک بسته خروجی را تغییر می‌دهد، شماره پورت مبدأ آن را نیز تغییر می‌دهد (یا ثبت می‌کند) و این نگاشت را در \textbf{جدول ترجمه \lr{NAT}} ذخیره می‌کند:
+$$ \{ \text{WAN Side: } (PublicIP, NewPort) \leftrightarrow \text{LAN Side: } (PrivateIP, OriginalPort) \} $$
+وقتی پاسخی از سمت اینترنت می‌آید، مقصد آن $(PublicIP, NewPort)$ است. روتر با دیدن پورت مقصد، به جدول خود مراجعه کرده، آن را پیدا می‌کند و آدرس مقصد بسته را به آدرس میزبان داخلی مربوطه تغییر می‌دهد و بسته را به شبکه داخلی هدایت می‌کند.
+
+\hrulefill
+
+\subsection*{۴.۲. ردیابی بسته‌ها در ۴ مرحله (تکمیل جدول)}
+
+در این بخش، مقادیر دقیق آدرس‌ها و پورت‌ها در هر مرحله از ارسال و دریافت بسته مشخص شده است.
+\textit{(فرض: روتر برای این اتصال، پورت آزاد \textbf{5001} را در سمت WAN اختصاص می‌دهد).}
+
+\begin{table}[H]
+    \centering
+    \caption{وضعیت هدر IP و TCP در مراحل مختلف سناریوی NAT}
+    \renewcommand{\arraystretch}{1.5}
+    \begin{tabular}{|c|p{5cm}|c|c|}
+        \hline
+        \rowcolor{gray!20} \textbf{مرحله} & \textbf{توصیف موقعیت} & \textbf{آدرس مبدأ (\lr{Source})} & \textbf{آدرس مقصد (\lr{Destination})} \\
+        \hline
+        % Step 1
+        \textbf{1} &
+        \small{ارسال توسط میزبان ۱۰.۰.۱.۱۴ (قبل از روتر)} &
+        \lr{10.0.1.14 : 3364} &
+        \lr{128.119.171.185 : 80} \\
+        \hline
+        % Step 2
+        \textbf{2} &
+        \small{خروج از روتر به سمت اینترنت (بعد از ترجمه)} &
+        \cellcolor{blue!10} \lr{135.122.203.205 : \textbf{5001}} &
+        \lr{128.119.171.185 : 80} \\
+        \hline
+        % Step 3
+        \textbf{3} &
+        \small{بازگشت پاسخ از سرور (قبل از رسیدن به روتر)} &
+        \lr{128.119.171.185 : 80} &
+        \cellcolor{blue!10} \lr{135.122.203.205 : \textbf{5001}} \\
+        \hline
+        % Step 4
+        \textbf{4} &
+        \small{تحویل به میزبان داخلی (بعد از ترجمه معکوس)} &
+        \lr{128.119.171.185 : 80} &
+        \lr{10.0.1.14 : 3364} \\
+        \hline
+    \end{tabular}
+\end{table}
+
+\subsubsection*{تحلیل نهایی مرحله ۴}
+\textbf{سوال:} آیا ورودی جدیدی در جدول $NAT$ ساخته شده است؟
+\\ \textbf{پاسخ:} \textbf{خیر.}
+ورودی جدول ترجمه \lr{NAT} تنها در \textbf{مرحله ۲} (زمانی که بسته اولین بار از داخل به خارج می‌رود) ایجاد می‌شود. در مرحله ۴، روتر صرفاً یک عملیات جستجو (\lr{Lookup}) در جدول انجام می‌دهد تا صاحب پورت ۵۰۰۱ را پیدا کند و ورودی جدیدی نمی‌سازد.
+
+
+% ---------------------------------------------------------
+\section*{سوال ۵: تونل‌زنی و کپسوله‌سازی $IPv6$ روی شبکه $IPv4$}
+
+در این سناریو، هدف برقراری ارتباط بین دو جزیره \lr{IPv6} (زیرشبکه‌های A و D) است که توسط یک زیرساخت قدیمی \lr{IPv4} (روترهای میانی a و b) از هم جدا شده‌اند. برای عبور از این ناحیه ناسازگار، از تکنیک \textbf{تونل‌زنی (\lr{Tunneling})} استفاده می‌شود.
+
+مسیر ارسال دیتاگرام به صورت زیر است:
+$$ D \rightarrow F \rightarrow b \rightarrow a \rightarrow C \rightarrow A $$
+
+\hrulefill
+
+\subsection*{۵.۱. مفاهیم اولیه}
+
+\subsubsection*{(آ) چرایی کپسوله‌سازی $IPv6$ درون $IPv4$}
+\textbf{سوال:} چرا در بخشی از مسیر، دیتاگرام \lr{IPv6} باید داخل یک دیتاگرام \lr{IPv4} قرار گیرد؟
+
+\textbf{پاسخ:}
+روترهای میانی شبکه (در اینجا روترهای $a$ و $b$)، روترهای قدیمی هستند که تنها پروتکل \lr{IPv4} را درک می‌کنند. اگر یک بسته با فرمت \lr{IPv6} به این روترها برسد، چون ساختار هدر آن را نمی‌شناسند، آن را به عنوان یک بسته ناشناخته دور می‌ریزند (\lr{Drop}).
+بنابراین، برای انتقال دیتاگرام \lr{IPv6} از روی این «اقیانوس \lr{IPv4}»، باید آن را درون یک پاکت \lr{IPv4} مخفی (\lr{Encapsulate}) کرد تا روترهای میانی تصور کنند که در حال جابجایی یک بسته معمولی \lr{IPv4} هستند.
+
+\subsubsection*{(ب) نقش ورودی و خروجی تونل}
+\textbf{سوال:} ورودی تونل و خروجی تونل چه نقشی در مسیر ایفا می‌کنند؟
+
+\textbf{پاسخ:}
+\begin{itemize}
+    \item \textbf{ورودی تونل ($Router F$):} این روتر دو-پشته‌ای (\lr{Dual Stack}) است. وظیفه دارد بسته \lr{IPv6} رسیده از میزبان را بگیرد، یک هدر \lr{IPv4} جدید به ابتدای آن اضافه کند (کپسوله‌سازی) و آدرس مقصد هدر جدید را برابر با «انتهای تونل» قرار دهد.
+    \item \textbf{خروجی تونل ($Router C$):} این روتر نیز دو-پشته‌ای است. وظیفه دارد بسته \lr{IPv4} را دریافت کرده، هدر \lr{IPv4} را جدا کند (\lr{Decapsulation}) و بسته اصلی \lr{IPv6} را استخراج کرده و به سمت مقصد نهایی هدایت کند.
+\end{itemize}
+
+\hrulefill
+
+\subsection*{۵.۲. تحلیل گام‌به‌گام بسته‌ها در مسیر}
+
+با توجه به شکل ۳، آدرس‌های مهم به شرح زیر است:
+\begin{itemize}
+    \item آدرس عمومی \lr{IPv4} روتر \textbf{F} (ورودی تونل): $234.108.233.156$
+    \item آدرس عمومی \lr{IPv4} روتر \textbf{C} (خروجی تونل): $247.96.164.230$
+\end{itemize}
+
+\subsubsection*{(آ) گام اول: ارسال از F به b (داخل تونل)}
+در این مرحله، بسته وارد تونل شده و کپسوله شده است.
+\begin{itemize}
+    \item \textbf{نوع دیتاگرام:} \lr{IPv4} (حامل \lr{IPv6})
+    \item \textbf{آدرس مبدأ (Source):} $234.108.233.156$ (آدرس فیزیکی روتر F)
+    \item \textbf{آدرس مقصد (Destination):} $247.96.164.230$ (آدرس فیزیکی روتر C - انتهای تونل)
+    \item \textbf{وضعیت کپسوله‌سازی:} \textbf{بله}.
+\end{itemize}
+
+\subsubsection*{(ب) گام دوم: ارسال از b به a (میانه تونل)}
+بسته همچنان در شبکه \lr{IPv4} در حرکت است. روترهای میانی به محتوای داخلی (IPv6) کاری ندارند.
+\begin{itemize}
+    \item \textbf{نوع دیتاگرام:} \lr{IPv4}
+    \item \textbf{آدرس مبدأ ($Source$):} $234.108.233.156$ (همان F)
+    \item \textbf{آدرس مقصد ($Destination$):} $247.96.164.230$ (همان C)
+    \item \textbf{آدرس‌های درونی ($Inner Addresses$):}
+    \begin{itemize}
+        \item \textbf{Src:} آدرس \lr{IPv6} میزبان در شبکه D.
+        \item \textbf{Dst:} آدرس \lr{IPv6} میزبان در شبکه A.
+    \end{itemize}
+\end{itemize}
+
+\subsubsection*{(ج) گام سوم: ارسال از C به A (خروج از تونل)}
+روتر C هدر بیرونی را برداشته و بسته \lr{IPv6} خالص را آزاد کرده است.
+\begin{itemize}
+    \item \textbf{نوع دیتاگرام:} \lr{IPv6}
+    \item \textbf{آدرس مبدأ ($Source$):} آدرس \lr{IPv6} میزبان D.
+    \item \textbf{آدرس مقصد ($Destination$):} آدرس \lr{IPv6} میزبان A.
+    \item \textbf{وضعیت کپسوله‌سازی:} \textbf{خیر} (دیتاگرام اصلی).
+\end{itemize}
+
+\subsubsection*{(د) مشخصات نهایی تونل}
+\begin{itemize}
+    \item \textbf{ورودی تونل:} روتر \textbf{F}
+    \item \textbf{خروجی تونل:} روتر \textbf{C}
+    \item \textbf{ساختار پروتکل:} پروتکل \lr{$IPv6$} درون پروتکل \lr{IPv4} قرار گرفته است.
+\end{itemize}
+
+\vspace{0.5cm}
+
+\begin{center}
+    \textbf{نمایش گرافیکی تغییرات بسته در طول مسیر}
+    \vspace{0.3cm}
+
+    \begin{tabular}{c c}
+        \textbf{مکان} & \textbf{ساختار بسته} \\
+        \midrule
+        \small{قبل از F (شبکه D)} &
+        \fcolorbox{black}{gray!10}{\lr{IPv6 Header} | \lr{Data}} \\
+        & $\downarrow$ \\
+        \small{بین F و C (داخل تونل)} &
+        \fcolorbox{black}{blue!10}{\lr{IPv4 Header (Src:F, Dst:C)}} \fcolorbox{black}{gray!10}{\lr{IPv6 Header} | \lr{Data}} \\
+        & $\downarrow$ \\
+        \small{بعد از C (شبکه A)} &
+        \fcolorbox{black}{gray!10}{\lr{IPv6 Header} | \lr{Data}} \\
+    \end{tabular}
+\end{center}
+
+
+% ---------------------------------------------------------
+\section*{سوال ۶: جداول فلو در \lr{OpenFlow} (شبکه‌های \lr{SDN})}
+
+در این سوال، با یک شبکه مبتنی بر \lr{SDN} سروکار داریم که در آن تصمیم‌گیری برای هدایت بسته‌ها بر اساس جداول فلو (\lr{Flow Tables}) انجام می‌شود. هدف، پیاده‌سازی سیاست‌های مسیریابی متفاوت برای ترافیک \lr{TCP} و \lr{UDP} بین دو زیرشبکه خاص است.
+
+\textbf{سیاست‌های مورد نظر:}
+\begin{itemize}
+    \item \textbf{ترافیک \lr{TCP}:} مسیر غیرمستقیم ($s2 \rightarrow s1 \rightarrow s3$).
+    \item \textbf{ترافیک \lr{UDP}:} مسیر مستقیم ($s2 \rightarrow s3$).
+    \item \textbf{سایر ترافیک‌ها:} حذف (\lr{Drop}).
+\end{itemize}
+
+\hrulefill
+
+\subsection*{۶.۱. مفاهیم اولیه}
+
+\subsubsection*{(آ) مفهوم قانون \lr{Match + Action}}
+\textbf{سوال:} منظور از یک قانون \lr{Match + Action} چیست و چرا باید دقیق باشد؟
+
+\textbf{پاسخ:}
+در معماری \lr{OpenFlow}، هر سطر از جدول فلو شامل دو بخش کلیدی است:
+\begin{enumerate}
+    \item \textbf{بخش تطابق (\lr{Match}):} مجموعه‌ای از فیلدهای هدر بسته (مانند آدرس \lr{MAC}، آدرس \lr{IP}، پورت‌های \lr{TCP/UDP}، پورت ورودی فیزیکی و ...) که بسته ورودی با آن‌ها مقایسه می‌شود.
+    \item \textbf{بخش عملیات (\lr{Action}):} دستوری که در صورت موفقیت‌آمیز بودن تطابق، روی بسته اجرا می‌شود (مانند ارسال به پورت $X$، اصلاح هدر، یا حذف بسته).
+\end{enumerate}
+\textbf{دلیل دقت بالا:} برخلاف روترهای سنتی که فقط به آدرس مقصد نگاه می‌کنند، در اینجا می‌خواهیم رفتار شبکه بر اساس \textbf{نوع پروتکل} تغییر کند. اگر قانون را کلی بنویسیم (مثلاً فقط بر اساس مقصد)، نمی‌توانیم ترافیک \lr{TCP} را از \lr{UDP} تفکیک کنیم. بنابراین باید فیلد \lr{IP Proto} دقیقاً مشخص شود تا تداخل ایجاد نشود.
+
+\subsubsection*{(ب) بررسی ترافیک سایر نواحی}
+\textbf{سوال:} سرنوشت بسته‌ای از شبکه $s4$ به مقصد $s3$ چیست؟
+
+\textbf{پاسخ:} بسته \textbf{حذف (\lr{Drop})} می‌شود.
+\\ \textbf{دلیل:} در صورت سوال ذکر شده است که «هر بسته‌ای که با هیچ قانونی در جدول مچ نشود، حذف می‌شود» (سیاست \lr{Default Drop}). از آنجا که ما فقط برای ترافیک $s2 \to s3$ قانون نوشته‌ایم، ترافیک ورودی از $s4$ هیچ تطابقی در جدول پیدا نکرده و دور ریخته می‌شود.
+
+\hrulefill
+
+\subsection*{۶.۲. طراحی جداول فلو (\lr{Flow Tables})}
+
+در جداول زیر، علامت \textbf{*} به معنی \lr{Wildcard} (هر مقداری) است.
+\\ اطلاعات پورت‌ها طبق نمودار:
+\begin{itemize}
+    \item \textbf{آدرس مبدأ ($s2$ subnet):} $128.120.0.0/16$
+    \item \textbf{آدرس مقصد ($s3$ subnet):} $128.121.0.0/16$
+\end{itemize}
+
+\subsubsection*{(آ) جدول فلو در روتر $s1$ (واسط مسیر \lr{TCP})}
+این روتر ترافیک \lr{TCP} را از $s2$ (پورت ورودی ۲) گرفته و به $s3$ (پورت خروجی ۳) هدایت می‌کند.
+
+\begin{table}[H]
+    \centering
+    \caption{قوانین روتر $s1$}
+    \rowcolors{2}{gray!10}{white}
+    \begin{tabular}{|c|c|c|c|c|c|c|}
+        \hline
+        \textbf{\lr{In Port}} & \textbf{\lr{Src IP}} & \textbf{\lr{Dst IP}} & \textbf{\lr{IP Proto}} & \textbf{\lr{Src Port}} & \textbf{\lr{Dst Port}} & \textbf{\lr{Action}} \\
+        \hline
+        2 & 128.120/16 & 128.121/16 & \textbf{$TCP (6$)} & * & * & \textbf{$Forward(3)$} \\
+        \hline
+    \end{tabular}
+\end{table}
+
+\subsubsection*{(ب) جدول فلو در روتر $s2$ (شروع‌کننده)}
+این روتر باید مسیر را تفکیک کند: \lr{TCP} به سمت بالا ($s1$ - پورت ۳) و \lr{UDP} به سمت راست ($s3$ - پورت ۲).
+
+\begin{table}[H]
+    \centering
+    \caption{قوانین روتر $s2$}
+    \rowcolors{2}{gray!10}{white}
+    \begin{tabular}{|c|c|c|c|c|c|c|}
+        \hline
+        \textbf{\lr{In Port}} & \textbf{\lr{Src IP}} & \textbf{\lr{Dst IP}} & \textbf{\lr{IP Proto}} & \textbf{\lr{Src Port}} & \textbf{\lr{Dst Port}} & \textbf{\lr{Action}} \\
+        \hline
+        1 & 128.120/16 & 128.121/16 & \textbf{$TCP (6)$} & * & * & \textbf{$Forward(3)$} \\
+        \hline
+        1 & 128.120/16 & 128.121/16 & \textbf{$UDP (17)$} & * & * & \textbf{$Forward$(2)} \\
+        \hline
+    \end{tabular}
+\end{table}
+\footnotesize{\textit{* پورت ۱ در s2 به شبکه محلی متصل است (فرضی)، اما در جدول فلو می‌توان $In Port$ را * یا پورت محلی در نظر گرفت.}}
+
+\subsubsection*{(ج) جدول فلو در روتر $s3$ (مقصد نهایی)}
+این روتر ترافیک را از دو پورت متفاوت دریافت می‌کند اما هر دو را باید به شبکه محلی خود (پورت ۱) تحویل دهد.
+\begin{itemize}
+    \item دریافت \lr{TCP} از $s1$ $\leftarrow$ پورت ورودی ۳
+    \item دریافت \lr{UDP} از $s2$ $\leftarrow$ پورت ورودی ۴
+\end{itemize}
+
+\begin{table}[H]
+    \centering
+    \caption{قوانین روتر $s3$}
+    \rowcolors{2}{gray!10}{white}
+    \begin{tabular}{|c|c|c|c|c|c|c|}
+        \hline
+        \textbf{\lr{In Port}} & \textbf{\lr{Src IP}} & \textbf{\lr{Dst IP}} & \textbf{\lr{IP Proto}} & \textbf{\lr{Src Port}} & \textbf{\lr{Dst Port}} & \textbf{\lr{Action}} \\
+        \hline
+        3 & 128.120/16 & 128.121/16 & \textbf{TCP} & * & * & \textbf{Forward(1)} \\
+        \hline
+        4 & 128.120/16 & 128.121/16 & \textbf{UDP} & * & * & \textbf{Forward(1)} \\
+        \hline
+    \end{tabular}
+\end{table}
+
+
+
+
+% ---------------------------------------------------------
+\section*{سوال ۷: تکه‌تکه سازی بسته \lr{IP} (\lr{IP Fragmentation})}
+
+در این مسئله، یک دیتاگرام \lr{IP} با مشخصات زیر باید از لینکی با \lr{MTU} محدود عبور کند:
+\begin{itemize}
+    \item \textbf{طول کل دیتاگرام اولیه:} $2400$ بایت
+    \item \textbf{شناسه (\lr{ID}):} $422$
+    \item \textbf{حداکثر واحد انتقال (\lr{MTU}):} $700$ بایت
+    \item \textbf{هدر استاندارد \lr{IP}:} $20$ بایت (فرض استاندارد)
+\end{itemize}
+
+\hrulefill
+
+\subsection*{۷.۱. محاسبات اولیه}
+
+\subsubsection*{گام ۱: محاسبه حجم داده خالص (\lr{Payload})}
+برای به دست آوردن حجم داده‌ای که باید تقسیم شود، هدر \lr{IP} را از طول کل کم می‌کنیم:
+$$ \text{$Total Payload$} = 2400 - 20 = \mathbf{2380} \text{ $Bytes$} $$
+
+\subsubsection*{گام ۲: محاسبه ظرفیت هر تکه}
+هر تکه (Fragment) نیز به یک هدر ۲۰ بایتی نیاز دارد. بنابراین فضای باقیمانده برای داده در هر تکه برابر است با:
+$$ \text{$Max Payload per Frag$} = 700 (\text{$MTU$}) - 20 (\text{$Header$}) = 680 \text{ $Bytes$} $$
+
+\textbf{بررسی شرط ضریب ۸:}
+در پروتکل \lr{IP}، فیلد \lr{$Fragment Offset$} بر اساس بلوک‌های ۸ بایتی مقداردهی می‌شود. بنابراین حجم داده در تمام تکه‌ها (به جز تکه آخر) باید مضربی از ۸ باشد.
+$$ 680 \div 8 = 85 \quad (\text{بخش‌پذیر است}) $$
+پس هر تکه کامل می‌تواند دقیقاً \textbf{۶۸۰ بایت} داده حمل کند.
+
+\subsubsection*{گام ۳: تعیین تعداد تکه‌ها}
+$$ \text{$Number of Fragments$} = \lceil \frac{2380}{680} \rceil = \lceil 3.5 \rceil = \mathbf{4} \text{ $Fragments$} $$
+این یعنی ۳ تکه کامل و ۱ تکه نهایی خواهیم داشت.
+
+\hrulefill
+
+\subsection*{۷.۲. جدول مشخصات تکه‌ها}
+
+در جدول زیر، مقادیر فیلدهای مهم هدر \lr{IP} برای هر ۴ تکه محاسبه شده است.
+\begin{itemize}
+    \item \textbf{\lr{ID}:} برای همه تکه‌ها یکسان است ($422$).
+    \item \textbf{\lr{$MF (More Fragments$)}:} برای همه تکه‌ها $1$ است، مگر تکه آخر که $0$ می‌شود.
+    \item \textbf{\lr{Offset}:} برابر است با مجموع بایت‌های داده ارسال شده در تکه‌های قبلی تقسیم بر ۸.
+\end{itemize}
+
+\begin{table}[H]
+    \centering
+    \caption{مشخصات تکه‌های ایجاد شده}
+    \rowcolors{2}{gray!10}{white}
+    \begin{tabular}{|c|c|c|c|c|c|}
+        \hline
+        \textbf{\#} & \textbf{طول کل (\lr{Length})} & \textbf{طول داده (\lr{Data})} & \textbf{\lr{ID}} & \textbf{\lr{MF}} & \textbf{\lr{Offset}} \\
+        \hline
+        % Fragment 1
+        1 & 700 & 680 & 422 & 1 & $\frac{0}{8} = \mathbf{0}$ \\
+        \hline
+        % Fragment 2
+        2 & 700 & 680 & 422 & 1 & $\frac{680}{8} = \mathbf{85}$ \\
+        \hline
+        % Fragment 3
+        3 & 700 & 680 & 422 & 1 & $\frac{1360}{8} = \mathbf{170}$ \\
+        \hline
+        % Fragment 4
+        4 & \textbf{360} & \textbf{340} & 422 & \textbf{0} & $\frac{2040}{8} = \mathbf{255}$ \\
+        \hline
+    \end{tabular}
+\end{table}
+
+\textbf{توضیح محاسبات تکه آخر:}
+\begin{itemize}
+    \item داده باقیمانده: $2380 - (3 \times 680) = 2380 - 2040 = 340$ بایت.
+    \item طول کل بسته آخر: $340 (\text{Data}) + 20 (\text{Header}) = 360$ بایت.
+\end{itemize}
+
+
+% ---------------------------------------------------------
+\section*{سوال ۸: تاثیر \lr{NAT} بر برنامه‌های همتا-به-همتا (\lr{P2P})}
+
+\textbf{صورت مسئله:}
+فرض کنید آلیس و باب هر دو در شبکه‌های خصوصی متفاوت و پشت روترهای \lr{NAT} قرار دارند. هر دو می‌خواهند یک اتصال \lr{TCP} مستقیم برای انتقال فایل برقرار کنند. مشکل اینجاست که هیچ‌کدام دارای آدرس \lr{IP} عمومی (\lr{Public}) نیستند و روترهای \lr{NAT} ترافیک ورودیِ درخواست‌نشده (مانند بسته \lr{TCP SYN} اولیه) را مسدود می‌کنند.
+
+\hrulefill
+
+\subsection*{۸.۱. روش پیشنهادی: سوراخ‌کاری \lr{TCP} (\lr{TCP Hole Punching})}
+
+برای برقراری این اتصال بدون نیاز به تنظیمات دستی (مانند \lr{Port Forwarding})، به یک **سرور واسط (\lr{Rendezvous Server})** نیاز داریم که دارای \lr{IP} عمومی باشد. فرآیند به شرح زیر است:
+
+\subsubsection*{گام ۱: ثبت‌نام در سرور واسط}
+آلیس و باب هر دو ابتدا یک اتصال با سرور واسط ($S$) برقرار می‌کنند.
+\begin{itemize}
+    \item آلیس با آدرس داخلی $A_{in}$ به سرور وصل می‌شود. \lr{NAT} آلیس، این اتصال را به آدرس عمومی $A_{pub}$ ترجمه می‌کند.
+    \item باب با آدرس داخلی $B_{in}$ به سرور وصل می‌شود. \lr{NAT} باب، این اتصال را به آدرس عمومی $B_{pub}$ ترجمه می‌کند.
+    \item سرور $S$ اکنون جفت‌های $(IP, Port)$ عمومی هر دو طرف را می‌داند.
+\end{itemize}
+
+\subsubsection*{گام ۲: تبادل اطلاعات}
+آلیس از سرور $S$ درخواست می‌کند که به باب وصل شود. سرور، آدرس عمومی باب ($B_{pub}$) را به آلیس و آدرس عمومی آلیس ($A_{pub}$) را به باب ارسال می‌کند.
+
+\subsubsection*{گام ۳: تلاش همزمان برای اتصال (\lr{Simultaneous TCP Open})}
+نکته کلیدی این تکنیک، تلاش همزمان است:
+\begin{enumerate}
+    \item \textbf{آلیس:} یک بسته \lr{SYN} مستقیماً به سمت آدرس عمومی باب ($B_{pub}$) می‌فرستد.
+    \begin{itemize}
+        \item \textit{تاثیر:} \lr{NAT} آلیس یک ورودی در جدول خود ایجاد می‌کند (سوراخ ایجاد می‌شود) که اجازه می‌دهد ترافیک برگشتی از سمت باب عبور کند.
+    \end{itemize}
+    \item \textbf{باب:} همزمان یک بسته \lr{SYN} مستقیماً به سمت آدرس عمومی آلیس ($A_{pub}$) می‌فرستد.
+    \begin{itemize}
+        \item \textit{تاثیر:} \lr{NAT} باب نیز یک ورودی ایجاد می‌کند که اجازه می‌دهد ترافیک برگشتی از سمت آلیس عبور کند.
+    \end{itemize}
+\end{enumerate}
+
+\subsubsection*{گام ۴: برقراری اتصال}
+حتی اگر بسته‌های \lr{SYN} اولیه توسط فایروال طرف مقابل حذف شوند (چون هنوز قانون طرف مقابل فعال نشده)، بسته‌های باز-ارسال شده (\lr{Retransmitted SYNs}) عبور خواهند کرد زیرا اکنون هر دو \lr{NAT} تصور می‌کنند این یک ترافیک خروجی مجاز است که پاسخی دریافت کرده است. بدین ترتیب تونل \lr{P2P} برقرار می‌شود.
+
+\hrulefill
+
+\subsection*{۸.۲. محدودیت‌ها و دلیل شکست احتمالی}
+
+\textbf{سوال:} اگر در طراحی چنین روشی مشکل دارید، دلیل آن را توضیح دهید.
+
+\textbf{پاسخ:}
+این روش در اکثر سناریوها (زمانی که \lr{NAT}ها از نوع \lr{Cone NAT} هستند) کار می‌کند، اما در حضور **\lr{Symmetric NAT}** با شکست مواجه می‌شود.
+
+\subsubsection*{تحلیل مشکل در \lr{Symmetric NAT}}
+\begin{itemize}
+    \item \textbf{رفتار \lr{Cone NAT}:} اگر آلیس با پورت داخلی $X$ به مقصد $S$ وصل شود، \lr{NAT} آن را به پورت عمومی $Y$ مپ می‌کند. اگر آلیس با همان پورت $X$ بخواهد به مقصد دیگری (مثل باب) وصل شود، \lr{NAT} باز هم از همان پورت عمومی $Y$ استفاده می‌کند. (این ویژگی برای \lr{Hole Punching} حیاتی است).
+    \item \textbf{رفتار \lr{Symmetric NAT}:} نگاشت پورت عمومی وابسته به \textbf{آدرس مقصد} است.
+    \begin{itemize}
+        \item اتصال آلیس به سرور $S$ $\rightarrow$ پورت عمومی $Y_1$.
+        \item اتصال آلیس به باب $\rightarrow$ پورت عمومی $Y_2$ (یک پورت جدید و تصادفی).
+    \end{itemize}
+\end{itemize}
+
+\textbf{نتیجه شکست:}
+آلیس آدرس پورت $Y_1$ را (که برای سرور استفاده کرده بود) به باب می‌دهد. اما وقتی سعی می‌کند به باب وصل شود، \lr{NAT} متقارنِ او، پورت $Y_2$ را اختصاص می‌دهد. باب بسته‌هایش را به $Y_1$ می‌فرستد، در حالی که \lr{NAT} آلیس روی پورت $Y_2$ منتظر است (یا اصلاً $Y_1$ را برای ترافیک باب باز نکرده است). در نتیجه اتصال برقرار نمی‌شود.
+
+\textbf{راه‌حل جایگزین:} استفاده از یک سرور \lr{Relay} (مانند پروتکل \lr{TURN}) که کل ترافیک داده را رله کند.
+
+
+% ---------------------------------------------------------
+\section*{سوال ۹: مدار مجازی و شماره‌های \lr{VC} (\lr{Virtual Circuits})}
+
+در این مسئله، با یک شبکه مبتنی بر مدار مجازی روبرو هستیم که می‌خواهد یک اتصال جدید را روی مسیری متشکل از چهار لینک $A, B, C, D$ برقرار کند.
+پارامترهای مسئله:
+\begin{itemize}
+    \item \textbf{اندازه فیلد \lr{VC}:} ۲ بیت.
+    \item \textbf{وضعیت فعلی:} روی هر چهار لینک، شماره‌های \lr{00} و \lr{01} اشغال شده‌اند.
+\end{itemize}
+
+\hrulefill
+
+\subsection*{۹.۱. تحلیل فضای آدرس‌دهی}
+
+ابتدا باید ببینیم چه شماره‌هایی در دسترس هستند.
+\begin{itemize}
+    \item \textbf{کل فضای حالت:} با ۲ بیت می‌توان $2^2 = 4$ حالت مختلف داشت:
+    $$ \{ 00, 01, 10, 11 \} $$
+    \item \textbf{شماره‌های اشغال شده:} $\{ 00, 01 \}$
+    \item \textbf{شماره‌های آزاد (Available):} $\{ 10, 11 \}$
+\end{itemize}
+بنابراین، روی هر لینک دقیقاً \textbf{۲ انتخاب} آزاد داریم.
+
+\hrulefill
+
+\subsection*{۹.۲. پاسخ به بخش (الف): شماره \lr{VC} یکسان (سراسری)}
+
+\textbf{صورت سوال:} اگر همه لینک‌های در امتداد یک مسیر بایستی شماره \lr{VC} یکسان داشته باشند، چه شماره‌ای را می‌توان اختصاص داد؟
+
+\textbf{تحلیل:}
+در این حالت، ما به دنبال یک شناسه جهانی (\lr{Global Identifier}) هستیم که در تمام طول مسیر معتبر و آزاد باشد. این یعنی باید اشتراک مجموعه‌های آزاد در تمام لینک‌ها را پیدا کنیم.
+$$ \text{Free}_A \cap \text{Free}_B \cap \text{Free}_C \cap \text{Free}_D $$
+$$ \{10, 11\} \cap \{10, 11\} \cap \{10, 11\} \cap \{10, 11\} = \{10, 11\} $$
+
+\textbf{پاسخ:}
+ما می‌توانیم هر یک از شماره‌های زیر را به کل مدار اختصاص دهیم:
+\begin{center}
+    \fcolorbox{black}{gray!10}{\textbf{10} \quad یا \quad \textbf{11}}
+\end{center}
+بنابراین ۲ انتخاب داریم.
+
+\hrulefill
+
+\subsection*{۹.۳. پاسخ به بخش (ب): شماره \lr{VC} متفاوت (تعویض برچسب)}
+
+\textbf{صورت سوال:} اگر لینک‌ها بتوانند شماره‌های متفاوت داشته باشند (استفاده از جدول ترجمه)، از چه تعداد ترکیب می‌توان استفاده کرد؟
+
+\textbf{تحلیل:}
+این حالت بیانگر مکانیزم واقعی شبکه‌های مدار مجازی (مانند \lr{ATM} یا \lr{Frame Relay}) است که در آن شماره \lr{VC} دارای «معنای محلی» (\lr{Local Significance}) است. روتر در هر پرش، شماره ورودی را به یک شماره خروجی جدید نگاشت می‌کند (\lr{VC Swapping}). 
+
+در اینجا، انتخاب شماره برای هر لینک \textbf{مستقل} از لینک‌های دیگر است.
+\begin{itemize}
+    \item تعداد انتخاب‌ها برای لینک $A$: ۲ حالت ($10, 11$)
+    \item تعداد انتخاب‌ها برای لینک $B$: ۲ حالت
+    \item تعداد انتخاب‌ها برای لینک $C$: ۲ حالت
+    \item تعداد انتخاب‌ها برای لینک $D$: ۲ حالت
+\end{itemize}
+
+طبق \textbf{اصل ضرب} در احتمالات، تعداد کل ترکیبات ممکن برابر است با:
+$$ \text{Total Combinations} = 2 \times 2 \times 2 \times 2 = 2^4 = 16 $$
+
+\textbf{پاسخ نهایی:}
+\begin{center}
+    \fcolorbox{black}{gray!10}{\textbf{۱۶ ترکیب مختلف}}
+\end{center}
+
+\vspace{0.5cm}
+\footnotesize{
+\textbf{مثال یک ترکیب:}
+لینک A (10) $\rightarrow$ لینک B (11) $\rightarrow$ لینک C (10) $\rightarrow$ لینک D (10)
+}
+
+
+% ---------------------------------------------------------
+\section*{سوال ۱۰: معماری سوییچ داخلی در مسیریاب (\lr{Router Switching Fabric})}
+
+\textbf{صورت مسئله:}
+فرض کنید دو بسته مختلف دقیقاً در یک لحظه به دو پورت ورودی متفاوت یک روتر می‌رسند. می‌خواهیم بدانیم آیا این دو بسته می‌توانند به صورت همزمان از سازه سوییچینگ (\lr{Switching Fabric}) عبور کنند یا خیر؟ سه سناریوی زیر را بررسی می‌کنیم.
+
+\hrulefill
+
+\subsection*{الف. معماری گذرگاه مشترک (\lr{Shared Bus}) - مقصد متفاوت}
+
+\textbf{سناریو:} سوییچ از نوع گذرگاه مشترک است و بسته‌ها به دو پورت خروجی متفاوت می‌روند.
+
+\textbf{پاسخ:} \textcolor{red}{\textbf{خیر}}، نمی‌توانند همزمان عبور کنند.
+
+\textbf{تحلیل تشریحی:}
+در معماری مبتنی بر گذرگاه (\lr{Bus-based}), تنها یک مسیر ارتباطی فیزیکی (یک باس مشترک) بین تمامی پورت‌های ورودی و خروجی وجود دارد. این گذرگاه مانند یک پل تک‌بانده عمل می‌کند. پردازنده مرکزی یا کنترلر گذرگاه، در هر اسلات زمانی فقط به یک پورت ورودی اجازه دسترسی به گذرگاه را می‌دهد.
+بنابراین، حتی اگر مقصد بسته‌ها متفاوت باشد، آن‌ها باید به صورت \textbf{سریالی} (نوبتی) منتقل شوند و امکان ارسال موازی وجود ندارد.
+
+\hrulefill
+
+\subsection*{ب. معماری نوار متقاطع (\lr{Crossbar}) - مقصد متفاوت}
+
+\textbf{سناریو:} سوییچ از نوع نوار متقاطع است و بسته‌ها به دو پورت خروجی متفاوت می‌روند.
+
+\textbf{پاسخ:} \textcolor{green!60!black}{\textbf{بله}}، می‌توانند همزمان عبور کنند.
+
+\textbf{تحلیل تشریحی:}
+سوییچ نوار متقاطع شبکه‌ای از اتصالات است (متشکل از $2N$ باس افقی و عمودی) که دارای نقاط تقاطع (\lr{Crosspoints}) قابل برنامه‌ریزی است. این معماری اصطلاحاً \textbf{\lr{Non-blocking}} است؛ به این معنی که اگر پورت خروجی آزاد باشد، مسیر برای ارسال بسته باز است.
+چون در این سناریو مقصدهای خروجی متفاوت هستند، دو مسیر کاملاً مجزا و بدون تداخل در ماتریس سوییچ شکل می‌گیرد و هر دو بسته به صورت \textbf{موازی} منتقل می‌شوند.
+
+\hrulefill
+
+\subsection*{پ. معماری نوار متقاطع (\lr{Crossbar}) - مقصد یکسان}
+
+\textbf{سناریو:} سوییچ از نوع نوار متقاطع است، اما هر دو بسته می‌خواهند به یک پورت خروجی واحد بروند.
+
+\textbf{پاسخ:} \textcolor{red}{\textbf{خیر}}، نمی‌توانند همزمان عبور کنند.
+
+\textbf{تحلیل تشریحی:}
+اگرچه سوییچ \lr{Crossbar} توانایی برقراری چندین مسیر همزمان را دارد، اما محدودیت اصلی در اینجا \textbf{رقابت بر سر خروجی (\lr{Output Port Contention})} است.
+یک لینک خروجی در یک لحظه واحد تنها قادر به ارسال یک بسته است. بنابراین، یکی از بسته‌ها عبور می‌کند و بسته دیگر باید در سمت ورودی یا در بافرهای میانی \textbf{بلاک (Block)} شده و در صف منتظر بماند تا نوبتش شود.
+
+\vspace{1cm}
+
+\begin{table}[H]
+    \centering
+    \caption{جدول جمع‌بندی عملکرد سوییچ‌ها}
+    \rowcolors{2}{gray!10}{white}
+    \begin{tabular}{|c|c|c|c|}
+        \hline
+        \textbf{نوع معماری} & \textbf{وضعیت مقصدها} & \textbf{امکان عبور همزمان؟} & \textbf{دلیل اصلی محدودیت} \\
+        \hline
+        گذرگاه مشترک & متفاوت & \textcolor{red}{\textbf{خیر}} & پهنای باند مشترک باس \\
+        \hline
+        نوار متقاطع & متفاوت & \textcolor{green!60!black}{\textbf{بله}} & - \\
+        \hline
+        نوار متقاطع & یکسان & \textcolor{red}{\textbf{خیر}} & اشغال بودن پورت خروجی \\
+        \hline
+    \end{tabular}
+\end{table}
+
+\end{center}
+\title{گزارش پیاده‌سازی مسیریابی بردار فاصله (\lr{Distance Vector})}
+\author{مبانی شبکه‌های کامپیوتری - تمرین ۴}
+\date{\today}
+
+\section{مرور کلی (\lr{Overview})}
+این گزارش مستندات پیاده‌سازی کامل الگوریتم مسیریابی توزیع‌شده و غیرهمگام **بردار فاصله (\lr{DV})** را برای یک توپولوژی چهار گره‌ای ارائه می‌دهد. تمام کدها در محیط لینوکس و با زبان C (در پوشه \lr{starter\_code\_ca4}) توسعه داده شده‌اند.
+این پیاده‌سازی از معادله کلاسیک **بلمن-فورد (\lr{Bellman-Ford})** استفاده می‌کند که در آن هر گره تنها با همسایگان مستقیم خود تبادل اطلاعات کرده و تغییرات هزینه لینک‌ها را به صورت پویا مدیریت می‌کند.
+
+\textbf{اهداف کلیدی محقق شده:}
+\begin{itemize}
+    \item ایجاد و نگهداری جدول فاصله برای هر گره: \lr{costs[destination][viaNeighbor]}.
+    \item تبادل بردار کمترین هزینه (\lr{Min-Cost Vector}) فقط با همسایگان مستقیم.
+    \item باز-محاسبه مسیرهای کوتاه با دریافت هر بسته مسیریابی (\lr{Routing Packet}).
+    \item ارسال به‌روزرسانی‌ها (\lr{Updates}) تنها زمانی که کمترین هزینه تغییر کرده باشد (برای جلوگیری از ترافیک اضافی).
+    \item مدیریت تغییرات پویای هزینه لینک (\lr{Dynamic Link-Cost}) از طریق توابع \lr{linkhandler}.
+\end{itemize}
+
+% ---------------------------------------------------------
+\section{توپولوژی شبکه (\lr{Network Topology})}
+شبکه شامل ۴ گره (0, 1, 2, 3) با لینک‌های دوطرفه و متقارن است. هزینه‌های اولیه به شرح زیر است:
+
+\begin{table}[H]
+\centering
+\caption{ماتریس هزینه لینک‌ها}
+\begin{tabular}{|c|c|c|c|c|}
+\hline
+\textbf{گره} & \textbf{0} & \textbf{1} & \textbf{2} & \textbf{3} \\
+\hline
+\textbf{0} & 0 & 1 & 3 & 7 \\
+\hline
+\textbf{1} & 1 & 0 & 1 & 999 \\
+\hline
+\textbf{2} & 3 & 1 & 0 & 2 \\
+\hline
+\textbf{3} & 7 & 999 & 2 & 0 \\
+\hline
+\end{tabular}
+\end{table}
+
+\textbf{نکته:} هزینه 999 به معنای بی‌نهایت (عدم وجود لینک مستقیم) است.
+
+% ---------------------------------------------------------
+\section{مفاهیم و پیش‌زمینه تئوری}
+
+\subsection{مدل بردار فاصله (\lr{DV Model})}
+در این مدل، هر گره تخمینی از کوتاه‌ترین فاصله تا تمام مقصدهای شبکه را نگهداری می‌کند، اما کل نقشه شبکه را نمی‌داند. هر گره بردار «کمترین هزینه‌های خود» را به همسایگانش می‌دهد.
+
+\subsection{معادله بلمن-فورد}
+برای گره $x$ و مقصد $y$، هزینه مسیر طبق رابطه زیر به‌روزرسانی می‌شود:
+\[ D_x(y) = \min_{v \in N(x)} \big( c(x,v) + D_v(y) \big) \]
+که در آن:
+\begin{itemize}
+    \item $N(x)$: مجموعه همسایگان مستقیم گره $x$.
+    \item $c(x,v)$: هزینه لینک مستقیم بین $x$ و $v$.
+    \item $D_v(y)$: هزینه‌ای که همسایه $v$ برای رسیدن به مقصد $y$ اعلام کرده است.
+\end{itemize}
+
+\subsection{غیرهمگام بودن (\lr{Asynchrony})}
+به‌روزرسانی‌ها در هر زمانی ممکن است برسند. هر بار که بسته‌ای دریافت می‌شود یا هزینه لینکی تغییر می‌کند، الگوریتم دوباره اجرا می‌شود. شبیه‌ساز با استفاده از یک صف رویداد (\lr{Event Queue}) این رفتار را مدل‌سازی می‌کند.
+
+% ---------------------------------------------------------
+\section{بررسی ساختار کد (\lr{Code Walkthrough})}
+
+\subsection{هسته شبیه‌ساز: \lr{distance\_vector.c}}
+این فایل وظیفه مدیریت لایه شبکه و زمان‌بندی رویدادها را بر عهده دارد.
+\begin{itemize}
+    \item \textbf{ساختار بسته (\lr{rtpkt}):} شامل شناسه مبدأ، شناسه مقصد و آرایه \lr{mincost} (بردار فاصله فرستنده).
+    \item \textbf{تابع \lr{tolayer2}:} توسط گره‌ها فراخوانی می‌شود تا یک بسته را به همسایه بفرستند. این تابع تأخیر شبکه را شبیه‌سازی کرده و رویداد \lr{FROM\_LAYER2} را در صف قرار می‌دهد.
+    \item \textbf{تابع \lr{init}:} شبیه‌سازی را آغاز کرده و توابع مقداردهی اولیه گره‌ها (\lr{rtinit}) را صدا می‌زند.
+\end{itemize}
+
+\subsection{منطق گره‌ها (\lr{node0.c} تا \lr{node3.c})}
+ساختار کد در تمام گره‌ها یکسان است. توابع اصلی عبارتند از:
+
+\subsubsection{1. مقداردهی اولیه (\lr{rtinit})}
+\begin{itemize}
+    \item جدول فاصله (\lr{dt}) با مقدار بی‌نهایت (999) پر می‌شود.
+    \item هزینه همسایگان مستقیم در جدول قرار می‌گیرد.
+    \item بردار کمترین هزینه (\lr{mincost}) محاسبه شده و به تمام همسایگان ارسال می‌شود.
+\end{itemize}
+
+\subsubsection{2. دریافت به‌روزرسانی (\lr{rtupdate})}
+این تابع زمانی اجرا می‌شود که گره بسته‌ای از همسایه دریافت کند.
+\begin{lstlisting}[language=C, caption={منطق به‌روزرسانی جدول فاصله}]
+void rtupdate0(struct rtpkt *rcvdpkt) {
+    // 1. استخراج فرستنده و هزینه لینک مستقیم
+    int src = rcvdpkt->sourceid;
+    int linkcost = connectcosts0[src];
+
+    // 2. به‌روزرسانی جدول بر اساس اطلاعات جدید همسایه
+    // Cost(to dst via src) = link\_cost + neighbor\_advertised\_cost
+    for (int i = 0; i < 4; i++) {
+        int newc = linkcost + rcvdpkt->mincost[i];
+        if (newc > 999) newc = 999; // جلوگیری از سرریز
+        dt0.costs[i][src] = newc;
+    }
+
+    // 3. محاسبه مجدد مینیمم‌ها و ارسال در صورت تغییر
+    computeMinCosts0();
+    if (min_changed) sendUpdates0();
+}
+\end{lstlisting}
+
+\subsubsection{3. مدیریت تغییر لینک (\lr{linkhandler})}
+فقط در \lr{node0.c} و \lr{node1.c} (چون تغییر لینک بین 0 و 1 رخ می‌دهد).
+\begin{itemize}
+    \item هزینه مستقیم لینک به‌روزرسانی می‌شود.
+    \item ستون مربوط به آن همسایه در جدول فاصله اصلاح می‌شود.
+    \item مینیمم‌ها دوباره محاسبه شده و در صورت تغییر، به همسایگان اطلاع داده می‌شود.
+\end{itemize}
+
+% ---------------------------------------------------------
+\section{نتایج شبیه‌سازی و تحلیل خروجی}
+
+با اجرای شبیه‌سازی (با دستور \lr{TRACE=2})، مراحل زیر مشاهده می‌شود:
+
+\subsection{فاز ۱: همگرایی اولیه ($t \approx 0$)}
+گره‌ها جداول خود را مقداردهی کرده و با تبادل پیام، مسیرهای کوتاه را پیدا می‌کنند. بردارهای نهایی به شکل زیر همگرا می‌شوند (منطبق بر الگوریتم دایجسترا):
+\begin{itemize}
+    \item \textbf{گره 0:} [0, 1, 2, 4] (هزینه رسیدن به 3 برابر 4 است: $0 \to 1 \to 2 \to 3$)
+    \item \textbf{گره 1:} [1, 0, 1, 3]
+    \item \textbf{گره 2:} [2, 1, 0, 2]
+    \item \textbf{گره 3:} [4, 3, 2, 0]
+\end{itemize}
+
+\subsection{فاز ۲: افزایش هزینه لینک 0-1 ($t = 10000$)}
+هزینه لینک بین گره 0 و 1 از مقدار ۱ به ۲۰ تغییر می‌کند.
+\begin{itemize}
+    \item توابع \lr{linkhandler} فراخوانی می‌شوند.
+    \item مسیر مستقیم بین 0 و 1 گران می‌شود.
+    \item الگوریتم مسیر جدیدی را پیدا می‌کند: $0 \to 2 \to 1$ (با هزینه $3+1=4$).
+    \item جداول به‌روز شده و همگرایی جدید حاصل می‌شود.
+\end{itemize}
+
+\subsection{فاز ۳: کاهش هزینه لینک 0-1 ($t = 20000$)}
+هزینه لینک دوباره به ۱ برمی‌گردد.
+\begin{itemize}
+    \item گره‌ها متوجه می‌شوند که مسیر مستقیم دوباره ارزان‌تر است.
+    \item جداول به حالت اولیه (فاز ۱) باز می‌گردند.
+\end{itemize}
+
+% ---------------------------------------------------------
+\section{نتیجه‌گیری}
+این پروژه با موفقیت الگوریتم \lr{Distance Vector} را پیاده‌سازی کرد. نکات کلیدی مشاهده شده عبارتند از:
+\begin{enumerate}
+    \item \textbf{صحت عملکرد:} الگوریتم در حالت ایستا به درستی کوتاه‌ترین مسیرها را پیدا کرد.
+    \item \textbf{سازگاری پویا:} سیستم توانست به تغییر ناگهانی هزینه لینک واکنش نشان دهد و مسیرهای جایگزین (\lr{Detour}) را پیدا کند.
+    \item \textbf{بهینگی:} با ارسال آپدیت‌ها فقط در زمان تغییرِ بردار کمترین هزینه، از اشغال بیهوده پهنای باند جلوگیری شد.
+\end{enumerate}
+
+% ---------------------------------------------------------
+\section{تصاویر کد و توضیحات}
+
+در این بخش، تصاویر کدهای کلیدی پیاده‌سازی هر بخش از گزارش قرار داده شده است. هر تصویر با توضیح مختصر همراه است تا نحوه عملکرد کد روشن شود.
+
+\subsection{تصویر کد برای Longest Prefix Matching}
+% \includegraphics[width=\textwidth]{code_lpm.png}
+\textbf{توضیح:} این کد تابع \lr{Longest Prefix Match} را پیاده‌سازی می‌کند. ابتدا جدول فورواردینگ را بررسی کرده و برای هر آدرس مقصد، پیشوند طولانی‌ترین را پیدا می‌کند. در صورت تساوی طول، از قانون اولویت‌بندی استفاده می‌شود.
+
+\subsection{تصویر کد برای WFQ Scheduling}
+% \includegraphics[width=\textwidth]{code_wfq.png}
+\textbf{توضیح:} این کد الگوریتم \lr{Weighted Fair Queueing} را نشان می‌دهد. برای هر بسته، زمان ختم مجازی (\lr{VFT}) محاسبه شده و بسته با کمترین \lr{VFT} ارسال می‌شود. وزن‌ها برای تقسیم عادلانه پهنای باند استفاده می‌شوند.
+
+\subsection{تصویر کد برای VLSM Subnetting}
+% \includegraphics[width=\textwidth]{code_vlsm.png}
+\textbf{توضیح:} این کد فرآیند \lr{Variable Length Subnet Masking} را پیاده‌سازی می‌کند. از بزرگترین نیاز شروع کرده و زیرشبکه‌ها را به صورت بازگشتی تقسیم می‌کند تا فضای آدرس بهینه شود.
+
+\subsection{تصویر کد برای Distance Vector Routing}
+% \includegraphics[width=\textwidth]{code_dv.png}
+\textbf{توضیح:} این کد الگوریتم \lr{Distance Vector} را پیاده‌سازی می‌کند. هر گره بردار کمترین هزینه خود را با همسایگان تبادل کرده و با استفاده از معادله \lr{Bellman-Ford} جداول را به‌روز می‌کند.
+
+\end{document}
+
