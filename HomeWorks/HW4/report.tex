@@ -65,6 +65,62 @@ Neighbors per node:
 	\item Node 3: neighbors 0, 2 (costs 7, 2). No link to 1 (999).
 \end{itemize}
 
+\section{Conceptual Background}
+\begin{itemize}[noitemsep]
+	\item \textbf{Distance Vector model:} Each node maintains an estimate of the shortest distance to every destination and shares only its current best estimates with immediate neighbors. Knowledge is local; no node knows the full topology.
+	\item \textbf{Bellman--Ford equation:} For node $x$ and destination $y$, the DV update is \[ D_x(y) = \min_{v \in N(x)} \big( c(x,v) + D_v(y) \big) \] where $N(x)$ are neighbors and $c(x,v)$ is the direct link cost. Our code applies this per destination using each neighbor's advertised \verb|mincost|.
+	\item \textbf{Asynchrony:} Updates arrive in any order and at any time; each arrival triggers a local recomputation. The simulator's event queue models this asynchronous behavior.
+	\item \textbf{Loop resolution over time:} DV may temporarily form routing loops after changes; repeated application of Bellman--Ford converges to loop-free shortest paths as fresher vectors propagate.
+	\item \textbf{Triggered updates:} Nodes send vectors immediately after a local minimum changes, accelerating convergence versus periodic-only schemes. We also suppress sends when minimums do not change.
+	\item \textbf{Handling infinity:} Cost 999 represents ``infinity'' (no link). Candidates are clamped to \verb|[0,999]| to avoid overflow.
+	\item \textbf{Neighbors-only communication:} Packets from non-neighbors are ignored; only direct neighbors are targets of \verb|tolayer2| calls.
+\end{itemize}
+
+\section{Code Walkthrough (file by file)}
+\subsection{distance\_vector.c}
+\begin{itemize}[noitemsep]
+	\item \verb|tolayer2(struct rtpkt packet)|: Enqueues an event that delivers a routing packet to its destination after a simulated delay. Models asynchronous, unreliable timing but not loss.
+	\item \verb|evlist| and event loop: A priority queue of events (packet arrivals, link changes, clock). The main loop pops events in time order and dispatches to \verb|rtupdateX| or \verb|linkhandlerX|.
+	\item \verb|LINKCHANGES|: When set to 1, schedules link cost changes at t=10000 and t=20000 for edge (0,1). These events invoke \verb|linkhandler0| and \verb|linkhandler1|.
+	\item Initialization: Calls \verb|rtinit0..3| to seed each node's distance table and send initial vectors.
+\end{itemize}
+
+\subsection{node0.c}
+\begin{itemize}[noitemsep]
+	\item Globals: \verb|connectcosts0[4]| holds direct costs; \verb|dt0.costs[4][4]| is the distance table; \verb|mincost0[4]| caches current minima.
+	\item \verb|computeMinCosts0()|: Scans \verb|dt0.costs| column-wise to recompute \verb|mincost0| (Bellman--Ford minimization).
+	\item \verb|sendUpdates0()|: Builds an \verb|rtpkt| with \verb|sourceid=0| and \verb|mincost0|, then sends to neighbors 1, 2, 3 via \verb|tolayer2|.
+	\item \verb|rtinit0()|: Initializes all table entries to 999, sets direct-link diagonal, computes minima, and sends initial vectors to neighbors.
+	\item \verb|rtupdate0(struct rtpkt *rcvdpkt)|: On receipt, computes candidate cost \verb|connectcosts0[src] + rcvdpkt->mincost[i]| for each destination \verb|i|, updates column \verb|src| in \verb|dt0|, recomputes minima, and triggers \verb|sendUpdates0()| if any minimum changed.
+	\item \verb|printdt0()|: Pretty-prints node 0's table for debugging.
+	\item \verb|linkhandler0(int linkid, int newcost)|: Updates direct link cost and the corresponding table entry, recomputes minima, and sends updates if minima changed. Handles dynamic events for edge (0,1).
+\end{itemize}
+
+\subsection{node1.c}
+\begin{itemize}[noitemsep]
+	\item Structure mirrors node 0 with its own \verb|connectcosts1| and \verb|dt1|.
+	\item Neighbors: only 0 and 2; \verb|sendUpdates1()| targets these two.
+	\item \verb|rtinit1()| seeds the table and sends initial DV to 0 and 2.
+	\item \verb|rtupdate1()| recomputes column for the sender, updates minima, and sends if minima changed.
+	\item \verb|linkhandler1()| mirrors node 0's handler for the shared (0,1) link.
+\end{itemize}
+
+\subsection{node2.c}
+\begin{itemize}[noitemsep]
+	\item Direct costs: \verb|{3,1,0,2}|; neighbors 0,1,3.
+	\item \verb|rtinit2()| initializes table and sends to neighbors 0,1,3.
+	\item \verb|rtupdate2()|: Updates column for sender if the candidate cost differs, recomputes minima, sends updates on minimum change.
+	\item No \verb|linkhandler2| is needed (no dynamic events on links incident to node 2).
+\end{itemize}
+
+\subsection{node3.c}
+\begin{itemize}[noitemsep]
+	\item Direct costs: \verb|{7,999,2,0}|; neighbors 0 and 2.
+	\item \verb|rtinit3()| initializes and sends to neighbors 0 and 2.
+	\item \verb|rtupdate3()| handles incoming vectors, updates column for sender, recomputes minima, and sends if minima change.
+	\item No \verb|linkhandler3| (no dynamic events on node 3 links).
+\end{itemize}
+
 \section{Core Data Structures}
 \begin{itemize}[noitemsep]
 	\item \textbf{Distance table} \verb|dtX.costs[4][4]|: estimated cost from node X to destination \verb|i| via neighbor \verb|j|.
@@ -205,7 +261,11 @@ Paths match the shortest-path expectations for the given topology.
 
 \paragraph{At t = 20000:} Link cost (0--1) decreases from 20 back to 1. The handlers lower the direct cost, tables recompute, and nodes revert to the original optimal paths.
 
-\subsection{Trace excerpt (first events)}
+\section{Detailed Output Walkthrough}
+The full trace (\texttt{output.txt}, TRACE=2) spans initialization, convergence, a link increase, adaptation, a link decrease, and re-convergence. Key phases and excerpts follow; line numbers are approximate.
+
+\subsection{Phase 1: Initial convergence (t \approx 0)}
+Each node seeds its table with direct costs and sends an initial distance vector. Within a few milliseconds of simulated time, all nodes converge to the shortest paths.
 \begin{verbatim}
 rtinit0 called at time t=0.000
 	Initial distance table at node 0:
@@ -223,17 +283,118 @@ rtupdate3 called at time t=0.689, received packet from node 2
 	Sending updated distance vector to neighbors
 \end{verbatim}
 
-\subsection{Trace excerpt (link increase t=10000)}
+Stable minimum-cost vectors after convergence:
+\begin{itemize}[noitemsep]
+	\item Node 0: [0, 1, 2, 4]
+	\item Node 1: [1, 0, 1, 3]
+	\item Node 2: [2, 1, 0, 2]
+	\item Node 3: [4, 3, 2, 0]
+\end{itemize}
+
+\subsection{Phase 2: Link 0--1 cost increase to 20 (t = 10000)}
+The simulator triggers both link handlers, which immediately edit the direct-link column and recompute minimums. Node 0's path to node 1 now detours via node 2 (cost 4); node 1's path to node 0 detours via node 2 (cost 3).
 \begin{verbatim}
 linkhandler0 called at time t=10000.000: link to 1 changed to cost 20
+	Distance table at node 0 after link change:
+								via     
+	 D0 |    1     2    3 
+	----|-----------------
+		 1|   20     4    10
+dest 2|   21     3     9
+		 3|   23     5     7
 	Minimum cost to node 1 changed from 1 to 4
 	Minimum cost to node 2 changed from 2 to 3
 	Minimum cost to node 3 changed from 4 to 5
 	Sending updated distance vector to neighbors
 linkhandler1 called at time t=10000.000: link to 0 changed to cost 20
+	Distance table at node 1 after link change:
+						 via   
+	 D1 |    0     2 
+	----|-----------
+		 0|   20     3
+dest 2|   22     1
+		 3|   24     3
 	Minimum cost to node 0 changed from 1 to 3
 	Sending updated distance vector to neighbors
 \end{verbatim}
+
+\subsection{Phase 3: Post-increase propagation (t \approx 10000--10005)}
+Neighbors receive the higher-cost vectors, adjust columns, and only retransmit if their own minimums shift. Example at node 2 (cost to node 0 rises to 3):
+\begin{verbatim}
+rtupdate2 called at time t=10001.105, received packet from node 1
+	Received distance vector: 3 0 1 3
+	Distance table at node 2 after update:
+								via     
+	 D2 |    0     1    3 
+	----|-----------------
+		 0|    3     4     6
+dest 1|    7     1     5
+		 3|    8     4     2
+	Minimum cost to node 0 changed from 2 to 3
+	Sending updated distance vector to neighbors
+\end{verbatim}
+
+\subsection{Phase 4: Link 0--1 cost decrease back to 1 (t = 20000)}
+The link is restored; both handlers lower the direct entry and push new vectors. Node 0 immediately returns to the direct path cost 1 to node 1; other destinations also drop.
+\begin{verbatim}
+linkhandler0 called at time t=20000.000: link to 1 changed to cost 1
+	Distance table at node 0 after link change:
+								via     
+	 D0 |    1     2    3 
+	----|-----------------
+		 1|    1     4    10
+dest 2|   18     3     9
+		 3|   20     5     7
+	Minimum cost to node 1 changed from 4 to 1
+	Sending updated distance vector to neighbors
+linkhandler1 called at time t=20000.000: link to 0 changed to cost 1
+	Distance table at node 1 after link change:
+						 via   
+	 D1 |    0     2 
+	----|-----------
+		 0|    1     4
+dest 2|   20     1
+		 3|   22     3
+	Minimum cost to node 0 changed from 4 to 1
+	Sending updated distance vector to neighbors
+\end{verbatim}
+
+\subsection{Phase 5: Re-convergence after decrease (t \approx 20000--20003)}
+Nodes absorb the improved costs and converge back to the original optima. Illustrative events:
+\begin{verbatim}
+rtupdate1 called at time t=20001.441, received packet from node 0
+	Distance table at node 1 after update:
+						 via   
+	 D1 |    0     2 
+	----|-----------
+		 0|    1     4
+dest 2|    4     1
+		 3|    6     3
+	Distance table updated but minimum costs unchanged, not sending updates
+
+rtupdate2 called at time t=20001.648, received packet from node 1
+	Distance table at node 2 after update:
+								via     
+	 D2 |    0     1    3 
+	----|-----------------
+		 0|    3     2     7
+dest 1|    4     1     5
+		 3|    8     4     2
+	Minimum cost to node 0 changed from 3 to 2
+	Sending updated distance vector to neighbors
+\end{verbatim}
+
+Final minimum-cost vectors after re-convergence (same as the original optimum):
+\begin{center}
+\begin{tabular}{c|cccc}
+Node & to 0 & to 1 & to 2 & to 3 \\
+\hline
+0 & 0 & 1 & 2 & 4 \\
+1 & 1 & 0 & 1 & 3 \\
+2 & 2 & 1 & 0 & 2 \\
+3 & 4 & 3 & 2 & 0 \\
+\end{tabular}
+\end{center}
 
 \section{Correctness and Observations}
 \begin{itemize}[noitemsep]
