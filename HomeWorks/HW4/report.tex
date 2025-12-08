@@ -1,0 +1,257 @@
+\documentclass[12pt]{article}
+\usepackage[a4paper,margin=1in]{geometry}
+\usepackage{amsmath}
+\usepackage{amssymb}
+\usepackage{graphicx}
+\usepackage{hyperref}
+\usepackage{enumitem}
+\usepackage{courier}
+\usepackage{listings}
+\usepackage{xcolor}
+
+\lstset{
+	basicstyle=\footnotesize\ttfamily,
+	keywordstyle=\bfseries\color{blue!60!black},
+	commentstyle=\itshape\color{green!50!black},
+	stringstyle=\color{orange!70!black},
+	showstringspaces=false,
+	breaklines=true,
+	frame=single,
+	tabsize=2,
+	columns=fullflexible
+}
+
+	itle{Distance Vector Routing --- Implementation Report}
+\author{Computer Networks HW4}
+\date{\today}
+
+\begin{document}
+\maketitle
+
+	ableofcontents
+\newpage
+
+\section{Overview}
+This report documents the full implementation of the distributed, asynchronous distance vector (DV) routing algorithm for the given four-node topology. All work was completed in the C Linux starter code under \texttt{starter\_code\_ca4/c\_linux\_code}. The implementation realizes the classic Bellman--Ford iterative update at each node, exchanges only with immediate neighbors, and correctly handles dynamic link-cost changes.
+
+Key objectives achieved:
+\begin{itemize}[noitemsep]
+	\item Initialize and maintain a distance table per node: \verb|costs[destination][viaNeighbor]|.
+	\item Exchange current minimum-cost vectors only with directly connected neighbors.
+	\item Recompute minimum paths upon every received routing packet.
+	\item Propagate updates only when minimum costs change (suppresses unnecessary traffic).
+	\item Handle dynamic link-cost changes through \verb|linkhandler0| and \verb|linkhandler1|.
+	\item Provide detailed trace output (TRACE=2) for debugging and verification.
+\end{itemize}
+
+\section{Network Topology}
+Undirected, symmetric costs:
+\begin{center}
+\begin{tabular}{c|cccc}
+ & 0 & 1 & 2 & 3 \\
+\hline
+0 & 0 & 1 & 3 & 7 \\
+1 & 1 & 0 & 1 & 999 \\
+2 & 3 & 1 & 0 & 2 \\
+3 & 7 & 999 & 2 & 0 \\
+\end{tabular}
+\end{center}
+
+Neighbors per node:
+\begin{itemize}[noitemsep]
+	\item Node 0: neighbors 1, 2, 3 (costs 1, 3, 7).
+	\item Node 1: neighbors 0, 2 (costs 1, 1). No link to 3 (999).
+	\item Node 2: neighbors 0, 1, 3 (costs 3, 1, 2).
+	\item Node 3: neighbors 0, 2 (costs 7, 2). No link to 1 (999).
+\end{itemize}
+
+\section{Core Data Structures}
+\begin{itemize}[noitemsep]
+	\item \textbf{Distance table} \verb|dtX.costs[4][4]|: estimated cost from node X to destination \verb|i| via neighbor \verb|j|.
+	\item \textbf{Minimum cost vector} \verb|mincostX[4]|: \verb|min_i min_j dtX.costs[i][j]|, with \verb|mincostX[X]=0|.
+	\item \textbf{Direct link costs} \verb|connectcostsX[4]|: immutable unless changed by a link event.
+	\item \textbf{Routing packet} \verb|rtpkt|: carries \verb|sourceid|, \verb|destid|, and \verb|mincost[4]|.
+\end{itemize}
+
+\section{Algorithm (per node)}
+For each node X in \{0,1,2,3\}:
+\begin{enumerate}[noitemsep]
+	\item \textbf{Initialization (\texttt{rtinitX})}
+	\begin{itemize}[noitemsep]
+		\item Set all \verb|dtX.costs| entries to 999 (infinity).
+		\item Set direct-link entries: \verb|dtX.costs[neighbor][neighbor] = connectcostsX[neighbor]| and \verb|dtX.costs[X][X]=0|.
+		\item Compute \verb|mincostX| from the table.
+		\item Send initial distance vector to all immediate neighbors using \verb|tolayer2|.
+	\end{itemize}
+
+	\item \textbf{Receiving update (\texttt{rtupdateX})}
+	\begin{itemize}[noitemsep]
+		\item Let sender = \verb|rcvdpkt->sourceid| and \verb|linkcost = connectcostsX[sender]|.
+		\item For every destination \verb|i|, compute candidate cost: \verb|linkcost + rcvdpkt->mincost[i]| (clamped to \verb|[0,999]|).
+		\item Update column \verb|dtX.costs[i][sender]| if the candidate differs.
+		\item Recompute \verb|mincostX|; if any entry changes, propagate updated vector to neighbors.
+		\item If the table changed but minimums did not, suppress sending (reduces chatter).
+	\end{itemize}
+
+	\item \textbf{Dynamic link changes (bonus)}
+	\begin{itemize}[noitemsep]
+		\item Nodes 0 and 1 implement \verb|linkhandler0| and \verb|linkhandler1|.
+		\item On a link-cost change, update \verb|connectcostsX[linkid]| and the direct \verb|dtX.costs[linkid][linkid]| entry.
+		\item Recompute \verb|mincostX| and, if changed, flood updated vectors to neighbors.
+	\end{itemize}
+\end{enumerate}
+
+\section{Per-Node Implementation Summary}
+All code resides in \texttt{c\_linux\_code/nodeX.c}. The structure is uniform across nodes, differing only in neighbor sets and initial costs.
+
+\subsection{Node 0 (\texttt{node0.c})}
+\begin{itemize}[noitemsep]
+	\item Direct costs: \verb|{0,1,3,7}|.
+	\item Sends updates to neighbors 1, 2, 3.
+	\item Handles link changes to neighbor 1 (cost toggles at t=10000 and t=20000).
+	\item Suppresses transmissions when minimum costs remain unchanged.
+\end{itemize}
+
+\subsection{Node 1 (\texttt{node1.c})}
+\begin{itemize}[noitemsep]
+	\item Direct costs: \verb|{1,0,1,999}|.
+	\item Sends updates to neighbors 0 and 2 only.
+	\item Link change handler mirrors node 0 for the shared link (0--1).
+\end{itemize}
+
+\subsection{Node 2 (\texttt{node2.c})}
+\begin{itemize}[noitemsep]
+	\item Direct costs: \verb|{3,1,0,2}|.
+	\item Sends updates to neighbors 0, 1, 3.
+	\item Ignores packets from non-neighbors (cost 999).
+\end{itemize}
+
+\subsection{Node 3 (\texttt{node3.c})}
+\begin{itemize}[noitemsep]
+	\item Direct costs: \verb|{7,999,2,0}|.
+	\item Sends updates to neighbors 0 and 2.
+	\item Ignores packets from node 1 (non-neighbor).
+\end{itemize}
+
+\section{Key Code Excerpts}
+Representative snippet (Node 0 update logic):
+\begin{lstlisting}[language=C]
+void rtupdate0(struct rtpkt *rcvdpkt) {
+	int src = rcvdpkt->sourceid;
+	int linkcost = connectcosts0[src];
+	int oldmin[4];
+	for (int i = 0; i < 4; i++) oldmin[i] = mincost0[i];
+
+	for (int i = 0; i < 4; i++) {
+		int newc = linkcost + rcvdpkt->mincost[i];
+		if (newc < 0 || newc > 999) newc = 999;
+		if (dt0.costs[i][src] != newc) dt0.costs[i][src] = newc;
+	}
+
+	computeMinCosts0();
+
+	int changed = 0;
+	for (int i = 0; i < 4; i++)
+		if (mincost0[i] != oldmin[i]) changed = 1;
+
+	if (changed) sendUpdates0();
+}
+\end{lstlisting}
+
+Link-change handling (Node 0):
+\begin{lstlisting}[language=C]
+void linkhandler0(int linkid, int newcost) {
+	int oldmin[4];
+	for (int i = 0; i < 4; i++) oldmin[i] = mincost0[i];
+
+	connectcosts0[linkid] = newcost;
+	dt0.costs[linkid][linkid] = newcost;
+
+	// Recompute with updated direct cost
+	computeMinCosts0();
+
+	int changed = 0;
+	for (int i = 0; i < 4; i++)
+		if (mincost0[i] != oldmin[i]) changed = 1;
+
+	if (changed) sendUpdates0();
+}
+\end{lstlisting}
+
+\section{Simulation and Results}
+Compilation command (Linux starter code):
+\begin{verbatim}
+gcc -Wno-return-type -Wno-implicit-int -Wno-implicit-function-declaration \
+		distance_vector.c node0.c node1.c node2.c node3.c -o dv_routing
+\end{verbatim}
+
+Execution with TRACE=2 (full log saved to \texttt{output.txt}):
+\begin{verbatim}
+echo "2" | ./dv_routing > output.txt 2>&1
+\end{verbatim}
+
+\subsection{Convergence (static phase)}
+During the initial exchange (t \approx 0 to \approx 10), all nodes converge to the following minimum costs:
+\begin{itemize}[noitemsep]
+	\item Node 0: mincost = [0, 1, 2, 4]
+	\item Node 1: mincost = [1, 0, 1, 3]
+	\item Node 2: mincost = [2, 1, 0, 2]
+	\item Node 3: mincost = [4, 3, 2, 0]
+\end{itemize}
+Paths match the shortest-path expectations for the given topology.
+
+\subsection{Dynamic link changes}
+\paragraph{At t = 10000:} Link cost (0--1) increases from 1 to 20. Both \verb|linkhandler0| and \verb|linkhandler1| execute, raising local table entries and triggering updates. New minimums adapt to routes that detour via node 2.
+
+\paragraph{At t = 20000:} Link cost (0--1) decreases from 20 back to 1. The handlers lower the direct cost, tables recompute, and nodes revert to the original optimal paths.
+
+\subsection{Trace excerpt (first events)}
+\begin{verbatim}
+rtinit0 called at time t=0.000
+	Initial distance table at node 0:
+								via     
+	 D0 |    1     2    3 
+	----|-----------------
+		 1|    1   999   999
+dest 2|  999     3   999
+		 3|  999   999     7
+	At time t=0.000, node 0 sends packet to node 1 with: 0 1 3 7
+...
+rtupdate3 called at time t=0.689, received packet from node 2
+	Minimum cost to node 0 changed from 7 to 5
+	Minimum cost to node 1 changed from 8 to 3
+	Sending updated distance vector to neighbors
+\end{verbatim}
+
+\subsection{Trace excerpt (link increase t=10000)}
+\begin{verbatim}
+linkhandler0 called at time t=10000.000: link to 1 changed to cost 20
+	Minimum cost to node 1 changed from 1 to 4
+	Minimum cost to node 2 changed from 2 to 3
+	Minimum cost to node 3 changed from 4 to 5
+	Sending updated distance vector to neighbors
+linkhandler1 called at time t=10000.000: link to 0 changed to cost 20
+	Minimum cost to node 0 changed from 1 to 3
+	Sending updated distance vector to neighbors
+\end{verbatim}
+
+\section{Correctness and Observations}
+\begin{itemize}[noitemsep]
+	\item \textbf{Convergence:} The DV algorithm converges to the expected shortest-path costs in the static topology.
+	\item \textbf{Triggered updates:} Updates propagate only when minimums change, reducing redundant traffic.
+	\item \textbf{Dynamic adaptation:} Link-cost changes are detected and reconciled; nodes shift to alternative routes and revert when costs decrease.
+	\item \textbf{Robustness:} Packets from non-neighbors are ignored (cost 999 guard).
+\end{itemize}
+
+\section{How to Reproduce}
+\begin{enumerate}[noitemsep]
+	\item Navigate to \texttt{starter\_code\_ca4/c\_linux\_code}.
+	\item Compile: \verb|gcc ... -o dv_routing| (command above).
+	\item Run with TRACE=2: \verb|echo "2" | ./dv_routing > output.txt 2>&1|.
+	\item Inspect \texttt{output.txt} for distance tables and link-change events.
+\end{enumerate}
+
+\section{Conclusion}
+The implementation fully realizes distributed asynchronous distance vector routing for the specified four-node network, including dynamic link-cost handling. The nodes exchange minimum-cost vectors with immediate neighbors, converge to correct shortest paths, and adapt to cost fluctuations while suppressing unnecessary traffic. The detailed trace confirms correctness and provides step-by-step visibility into table evolution and update propagation.
+
+\end{document}
