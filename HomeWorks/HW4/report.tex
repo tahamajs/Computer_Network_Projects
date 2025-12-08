@@ -78,14 +78,42 @@ Neighbors per node:
 
 \section{Code Walkthrough (file by file)}
 \subsection{distance\_vector.c}
+This file implements the simulator kernel and network layer abstraction.
+
 \begin{itemize}[noitemsep]
-	\item \verb|tolayer2(struct rtpkt packet)|: Enqueues an event that delivers a routing packet to its destination after a simulated delay. Models asynchronous, unreliable timing but not loss.
-	\item \verb|evlist| and event loop: A priority queue of events (packet arrivals, link changes, clock). The main loop pops events in time order and dispatches to \verb|rtupdateX| or \verb|linkhandlerX|.
-	\item \verb|LINKCHANGES|: When set to 1, schedules link cost changes at t=10000 and t=20000 for edge (0,1). These events invoke \verb|linkhandler0| and \verb|linkhandler1|.
-	\item Initialization: Calls \verb|rtinit0..3| to seed each node's distance table and send initial vectors.
+  \item \verb|struct rtpkt|: Routing packet carrying \verb|sourceid|, \verb|destid|, and \verb|mincost[4]| (the sender's current minimum-cost vector).
+  \item \verb|struct event|: Event queue node with \verb|evtime| (trigger time), \verb|evtype| (FROM\_LAYER2 or LINK\_CHANGE), \verb|eventity| (which node processes it), and optional \verb|rtpktptr| (packet payload). Forms a linked list.
+  \item \verb|evlist|: Pointer to the head of the priority event queue, sorted by time.
+  \item \textbf{Main loop}: Continuously pops the earliest event from \verb|evlist|, updates \verb|clocktime|, and dispatches:
+    \begin{itemize}[noitemsep]
+      \item FROM\_LAYER2: Routes packet to \verb|rtupdateX()| on the destination node.
+      \item LINK\_CHANGE: Calls \verb|linkhandlerX()| to modify link costs.
+    \end{itemize}
 \end{itemize}
 
-\subsection{node0.c}
+\paragraph{tolayer2(packet):} Called by nodes to broadcast a routing packet to a neighbor.
+\begin{enumerate}[noitemsep]
+  \item Validates source/dest IDs and confirms a direct link exists (cost $\neq$ 999).
+  \item Allocates a copy of the packet on the heap (so the caller may reuse the original structure).
+  \item Creates a FROM\_LAYER2 event scheduled for a random arrival time (2 to 4 simulated time units later) to model network propagation delay.
+  \item Inserts the event in order into \verb|evlist| via \verb|insertevent()|.
+  \item Does \textbf{not} guarantee delivery or preserve order beyond preventing reordering on a single link.
+\end{enumerate}
+
+\paragraph{insertevent(p):} Maintains \verb|evlist| as a time-sorted doubly linked list.
+\begin{enumerate}[noitemsep]
+  \item If \verb|evlist| is empty, \verb|p| becomes the head.
+  \item Otherwise, traverses the list to find the correct insertion point (events are time-ordered).
+  \item Handles insertion at front, middle, or end, updating \verb|next|/\verb|prev| pointers.
+\end{enumerate}
+
+\paragraph{init():} Simulator initialization.
+\begin{enumerate}[noitemsep]
+  \item Prompts user for TRACE level (0 = silent, 1 = events, 2 = packets, 3+ = internals).
+  \item Seeds random number generator.
+  \item Calls \verb|rtinit0()|, \verb|rtinit1()|, \verb|rtinit2()|, \verb|rtinit3()| to seed all nodes' tables and transmit initial DV packets.
+  \item If \verb|LINKCHANGES==1|, creates two LINK\_CHANGE events at t=10000 and t=20000 and inserts them into \verb|evlist|.
+\end{enumerate}\subsection{node0.c}
 \begin{itemize}[noitemsep]
 	\item Globals: \verb|connectcosts0[4]| holds direct costs; \verb|dt0.costs[4][4]| is the distance table; \verb|mincost0[4]| caches current minima.
 	\item \verb|computeMinCosts0()|: Scans \verb|dt0.costs| column-wise to recompute \verb|mincost0| (Bellman--Ford minimization).
@@ -129,6 +157,26 @@ Neighbors per node:
 	\item \textbf{Routing packet} \verb|rtpkt|: carries \verb|sourceid|, \verb|destid|, and \verb|mincost[4]|.
 \end{itemize}
 
+\paragraph{Example distance table (Node 0 after convergence):}
+\begin{center}
+\begin{tabular}{c|ccc|c}
+ & via 1 & via 2 & via 3 & min \\
+\hline
+to 0 & --- & --- & --- & 0 \\
+to 1 & 1 & $3+1=4$ & $7+3=10$ & 1 \\
+to 2 & $1+1=2$ & 3 & $7+2=9$ & 2 \\
+to 3 & $1+3=4$ & $3+2=5$ & 7 & 4 \\
+\end{tabular}
+\end{center}
+
+\paragraph{Interpretation:}
+\begin{itemize}[noitemsep]
+  \item Node 0's best path to destination 1 is direct (cost 1).
+  \item Best path to destination 2 is via neighbor 1 (cost 2 = 1 + 1).
+  \item Best path to destination 3 is via neighbor 1 (cost 4 = 1 + 3).
+  \item Each entry in the table is a candidate; minimums are broadcast in the DV.
+\end{itemize}
+
 \section{Algorithm (per node)}
 For each node X in \{0,1,2,3\}:
 \begin{enumerate}[noitemsep]
@@ -157,6 +205,16 @@ For each node X in \{0,1,2,3\}:
 	\end{itemize}
 \end{enumerate}
 
+\paragraph{Algorithm in plain English:}
+\begin{enumerate}[noitemsep]
+  \item \textbf{Seed:} Node starts with only knowledge of direct neighbors; all other destinations are infinity.
+  \item \textbf{Share:} Node broadcasts its minimum-cost vector to immediate neighbors.
+  \item \textbf{Listen:} When a neighbor's vector arrives, node applies the Bellman--Ford equation to possibly find better routes.
+  \item \textbf{Adapt:} If minimums changed, node re-broadcasts. Otherwise, silent (avoid chatter).
+  \item \textbf{Repeat:} This loop continues until all nodes converge to stable shortest paths.
+  \item \textbf{React:} If a link cost changes (dynamic event), the algorithm re-converges without manual restart.
+\end{enumerate}
+
 \section{Per-Node Implementation Summary}
 All code resides in \texttt{c\_linux\_code/nodeX.c}. The structure is uniform across nodes, differing only in neighbor sets and initial costs.
 
@@ -168,11 +226,71 @@ All code resides in \texttt{c\_linux\_code/nodeX.c}. The structure is uniform ac
 	\item Suppresses transmissions when minimum costs remain unchanged.
 \end{itemize}
 
+\paragraph{Data structures (node0.c):}
+\begin{itemize}[noitemsep]
+  \item \verb|connectcosts0[4] = {0, 1, 3, 7}|: Direct link costs from node 0 to nodes 0, 1, 2, 3 respectively. Index $i$ is the cost to reach node $i$ via a direct link.
+  \item \verb|dt0.costs[4][4]|: Distance table. \verb|dt0.costs[dest][via]| is the estimated cost from node 0 to destination \verb|dest| via neighbor \verb|via|. Only columns for direct neighbors (1, 2, 3) are meaningful; diagonal and row 0 hold special values.
+  \item \verb|mincost0[4]|: Cached minimum per destination. \verb|mincost0[i] = min_j dt0.costs[i][j]|.
+\end{itemize}
+
+\paragraph{computeMinCosts0():}
+\begin{enumerate}[noitemsep]
+  \item For each destination \verb|i|, iterate over all neighbors \verb|j|.
+  \item Compute \verb|mincost0[i] = min(mincost0[i], dt0.costs[i][j])|.
+  \item Force \verb|mincost0[0] = 0| (cost to self is always 0).
+  \item Result: \verb|mincost0| now reflects the best known distance to each destination using the Bellman--Ford minimum operation.
+\end{enumerate}
+
+\paragraph{sendUpdates0():}
+\begin{enumerate}[noitemsep]
+  \item Construct an \verb|rtpkt| with \verb|sourceid=0| and copy \verb|mincost0| into \verb|mincost|.
+  \item Loop over neighbors 1, 2, 3: set \verb|destid|, call \verb|tolayer2(pkt)|, and print debug message.
+  \item Each call to \verb|tolayer2| creates a FROM\_LAYER2 event and inserts it into the simulator's event queue.
+\end{enumerate}
+
+\paragraph{rtinit0():}
+\begin{enumerate}[noitemsep]
+  \item Initialize \verb|dt0.costs[i][j] = 999| for all \verb|i,j|.
+  \item Set direct costs: \verb|dt0.costs[0][0]=0|, \verb|dt0.costs[1][1]=1|, \verb|dt0.costs[2][2]=3|, \verb|dt0.costs[3][3]=7|.
+  \item Call \verb|computeMinCosts0()| to seed \verb|mincost0|.
+  \item Call \verb|sendUpdates0()| to transmit the initial distance vector to all neighbors.
+  \item \textbf{Result:} \verb|mincost0 = [0, 1, 3, 7]| (only direct costs known initially).
+\end{enumerate}
+
+\paragraph{rtupdate0(rcvdpkt):}
+\begin{enumerate}[noitemsep]
+  \item Extract sender ID: \verb|src = rcvdpkt->sourceid|. Get link cost: \verb|linkcost = connectcosts0[src]|.
+  \item Save old minimums in \verb|oldmincost|.
+  \item \textbf{Bellman--Ford update:} For each destination \verb|i|, compute \verb|newcost = linkcost + rcvdpkt->mincost[i]|, clamp to \verb|[0,999]|, and update \verb|dt0.costs[i][src]| if different.
+  \item Call \verb|computeMinCosts0()| to recompute minimums.
+  \item \textbf{Triggered update decision:} Compare new and old minimums. If any changed, call \verb|sendUpdates0()|. Otherwise, print "Distance table updated but minimum costs unchanged, not sending updates" (suppresses chatter).
+  \item \textbf{Why this matters:} By checking if minimums changed (not just if the table changed), we reduce redundant broadcasts. If intermediate steps yield the same shortest paths, broadcasting is wasteful.
+\end{enumerate}
+
+\paragraph{linkhandler0(linkid, newcost):}
+\begin{enumerate}[noitemsep]
+  \item Save old minimums.
+  \item Update \verb|connectcosts0[linkid] = newcost|.
+  \item Update direct-link entry: \verb|dt0.costs[linkid][linkid] = newcost|.
+  \item For other destinations reachable via \verb|linkid| (if \verb|dt0.costs[i][linkid] != 999|), update the entry based on the new link cost.
+  \item Call \verb|computeMinCosts0()|.
+  \item Check if any minimum changed; if so, call \verb|sendUpdates0()|.
+  \item This enables dynamic topology changes without manual intervention.
+\end{enumerate}
+
 \subsection{Node 1 (\texttt{node1.c})}
 \begin{itemize}[noitemsep]
 	\item Direct costs: \verb|{1,0,1,999}|.
 	\item Sends updates to neighbors 0 and 2 only.
 	\item Link change handler mirrors node 0 for the shared link (0--1).
+\end{itemize}
+
+\paragraph{Key differences from Node 0:}
+\begin{itemize}[noitemsep]
+  \item \verb|connectcosts1[4] = {1, 0, 1, 999}|: No direct link to node 3 (cost 999 = infinity).
+  \item \verb|sendUpdates1()| calls \verb|tolayer2| only for neighbors 0 and 2 (not 3).
+  \item \verb|rtinit1()| and \verb|rtupdate1()| follow the same flow as node 0: initialize all entries to 999, set direct entries, compute minima, send updates.
+  \item \verb|linkhandler1(int linkid, int newcost)|: Mirrors node 0's link handler; updates direct cost entry and recomputes minimums, flooding updates if changed.
 \end{itemize}
 
 \subsection{Node 2 (\texttt{node2.c})}
@@ -182,6 +300,15 @@ All code resides in \texttt{c\_linux\_code/nodeX.c}. The structure is uniform ac
 	\item Ignores packets from non-neighbors (cost 999).
 \end{itemize}
 
+\paragraph{Characteristics:}
+\begin{itemize}[noitemsep]
+  \item \verb|connectcosts2[4] = {3, 1, 0, 2}|: Connected to all three neighbors.
+  \item \verb|rtinit2()| initializes the distance table and sends to neighbors 0, 1, and 3.
+  \item \verb|rtupdate2()| processes incoming packets using standard Bellman--Ford: updates the column for the sender, recomputes minimums, sends if minimums changed.
+  \item \verb|printdt2()| formats the distance table for display.
+  \item \textbf{No linkhandler2}: Node 2 is not involved in dynamic link changes; only nodes 0 and 1 handle the (0,1) link cost change.
+\end{itemize}
+
 \subsection{Node 3 (\texttt{node3.c})}
 \begin{itemize}[noitemsep]
 	\item Direct costs: \verb|{7,999,2,0}|.
@@ -189,99 +316,199 @@ All code resides in \texttt{c\_linux\_code/nodeX.c}. The structure is uniform ac
 	\item Ignores packets from node 1 (non-neighbor).
 \end{itemize}
 
-\section{Key Code Excerpts}
-Representative snippet (Node 0 update logic):
+\paragraph{Characteristics:}
+\begin{itemize}[noitemsep]
+  \item \verb|connectcosts3[4] = {7, 999, 2, 0}|: No direct link to node 1 (cost 999).
+  \item \verb|rtinit3()| initializes the table and sends initial DV to neighbors 0 and 2 only.
+  \item \verb|rtupdate3()| handles incoming packets from neighbors 0 and 2 using Bellman--Ford recomputation.
+  \item Packets from node 1 are implicitly ignored because node 3 never accepts or processes them (link cost is 999, so \verb|tolayer2| validation in \verb|distance_vector.c| rejects transmission).
+  \item \textbf{No linkhandler3}: Node 3 is not involved in link-cost changes.
+\end{itemize}
+
+\section{Detailed Code Logic with Examples}
+
+\subsection{Example: rtupdate0() in action}
+When node 0 receives a DV packet from node 1, it performs a Bellman--Ford update. Let's trace a concrete example:
+
+\paragraph{Initial state:} \verb|mincost0 = [0, 1, 2, 4]|, and node 0 has \verb|connectcosts0[1] = 1|.
+
+\paragraph{Incoming packet:} Node 1 sends \verb|mincost1 = [1, 0, 1, 3]|.
+
+\paragraph{Bellman--Ford step:} For each destination \verb|i|:
+\begin{itemize}[noitemsep]
+  \item Destination 0: candidate cost = \verb|1 + 1 = 2| (but mincost0[0] = 0, no change).
+  \item Destination 1: candidate cost = \verb|1 + 0 = 1| (already mincost0[1] = 1, no change).
+  \item Destination 2: candidate cost = \verb|1 + 1 = 2| (already mincost0[2] = 2, no change).
+  \item Destination 3: candidate cost = \verb|1 + 3 = 4| (already mincost0[3] = 4, no change).
+\end{itemize}
+After convergence, no minimums change, so node 0 \textbf{suppresses the update} (no redundant flooding).
+
+\paragraph{Post-link-change example:} At t=10000, the link (0,1) cost changes to 20. Node 0's linkhandler0 is invoked:
+\begin{itemize}[noitemsep]
+  \item Update \verb|connectcosts0[1] = 20|.
+  \item Update \verb|dt0.costs[1][1] = 20|.
+  \item Recompute minimums: \verb|mincost0[1]| now becomes \verb|min(20, via 2, via 3)| = cost via 2 (which is 3). New minimum is 4.
+  \item Minimums changed! Node 0 broadcasts updated DV.
+\end{itemize}
+
+\paragraph{Code flow for rtupdate0():}
 \begin{lstlisting}[language=C]
 void rtupdate0(struct rtpkt *rcvdpkt) {
-	int src = rcvdpkt->sourceid;
-	int linkcost = connectcosts0[src];
-	int oldmin[4];
-	for (int i = 0; i < 4; i++) oldmin[i] = mincost0[i];
+  int src = rcvdpkt->sourceid;
+  int linkcost = connectcosts0[src];      /* e.g., 1 for neighbor 1 */
+  int oldmin[4];
+  for (int i = 0; i < 4; i++) oldmin[i] = mincost0[i];
 
-	for (int i = 0; i < 4; i++) {
-		int newc = linkcost + rcvdpkt->mincost[i];
-		if (newc < 0 || newc > 999) newc = 999;
-		if (dt0.costs[i][src] != newc) dt0.costs[i][src] = newc;
-	}
+  /* Bellman-Ford: update all destinations via source */
+  for (int i = 0; i < 4; i++) {
+    int newcost = linkcost + rcvdpkt->mincost[i];  /* candidate */
+    if (newcost < 0 || newcost > 999) newcost = 999;  /* clamp */
+    if (dt0.costs[i][src] != newcost) 
+      dt0.costs[i][src] = newcost;  /* update table column */
+  }
 
-	computeMinCosts0();
+  computeMinCosts0();  /* recompute minimum costs */
 
-	int changed = 0;
-	for (int i = 0; i < 4; i++)
-		if (mincost0[i] != oldmin[i]) changed = 1;
+  /* Check if any minimum changed */
+  int changed = 0;
+  for (int i = 0; i < 4; i++)
+    if (mincost0[i] != oldmin[i]) changed = 1;
 
-	if (changed) sendUpdates0();
+  /* Triggered update: only send if minimums changed */
+  if (changed) sendUpdates0();
+  else printf("  Distance table updated but minimum costs unchanged...\n");
 }
 \end{lstlisting}
 
-Link-change handling (Node 0):
+\paragraph{Why this matters:} The comparison between old and new minimums implements \textbf{triggered updates}. If the table changes but shortest paths do not, flooding is suppressed. This reduces unnecessary traffic and speeds convergence in stable topologies.
+
+\subsection{Example: linkhandler0() in action}
+When the simulator triggers a LINK\_CHANGE event, linkhandler0 is called to update the link cost from node 0 to node 1 (e.g., from 1 to 20 at t=10000).
+
+\paragraph{Sequence:}
 \begin{lstlisting}[language=C]
 void linkhandler0(int linkid, int newcost) {
-	int oldmin[4];
-	for (int i = 0; i < 4; i++) oldmin[i] = mincost0[i];
+  int oldmin[4];
+  for (int i = 0; i < 4; i++) oldmin[i] = mincost0[i];
 
-	connectcosts0[linkid] = newcost;
-	dt0.costs[linkid][linkid] = newcost;
+  /* Update direct link cost */
+  connectcosts0[linkid] = newcost;       /* e.g., connectcosts0[1] = 20 */
+  dt0.costs[linkid][linkid] = newcost;   /* dt0.costs[1][1] = 20 */
 
-	// Recompute with updated direct cost
-	computeMinCosts0();
+  /* Recalculate affected paths through this link */
+  for (int i = 0; i < 4; i++) {
+    if (i != linkid && dt0.costs[i][linkid] != 999) {
+      int old_linkcost = oldmin[linkid];
+      int neighbors_cost_to_i = dt0.costs[i][linkid] - old_linkcost;
+      if (neighbors_cost_to_i >= 0) {
+        dt0.costs[i][linkid] = newcost + neighbors_cost_to_i;
+      }
+    }
+  }
 
-	int changed = 0;
-	for (int i = 0; i < 4; i++)
-		if (mincost0[i] != oldmin[i]) changed = 1;
+  /* Recompute minimums with updated link */
+  computeMinCosts0();
 
-	if (changed) sendUpdates0();
+  /* Triggered update: only send if minimums changed */
+  int changed = 0;
+  for (int i = 0; i < 4; i++)
+    if (mincost0[i] != oldmin[i]) changed = 1;
+
+  if (changed) {
+    printf("  Sending updated distance vector to neighbors\n");
+    sendUpdates0();
+  }
 }
 \end{lstlisting}
 
+\paragraph{Concrete example:} Before the link change, \verb|mincost0 = [0, 1, 2, 4]|. After the link cost to neighbor 1 becomes 20:
+\begin{itemize}[noitemsep]
+  \item \verb|dt0.costs[1][1]| becomes 20 (direct cost to 1 is now 20).
+  \item Paths via neighbor 2 (cost 3) and neighbor 3 (cost 7) remain.
+  \item \verb|mincost0[1]| now becomes \verb|min(20, 4, 10)| = 4 (detour via 2).
+  \item \verb|mincost0[3]| becomes \verb|min(23, 5, 7)| = 5 (detour via 2).
+  \item Minimums changed! Node 0 broadcasts the updated vector to all neighbors.
+\end{itemize}
+
 \section{Simulation and Results}
-Compilation command (Linux starter code):
+\subsection{Compilation and Execution}
+\paragraph{Build command:}
 \begin{verbatim}
 gcc -Wno-return-type -Wno-implicit-int -Wno-implicit-function-declaration \
-		distance_vector.c node0.c node1.c node2.c node3.c -o dv_routing
+    distance_vector.c node0.c node1.c node2.c node3.c -o dv_routing
 \end{verbatim}
 
-Execution with TRACE=2 (full log saved to \texttt{output.txt}):
+\paragraph{Run with detailed trace:}
 \begin{verbatim}
 echo "2" | ./dv_routing > output.txt 2>&1
 \end{verbatim}
+(TRACE=2 enables packet and event logging; TRACE=1 would show only high-level events.)
+
+\paragraph{Key runtime parameters:}
+\begin{itemize}[noitemsep]
+  \item \verb|LINKCHANGES=1| in \verb|distance_vector.c| schedules link-cost changes.
+  \item Link (0,1) cost: 1 $\to$ 20 at t=10000, then 20 $\to$ 1 at t=20000.
+  \item Network delay: 2--4 simulated time units per packet (via \verb|tolayer2|).
+  \item Event queue processes all events in time order, ensuring deterministic replay.
+\end{itemize}
 
 \subsection{Convergence (static phase)}
+\paragraph{Expected outcomes:}
 During the initial exchange (t \approx 0 to \approx 10), all nodes converge to the following minimum costs:
-\begin{itemize}[noitemsep]
-	\item Node 0: mincost = [0, 1, 2, 4]
-	\item Node 1: mincost = [1, 0, 1, 3]
-	\item Node 2: mincost = [2, 1, 0, 2]
-	\item Node 3: mincost = [4, 3, 2, 0]
-\end{itemize}
-Paths match the shortest-path expectations for the given topology.
+\begin{center}
+\begin{tabular}{c|cccc}
+Node & to 0 & to 1 & to 2 & to 3 \\
+\hline
+0 & 0 & 1 & 2 & 4 \\
+1 & 1 & 0 & 1 & 3 \\
+2 & 2 & 1 & 0 & 2 \\
+3 & 4 & 3 & 2 & 0 \\
+\end{tabular}
+\end{center}
+
+\paragraph{Verification:}
+These match shortest-path theory. For example, node 0 reaches node 3 via node 2 (cost $3 + 2 = 5$) or via node 1 (cost $1 + 3 = 4$). The minimum is 4, which the algorithm discovers.
 
 \subsection{Dynamic link changes}
 \paragraph{At t = 10000:} Link cost (0--1) increases from 1 to 20. Both \verb|linkhandler0| and \verb|linkhandler1| execute, raising local table entries and triggering updates. New minimums adapt to routes that detour via node 2.
 
 \paragraph{At t = 20000:} Link cost (0--1) decreases from 20 back to 1. The handlers lower the direct cost, tables recompute, and nodes revert to the original optimal paths.
 
+\paragraph{Transient loops and reconvergence:}
+Immediately after the link increase, node 0's cost to node 1 jumps from 1 to 4 (via node 2). This represents a brief period of re-adaptation during which the network may have suboptimal routes, but the Bellman--Ford algorithm converges monotonically.
+
 \section{Detailed Output Walkthrough}
 The full trace (\texttt{output.txt}, TRACE=2) spans initialization, convergence, a link increase, adaptation, a link decrease, and re-convergence. Key phases and excerpts follow; line numbers are approximate.
 
 \subsection{Phase 1: Initial convergence (t \approx 0)}
 Each node seeds its table with direct costs and sends an initial distance vector. Within a few milliseconds of simulated time, all nodes converge to the shortest paths.
+
+\paragraph{Example trace:}
 \begin{verbatim}
 rtinit0 called at time t=0.000
-	Initial distance table at node 0:
-								via     
-	 D0 |    1     2    3 
-	----|-----------------
-		 1|    1   999   999
+  Initial distance table at node 0:
+                via     
+   D0 |    1     2    3 
+  ----|-----------------
+     1|    1   999   999
 dest 2|  999     3   999
-		 3|  999   999     7
-	At time t=0.000, node 0 sends packet to node 1 with: 0 1 3 7
+     3|  999   999     7
+  At time t=0.000, node 0 sends packet to node 1 with: 0 1 3 7
 ...
 rtupdate3 called at time t=0.689, received packet from node 2
-	Minimum cost to node 0 changed from 7 to 5
-	Minimum cost to node 1 changed from 8 to 3
-	Sending updated distance vector to neighbors
+  Minimum cost to node 0 changed from 7 to 5
+  Minimum cost to node 1 changed from 8 to 3
+  Sending updated distance vector to neighbors
 \end{verbatim}
+
+\paragraph{Explanation:}
+\begin{itemize}[noitemsep]
+  \item At t=0, node 0 initializes its table: direct costs to neighbors (1, 2, 3), infinity to non-neighbors.
+  \item Node 0 broadcasts [0, 1, 3, 7] to all neighbors.
+  \item Packets propagate asynchronously: neighbor nodes receive and update their tables.
+  \item Example: Node 3 initially has only direct link to node 0 (cost 7). When it receives node 2's vector [2, 1, 0, 2], it discovers paths: to 0 via 2 costs $2+2=4$ is worse than direct 7; but to 1 via 2 costs $2+1=3$ (better than infinity). Node 3 updates and broadcasts.
+  \item This cascading of updates continues until all minimums stabilize.
+\end{itemize}
 
 Stable minimum-cost vectors after convergence:
 \begin{itemize}[noitemsep]
