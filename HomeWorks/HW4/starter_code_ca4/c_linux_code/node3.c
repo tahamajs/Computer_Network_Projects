@@ -1,10 +1,12 @@
 #include <stdio.h>
 #include "dv_shared.h"
+#include "dv_stats.h"
 
 extern int TRACE;
 extern int YES;
 extern int NO;
 extern float clocktime;
+extern int stats_updates_suppressed;
 
 static struct distance_table dt3;
 static int connectcosts3[NODES] = {7, INF, 2, 0};
@@ -13,12 +15,18 @@ static int nexthop3[NODES];
 static int last_sent3[NODES][NODES];
 static const int neighbors3[] = {0, 2};
 static const int neighbor_count3 = 2;
-static const int POISON_REVERSE_3 = 0;
+static const int POISON_REVERSE_3 = 1;
+static int stats_sent3 = 0;
+static int stats_rcvd3 = 0;
+static int stats_suppressed3 = 0;
+static int stats_linkchg3 = 0;
 
 void tolayer2(struct rtpkt packet);
 void printdt3(struct distance_table *dtptr);
 static void sendUpdate3(void);
 static void buildPacket3(struct rtpkt *pkt, int neighbor);
+void node3_dump(void);
+void node3_report_stats(void);
 
 static void buildPacket3(struct rtpkt *pkt, int neighbor)
 {
@@ -46,11 +54,16 @@ static void sendUpdate3(void)
       vector[j] = pkt.mincost[j];
 
     if (!dv_vector_differs(vector, last_sent3[neighbor]))
+    {
+      stats_suppressed3++;
+      stats_updates_suppressed++;
       continue;
+    }
 
     tolayer2(pkt);
     dv_copy_vector(last_sent3[neighbor], vector);
     sent = 1;
+    stats_sent3++;
   }
 
   if (sent && TRACE > 1)
@@ -77,6 +90,7 @@ void rtinit3()
 void rtupdate3(struct rtpkt *rcvdpkt)
 {
   int src = rcvdpkt->sourceid;
+  stats_rcvd3++;
   if (TRACE > 1)
     printf("rtupdate3 called at t=%.3f. Received pkt from %d\n", clocktime, src);
 
@@ -100,4 +114,16 @@ void printdt3(struct distance_table *dtptr)
   printf("     0|  %3d   %3d\n", dtptr->costs[0][0], dtptr->costs[0][2]);
   printf("dest 1|  %3d   %3d\n", dtptr->costs[1][0], dtptr->costs[1][2]);
   printf("     2|  %3d   %3d\n", dtptr->costs[2][0], dtptr->costs[2][2]);
+}
+
+void node3_dump(void)
+{
+  printf("\n=== Node 3 distance table at t=%.3f ===\n", clocktime);
+  printdt3(&dt3);
+}
+
+void node3_report_stats(void)
+{
+  printf("Node 3 stats: sent=%d suppressed=%d rcvd=%d linkchg=%d\n",
+         stats_sent3, stats_suppressed3, stats_rcvd3, stats_linkchg3);
 }

@@ -1,5 +1,6 @@
 #include <stdio.h>
 #include "dv_shared.h"
+#include "dv_stats.h"
 
 #define POISON_REVERSE 1
 
@@ -7,6 +8,7 @@ extern int TRACE;
 extern int YES;
 extern int NO;
 extern float clocktime;
+extern int stats_updates_suppressed;
 
 /* Global variables for Node 0 (File Scope) */
 static struct distance_table dt0;
@@ -18,12 +20,18 @@ static int nexthop0[NODES];
 static int last_sent0[NODES][NODES];
 static const int neighbors0[] = {1, 2, 3};
 static const int neighbor_count0 = 3;
+static int stats_sent0 = 0;
+static int stats_rcvd0 = 0;
+static int stats_suppressed0 = 0;
+static int stats_linkchg0 = 0;
 
 /* Forward declarations */
 void tolayer2(struct rtpkt packet);
 void printdt0(struct distance_table *dtptr);
 static void sendUpdate0(void);
 static void buildPacket0(struct rtpkt *pkt, int neighbor);
+void node0_dump(void);
+void node0_report_stats(void);
 
 /* Build packet for a specific neighbor, applying poison reverse */
 static void buildPacket0(struct rtpkt *pkt, int neighbor)
@@ -53,11 +61,16 @@ static void sendUpdate0(void)
       vector[j] = pkt.mincost[j];
 
     if (!dv_vector_differs(vector, last_sent0[neighbor]))
+    {
+      stats_suppressed0++;
+      stats_updates_suppressed++;
       continue;
+    }
 
     tolayer2(pkt);
     dv_copy_vector(last_sent0[neighbor], vector);
     sent = 1;
+    stats_sent0++;
   }
 
   if (sent && TRACE > 1)
@@ -84,6 +97,7 @@ void rtinit0()
 void rtupdate0(struct rtpkt *rcvdpkt)
 {
   int src = rcvdpkt->sourceid;
+  stats_rcvd0++;
 
   if (TRACE > 1)
   {
@@ -118,6 +132,7 @@ void linkhandler0(int linkid, int newcost)
   int i;
   int old_link_cost = connectcosts0[linkid];
   int changed = 0;
+  stats_linkchg0++;
   printf("linkhandler0 called at t=%.3f. Link %d cost changed from %d to %d\n",
          clocktime, linkid, old_link_cost, newcost);
   connectcosts0[linkid] = newcost;
@@ -136,4 +151,16 @@ void linkhandler0(int linkid, int newcost)
 
   if (changed)
     sendUpdate0();
+}
+
+void node0_dump(void)
+{
+  printf("\n=== Node 0 distance table at t=%.3f ===\n", clocktime);
+  printdt0(&dt0);
+}
+
+void node0_report_stats(void)
+{
+  printf("Node 0 stats: sent=%d suppressed=%d rcvd=%d linkchg=%d\n",
+         stats_sent0, stats_suppressed0, stats_rcvd0, stats_linkchg0);
 }

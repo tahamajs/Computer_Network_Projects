@@ -4,6 +4,19 @@
 #define NODES 4
 #define INF 999
 
+/* Global stats (defined in distance_vector.c) */
+extern int g_packets_sent[NODES];
+extern int g_packets_received[NODES];
+extern int g_packets_suppressed[NODES];
+extern int g_link_changes_applied;
+extern int g_table_dumps;
+
+/* Global stats (defined in distance_vector.c) */
+extern int stats_pkts_sent;
+extern int stats_pkts_rcvd;
+extern int stats_updates_suppressed;
+extern int stats_link_changes;
+
 /* Common routing packet definition */
 struct rtpkt
 {
@@ -110,6 +123,20 @@ static void dv_copy_vector(int dest[NODES], const int src[NODES])
   int i;
   for (i = 0; i < NODES; i++)
     dest[i] = src[i];
+}
+
+/* Pretty-print a distance vector with consistent formatting */
+static void dv_print_vector(const char *label, int nodeid, const int vec[NODES])
+{
+  int i;
+  printf("%s node %d: [", label, nodeid);
+  for (i = 0; i < NODES; i++)
+  {
+    printf("%d", vec[i]);
+    if (i != NODES - 1)
+      printf(" ");
+  }
+  printf("]\n");
 }
 
 #endif /* DV_SHARED_H */

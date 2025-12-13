@@ -1,7 +1,9 @@
 #include <stdio.h>
 #include <stdlib.h> // M. Yuksel
+#include "dv_stats.h"
 
 #define LINKCHANGES 1
+#define DUMP_INTERVAL 5000.0f
 
 /* Link-change scripting support */
 struct link_change_config
@@ -39,6 +41,11 @@ struct rtpkt
 int TRACE = 1; /* for my debugging */
 int YES = 1;
 int NO = 0;
+int stats_pkts_sent = 0;
+int stats_pkts_rcvd = 0;
+int stats_updates_suppressed = 0;
+int stats_link_changes = 0;
+int stats_table_dumps = 0;
 
 struct event;
 
@@ -56,6 +63,12 @@ void rtupdate3(struct rtpkt *rcvdpkt);
 void insertevent(struct event *p);
 void printevlist(void);
 static void apply_link_change(int script_index);
+static void schedule_table_dumps(float max_time);
+static void print_all_tables(void);
+void node0_dump(void);
+void dump1(void);
+void node2_dump(void);
+void node3_dump(void);
 
 void creatertpkt(struct rtpkt *initrtpkt, int srcid, int destid, int mincosts[])
 {
@@ -95,8 +108,23 @@ struct event *evlist = NULL; /* the event list */
 /* possible events: */
 #define FROM_LAYER2 2
 #define LINK_CHANGE 10
+#define TABLE_DUMP 11
 
 float clocktime = 0.000;
+
+static void schedule_table_dumps(float max_time)
+{
+  float t;
+  for (t = 0.0; t <= max_time; t += DUMP_INTERVAL)
+  {
+    struct event *evptr = (struct event *)malloc(sizeof(struct event));
+    evptr->evtime = t;
+    evptr->evtype = TABLE_DUMP;
+    evptr->eventity = 0;
+    evptr->rtpktptr = NULL;
+    insertevent(evptr);
+  }
+}
 
 int main(void)
 {
@@ -129,6 +157,7 @@ int main(void)
     clocktime = eventptr->evtime; /* update time to next event time */
     if (eventptr->evtype == FROM_LAYER2)
     {
+      stats_pkts_rcvd++;
       if (eventptr->eventity == 0)
         rtupdate0(eventptr->rtpktptr);
       else if (eventptr->eventity == 1)
@@ -152,6 +181,11 @@ int main(void)
       }
       apply_link_change(eventptr->eventity);
     }
+    else if (eventptr->evtype == TABLE_DUMP)
+    {
+      stats_table_dumps++;
+      print_all_tables();
+    }
     else
     {
       printf("Panic: unknown event type\n");
@@ -164,8 +198,12 @@ int main(void)
 
 terminate:
   printf("\nSimulator terminated at t=%f, no packets in medium\n", clocktime);
+  printf("Stats: sent=%d received=%d suppressed=%d link_changes=%d table_dumps=%d\n",
+         stats_pkts_sent, stats_pkts_rcvd, stats_updates_suppressed, stats_link_changes, stats_table_dumps);
   return 0;
 }
+
+
 
 void init(void) /* initialize the simulator */
 {
@@ -173,6 +211,7 @@ void init(void) /* initialize the simulator */
   float sum, avg;
   float jimsrand();
   struct event *evptr;
+  float max_script_time = 0.0f;
 
   printf("Enter TRACE:");
   scanf("%d", &TRACE);
@@ -209,6 +248,12 @@ void init(void) /* initialize the simulator */
       insertevent(evptr);
     }
   }
+
+  for (i = 0; i < LINK_CHANGE_COUNT; i++)
+    if (LINK_CHANGE_SCRIPT[i].evtime > max_script_time)
+      max_script_time = LINK_CHANGE_SCRIPT[i].evtime;
+  /* dump until a little after the last scheduled link change */
+  schedule_table_dumps(max_script_time + DUMP_INTERVAL);
 }
 
 /****************************************************************************/
@@ -282,6 +327,16 @@ void printevlist(void)
   printf("--------------\n");
 }
 
+static void print_all_tables(void)
+{
+  printf("\n--- Distance tables at t=%.3f ---\n", clocktime);
+  node0_dump();
+  dump1();
+  node2_dump();
+  node3_dump();
+  printf("--- End of tables ---\n\n");
+}
+
 /************************** TOLAYER2 ***************/
 void tolayer2(struct rtpkt packet)
 {
@@ -332,6 +387,8 @@ void tolayer2(struct rtpkt packet)
     return;
   }
 
+  stats_pkts_sent++;
+
   /* make a copy of the packet student just gave me since he/she may decide */
   /* to do something with the packet after we return back to him/her */
   mypktptr = (struct rtpkt *)malloc(sizeof(struct rtpkt));
@@ -376,6 +433,9 @@ static void apply_link_change(int script_index)
   int a = cfg->node_a;
   int b = cfg->node_b;
   int newcost = cfg->newcost;
+  stats_link_changes++;
+
+  stats_link_changes++;
 
   if (a == 0)
     linkhandler0(b, newcost);
