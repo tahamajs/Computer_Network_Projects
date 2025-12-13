@@ -42,3 +42,15 @@ ns-allinone-2.36.rc2/
 *.dylib
 *.exe
 
+# Large binary files (PDFs, archives, media)
+*.pdf
+*.zip
+*.7z
+*.rar
+*.tar.gz
+*.dmg
+*.mp3
+*.mp4
+*.avi
+*.mov
+
