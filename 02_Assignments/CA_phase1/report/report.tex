@@ -5,20 +5,22 @@
 \usepackage{siunitx}
 \usepackage{hyperref}
 \usepackage{enumitem}
+% Reasonable document margins for PDF output
+\usepackage[margin=1in]{geometry}
 
 % Paths to plots produced by run_experiments.py (results/ lives beside report/)
-\newcommand{\throughputplot}{../results/plots/throughput.png}
-\newcommand{\throughputplotavg}{../results/plots/throughput_avg.png}
-\newcommand{\rttplot}{../results/plots/rtt.png}
-\newcommand{\rttplotavg}{../results/plots/rtt_avg.png}
-\newcommand{\lossplot}{../results/plots/loss.png}
-\newcommand{\lossplotavg}{../results/plots/loss_avg.png}
-\newcommand{\throughputcdf}{../results/plots/throughput_cdf.png}
-\newcommand{\rttcdf}{../results/plots/rtt_cdf.png}
-\newcommand{\throughputts}{../results/plots/throughput_timeseries.png}
-\newcommand{\rttts}{../results/plots/rtt_timeseries.png}
-\newcommand{\queuets}{../results/plots/queue_timeseries.png}
-\newcommand{\queuedrops}{../results/plots/queue_drops.png}
+\newcommand{\throughputplot}{./throughput.png}
+\newcommand{\throughputplotavg}{./throughput_avg.png}
+\newcommand{\rttplot}{./rtt.png}
+\newcommand{\rttplotavg}{./rtt_avg.png}
+\newcommand{\lossplot}{./loss.png}
+\newcommand{\lossplotavg}{./loss_avg.png}
+\newcommand{\throughputcdf}{./throughput_cdf.png}
+\newcommand{\rttcdf}{./rtt_cdf.png}
+\newcommand{\throughputts}{./throughput_timeseries.png}
+\newcommand{\rttts}{./rtt_timeseries.png}
+\newcommand{\queuets}{./queue_timeseries.png}
+\newcommand{\queuedrops}{./queue_drops.png}
 \newcommand{\summarytable}{../results/summary_table.tex}
 
 \title{Performance Comparison of TCP Reno, Tahoe, and Vegas on a Dumbbell Topology}
