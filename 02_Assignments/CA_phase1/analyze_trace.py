@@ -9,6 +9,7 @@ Usage:
     python3 analyze_trace.py --trace results/Reno/run1.tr --duration 1000 \
         --output results/Reno/run1_metrics.json --summary results/Reno/run1.txt
 """
+
 from __future__ import annotations
 
 import argparse
@@ -34,8 +35,22 @@ class FlowStats:
         return 0.0 if total == 0 else self.drops / total
 
 
-def parse_trace(trace_path: Path, duration: float | None = None) -> Dict[int, FlowStats]:
+def _parse_node_id(token: str) -> int | None:
+    """Best-effort node id extraction from ns-2 trace tokens such as '_2_' or '6.0'."""
+    token = token.strip("_")
+    if "." in token:
+        token = token.split(".", 1)[0]
+    try:
+        return int(token)
+    except ValueError:
+        return None
+
+
+def parse_trace(
+    trace_path: Path, duration: float | None = None
+) -> Dict[int, FlowStats]:
     flows: Dict[int, FlowStats] = {1: FlowStats(), 2: FlowStats()}
+    dest_for_fid = {1: 5, 2: 6}
     last_time = 0.0
 
     with trace_path.open() as fh:
@@ -49,6 +64,8 @@ def parse_trace(trace_path: Path, duration: float | None = None) -> Dict[int, Fl
             try:
                 event = parts[0]
                 t = float(parts[1])
+                src_addr_token = parts[8] if len(parts) > 8 else ""
+                dst_addr_token = parts[9] if len(parts) > 9 else ""
                 pkt_type = parts[4]
                 pkt_size = int(float(parts[5]))
                 fid = int(parts[7])
@@ -60,12 +77,26 @@ def parse_trace(trace_path: Path, duration: float | None = None) -> Dict[int, Fl
             if fid not in flows:
                 continue
 
-            # Count sends for denominator in loss calculations.
-            if event == "s" and pkt_type == "tcp":
+            src_node = _parse_node_id(src_addr_token)
+            dst_node = _parse_node_id(dst_addr_token)
+
+            # Count sends only at the flow sources (nodes 1 and 2) to avoid overcounting
+            # router forwards.
+            if (
+                event == "s"
+                and pkt_type == "tcp"
+                and src_node is not None
+                and src_node in (1, 2)
+            ):
                 flows[fid].sent_pkts += 1
 
-            # Successful receive at destination
-            if event == "r" and pkt_type == "tcp":
+            # Successful receive only when the packet reaches its destination node.
+            if (
+                event == "r"
+                and pkt_type == "tcp"
+                and dst_node is not None
+                and dest_for_fid.get(fid) == dst_node
+            ):
                 flows[fid].recv_pkts += 1
                 flows[fid].recv_bytes += pkt_size
 
@@ -100,7 +131,12 @@ def parse_summary(summary_path: Path) -> Dict[int, float]:
     return srtts
 
 
-def run(trace_path: Path, summary_path: Path | None, duration: float | None, output_path: Path | None) -> Dict:
+def run(
+    trace_path: Path,
+    summary_path: Path | None,
+    duration: float | None,
+    output_path: Path | None,
+) -> Dict:
     flows, duration = parse_trace(trace_path, duration)
     if summary_path:
         srtts = parse_summary(summary_path)
@@ -133,11 +169,27 @@ def run(trace_path: Path, summary_path: Path | None, duration: float | None, out
 
 
 def build_arg_parser() -> argparse.ArgumentParser:
-    parser = argparse.ArgumentParser(description="Compute per-flow metrics from an NS-2 trace file.")
-    parser.add_argument("--trace", required=True, type=Path, help="Path to the NS-2 trace (.tr).")
-    parser.add_argument("--summary", type=Path, default=None, help="Optional summary file from tcp_dumbbell.tcl.")
-    parser.add_argument("--duration", type=float, default=None, help="Simulation duration in seconds (defaults to last timestamp).")
-    parser.add_argument("--output", type=Path, default=None, help="Where to write the metrics JSON.")
+    parser = argparse.ArgumentParser(
+        description="Compute per-flow metrics from an NS-2 trace file."
+    )
+    parser.add_argument(
+        "--trace", required=True, type=Path, help="Path to the NS-2 trace (.tr)."
+    )
+    parser.add_argument(
+        "--summary",
+        type=Path,
+        default=None,
+        help="Optional summary file from tcp_dumbbell.tcl.",
+    )
+    parser.add_argument(
+        "--duration",
+        type=float,
+        default=None,
+        help="Simulation duration in seconds (defaults to last timestamp).",
+    )
+    parser.add_argument(
+        "--output", type=Path, default=None, help="Where to write the metrics JSON."
+    )
     parser.add_argument("--print", action="store_true", help="Print metrics to stdout.")
     return parser
 

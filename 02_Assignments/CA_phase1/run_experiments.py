@@ -10,6 +10,7 @@ Example:
 If NS-2 is not installed or accessible as `ns`, use --skip-sim to only re-parse
 existing traces and --ns-path to point to a custom binary.
 """
+
 from __future__ import annotations
 
 import argparse
@@ -33,7 +34,14 @@ def ensure_ns_available(ns_path: str) -> None:
         )
 
 
-def run_simulation(ns_path: str, sim_script: Path, proto: str, run_id: int, simtime: float, out_dir: Path) -> Tuple[Path, Path]:
+def run_simulation(
+    ns_path: str,
+    sim_script: Path,
+    proto: str,
+    run_id: int,
+    simtime: float,
+    out_dir: Path,
+) -> Tuple[Path, Path]:
     out_dir.mkdir(parents=True, exist_ok=True)
     trace_path = out_dir / f"run{run_id}.tr"
     summary_path = out_dir / f"run{run_id}.txt"
@@ -86,7 +94,9 @@ def aggregate_metrics(metrics_by_proto: Dict[str, Dict[int, Dict]]) -> Dict:
     return agg
 
 
-def maybe_plot(metrics_by_proto: Dict[str, Dict[int, Dict]], out_dir: Path) -> None:
+def maybe_plot(
+    metrics_by_proto: Dict[str, Dict[int, Dict]], agg: Dict, out_dir: Path
+) -> None:
     try:
         import matplotlib.pyplot as plt  # type: ignore
     except Exception:
@@ -117,6 +127,7 @@ def maybe_plot(metrics_by_proto: Dict[str, Dict[int, Dict]], out_dir: Path) -> N
         ("loss_rate", "Packet loss (percent)", lambda v: v * 100, "loss.png"),
     ]
 
+    # Per-run plots (existing behaviour)
     for metric_key, ylabel, transform, filename in plot_specs:
         data = collect(metric_key)
         if not data:
@@ -134,14 +145,55 @@ def maybe_plot(metrics_by_proto: Dict[str, Dict[int, Dict]], out_dir: Path) -> N
         plt.savefig(plots_dir / filename, dpi=200)
         plt.close()
 
+    # Aggregate (mean across runs) plots
+    for metric_key, ylabel, transform, filename in plot_specs:
+        entries: List[Tuple[str, float]] = []
+        for proto, flows in agg.items():
+            for fid, vals in flows.items():
+                value = vals.get(metric_key)
+                if value is None:
+                    continue
+                entries.append((f"{proto} flow{fid}", transform(value)))
+        if not entries:
+            continue
+        entries = sorted(entries, key=lambda t: t[0])
+        labels = [label for label, _ in entries]
+        values = [val for _, val in entries]
+        xs = list(range(len(entries)))
+
+        plt.figure()
+        plt.bar(xs, values, color="#4f81bd")
+        plt.xticks(xs, labels, rotation=30, ha="right")
+        plt.ylabel(ylabel)
+        plt.title(f"Average {ylabel} (10 runs)")
+        plt.tight_layout()
+        avg_filename = filename.replace(".png", "_avg.png")
+        plt.savefig(plots_dir / avg_filename, dpi=200)
+        plt.close()
+
 
 def build_arg_parser() -> argparse.ArgumentParser:
-    parser = argparse.ArgumentParser(description="Run NS-2 experiments and build plots for CA_phase1.")
-    parser.add_argument("--runs", type=int, default=10, help="Number of repetitions per protocol.")
-    parser.add_argument("--simtime", type=float, default=1000.0, help="Simulation time in seconds.")
+    parser = argparse.ArgumentParser(
+        description="Run NS-2 experiments and build plots for CA_phase1."
+    )
+    parser.add_argument(
+        "--runs", type=int, default=10, help="Number of repetitions per protocol."
+    )
+    parser.add_argument(
+        "--simtime", type=float, default=1000.0, help="Simulation time in seconds."
+    )
     parser.add_argument("--ns-path", default="ns", help="Path to the ns executable.")
-    parser.add_argument("--skip-sim", action="store_true", help="Skip running NS-2; only aggregate existing traces.")
-    parser.add_argument("--out", type=Path, default=Path("results"), help="Output directory for traces and plots.")
+    parser.add_argument(
+        "--skip-sim",
+        action="store_true",
+        help="Skip running NS-2; only aggregate existing traces.",
+    )
+    parser.add_argument(
+        "--out",
+        type=Path,
+        default=Path("results"),
+        help="Output directory for traces and plots.",
+    )
     return parser
 
 
@@ -158,7 +210,9 @@ def main() -> None:
             for run_id in range(1, args.runs + 1):
                 proto_dir = out_root / proto
                 print(f"  [{proto}] run {run_id}")
-                run_simulation(args.ns_path, sim_script, proto, run_id, args.simtime, proto_dir)
+                run_simulation(
+                    args.ns_path, sim_script, proto, run_id, args.simtime, proto_dir
+                )
 
     metrics_by_proto: Dict[str, Dict[int, Dict]] = defaultdict(dict)
     for proto in PROTOCOLS:
@@ -168,7 +222,12 @@ def main() -> None:
             if not trace_path.exists():
                 print(f"Skipping missing trace {trace_path}")
                 continue
-            metrics = analyze_trace.run(trace_path, summary_path, args.simtime, out_root / proto / f"run{run_id}_metrics.json")
+            metrics = analyze_trace.run(
+                trace_path,
+                summary_path,
+                args.simtime,
+                out_root / proto / f"run{run_id}_metrics.json",
+            )
             metrics_by_proto[proto][run_id] = metrics
 
     agg = aggregate_metrics(metrics_by_proto)
@@ -176,7 +235,7 @@ def main() -> None:
     aggregate_path.write_text(json.dumps(agg, indent=2))
     print(f"Wrote aggregate metrics to {aggregate_path}")
 
-    maybe_plot(metrics_by_proto, out_root)
+    maybe_plot(metrics_by_proto, agg, out_root)
 
 
 if __name__ == "__main__":

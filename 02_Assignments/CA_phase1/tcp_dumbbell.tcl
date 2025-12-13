@@ -75,6 +75,13 @@ proc random-delay-ms {min_ms max_ms} {
     return [format "%.3fms" $r]
 }
 
+proc get_tcp_var {tcp var fallback} {
+    if {[catch {$tcp set $var} value]} {
+        return $fallback
+    }
+    return $value
+}
+
 # ----------------------------
 # Simulation configuration
 # ----------------------------
@@ -190,6 +197,11 @@ proc finish {} {
         puts $sf "throughput_bps_flow2 $thr2"
         puts $sf "srtt_flow1 $rtt1"
         puts $sf "srtt_flow2 $rtt2"
+        # Document TCP window-related defaults (best-effort; uses tcp1 as representative).
+        puts $sf "tcp_window_window_ [get_tcp_var $tcp1 window_ n/a]"
+        puts $sf "tcp_window_windowInit_ [get_tcp_var $tcp1 windowInit_ n/a]"
+        puts $sf "tcp_window_ssthresh_ [get_tcp_var $tcp1 ssthresh_ n/a]"
+        puts $sf "tcp_window_maxcwnd_ [get_tcp_var $tcp1 maxcwnd_ n/a]"
         close $sf
     }
     exit 0
