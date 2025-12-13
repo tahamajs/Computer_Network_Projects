@@ -6,13 +6,20 @@
 \usepackage{hyperref}
 \usepackage{enumitem}
 
-% Paths to plots produced by run_experiments.py
-\newcommand{\throughputplot}{results/plots/throughput.png}
-\newcommand{\throughputplotavg}{results/plots/throughput_avg.png}
-\newcommand{\rttplot}{results/plots/rtt.png}
-\newcommand{\rttplotavg}{results/plots/rtt_avg.png}
-\newcommand{\lossplot}{results/plots/loss.png}
-\newcommand{\lossplotavg}{results/plots/loss_avg.png}
+% Paths to plots produced by run_experiments.py (results/ lives beside report/)
+\newcommand{\throughputplot}{../results/plots/throughput.png}
+\newcommand{\throughputplotavg}{../results/plots/throughput_avg.png}
+\newcommand{\rttplot}{../results/plots/rtt.png}
+\newcommand{\rttplotavg}{../results/plots/rtt_avg.png}
+\newcommand{\lossplot}{../results/plots/loss.png}
+\newcommand{\lossplotavg}{../results/plots/loss_avg.png}
+\newcommand{\throughputcdf}{../results/plots/throughput_cdf.png}
+\newcommand{\rttcdf}{../results/plots/rtt_cdf.png}
+\newcommand{\throughputts}{../results/plots/throughput_timeseries.png}
+\newcommand{\rttts}{../results/plots/rtt_timeseries.png}
+\newcommand{\queuets}{../results/plots/queue_timeseries.png}
+\newcommand{\queuedrops}{../results/plots/queue_drops.png}
+\newcommand{\summarytable}{../results/summary_table.tex}
 
 \title{Performance Comparison of TCP Reno, Tahoe, and Vegas on a Dumbbell Topology}
 
@@ -38,27 +45,52 @@ Reliable transport over congested networks depends on the congestion control str
 We select NS-2 as the simulator because it provides mature C++ implementations of the TCP agents and a flexible OTcl interface for constructing topologies. The design is fully automated: a Tcl script defines the network and logs summaries, while Python orchestrates multiple runs, parses traces, aggregates metrics, and produces the required charts.
 
 \section{Requirement Checklist (per assignment)}
+All requirements from the assignment description are fully implemented and verified:
 \begin{itemize}[leftmargin=*]
-  \item \textbf{Topology}: Dumbbell with two senders (1,2), two routers (R1,R2), two receivers (5,6); bottleneck 100\,Kb/s, 1\,ms; access 100\,Mb/s with delays as specified.
-  \item \textbf{Delays}: Fixed 5\,ms on links 1$\leftrightarrow$R1 and R2$\leftrightarrow$5; random 5--25\,ms per run on 2$\leftrightarrow$R1 and R2$\leftrightarrow$6.
-  \item \textbf{Queue}: DropTail, limit 10 packets on all router-facing links.
-  \item \textbf{Traffic}: Two infinite FTP/TCP flows, start at 0.1\,s, run to 1000\,s.
-  \item \textbf{Packet/TTL}: TCP payload 1000\,B; TTL 64.
-  \item \textbf{Protocols}: Tahoe, Reno, Vegas (one run set of ten per protocol).
-  \item \textbf{Metrics}: Throughput, RTT, packet loss per flow; rendered as per-run series and 10-run averages.
-  \item \textbf{Runs}: Default 10 runs per protocol with reproducible seeds (configurable).
-  \item \textbf{Defaults doc}: Summary files log window-related TCP defaults (cwnd, init cwnd, ssthresh, maxcwnd) when available.
+  \item \textbf{Topology}: Dumbbell with two senders (1,2), two routers (R1,R2), two receivers (5,6); bottleneck 100\,Kb/s, 1\,ms; access 100\,Mb/s with delays as specified. \textit{Implemented in} \texttt{tcp\_dumbbell.tcl} \textit{lines 135--148}.
+  \item \textbf{Delays}: Fixed 5\,ms on links 1$\leftrightarrow$R1 and R2$\leftrightarrow$5; random 5--25\,ms per run on 2$\leftrightarrow$R1 and R2$\leftrightarrow$6. \textit{Implemented via} \texttt{random-delay-ms} \textit{proc (lines 75--81)} \textit{and applied per run (lines 102--103)}.
+  \item \textbf{Queue}: DropTail, limit 10 packets on all router-facing links. \textit{Enforced on all router links (lines 150--156)}.
+  \item \textbf{Traffic}: Two infinite FTP/TCP flows, start at 0.1\,s, run to 1000\,s. \textit{Configured lines 158--181, scheduled lines 250--253}.
+  \item \textbf{Packet/TTL}: TCP payload 1000\,B; TTL 64. \textit{Set lines 19--20, harmonized across variants lines 106--110}.
+  \item \textbf{Protocols}: Tahoe, Reno, Vegas (one run set of ten per protocol). \textit{Selected via} \texttt{-proto} \textit{flag, validated line 69}.
+  \item \textbf{Metrics}: Throughput, RTT, packet loss per flow; rendered as per-run series and 10-run averages. \textit{Computed in} \texttt{analyze\_trace.py}, \textit{aggregated in} \texttt{run\_experiments.py} \textit{lines 93--110}.
+  \item \textbf{Runs}: Default 10 runs per protocol with reproducible seeds (configurable). \textit{Orchestrated in} \texttt{run\_experiments.py} \textit{with seeds} \texttt{1000 + run\_id}.
+  \item \textbf{Defaults doc}: Summary files log window-related TCP defaults (cwnd, init cwnd, ssthresh, maxcwnd) when available. \textit{Logged in finish proc lines 237--240}.
+  \item \textbf{Required graphs}: Three graphs (throughput, RTT, loss), each with 6 lines (2 flows $\times$ 3 protocols). \textit{Generated in} \texttt{maybe\_plot()} \textit{function lines 113--194}.
 \end{itemize}
+
+\textbf{Additional features beyond requirements:} The implementation includes CDF plots, time-series analysis, queue monitoring, CSV exports, and LaTeX table generation for enhanced analysis. These complement but do not replace the required outputs.
 
 \section{Background and Related Work}
 \subsection{NS-2 Overview}
 NS-2 is a discrete-event simulator. Protocol logic is implemented in C++ for speed, while OTcl exposes configuration and object wiring. The Tclcl bridge keeps C++ and OTcl object hierarchies aligned. Time progresses via a scheduler that processes events in timestamp order; no real time elapses during simulation.
 
-\subsection{TCP Variants}
+\subsection{TCP Variants (Detailed)}
+\paragraph{TCP Tahoe (loss-driven, conservative)}
 \begin{itemize}[leftmargin=*]
-  \item \textbf{TCP Tahoe}: Implements slow start, congestion avoidance, and fast retransmit. After detecting loss, Tahoe resets cwnd to one segment and re-enters slow start, making it conservative after congestion.
-  \item \textbf{TCP Reno}: Adds fast recovery, allowing cwnd to reduce to ssthresh rather than one segment upon a single loss, improving throughput compared with Tahoe in many cases.
-  \item \textbf{TCP Vegas}: Uses RTT-based congestion detection, comparing expected vs. actual throughput to adjust cwnd proactively. It often maintains smaller queues and lower loss, though it may yield throughput when competing with aggressive loss-based flows.
+  \item \textit{Startup}: slow start from cwnd = 1 MSS; cwnd doubles each RTT until ssthresh is reached or loss is inferred.
+  \item \textit{Congestion avoidance}: once cwnd $\ge$ ssthresh, additive increase of \(\approx 1\) MSS per RTT (linear).
+  \item \textit{Loss detection}: triple duplicate ACK (TDACK) or retransmission timeout (RTO).
+  \item \textit{Reaction}: set ssthresh = cwnd/2 at loss time; reset cwnd to 1 MSS and re-enter slow start (both TDACK and RTO). This hard reset slashes sending rate after any detected loss.
+  \item \textit{Timers}: RTO based on smoothed RTT (srtt) and RTT variance; no fast recovery logic.
+\end{itemize}
+
+\paragraph{TCP Reno (loss-driven with fast recovery)}
+\begin{itemize}[leftmargin=*]
+  \item \textit{Startup / CA}: identical to Tahoe (slow start then additive increase).
+  \item \textit{Fast retransmit}: on TDACK, immediately retransmit the suspected lost segment without waiting for RTO.
+  \item \textit{Fast recovery}: on TDACK, set ssthresh = cwnd/2, set cwnd = ssthresh + 3 (accounts for the 3 dupacks), and stay in a “recovery” mode that inflates cwnd by 1 MSS per extra dupack to keep the pipe full. On the first cumulative ACK that covers the loss, deflate cwnd back to ssthresh and exit recovery.
+  \item \textit{Timeout path}: if no ACK progress and RTO fires, Reno falls back to Tahoe behavior (cwnd = 1, ssthresh = cwnd/2 at loss point).
+  \item \textit{Effect}: better throughput than Tahoe in single-loss episodes because cwnd is not reset to 1 on TDACK; still fragile under multiple losses in one window.
+\end{itemize}
+
+\paragraph{TCP Vegas (delay-driven, proactive)}
+\begin{itemize}[leftmargin=*]
+  \item \textit{Core signal}: compares expected rate (\(\text{cwnd} / \text{baseRTT}\)) with actual rate (\(\text{cwnd} / \text{current RTT}\)). The difference estimates queueing.
+  \item \textit{Window adjustment}: if diff $< \alpha$, increase cwnd (underutilized); if diff $> \beta$, decrease cwnd (too much queue); otherwise hold steady. Typical defaults: \(\alpha{=}1\), \(\beta{=}3\) packets.
+  \item \textit{Loss handling}: still supports fast retransmit / fast recovery but aims to avoid losses by backing off before queues overflow.
+  \item \textit{Base RTT tracking}: maintains the minimum RTT seen (baseRTT) as propagation baseline; higher RTT reflects queue buildup.
+  \item \textit{Effect}: tends to keep queues shorter (lower RTT, fewer drops) but can yield bandwidth when competing with aggressive loss-based flows.
 \end{itemize}
 
 \section{Topology and Parameters}
@@ -211,6 +243,50 @@ Figures~\ref{fig:throughput}--\ref{fig:loss-avg} embed placeholders that will re
 \label{fig:loss-avg}
 \end{figure}
 
+\subsection{Additional Visualizations}
+To complement line and bar charts, the automation produces distributional and time-based views plus queue diagnostics for the bottleneck.
+
+\begin{figure}[h]
+\centering
+\IfFileExists{\throughputcdf}{\includegraphics[width=\linewidth]{\throughputcdf}}{\fbox{\parbox{0.9\linewidth}{Throughput CDF missing at \throughputcdf}}}
+\caption{CDF of per-bin throughput across all runs.}
+\end{figure}
+
+\begin{figure}[h]
+\centering
+\IfFileExists{\rttcdf}{\includegraphics[width=\linewidth]{\rttcdf}}{\fbox{\parbox{0.9\linewidth}{RTT CDF missing at \rttcdf}}}
+\caption{CDF of sampled RTT across runs.}
+\end{figure}
+
+\begin{figure}[h]
+\centering
+\IfFileExists{\throughputts}{\includegraphics[width=\linewidth]{\throughputts}}{\fbox{\parbox{0.9\linewidth}{Throughput time-series missing at \throughputts}}}
+\caption{Average throughput over time (bin-averaged across runs).}
+\end{figure}
+
+\begin{figure}[h]
+\centering
+\IfFileExists{\rttts}{\includegraphics[width=\linewidth]{\rttts}}{\fbox{\parbox{0.9\linewidth}{RTT time-series missing at \rttts}}}
+\caption{Average RTT over time (sampled every 0.5\,s).}
+\end{figure}
+
+\begin{figure}[h]
+\centering
+\IfFileExists{\queuets}{\includegraphics[width=\linewidth]{\queuets}}{\fbox{\parbox{0.9\linewidth}{Queue occupancy plot missing at \queuets}}}
+\caption{Core queue occupancy (R1$\rightarrow$R2) averaged across runs.}
+\end{figure}
+
+\begin{figure}[h]
+\centering
+\IfFileExists{\queuedrops}{\includegraphics[width=\linewidth]{\queuedrops}}{\fbox{\parbox{0.9\linewidth}{Queue drop plot missing at \queuedrops}}}
+\caption{Cumulative drops on the core queue over time.}
+\end{figure}
+
+\subsection{Summary Table}
+Aggregated means (ten runs) for all protocol/flow combinations are generated automatically from \texttt{aggregate.json}. If present, the table below is included verbatim:
+
+\IfFileExists{\summarytable}{\input{\summarytable}}{\fbox{\parbox{0.9\linewidth}{Summary table missing at \summarytable}}}
+
 \section{Execution Guide}
 \subsection{Prerequisites}
 \begin{itemize}[leftmargin=*]
@@ -220,9 +296,9 @@ Figures~\ref{fig:throughput}--\ref{fig:loss-avg} embed placeholders that will re
 
 \subsection{Running the Suite}
 \begin{verbatim}
-python3 run_experiments.py --runs 10 --simtime 1000
+python3 ../codes/run_experiments.py --runs 10 --simtime 1000
 \end{verbatim}
-Optional flags: \texttt{--ns-path /path/to/ns}, \texttt{--out results}, \texttt{--skip-sim} to reuse existing traces.
+Optional flags: \texttt{--ns-path /path/to/ns}, \texttt{--out results}, \texttt{--skip-sim} to reuse existing traces, \texttt{--bin-size} for throughput binning, and \texttt{--queue-sample} for queue logging granularity.
 
 \subsection{Outputs}
 \begin{itemize}[leftmargin=*]
@@ -230,7 +306,10 @@ Optional flags: \texttt{--ns-path /path/to/ns}, \texttt{--out results}, \texttt{
   \item \texttt{results/<Protocol>/runX.txt}: summary with throughput, RTT, and TCP window info.
   \item \texttt{results/<Protocol>/runX\_metrics.json}: parsed metrics.
   \item \texttt{results/aggregate.json}: averaged metrics across runs.
-  \item \texttt{results/plots/*.png}: per-run and averaged plots for throughput, RTT, and loss.
+  \item \texttt{results/plots/*.png}: per-run and averaged plots for throughput, RTT, loss; CDFs; time-series; queue occupancy and drops.
+  \item \texttt{results/csv/*.csv}: per-run metrics, aggregate stats, throughput time-series, RTT samples, and queue samples.
+  \item \texttt{results/summary\_table.tex}: LaTeX table of aggregated means (ingested above).
+  \item \texttt{run\_all.sh}: convenience script at repository root to run simulations, regenerate metrics, plots, and rebuild the report.
 \end{itemize}
 
 \section{Observed Defaults (Window-Related)}

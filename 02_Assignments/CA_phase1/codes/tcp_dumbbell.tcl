@@ -19,6 +19,8 @@ set opt(summaryfile)           ""
 set opt(pkt_size)              1000      ;# bytes (payload)
 set opt(ttl)                   64
 set opt(queue_limit)           10        ;# packets on router queues
+set opt(queuefile)             ""
+set opt(queue_sample_interval) 0.1
 
 set opt(core_bw)               "100Kb"
 set opt(core_delay)            "1ms"
@@ -28,6 +30,7 @@ set opt(delay_dst5)            "5ms"
 set opt(var_delay_min_ms)      5.0       ;# for links 2->R1 and R2->6
 set opt(var_delay_max_ms)      25.0
 set opt(rtt_sample_interval)   0.5
+set opt(rtt_logfile)           ""
 
 # ----------------------------
 # Helpers
@@ -54,6 +57,8 @@ proc parse-args {} {
             -simtime  { incr i; set opt(simtime) [lindex $argv $i] }
             -varMin   { incr i; set opt(var_delay_min_ms) [lindex $argv $i] }
             -varMax   { incr i; set opt(var_delay_max_ms) [lindex $argv $i] }
+            -queuefile { incr i; set opt(queuefile) [lindex $argv $i] }
+            -queueSample { incr i; set opt(queue_sample_interval) [lindex $argv $i] }
             default   {
                 puts "Unknown arg: $flag"
                 usage
@@ -114,6 +119,19 @@ if {$opt(namfile) ne ""} {
     $ns namtrace-all $namfd
 }
 
+# Optional queue sampling for the core link (R1->R2)
+if {$opt(queuefile) ne ""} {
+    set queuefd [open $opt(queuefile) w]
+}
+
+# Optional RTT log; defaults to "<summaryfile>.rtt" when summaryfile is set.
+if {$opt(summaryfile) ne "" && $opt(rtt_logfile) eq ""} {
+    set opt(rtt_logfile) "$opt(summaryfile).rtt"
+}
+if {$opt(rtt_logfile) ne ""} {
+    set rttfd [open $opt(rtt_logfile) w]
+}
+
 # Nodes
 set n1 [$ns node]
 set n2 [$ns node]
@@ -167,22 +185,40 @@ array set rtt_sum {1 0.0 2 0.0}
 array set rtt_count {1 0 2 0}
 
 proc sample_rtt {} {
-    global ns tcp1 tcp2 rtt_sum rtt_count opt
+    global ns tcp1 tcp2 rtt_sum rtt_count opt rttfd
     set rtt1 [$tcp1 set srtt_]
     set rtt2 [$tcp2 set srtt_]
     set rtt_sum(1) [expr {$rtt_sum(1) + $rtt1}]
     set rtt_sum(2) [expr {$rtt_sum(2) + $rtt2}]
     set rtt_count(1) [expr {$rtt_count(1) + 1}]
     set rtt_count(2) [expr {$rtt_count(2) + 1}]
+    if {[info exists rttfd]} {
+        puts $rttfd "[format %.3f [$ns now]] $rtt1 $rtt2"
+    }
     $ns at [expr {[$ns now] + $opt(rtt_sample_interval)}] "sample_rtt"
+}
+
+proc sample_queue {} {
+    global ns r1 r2 opt queuefd
+    if {![info exists queuefd]} {
+        return
+    }
+    set link [$ns link $r1 $r2]
+    set q [$link queue]
+    set qlen [$q set pkts_]
+    set drops [$q set drop_]
+    puts $queuefd "[format %.3f [$ns now]] $qlen $drops"
+    $ns at [expr {[$ns now] + $opt(queue_sample_interval)}] "sample_queue"
 }
 
 # Finish / summary
 proc finish {} {
-    global ns tracefd namfd opt sink1 sink2 rtt_sum rtt_count tcp1 tcp2
+    global ns tracefd namfd opt sink1 sink2 rtt_sum rtt_count tcp1 tcp2 queuefd rttfd
     $ns flush-trace
     close $tracefd
     if {[info exists namfd]} { close $namfd }
+    if {[info exists queuefd]} { close $queuefd }
+    if {[info exists rttfd]} { close $rttfd }
 
     if {$opt(summaryfile) ne ""} {
         set sf [open $opt(summaryfile) w]
@@ -210,6 +246,7 @@ proc finish {} {
 # Kick off simulation
 puts "Running TCP $opt(proto) run $opt(run) seed=$opt(seed) delay2=$opt(delay_src2) delay6=$opt(delay_dst6)"
 $ns at 0.0 "sample_rtt"
+$ns at 0.0 "sample_queue"
 $ns at 0.1 "$ftp1 start"
 $ns at 0.1 "$ftp2 start"
 $ns at $opt(simtime) "$ftp1 stop"

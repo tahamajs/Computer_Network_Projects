@@ -14,9 +14,10 @@ from __future__ import annotations
 
 import argparse
 import json
+from collections import defaultdict
 from dataclasses import dataclass
 from pathlib import Path
-from typing import Dict
+from typing import Dict, List, Tuple
 
 
 @dataclass
@@ -47,11 +48,13 @@ def _parse_node_id(token: str) -> int | None:
 
 
 def parse_trace(
-    trace_path: Path, duration: float | None = None
-) -> Dict[int, FlowStats]:
+    trace_path: Path, duration: float | None = None, bin_size: float = 1.0
+) -> Tuple[Dict[int, FlowStats], float, Dict[int, Dict[int, int]], Dict[int, Dict[int, int]]]:
     flows: Dict[int, FlowStats] = {1: FlowStats(), 2: FlowStats()}
     dest_for_fid = {1: 5, 2: 6}
     last_time = 0.0
+    recv_bytes_bins: Dict[int, Dict[int, int]] = defaultdict(lambda: defaultdict(int))
+    drop_bins: Dict[int, Dict[int, int]] = defaultdict(lambda: defaultdict(int))
 
     with trace_path.open() as fh:
         for line in fh:
@@ -99,15 +102,21 @@ def parse_trace(
             ):
                 flows[fid].recv_pkts += 1
                 flows[fid].recv_bytes += pkt_size
+                if bin_size > 0:
+                    bin_idx = int(t // bin_size)
+                    recv_bytes_bins[fid][bin_idx] += pkt_size
 
             # Drops seen anywhere in the path
             if event == "d" and pkt_type == "tcp":
                 flows[fid].drops += 1
+                if bin_size > 0:
+                    bin_idx = int(t // bin_size)
+                    drop_bins[fid][bin_idx] += 1
 
     if duration is None:
         duration = last_time
 
-    return flows, float(duration)
+    return flows, float(duration), recv_bytes_bins, drop_bins
 
 
 def parse_summary(summary_path: Path) -> Dict[int, float]:
@@ -131,18 +140,77 @@ def parse_summary(summary_path: Path) -> Dict[int, float]:
     return srtts
 
 
+def parse_rtt_samples(rtt_log_path: Path) -> Dict[int, List[Tuple[float, float]]]:
+    """Parse per-sample RTT logs of the form '<time> <rtt1> <rtt2>'."""
+    samples: Dict[int, List[Tuple[float, float]]] = defaultdict(list)
+    if not rtt_log_path or not rtt_log_path.exists():
+        return samples
+    with rtt_log_path.open() as fh:
+        for line in fh:
+            parts = line.strip().split()
+            if len(parts) != 3:
+                continue
+            try:
+                t = float(parts[0])
+                rtt1 = float(parts[1])
+                rtt2 = float(parts[2])
+            except ValueError:
+                continue
+            samples[1].append((t, rtt1))
+            samples[2].append((t, rtt2))
+    return samples
+
+
+def parse_queue_log(queue_log_path: Path) -> List[Tuple[float, int, int]]:
+    """Parse queue log lines: '<time> <qlen> <drops>'."""
+    entries: List[Tuple[float, int, int]] = []
+    if not queue_log_path or not queue_log_path.exists():
+        return entries
+    with queue_log_path.open() as fh:
+        for line in fh:
+            parts = line.strip().split()
+            if len(parts) != 3:
+                continue
+            try:
+                t = float(parts[0])
+                qlen = int(float(parts[1]))
+                drops = int(float(parts[2]))
+            except ValueError:
+                continue
+            entries.append((t, qlen, drops))
+    return entries
+
+
 def run(
     trace_path: Path,
     summary_path: Path | None,
     duration: float | None,
     output_path: Path | None,
+    rtt_log_path: Path | None = None,
+    queue_log_path: Path | None = None,
+    bin_size: float = 1.0,
 ) -> Dict:
-    flows, duration = parse_trace(trace_path, duration)
+    flows, duration, recv_bins, drop_bins = parse_trace(trace_path, duration, bin_size)
     if summary_path:
         srtts = parse_summary(summary_path)
         for fid, srtt in srtts.items():
             if fid in flows:
                 flows[fid].srtt = srtt
+    rtt_samples = parse_rtt_samples(rtt_log_path) if rtt_log_path else {}
+    queue_entries = parse_queue_log(queue_log_path) if queue_log_path else []
+
+    throughput_series = {}
+    for fid, bins in recv_bins.items():
+        series = sorted(bins.items())
+        throughput_series[fid] = [
+            {"t": bin_idx * bin_size, "throughput_bps": (8.0 * bytes_) / bin_size}
+            for bin_idx, bytes_ in series
+        ]
+    drop_series = {}
+    for fid, bins in drop_bins.items():
+        drop_series[fid] = [
+            {"t": bin_idx * bin_size, "drops": count} for bin_idx, count in sorted(bins.items())
+        ]
 
     payload = {
         "trace": str(trace_path),
@@ -156,9 +224,19 @@ def run(
                 "drops": stats.drops,
                 "loss_rate": stats.loss_rate(),
                 "srtt_seconds": stats.srtt,
+                "throughput_series": throughput_series.get(fid, []),
+                "drop_series": drop_series.get(fid, []),
             }
             for fid, stats in flows.items()
         },
+        "rtt_samples": {
+            fid: [{"t": t, "srtt_seconds": v} for t, v in samples]
+            for fid, samples in rtt_samples.items()
+        },
+        "queue_samples": [
+            {"t": t, "qlen": qlen, "drops": drops} for t, qlen, drops in queue_entries
+        ],
+        "bin_size": bin_size,
     }
 
     if output_path:
@@ -182,10 +260,28 @@ def build_arg_parser() -> argparse.ArgumentParser:
         help="Optional summary file from tcp_dumbbell.tcl.",
     )
     parser.add_argument(
+        "--rtt-log",
+        type=Path,
+        default=None,
+        help="Optional RTT log file (<summary>.rtt).",
+    )
+    parser.add_argument(
+        "--queue-log",
+        type=Path,
+        default=None,
+        help="Optional queue log produced by tcp_dumbbell.tcl.",
+    )
+    parser.add_argument(
         "--duration",
         type=float,
         default=None,
         help="Simulation duration in seconds (defaults to last timestamp).",
+    )
+    parser.add_argument(
+        "--bin-size",
+        type=float,
+        default=1.0,
+        help="Time bin size in seconds for throughput/drop series.",
     )
     parser.add_argument(
         "--output", type=Path, default=None, help="Where to write the metrics JSON."
@@ -196,7 +292,15 @@ def build_arg_parser() -> argparse.ArgumentParser:
 
 def main() -> None:
     args = build_arg_parser().parse_args()
-    metrics = run(args.trace, args.summary, args.duration, args.output)
+    metrics = run(
+        args.trace,
+        args.summary,
+        args.duration,
+        args.output,
+        args.rtt_log,
+        args.queue_log,
+        args.bin_size,
+    )
     if args.print:
         print(json.dumps(metrics, indent=2))
 
