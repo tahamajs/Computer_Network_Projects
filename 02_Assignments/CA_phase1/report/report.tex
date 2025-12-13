@@ -176,6 +176,22 @@ R2$\rightarrow$6, 6$\rightarrow$R2 & 100 Mb/s & 5--25 ms (random per run) & Drop
 
 This section summarizes the empirical findings from the automated experiments (10 runs per protocol, each run 1000\,s). Figures \ref{fig:throughput}--\ref{fig:loss} visualize the measured metrics; Table~\ref{tab:summary} (generated in \texttt{results/summary\_table.tex}) contains the averaged numbers used below.
 
+Numeric summary (10-run means)
+\\
+Throughput (mean, Mbps): Tahoe flow1 = 0.117 Mbps, Tahoe flow2 = 0.187 Mbps; Reno flow1 = 0.138 Mbps, Reno flow2 = 0.166 Mbps; Vegas flow1 = 0.200 Mbps, Vegas flow2 = 0.100 Mbps.
+\\
+Loss (mean, \%): Tahoe flow1 = 4.26\%, Tahoe flow2 = 0.93\%; Reno flow1 = 2.76\%, Reno flow2 = 1.27\%; Vegas flow1 = 0.00\%, Vegas flow2 = 0.00\%.
+\\
+Smoothed RTT (mean, ms): Tahoe flow1 $\approx$ 450.5 ms, Tahoe flow2 $\approx$ 496.1 ms; Reno flow1 $\approx$ 481.3 ms, Reno flow2 $\approx$ 524.3 ms; Vegas flow1 $\approx$ 382.7 ms, Vegas flow2 $\approx$ 383.0 ms.
+
+Short interpretation
+\\
+- Vegas: achieves the lowest average RTT (≈383 ms) and zero measured packet loss, with a stable throughput pair (0.200 / 0.100 Mbps). This indicates that Vegas' delay-based control keeps the bottleneck queue small and avoids buffer overflow, trading off by steering the flows toward a steady delay-fair operating point.
+- Reno: shows moderate mean throughput (≈0.138 / 0.166 Mbps), non-zero loss (≈2.8\% / 1.3\%), and higher RTTs than Vegas. Reno's loss-driven control leads to more queueing and occasional drops, producing higher variance across runs.
+- Tahoe: exhibits the largest variability and the highest average loss for flow1 (≈4.3\%), with notable per-run unfairness (flow2 often attains higher throughput than flow1). Tahoe's conservative recovery and loss response manifest as run-to-run throughput swings and higher queue-induced RTTs.
+
+Overall: the plots and aggregate numbers consistently show that delay-aware Vegas minimizes queueing delay and packet drops, while Reno/Tahoe extract comparable or lower mean throughput at the cost of higher RTT and loss; Tahoe is the most variable in this setup. See the per-run plots (Figures~\ref{fig:throughput} and \ref{fig:rtt}) and queue traces (Figure~\ref{fig:queued}) for the temporal correlations between queue occupancy, RTT spikes, and drop events.
+
 \begin{figure}[h]
   \centering
   \includegraphics[width=0.9\linewidth]{\throughputplot}
