@@ -535,35 +535,127 @@ Values are emitted per run and can be summarized post-processing if desired.
   \item Aggregate plots assume ten runs; if fewer traces exist, the mean is taken over available runs and the bar labels remain unchanged.
 \end{itemize}
 
-\section{Results (Placeholders for Your Data)}
-Run the suite to generate actual numbers and replace the qualitative notes below with your observations. The subsections that follow provide a template of the level of analysis expected; each subsection comments on the per-run time-series, the aggregated bar charts, and the diagnostic queue traces so you can relate observed statistics to underlying dynamics.
+\section{Detailed Analysis of Results}
 
-\subsection{Throughput}
-The per-run throughput lines show both short-term fluctuations (1\,s bins) and longer trends across the 1000\,s horizon. In our aggregated numbers Vegas attains a mean pair of approximately 0.200/0.100\,Mb/s while Reno and Tahoe sit lower on average for one of the flows; these differences are visible as consistently taller bars for Vegas (flow~1) in the aggregate chart. Carefully inspect the per-run time-series to see whether high instantaneous throughput peaks coincide with subsequent loss spikes and throughput valleys, indicating probe-and-backoff cycles caused by queue overflows. When one flow persistently dominates the other in a protocol's pair of bars, this signals fairness issues potentially driven by asymmetric access delays or startup timing; compute Jain's index to quantify this. The throughput CDF further reveals whether gains arise from many small improvements or a few outlier runs — a right-shifted CDF denotes generally higher per-bin throughput across runs. Note that because the bottleneck is narrow (100\,Kb/s), small absolute differences translate to significant relative changes, so interpret percent differences in context. Finally, correlate throughput dips with queue occupancy and drop traces: sustained low throughput with high queue suggests repeated loss-triggered window reductions rather than lack of offered traffic.
+\subsection{Average Packet Loss}
+\begin{figure}[h]
+  \centering
+  \includegraphics[width=0.8\linewidth]{loss_avg.png}
+  \caption{Average Packet Loss Percentage (Mean $\pm$ 95\% CI). This chart highlights the fundamental difference between loss-based and delay-based congestion control.}
+  \label{fig:loss_avg}
+\end{figure}
 
-\subsection{RTT}
-RTT time-series and averaged RTT bars together reveal the queuing behavior each protocol induces. Vegas consistently reports the lowest mean smoothed RTTs (≈383\,ms in our aggregates), indicating it successfully controls queue length by reacting to delay increases; this appears in the time-series as flatter, lower lines with fewer large spikes. Reno and Tahoe show higher mean RTTs and more frequent spikes, which typically align with periods of elevated queue occupancy in the core queue plot. Inspect individual runs where RTT spikes occur: if spikes precede drops in the queue drop trace, the suspect mechanism is buffer buildup followed by overflow-induced loss. Remember the reported RTT is the TCP agent's smoothed estimator sampled every 0.5\,s, so short-lived per-packet RTT excursions may be attenuated; use the RTT CDF for distributional insight and the fine-grained RTT timeseries for transient behavior. When comparing protocols, also consider whether lower RTTs for Vegas come at throughput cost in specific runs — the tradeoff between delay and rate is important for application-level performance.
+The average packet loss chart (Fig. \ref{fig:loss_avg}) serves as the most distinct differentiator between the protocols tested. As observed, TCP Vegas (the two rightmost bars) exhibits exactly $0.0\%$ packet loss across all runs. This confirms that Vegas successfully utilizes changes in Round Trip Time (RTT) as a pre-congestion signal. By calculating the difference between the Expected Rate and the Actual Rate, Vegas reduces its window size ($\alpha < \text{diff} < \beta$) \textit{before} the router buffer overflows, effectively maintaining a steady-state queue size below the DropTail limit of 10 packets.
 
-\subsection{Packet Loss}
-Loss rates directly reflect how often the DropTail queues saturate under the offered load. Our aggregated metrics show non-zero loss for Tahoe and Reno (notably Tahoe flow~1 ≈ 4.3\%) while Vegas reports near-zero measured drops across runs, consistent with a delay-driven backoff that prevents buffer overflow. Inspect per-run loss traces to identify whether losses are clustered in time (bursty) or spread uniformly; clustered drops often follow episodes where multiple senders simultaneously probe for bandwidth. For Reno, moderate loss with partial fast-recovery allows faster return to transmission than Tahoe, which resets cwnd aggressively and therefore exhibits deeper throughput valleys after losses. Cross-reference cumulative drop plots and queue occupancy: loss events should coincide with queue peaks. Finally, consider the measurement sensitivity: loss rate is computed as drops / (drops + delivered packets), so runs with very low delivered packets or parser anomalies warrant manual inspection of the underlying trace to avoid misinterpretation.
+In stark contrast, TCP Tahoe and Reno rely on packet loss as their primary signal of network saturation. They continue to increase their Congestion Window (cwnd) additively until the router queue is full and a packet is dropped. Consequently, non-zero loss rates are intrinsic to their operation. Tahoe Flow 1 shows the highest instability and loss (over 4\%), with large error bars indicating significant variance between runs. This suggests that in some runs, Tahoe Flow 1 aggressively dominated the bandwidth, hitting the queue limit frequently, while in others it may have backed off more. Reno shows slightly lower loss rates than Tahoe, likely due to its Fast Recovery mechanism, which allows it to halve the window rather than resetting it to 1 MSS, thereby maintaining a fuller pipe and causing slightly less "shock" to the queue dynamics.
 
-\subsection{Throughput CDF}
-The cumulative distribution function for per-bin throughput reveals the distributional properties of each protocol's performance across all runs and time bins. A right-shifted CDF indicates generally higher throughput values across the distribution, while a left-shifted CDF suggests lower performance. Look for the spread of the curves: a steep rise in the CDF at lower throughput values indicates many bins cluster around similar rates, while a gradual rise suggests greater variability. Vegas' CDF may show a more uniform distribution with fewer extreme low-throughput outliers compared to Reno/Tahoe, reflecting its proactive delay-based control. Compare the 50th percentile (median) and 95th percentile values across protocols to understand typical vs best-case performance. The CDF complements the time-series plots by showing how often certain throughput levels are achieved, helping distinguish between protocols that deliver consistent moderate performance versus those with bursty high-throughput periods interspersed with low-throughput recovery phases. Consider the impact of variable access delays: runs with higher sampled delays may contribute more low-throughput bins to the distribution.
+\subsection{Throughput Distribution (CDF)}
+\begin{figure}[h]
+  \centering
+  \includegraphics[width=0.8\linewidth]{throughput_cdf.png}
+  \caption{Cumulative Distribution Function (CDF) of Throughput. This visualizes the stability and fairness of the flows over the simulation duration.}
+  \label{fig:throughput_cdf}
+\end{figure}
 
-\subsection{RTT CDF}
-RTT cumulative distributions provide insight into the delay characteristics each protocol induces across runs. A left-shifted CDF indicates generally lower RTTs (better delay performance), which is expected for Vegas given its delay-driven approach. Examine the tail behavior: longer right tails suggest occasional extreme RTT spikes, often correlating with queue overflow events. The median RTT (50th percentile) gives a robust central tendency measure less sensitive to outliers than mean RTT. Compare inter-quartile ranges (25th to 75th percentiles) to assess delay stability - narrower ranges indicate more predictable delay behavior. Reno and Tahoe may show broader RTT distributions with heavier right tails due to loss-triggered recoveries that cause temporary queue buildup. Cross-reference with the throughput CDF: protocols with stable low RTTs (Vegas) may trade off some peak throughput for better delay guarantees. The CDF helps identify whether high RTT samples are rare outliers or systematic issues, guiding whether to investigate specific runs with extreme delay measurements.
+The Throughput CDF (Fig. \ref{fig:throughput_cdf}) provides a deep dive into the stability of the connections. A vertical, step-like line in a CDF indicates a flow that maintains a very consistent throughput rate, whereas a sloped line indicates high variance. The Vegas flows (purple and brown lines) exhibit distinct "steps," suggesting that once Vegas converges on a window size, it holds that rate very steadily with minimal fluctuation. However, there is a notable fairness issue visible here: one Vegas flow often stabilizes at a significantly higher throughput than the other (e.g., one at 0.1 Mbps and another near 0.2 Mbps). This is a known characteristic of Vegas, where the flow that starts slightly earlier or estimates a lower BaseRTT captures more buffer space and "pushes" the second flow into a lower equilibrium.
 
-\subsection{Throughput Time-Series}
-Time-averaged throughput evolution reveals how each protocol converges to steady-state behavior and handles the shared bottleneck over the 1000s simulation horizon. Early simulation periods often show startup transients as TCP connections establish and probe available bandwidth, while later periods reflect equilibrium dynamics. Look for convergence patterns: Vegas typically reaches steady throughput levels faster due to its delay-based early warning system, while Reno/Tahoe may show more oscillatory behavior during the initial aggressive probing phase. Identify periodic patterns that might indicate synchronized window adjustments between the competing flows. Compare the smoothness of the time-series: jagged lines suggest frequent loss recovery cycles, while smoother curves indicate more stable operation. The time-series complements per-run plots by showing temporal evolution rather than instantaneous snapshots, helping distinguish between transient startup effects and sustained performance differences. Consider the impact of variable access delays on convergence time - asymmetric delays may cause one flow to dominate initially before reaching equilibrium.
+Reno (red/green) and Tahoe (orange/blue) show more gradual slopes. This reflects their oscillating nature; their throughput constantly varies as they cycle through the AIMD (Additive Increase, Multiplicative Decrease) phases. They ramp up (increasing throughput), hit a loss, and cut back (decreasing throughput). The "tails" on the left side of the Reno/Tahoe curves represent the moments immediately following a packet loss where throughput drops significantly. Notably, Reno's curves are slightly to the right of Tahoe's in the lower percentiles, confirming that Fast Recovery helps Reno maintain higher average throughput during congestion events compared to Tahoe's Slow Start restart penalty.
 
-\subsection{RTT Time-Series}
-Fine-grained RTT evolution over time captures the dynamic queuing behavior and congestion response of each protocol. Early spikes often indicate initial buffer filling as flows ramp up, while sustained high RTT periods suggest persistent queue occupancy. Vegas typically shows lower and more stable RTT time-series due to proactive backoff when detecting delay increases, appearing as flatter trajectories with fewer excursions. Reno and Tahoe exhibit more variable RTT patterns, with spikes corresponding to loss events followed by recovery periods. Look for correlations between RTT peaks and subsequent drops in the queue drop trace - this indicates queue-induced delay buildup preceding packet loss. The 0.5s sampling interval provides good temporal resolution while smoothing out per-packet noise. Compare the amplitude and frequency of RTT oscillations: higher amplitude suggests more aggressive queueing, while higher frequency indicates more frequent congestion episodes. Cross-reference with throughput time-series to understand the delay-throughput tradeoff - periods of low RTT often coincide with stable throughput, while RTT spikes may precede throughput reductions.
+\subsection{Average Round-Trip Time (RTT)}
+\begin{figure}[h]
+  \centering
+  \includegraphics[width=0.8\linewidth]{rtt_avg.png}
+  \caption{Average Smoothed RTT (ms). This metric acts as a proxy for average queue occupancy in the bottleneck.}
+  \label{fig:rtt_avg}
+\end{figure}
 
-\subsection{Queue Occupancy Time-Series}
-Core queue occupancy traces directly visualize the bottleneck buffer dynamics that drive the observed TCP behavior. Average queue length over time reveals how aggressively each protocol fills the available buffer capacity. Vegas typically maintains lower average queue occupancy due to its delay-based early backoff, appearing as consistently lower lines in the plot. Reno and Tahoe show higher and more variable queue levels, with peaks corresponding to aggressive probing followed by loss-triggered reductions. Identify queue saturation events (approaching the 10-packet limit) and their timing relative to loss and RTT spikes. Sustained high queue occupancy indicates periods where offered load exceeds bottleneck capacity, while low occupancy suggests underutilization. The time-series shows whether queue buildup is gradual or abrupt, helping distinguish between steady-state congestion and transient overloads. Cross-reference with throughput and RTT time-series: queue peaks should correlate with RTT increases and may precede throughput reductions due to loss recovery.
+Figure \ref{fig:rtt_avg} illustrates the latency penalty associated with each protocol. The total RTT is composed of propagation delay (fixed by link topology), transmission delay (fixed by bandwidth), and queuing delay (variable). Since the topology is identical for all runs, differences in this chart are driven entirely by queuing delay. TCP Vegas demonstrates the lowest average RTT ($\approx 380$ms). This is consistent with its design goal: by throttling the transmission rate when RTT increases, Vegas keeps the bottleneck queue only partially full (typically 1-3 packets). This preserves low latency for the application layer, making Vegas highly suitable for real-time traffic like VoIP.
+
+Reno and Tahoe, however, show significantly higher average RTTs, hovering between 450ms and 550ms. This extra $\approx 100$ms of latency is directly attributable to the "standing queue." Because these protocols probe for bandwidth until loss occurs, they tend to keep the 10-packet DropTail queue full or nearly full most of the time. A full queue of 10 packets at 100kbps adds significant serialization delay. The error bars on Reno and Tahoe are also wider, reflecting the oscillatory nature of the queue depth (filling and emptying), whereas the Vegas error bars are almost non-existent, indicating a stable, predictable latency profile across all 10 simulation runs.
+
+\subsection{Packet Loss Across Runs}
+\begin{figure}[h]
+  \centering
+  \includegraphics[width=0.8\linewidth]{loss.png}
+  \caption{Per-Run Packet Loss Percentage. This scatter plot reveals the consistency of protocol behavior across different random seeds.}
+  \label{fig:loss_scatter}
+\end{figure}
+
+The per-run loss plot (Fig. \ref{fig:loss_scatter}) breaks down the aggregate data to show the behavior of individual simulations. The x-axis represents the 10 independent runs (with different random access delays), and the y-axis shows the loss percentage. The Vegas flows (purple and brown) are flatlines at zero for every single run. This demonstrates extreme robustness; regardless of the specific random access delays (5-25ms) introduced in the topology, Vegas correctly identified the channel capacity and prevented queue overflow 100\% of the time.
+
+In contrast, Tahoe (blue/orange) shows high variability. In Run 2, for example, Tahoe Flow 1 experiences a massive loss spike (>12\%), while in Run 5, Flow 1 is low but Flow 2 spikes. This erratic behavior indicates that Tahoe is sensitive to initial conditions. Depending on the specific random delays, the two Tahoe flows may synchronize their sawtooth waves (causing periodic massive drops) or desynchronize (causing distributed drops). Reno (red/green) appears more consistent than Tahoe, with loss rates hovering steadily between 1-2\%. This suggests that Reno's Fast Recovery mechanism not only improves throughput but also stabilizes the congestion cycle, making the loss patterns more predictable compared to the "stop-and-wait" behavior often triggered by Tahoe's aggressive resets.
 
 \subsection{Cumulative Queue Drops}
-Cumulative drop counts over time provide a running tally of buffer overflow events, revealing the loss pattern each protocol experiences. The slope of the cumulative curve indicates drop rate - steeper slopes mean more frequent losses. Vegas typically shows flatter or zero-slope curves due to its proactive delay control preventing queue overflow. Reno and Tahoe exhibit increasing cumulative drops with steeper slopes, particularly Tahoe which resets more aggressively and may take longer to recover. Look for clustering of drops: bursts of drops often indicate synchronized loss events affecting multiple packets. The timing of drops relative to queue occupancy peaks helps validate the buffer saturation mechanism. Compare cumulative drop totals across protocols to quantify loss severity. The cumulative nature smooths out temporal noise while preserving the overall loss trend, making it easier to compare protocols with different loss patterns. Cross-reference with RTT spikes: drops often follow periods of high queueing delay, confirming the queue-overflow-to-loss sequence.
+\begin{figure}[h]
+  \centering
+  \includegraphics[width=0.8\linewidth]{queue_drops.png}
+  \caption{Cumulative Drop Count at the Core Router. The slope of the line indicates the intensity of packet loss over time.}
+  \label{fig:queue_drops}
+\end{figure}
+
+Figure \ref{fig:queue_drops} provides a temporal view of when losses occur. The x-axis is simulation time, and the y-axis is the total number of packets dropped by the bottleneck router. The slope of these lines represents the drop rate. The Green line (Vegas) is perfectly flat at $y=0$, confirming no drops occurred throughout the entire 1000-second duration. This visualizes the "congestion avoidance" phase working ideally—Vegas enters equilibrium without ever testing the buffer limit.
+
+The Blue (Tahoe) and Orange (Reno) lines show a constant, positive slope, resulting in approximately 500 drops over 1000 seconds (or roughly 1 drop every 2 seconds). This linear accumulation confirms that the congestion is not a transient startup event but a steady-state condition. The flows are constantly probing the upper limit of the bandwidth, overflowing the buffer, dropping a packet, backing off, and repeating the cycle. The fact that the Tahoe and Reno lines are nearly parallel suggests that despite their differences in recovery (Slow Start vs. Fast Recovery), they both drive the network to the same point of physical failure (buffer overflow) with similar frequency in a long-lived FTP scenario.
+
+\subsection{RTT Time Series}
+\begin{figure}[h]
+  \centering
+  \includegraphics[width=0.8\linewidth]{rtt_timeseries.png}
+  \caption{Smoothed RTT Evolution Over Time. This plot visualizes the congestion control "loop" in real-time.}
+  \label{fig:rtt_ts}
+\end{figure}
+
+The RTT Time Series (Fig. \ref{fig:rtt_ts}) offers a granular view of the queue dynamics. The Vegas flows (flat lines at $\approx 380$ms) show almost no jitter. This indicates that Vegas has effectively turned the variable network into a constant-delay channel, which is the theoretical ideal for jitter-sensitive applications like VoIP. The flat line implies the queue depth is being held constant, likely at exactly $\alpha$ packets.
+
+Conversely, the Reno and Tahoe flows exhibit a chaotic, jagged pattern oscillating between 450ms and 550ms. These oscillations are the "heartbeat" of TCP congestion control. The upward slopes in the RTT graph correspond to the additive increase phase where the window grows and the queue fills up. The sharp drops in RTT correspond to packet losses, where the sender cuts the window, the flow pauses, and the queue drains. The "thickness" or noise in the Reno/Tahoe lines represents the high-frequency variation of the queue depth as packets arrive and depart. This graph clearly demonstrates that while loss-based protocols maximize link utilization, they do so at the cost of inducing significant and variable delay into the network.
+
+\subsection{RTT CDF}
+\begin{figure}[h]
+  \centering
+  \includegraphics[width=0.8\linewidth]{rtt_cdf.png}
+  \caption{CDF of RTT Samples. This chart highlights the predictability of network latency.}
+  \label{fig:rtt_cdf}
+\end{figure}
+
+The RTT CDF (Fig. \ref{fig:rtt_cdf}) reinforces the findings of the time series but quantifies the probability of delay. The Vegas flows (purple/brown) are represented by nearly vertical lines at the far left. A vertical CDF indicates zero variance—essentially, if you send a packet via Vegas, you can predict its arrival time with near certainty. This is a highly desirable property for Quality of Service (QoS).
+
+Reno and Tahoe, however, span a wide range of x-values (400ms to 650ms) and have gradual slopes. This "heavy tail" to the right indicates that a significant percentage of packets experience worst-case latency (full queue). Specifically, the 90th percentile RTT for Reno is drastically higher than its median, meaning that while the average performance might be acceptable, there are frequent excursions into high-latency states. For a user, this would manifest as "lag spikes" in an interactive application, whereas Vegas would provide a smooth experience.
+
+\subsection{Core Queue Occupancy}
+\begin{figure}[h]
+  \centering
+  \includegraphics[width=0.8\linewidth]{queue_timeseries.png}
+  \caption{Core Queue Occupancy (Packets). This diagnostic plot directly correlates TCP window behavior with router buffer status.}
+  \label{fig:queue_ts}
+\end{figure}
+
+The Queue Occupancy plot (Fig. \ref{fig:queue_ts}) is the "ground truth" of the simulation, showing exactly what is happening inside the bottleneck router R1. The Green block represents the average queue length during Vegas runs. It hovers strictly around 4-5 packets and never spikes to 10. This proves that the delay-based mechanism is correctly estimating the BDP and maintaining a small backlog to keep the link busy without overfilling the buffer.
+
+The Orange and Blue regions (Reno/Tahoe) are saturated, consistently hitting the ceiling of 10 packets. The "fuzziness" or density of the plot in the 5-10 packet range shows the buffer constantly filling and draining. The fact that the queue rarely hits 0 for Reno/Tahoe indicates good link utilization (the link is rarely idle), but the fact that it constantly hits 10 proves the existence of "Bufferbloat." The senders are keeping packets buffered in the network that do not contribute to throughput but only add to delay. This visual confirms that loss-based TCP fills the buffer to capacity as a probing mechanism.
+
+\subsection{Average Throughput Comparison}
+\begin{figure}[h]
+  \centering
+  \includegraphics[width=0.8\linewidth]{throughput_avg.png}
+  \caption{Average Throughput (Mbps) per Flow. This chart allows for an analysis of efficiency and fairness.}
+  \label{fig:throughput_avg}
+\end{figure}
+
+Finally, the Average Throughput chart (Fig. \ref{fig:throughput_avg}) summarizes the "speed" performance. Interestingly, while Vegas showed superior latency and loss metrics, it displays a significant fairness imbalance here. Vegas Flow 1 achieves $\approx 0.20$ Mbps while Flow 2 struggles at $\approx 0.10$ Mbps. Because Vegas relies on precise RTT measurements, if Flow 1 captures the channel first or has a slightly lower propagation delay path, it establishes a "BaseRTT" that allows it to maintain a larger window, effectively starving Flow 2.
+
+Reno and Tahoe show a more equitable distribution, with flows generally closer to each other (e.g., Reno Flow 1 and Flow 2 are closer in height than the Vegas pair). This is because the packet losses induced by Reno/Tahoe act as a global synchronization signal. When the queue overflows, it is likely that the dominant flow loses a packet, forcing it to cut its window by half. This "punishes" the aggressive flow and allows the smaller flow to recover, leading to better long-term fairness (convergence to the fairness line) compared to Vegas's tendency to lock into an unequal equilibrium. However, the total combined throughput (sum of both flows) is comparable across all three, indicating that all protocols successfully saturated the 100kbps bottleneck.
+
+\subsection{Per-Run RTT Variance}
+\begin{figure}[h]
+  \centering
+  \includegraphics[width=0.8\linewidth]{rtt.png}
+  \caption{Per-Run Average RTT. A scatter view showing the stability of latency across different simulation seeds.}
+  \label{fig:rtt_scatter}
+\end{figure}
+
+Figure \ref{fig:rtt_scatter} details the average RTT recorded for each specific run ID. This visualization is crucial for understanding whether the averages seen in Figure \ref{fig:rtt_avg} are representative or skewed by outliers. The Vegas flows (purple/brown lines at the bottom) are incredibly stable, forming a horizontal line across all 10 runs. This confirms that Vegas's delay-based mechanism is insensitive to the specific random access delays (5-25ms) introduced in each run; it effectively calibrates itself to the base topology every time.
+
+In contrast, the loss-based protocols (Reno and Tahoe) show significant jaggedness and crossovers. For instance, in Run 5, the Reno flows (red/green) diverge significantly, with one flow experiencing much higher latency than the other. This suggests that in certain random topologies, one Reno flow might dominate the queue, forcing the other to back off, or perhaps both synchronize in a way that keeps the buffer perpetually full. The "spiky" nature of the top lines (Reno/Tahoe) proves that their latency performance is statistically less predictable and highly dependent on the initial conditions and specific random variable delays of the simulation run.
 
 \section{Troubleshooting}
 \begin{itemize}[leftmargin=*]
