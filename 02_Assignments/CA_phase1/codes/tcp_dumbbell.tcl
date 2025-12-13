@@ -104,7 +104,6 @@ set opt(delay_dst6) [random-delay-ms $opt(var_delay_min_ms) $opt(var_delay_max_m
 
 # Harmonize TCP packet size across variants.
 Agent/TCP set packetSize_ $opt(pkt_size)
-Agent/TCP/Tahoe set packetSize_ $opt(pkt_size)
 Agent/TCP/Reno set packetSize_ $opt(pkt_size)
 Agent/TCP/Vegas set packetSize_ $opt(pkt_size)
 Agent set ttl_ $opt(ttl)
@@ -133,6 +132,9 @@ if {$opt(rtt_logfile) ne ""} {
 }
 
 # Nodes
+# Create a dummy node first so that node IDs align with the assignment figure:
+# n1=1, n2=2, r1=3, r2=4, n5=5, n6=6 (ns assigns IDs from 0 in creation order).
+set n0 [$ns node]
 set n1 [$ns node]
 set n2 [$ns node]
 set r1 [$ns node]
@@ -147,6 +149,11 @@ $ns duplex-link $r1 $r2 $opt(core_bw)   $opt(core_delay) DropTail
 $ns duplex-link $r2 $n5 $opt(access_bw) $opt(delay_dst5) DropTail
 $ns duplex-link $r2 $n6 $opt(access_bw) $opt(delay_dst6) DropTail
 
+# Queue monitor for core link (R1->R2) (needs nodes/links created first).
+if {[info exists queuefd]} {
+    set qmon [$ns monitor-queue $r1 $r2 "" $opt(queue_sample_interval)]
+}
+
 # Enforce queue limits on router-facing links
 foreach {a b} [list \
     $r1 $r2 $r2 $r1 \
@@ -155,8 +162,14 @@ foreach {a b} [list \
     $ns queue-limit $a $b $opt(queue_limit)
 }
 
+# ns-2 uses Agent/TCP for Tahoe (no Agent/TCP/Tahoe class).
+set opt(tcpClass) "Agent/TCP"
+if {$opt(proto) ne "Tahoe"} {
+    set opt(tcpClass) "Agent/TCP/$opt(proto)"
+}
+
 # TCP flows
-set tcp1 [new Agent/TCP/$opt(proto)]
+set tcp1 [new $opt(tcpClass)]
 $tcp1 set fid_ 1
 $tcp1 set class_ 1
 $tcp1 set packetSize_ $opt(pkt_size)
@@ -168,7 +181,7 @@ $ns connect $tcp1 $sink1
 set ftp1 [new Application/FTP]
 $ftp1 attach-agent $tcp1
 
-set tcp2 [new Agent/TCP/$opt(proto)]
+set tcp2 [new $opt(tcpClass)]
 $tcp2 set fid_ 2
 $tcp2 set class_ 2
 $tcp2 set packetSize_ $opt(pkt_size)
@@ -199,14 +212,12 @@ proc sample_rtt {} {
 }
 
 proc sample_queue {} {
-    global ns r1 r2 opt queuefd
+    global ns opt queuefd qmon
     if {![info exists queuefd]} {
         return
     }
-    set link [$ns link $r1 $r2]
-    set q [$link queue]
-    set qlen [$q set pkts_]
-    set drops [$q set drop_]
+    set qlen [$qmon set pkts_]
+    set drops [$qmon set pdrops_]
     puts $queuefd "[format %.3f [$ns now]] $qlen $drops"
     $ns at [expr {[$ns now] + $opt(queue_sample_interval)}] "sample_queue"
 }

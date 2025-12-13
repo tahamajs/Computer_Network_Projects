@@ -418,7 +418,9 @@ def main() -> None:
             trace_path = out_root / proto / f"run{run_id}.tr"
             summary_path = out_root / proto / f"run{run_id}.txt"
             queue_log_path = out_root / proto / f"run{run_id}_queue.txt"
-            rtt_log_path = summary_path.with_suffix(".rtt")
+            # tcp_dumbbell.tcl writes RTT samples to "<summaryfile>.rtt"
+            # (e.g., "run1.txt.rtt"), not "run1.rtt".
+            rtt_log_path = Path(str(summary_path) + ".rtt")
             if not trace_path.exists():
                 print(f"Skipping missing trace {trace_path}")
                 continue
