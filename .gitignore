@@ -21,14 +21,14 @@ ns-allinone-2.36.rc2/
 02_Assignments/CA_phase1/*.tar.gz.zip
 
 # Generated simulation outputs (keep only curated results/)
-02_Assignments/CA_phase1/results_full/
-02_Assignments/CA_phase1/results_smoke/
-02_Assignments/CA_phase1/results_full.log
+# 02_Assignments/CA_phase1/results_full/
+# 02_Assignments/CA_phase1/results_smoke/
+# 02_Assignments/CA_phase1/results_full.log
 
 # NS trace/nam outputs (raw) (assignment-local only; keep curated results/)
-02_Assignments/CA_phase1/**/*.tr
-02_Assignments/CA_phase1/**/*.nam
-02_Assignments/CA_phase1/**/*.rtt
+# 02_Assignments/CA_phase1/**/*.tr
+# 02_Assignments/CA_phase1/**/*.nam
+# 02_Assignments/CA_phase1/**/*.rtt
 
 # Very large raw-sample CSVs (keep plots + compact summary CSVs instead)
 02_Assignments/CA_phase1/results/csv/queue_samples.csv

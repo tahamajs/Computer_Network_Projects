@@ -1,0 +1,619 @@
+{
+  "trace": "/Users/tahamajs/Documents/uni/CN/02_Assignments/CA_phase1/results_smoke/Vegas/run1.tr",
+  "duration_seconds": 10.0,
+  "flows": {
+    "1": {
+      "throughput_bps": 197600.0,
+      "recv_bytes": 247000,
+      "recv_packets": 247,
+      "sent_packets": 0,
+      "drops": 0,
+      "loss_rate": 0.0,
+      "srtt_seconds": 257.55,
+      "throughput_series": [
+        {
+          "t": 0.0,
+          "throughput_bps": 160000.0
+        },
+        {
+          "t": 1.0,
+          "throughput_bps": 224000.0
+        },
+        {
+          "t": 2.0,
+          "throughput_bps": 216000.0
+        },
+        {
+          "t": 3.0,
+          "throughput_bps": 200000.0
+        },
+        {
+          "t": 4.0,
+          "throughput_bps": 208000.0
+        },
+        {
+          "t": 5.0,
+          "throughput_bps": 200000.0
+        },
+        {
+          "t": 6.0,
+          "throughput_bps": 192000.0
+        },
+        {
+          "t": 7.0,
+          "throughput_bps": 192000.0
+        },
+        {
+          "t": 8.0,
+          "throughput_bps": 192000.0
+        },
+        {
+          "t": 9.0,
+          "throughput_bps": 192000.0
+        }
+      ],
+      "drop_series": []
+    },
+    "2": {
+      "throughput_bps": 101600.0,
+      "recv_bytes": 127000,
+      "recv_packets": 127,
+      "sent_packets": 0,
+      "drops": 0,
+      "loss_rate": 0.0,
+      "srtt_seconds": 290.4,
+      "throughput_series": [
+        {
+          "t": 0.0,
+          "throughput_bps": 144000.0
+        },
+        {
+          "t": 1.0,
+          "throughput_bps": 80000.0
+        },
+        {
+          "t": 2.0,
+          "throughput_bps": 80000.0
+        },
+        {
+          "t": 3.0,
+          "throughput_bps": 96000.0
+        },
+        {
+          "t": 4.0,
+          "throughput_bps": 96000.0
+        },
+        {
+          "t": 5.0,
+          "throughput_bps": 96000.0
+        },
+        {
+          "t": 6.0,
+          "throughput_bps": 104000.0
+        },
+        {
+          "t": 7.0,
+          "throughput_bps": 104000.0
+        },
+        {
+          "t": 8.0,
+          "throughput_bps": 112000.0
+        },
+        {
+          "t": 9.0,
+          "throughput_bps": 104000.0
+        }
+      ],
+      "drop_series": []
+    }
+  },
+  "rtt_samples": {},
+  "queue_samples": [
+    {
+      "t": 0.0,
+      "qlen": 0,
+      "drops": 0
+    },
+    {
+      "t": 0.1,
+      "qlen": 0,
+      "drops": 0
+    },
+    {
+      "t": 0.2,
+      "qlen": 0,
+      "drops": 0
+    },
+    {
+      "t": 0.3,
+      "qlen": 0,
+      "drops": 0
+    },
+    {
+      "t": 0.4,
+      "qlen": 3,
+      "drops": 0
+    },
+    {
+      "t": 0.5,
+      "qlen": 2,
+      "drops": 0
+    },
+    {
+      "t": 0.6,
+      "qlen": 4,
+      "drops": 0
+    },
+    {
+      "t": 0.7,
+      "qlen": 5,
+      "drops": 0
+    },
+    {
+      "t": 0.8,
+      "qlen": 4,
+      "drops": 0
+    },
+    {
+      "t": 0.9,
+      "qlen": 4,
+      "drops": 0
+    },
+    {
+      "t": 1.0,
+      "qlen": 4,
+      "drops": 0
+    },
+    {
+      "t": 1.1,
+      "qlen": 7,
+      "drops": 0
+    },
+    {
+      "t": 1.2,
+      "qlen": 8,
+      "drops": 0
+    },
+    {
+      "t": 1.3,
+      "qlen": 7,
+      "drops": 0
+    },
+    {
+      "t": 1.4,
+      "qlen": 6,
+      "drops": 0
+    },
+    {
+      "t": 1.5,
+      "qlen": 7,
+      "drops": 0
+    },
+    {
+      "t": 1.6,
+      "qlen": 7,
+      "drops": 0
+    },
+    {
+      "t": 1.7,
+      "qlen": 7,
+      "drops": 0
+    },
+    {
+      "t": 1.8,
+      "qlen": 6,
+      "drops": 0
+    },
+    {
+      "t": 1.9,
+      "qlen": 7,
+      "drops": 0
+    },
+    {
+      "t": 2.0,
+      "qlen": 6,
+      "drops": 0
+    },
+    {
+      "t": 2.1,
+      "qlen": 6,
+      "drops": 0
+    },
+    {
+      "t": 2.2,
+      "qlen": 5,
+      "drops": 0
+    },
+    {
+      "t": 2.3,
+      "qlen": 6,
+      "drops": 0
+    },
+    {
+      "t": 2.4,
+      "qlen": 6,
+      "drops": 0
+    },
+    {
+      "t": 2.5,
+      "qlen": 6,
+      "drops": 0
+    },
+    {
+      "t": 2.6,
+      "qlen": 5,
+      "drops": 0
+    },
+    {
+      "t": 2.7,
+      "qlen": 5,
+      "drops": 0
+    },
+    {
+      "t": 2.8,
+      "qlen": 5,
+      "drops": 0
+    },
+    {
+      "t": 2.9,
+      "qlen": 5,
+      "drops": 0
+    },
+    {
+      "t": 3.0,
+      "qlen": 4,
+      "drops": 0
+    },
+    {
+      "t": 3.1,
+      "qlen": 5,
+      "drops": 0
+    },
+    {
+      "t": 3.2,
+      "qlen": 4,
+      "drops": 0
+    },
+    {
+      "t": 3.3,
+      "qlen": 4,
+      "drops": 0
+    },
+    {
+      "t": 3.4,
+      "qlen": 4,
+      "drops": 0
+    },
+    {
+      "t": 3.5,
+      "qlen": 5,
+      "drops": 0
+    },
+    {
+      "t": 3.6,
+      "qlen": 5,
+      "drops": 0
+    },
+    {
+      "t": 3.7,
+      "qlen": 4,
+      "drops": 0
+    },
+    {
+      "t": 3.8,
+      "qlen": 4,
+      "drops": 0
+    },
+    {
+      "t": 3.9,
+      "qlen": 5,
+      "drops": 0
+    },
+    {
+      "t": 4.0,
+      "qlen": 5,
+      "drops": 0
+    },
+    {
+      "t": 4.1,
+      "qlen": 5,
+      "drops": 0
+    },
+    {
+      "t": 4.2,
+      "qlen": 4,
+      "drops": 0
+    },
+    {
+      "t": 4.3,
+      "qlen": 5,
+      "drops": 0
+    },
+    {
+      "t": 4.4,
+      "qlen": 5,
+      "drops": 0
+    },
+    {
+      "t": 4.5,
+      "qlen": 5,
+      "drops": 0
+    },
+    {
+      "t": 4.6,
+      "qlen": 4,
+      "drops": 0
+    },
+    {
+      "t": 4.7,
+      "qlen": 4,
+      "drops": 0
+    },
+    {
+      "t": 4.8,
+      "qlen": 5,
+      "drops": 0
+    },
+    {
+      "t": 4.9,
+      "qlen": 5,
+      "drops": 0
+    },
+    {
+      "t": 5.0,
+      "qlen": 4,
+      "drops": 0
+    },
+    {
+      "t": 5.1,
+      "qlen": 4,
+      "drops": 0
+    },
+    {
+      "t": 5.2,
+      "qlen": 4,
+      "drops": 0
+    },
+    {
+      "t": 5.3,
+      "qlen": 5,
+      "drops": 0
+    },
+    {
+      "t": 5.4,
+      "qlen": 4,
+      "drops": 0
+    },
+    {
+      "t": 5.5,
+      "qlen": 5,
+      "drops": 0
+    },
+    {
+      "t": 5.6,
+      "qlen": 4,
+      "drops": 0
+    },
+    {
+      "t": 5.7,
+      "qlen": 4,
+      "drops": 0
+    },
+    {
+      "t": 5.8,
+      "qlen": 4,
+      "drops": 0
+    },
+    {
+      "t": 5.9,
+      "qlen": 5,
+      "drops": 0
+    },
+    {
+      "t": 6.0,
+      "qlen": 5,
+      "drops": 0
+    },
+    {
+      "t": 6.1,
+      "qlen": 4,
+      "drops": 0
+    },
+    {
+      "t": 6.2,
+      "qlen": 4,
+      "drops": 0
+    },
+    {
+      "t": 6.3,
+      "qlen": 5,
+      "drops": 0
+    },
+    {
+      "t": 6.4,
+      "qlen": 5,
+      "drops": 0
+    },
+    {
+      "t": 6.5,
+      "qlen": 5,
+      "drops": 0
+    },
+    {
+      "t": 6.6,
+      "qlen": 4,
+      "drops": 0
+    },
+    {
+      "t": 6.7,
+      "qlen": 5,
+      "drops": 0
+    },
+    {
+      "t": 6.8,
+      "qlen": 5,
+      "drops": 0
+    },
+    {
+      "t": 6.9,
+      "qlen": 5,
+      "drops": 0
+    },
+    {
+      "t": 7.0,
+      "qlen": 4,
+      "drops": 0
+    },
+    {
+      "t": 7.1,
+      "qlen": 4,
+      "drops": 0
+    },
+    {
+      "t": 7.2,
+      "qlen": 5,
+      "drops": 0
+    },
+    {
+      "t": 7.3,
+      "qlen": 5,
+      "drops": 0
+    },
+    {
+      "t": 7.4,
+      "qlen": 4,
+      "drops": 0
+    },
+    {
+      "t": 7.5,
+      "qlen": 4,
+      "drops": 0
+    },
+    {
+      "t": 7.6,
+      "qlen": 4,
+      "drops": 0
+    },
+    {
+      "t": 7.7,
+      "qlen": 5,
+      "drops": 0
+    },
+    {
+      "t": 7.8,
+      "qlen": 4,
+      "drops": 0
+    },
+    {
+      "t": 7.9,
+      "qlen": 5,
+      "drops": 0
+    },
+    {
+      "t": 8.0,
+      "qlen": 4,
+      "drops": 0
+    },
+    {
+      "t": 8.1,
+      "qlen": 4,
+      "drops": 0
+    },
+    {
+      "t": 8.2,
+      "qlen": 4,
+      "drops": 0
+    },
+    {
+      "t": 8.3,
+      "qlen": 5,
+      "drops": 0
+    },
+    {
+      "t": 8.4,
+      "qlen": 5,
+      "drops": 0
+    },
+    {
+      "t": 8.5,
+      "qlen": 4,
+      "drops": 0
+    },
+    {
+      "t": 8.6,
+      "qlen": 4,
+      "drops": 0
+    },
+    {
+      "t": 8.7,
+      "qlen": 5,
+      "drops": 0
+    },
+    {
+      "t": 8.8,
+      "qlen": 5,
+      "drops": 0
+    },
+    {
+      "t": 8.9,
+      "qlen": 5,
+      "drops": 0
+    },
+    {
+      "t": 9.0,
+      "qlen": 4,
+      "drops": 0
+    },
+    {
+      "t": 9.1,
+      "qlen": 5,
+      "drops": 0
+    },
+    {
+      "t": 9.2,
+      "qlen": 5,
+      "drops": 0
+    },
+    {
+      "t": 9.3,
+      "qlen": 5,
+      "drops": 0
+    },
+    {
+      "t": 9.4,
+      "qlen": 4,
+      "drops": 0
+    },
+    {
+      "t": 9.5,
+      "qlen": 4,
+      "drops": 0
+    },
+    {
+      "t": 9.6,
+      "qlen": 5,
+      "drops": 0
+    },
+    {
+      "t": 9.7,
+      "qlen": 5,
+      "drops": 0
+    },
+    {
+      "t": 9.8,
+      "qlen": 4,
+      "drops": 0
+    },
+    {
+      "t": 9.9,
+      "qlen": 4,
+      "drops": 0
+    },
+    {
+      "t": 10.0,
+      "qlen": 4,
+      "drops": 0
+    }
+  ],
+  "bin_size": 1.0
+}

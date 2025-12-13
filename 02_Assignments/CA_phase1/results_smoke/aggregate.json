@@ -1,0 +1,146 @@
+{
+  "Tahoe": {
+    "1": {
+      "throughput_bps": {
+        "mean": 198944.0,
+        "std": 0.0,
+        "stderr": 0.0,
+        "ci95": 0.0,
+        "count": 1
+      },
+      "loss_rate": {
+        "mean": 0.012244897959183673,
+        "std": 0.0,
+        "stderr": 0.0,
+        "ci95": 0.0,
+        "count": 1
+      },
+      "srtt_seconds": {
+        "mean": 181.1,
+        "std": 0.0,
+        "stderr": 0.0,
+        "ci95": 0.0,
+        "count": 1
+      }
+    },
+    "2": {
+      "throughput_bps": {
+        "mean": 108256.0,
+        "std": 0.0,
+        "stderr": 0.0,
+        "ci95": 0.0,
+        "count": 1
+      },
+      "loss_rate": {
+        "mean": 0.022058823529411766,
+        "std": 0.0,
+        "stderr": 0.0,
+        "ci95": 0.0,
+        "count": 1
+      },
+      "srtt_seconds": {
+        "mean": 159.7,
+        "std": 0.0,
+        "stderr": 0.0,
+        "ci95": 0.0,
+        "count": 1
+      }
+    }
+  },
+  "Reno": {
+    "1": {
+      "throughput_bps": {
+        "mean": 101600.0,
+        "std": 0.0,
+        "stderr": 0.0,
+        "ci95": 0.0,
+        "count": 1
+      },
+      "loss_rate": {
+        "mean": 0.06015037593984962,
+        "std": 0.0,
+        "stderr": 0.0,
+        "ci95": 0.0,
+        "count": 1
+      },
+      "srtt_seconds": {
+        "mean": 155.85,
+        "std": 0.0,
+        "stderr": 0.0,
+        "ci95": 0.0,
+        "count": 1
+      }
+    },
+    "2": {
+      "throughput_bps": {
+        "mean": 208096.0,
+        "std": 0.0,
+        "stderr": 0.0,
+        "ci95": 0.0,
+        "count": 1
+      },
+      "loss_rate": {
+        "mean": 0.003937007874015748,
+        "std": 0.0,
+        "stderr": 0.0,
+        "ci95": 0.0,
+        "count": 1
+      },
+      "srtt_seconds": {
+        "mean": 255.05,
+        "std": 0.0,
+        "stderr": 0.0,
+        "ci95": 0.0,
+        "count": 1
+      }
+    }
+  },
+  "Vegas": {
+    "1": {
+      "throughput_bps": {
+        "mean": 197600.0,
+        "std": 0.0,
+        "stderr": 0.0,
+        "ci95": 0.0,
+        "count": 1
+      },
+      "loss_rate": {
+        "mean": 0.0,
+        "std": 0.0,
+        "stderr": 0.0,
+        "ci95": 0.0,
+        "count": 1
+      },
+      "srtt_seconds": {
+        "mean": 257.55,
+        "std": 0.0,
+        "stderr": 0.0,
+        "ci95": 0.0,
+        "count": 1
+      }
+    },
+    "2": {
+      "throughput_bps": {
+        "mean": 101600.0,
+        "std": 0.0,
+        "stderr": 0.0,
+        "ci95": 0.0,
+        "count": 1
+      },
+      "loss_rate": {
+        "mean": 0.0,
+        "std": 0.0,
+        "stderr": 0.0,
+        "ci95": 0.0,
+        "count": 1
+      },
+      "srtt_seconds": {
+        "mean": 290.4,
+        "std": 0.0,
+        "stderr": 0.0,
+        "ci95": 0.0,
+        "count": 1
+      }
+    }
+  }
+}

@@ -1,0 +1,10 @@
+# TCP Reno run 6
+# seed=1006 varDelay(2->r1)=15.504ms varDelay(r2->6)=18.047ms
+throughput_bps_flow1 50161.599999999999
+throughput_bps_flow2 49728.959999999999
+srtt_flow1 512.24900000000002
+srtt_flow2 524.06299999999999
+tcp_window_window_ 20
+tcp_window_windowInit_ 2
+tcp_window_ssthresh_ 3
+tcp_window_maxcwnd_ 0

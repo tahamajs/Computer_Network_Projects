@@ -1,0 +1,65 @@
+Running TCP Tahoe run 1 seed=1001 delay2=18.200ms delay6=12.530ms
+Running TCP Tahoe run 2 seed=1002 delay2=23.855ms delay6=18.974ms
+Running TCP Tahoe run 3 seed=1003 delay2=24.113ms delay6=14.805ms
+Running TCP Tahoe run 4 seed=1004 delay2=8.302ms delay6=5.109ms
+Running TCP Tahoe run 5 seed=1005 delay2=13.856ms delay6=9.964ms
+Running TCP Tahoe run 6 seed=1006 delay2=11.953ms delay6=20.352ms
+Running TCP Tahoe run 7 seed=1007 delay2=20.650ms delay6=16.044ms
+Running TCP Tahoe run 8 seed=1008 delay2=22.196ms delay6=19.509ms
+Running TCP Tahoe run 9 seed=1009 delay2=5.192ms delay6=24.217ms
+Running TCP Tahoe run 10 seed=1010 delay2=8.175ms delay6=12.506ms
+Running TCP Reno run 1 seed=1001 delay2=14.457ms delay6=11.673ms
+Running TCP Reno run 2 seed=1002 delay2=16.654ms delay6=17.784ms
+Running TCP Reno run 3 seed=1003 delay2=9.067ms delay6=21.057ms
+Running TCP Reno run 4 seed=1004 delay2=13.891ms delay6=22.659ms
+Running TCP Reno run 5 seed=1005 delay2=22.965ms delay6=16.571ms
+Running TCP Reno run 6 seed=1006 delay2=15.504ms delay6=18.047ms
+Running TCP Reno run 7 seed=1007 delay2=24.216ms delay6=10.697ms
+Running TCP Reno run 8 seed=1008 delay2=14.482ms delay6=5.707ms
+Running TCP Reno run 9 seed=1009 delay2=23.682ms delay6=10.087ms
+Running TCP Reno run 10 seed=1010 delay2=13.968ms delay6=14.987ms
+Running TCP Vegas run 1 seed=1001 delay2=23.068ms delay6=16.094ms
+Running TCP Vegas run 2 seed=1002 delay2=8.048ms delay6=11.781ms
+Running TCP Vegas run 3 seed=1003 delay2=21.312ms delay6=21.547ms
+Running TCP Vegas run 4 seed=1004 delay2=9.134ms delay6=16.861ms
+Running TCP Vegas run 5 seed=1005 delay2=11.180ms delay6=13.516ms
+Running TCP Vegas run 6 seed=1006 delay2=18.642ms delay6=9.059ms
+Running TCP Vegas run 7 seed=1007 delay2=22.199ms delay6=9.877ms
+Running TCP Vegas run 8 seed=1008 delay2=9.108ms delay6=13.590ms
+Running TCP Vegas run 9 seed=1009 delay2=11.504ms delay6=19.461ms
+Running TCP Vegas run 10 seed=1010 delay2=13.235ms delay6=6.807ms
+2025-12-13 22:22:35.404 Python[66709:1877233] ApplePersistenceIgnoreState: Existing state will not be touched. New state will be written to /var/folders/cg/l2rdx46d6lv3b5xc17b420yc0000gn/T/org.python.python.savedState
+Running simulations into /Users/tahamajs/Documents/uni/CN/02_Assignments/CA_phase1/results_full ...
+  [Tahoe] run 1
+  [Tahoe] run 2
+  [Tahoe] run 3
+  [Tahoe] run 4
+  [Tahoe] run 5
+  [Tahoe] run 6
+  [Tahoe] run 7
+  [Tahoe] run 8
+  [Tahoe] run 9
+  [Tahoe] run 10
+  [Reno] run 1
+  [Reno] run 2
+  [Reno] run 3
+  [Reno] run 4
+  [Reno] run 5
+  [Reno] run 6
+  [Reno] run 7
+  [Reno] run 8
+  [Reno] run 9
+  [Reno] run 10
+  [Vegas] run 1
+  [Vegas] run 2
+  [Vegas] run 3
+  [Vegas] run 4
+  [Vegas] run 5
+  [Vegas] run 6
+  [Vegas] run 7
+  [Vegas] run 8
+  [Vegas] run 9
+  [Vegas] run 10
+Wrote aggregate metrics to /Users/tahamajs/Documents/uni/CN/02_Assignments/CA_phase1/results_full/aggregate.json
+CSV exports written to /Users/tahamajs/Documents/uni/CN/02_Assignments/CA_phase1/results_full/csv
+LaTeX summary table written to /Users/tahamajs/Documents/uni/CN/02_Assignments/CA_phase1/results_full/summary_table.tex

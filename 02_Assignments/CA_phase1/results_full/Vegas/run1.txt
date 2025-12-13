@@ -1,0 +1,10 @@
+# TCP Vegas run 1
+# seed=1001 varDelay(2->r1)=23.068ms varDelay(r2->6)=16.094ms
+throughput_bps_flow1 66656.0
+throughput_bps_flow2 33328.0
+srtt_flow1 382.68700000000001
+srtt_flow2 383.041
+tcp_window_window_ 20
+tcp_window_windowInit_ 2
+tcp_window_ssthresh_ 2
+tcp_window_maxcwnd_ 0
