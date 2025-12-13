@@ -1,4 +1,4 @@
-\documentclass[conference]{IEEEtran}
+\documentclass{article}
 \usepackage{amsmath}
 \usepackage{graphicx}
 \usepackage{booktabs}
@@ -23,10 +23,7 @@
 
 \title{Performance Comparison of TCP Reno, Tahoe, and Vegas on a Dumbbell Topology}
 
-\author{\IEEEauthorblockN{Your Name}%
-\IEEEauthorblockA{Department of Computer Engineering\\
-University\\
-Email: you@example.com}}
+\author{Your Name}
 
 \begin{document}
 \maketitle
@@ -35,9 +32,6 @@ Email: you@example.com}}
 This report evaluates TCP Reno, TCP Tahoe, and TCP Vegas on a canonical dumbbell topology using NS-2. Two long-lived FTP flows share a congested core link while access links include run-specific random delays in the 5--25\,ms range. Each protocol is simulated for ten independent runs of 1000\,s. We compute per-flow throughput, packet loss rate, and round-trip time (RTT), aggregate results across runs, and render both per-run series and averaged bar charts. The full automation---simulation, trace parsing, aggregation, and plotting---is captured in reproducible scripts. We also document NS-2 defaults (packet size, TTL, queue sizes, and TCP window-related variables) for transparency.
 \end{abstract}
 
-\begin{IEEEkeywords}
-NS-2, TCP congestion control, Reno, Tahoe, Vegas, throughput, RTT, packet loss, dumbbell topology
-\end{IEEEkeywords}
 
 \section{Introduction}
 Reliable transport over congested networks depends on the congestion control strategy. TCP variants differ primarily in how they infer congestion and adjust the congestion window (cwnd). This study contrasts three classical variants---Tahoe, Reno, and Vegas---on an identical network to observe differences in throughput, delay, and loss under steady, long-lived traffic with variable access delays.
@@ -440,10 +434,10 @@ While this is a controlled simulation, note that real networks include stochasti
 \section{Conclusion}
 We presented a reproducible NS-2 study comparing Tahoe, Reno, and Vegas on a shared bottleneck with variable access delays. The tooling automates ten-run batches, accurate trace parsing, aggregation, and dual-mode plotting. By documenting TCP window defaults and the exact configuration, the study is transparent and repeatable. Populate the results sections with your measured data to complete the analysis and highlight trade-offs among the variants.
 
-\section*{Acknowledgment}
+\section*{Acknowledgement}
 We thank the course staff for guidance and the NS-2 community for tooling.
 
-\begin{thebibliography}{00}
+\begin{thebibliography}{99}
 \bibitem{wiki} ``TCP congestion control,'' Wikipedia, \url{https://en.wikipedia.org/wiki/TCP_congestion_control}.
 \bibitem{ns2guide} NS2 Guide, Lucerne University of Applied Sciences and Arts.
 \bibitem{slogix} SLogix NS2 Samples, \url{https://slogix.in/ns2/ns2-projects/}.
