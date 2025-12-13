@@ -65,14 +65,73 @@ All requirements from the assignment description are fully implemented and verif
 \subsection{NS-2 Overview}
 NS-2 is a discrete-event simulator. Protocol logic is implemented in C++ for speed, while OTcl exposes configuration and object wiring. The Tclcl bridge keeps C++ and OTcl object hierarchies aligned. Time progresses via a scheduler that processes events in timestamp order; no real time elapses during simulation.
 
-\subsection{TCP Variants (Detailed)}
-\paragraph{TCP Tahoe (loss-driven, conservative)}
+\subsection{Understanding TCP Congestion Control}
+TCP congestion control is essential for preventing network collapse. Without it, senders would transmit at maximum rate, overwhelming router buffers and causing massive packet loss. The key insight is that TCP must \textbf{probe} for available bandwidth while \textbf{backing off} when congestion is detected.
+
+\subsubsection{Core Concepts}
 \begin{itemize}[leftmargin=*]
-  \item \textit{Startup}: slow start from cwnd = 1 MSS; cwnd doubles each RTT until ssthresh is reached or loss is inferred.
-  \item \textit{Congestion avoidance}: once cwnd $\ge$ ssthresh, additive increase of \(\approx 1\) MSS per RTT (linear).
-  \item \textit{Loss detection}: triple duplicate ACK (TDACK) or retransmission timeout (RTO).
-  \item \textit{Reaction}: set ssthresh = cwnd/2 at loss time; reset cwnd to 1 MSS and re-enter slow start (both TDACK and RTO). This hard reset slashes sending rate after any detected loss.
-  \item \textit{Timers}: RTO based on smoothed RTT (srtt) and RTT variance; no fast recovery logic.
+  \item \textbf{Congestion Window (cwnd)}: The maximum number of unacknowledged packets the sender can have in flight. This is the primary control variable.
+  \item \textbf{Slow Start Threshold (ssthresh)}: The boundary between exponential (slow start) and linear (congestion avoidance) growth phases.
+  \item \textbf{Round-Trip Time (RTT)}: Time from sending a packet to receiving its acknowledgment. RTT increases when packets queue at routers.
+  \item \textbf{Bandwidth-Delay Product (BDP)}: The amount of data ``in flight'' in an ideal network: $\text{BDP} = \text{Bandwidth} \times \text{RTT}$.
+\end{itemize}
+
+\subsubsection{The AIMD Principle}
+All three protocols follow \textbf{Additive Increase, Multiplicative Decrease (AIMD)}:
+\begin{itemize}[leftmargin=*]
+  \item \textbf{Additive Increase}: When no congestion is detected, increase cwnd by a small constant (typically 1 MSS per RTT).
+  \item \textbf{Multiplicative Decrease}: When congestion is detected, reduce cwnd by a multiplicative factor (typically halving it).
+\end{itemize}
+This asymmetric response ensures network stability: slow probing upward, rapid backing off when problems occur.
+
+\subsection{TCP Variants (Detailed)}
+\subsubsection{TCP Tahoe (The Original, Conservative Approach)}
+TCP Tahoe was the first widely deployed congestion control algorithm (1988, Van Jacobson). It uses \textbf{packet loss} as the sole congestion signal.
+
+\paragraph{Phase 1: Slow Start}
+\begin{itemize}[leftmargin=*]
+  \item \textit{Initial state}: $\text{cwnd} = 1$ MSS (Maximum Segment Size), $\text{ssthresh} = 65535$ (large).
+  \item \textit{Growth rule}: For each ACK received, $\text{cwnd} \gets \text{cwnd} + 1$ MSS.
+  \item \textit{Effect}: cwnd doubles every RTT (exponential growth: 1, 2, 4, 8, 16...).
+  \item \textit{Exit condition}: Either cwnd $\ge$ ssthresh, or loss is detected.
+\end{itemize}
+
+\paragraph{Phase 2: Congestion Avoidance}
+\begin{itemize}[leftmargin=*]
+  \item \textit{Entry}: When cwnd $\ge$ ssthresh without loss.
+  \item \textit{Growth rule}: $\text{cwnd} \gets \text{cwnd} + \frac{1}{\text{cwnd}}$ per ACK (approximately +1 MSS per RTT).
+  \item \textit{Effect}: Linear growth, careful probing for additional bandwidth.
+\end{itemize}
+
+\paragraph{Loss Detection and Response}
+\begin{itemize}[leftmargin=*]
+  \item \textit{Triple Duplicate ACK (TDACK)}: Receiver sends duplicate ACKs for out-of-order packets. Three duplicates indicate a likely loss.
+  \item \textit{Retransmission Timeout (RTO)}: No ACK received within timeout period.
+  \item \textit{Response (both cases)}:
+    \begin{enumerate}
+      \item Set $\text{ssthresh} = \max(\text{cwnd}/2, 2)$
+      \item Reset $\text{cwnd} = 1$ MSS
+      \item Re-enter slow start
+    \end{enumerate}
+\end{itemize}
+
+\paragraph{Tahoe State Machine}
+\begin{verbatim}
+[Slow Start] ---(cwnd >= ssthresh)---> [Congestion Avoidance]
+     |                                         |
+     +-----(loss detected)---------------------+
+                    |
+                    v
+            [Set ssthresh = cwnd/2]
+            [Set cwnd = 1]
+            [Return to Slow Start]
+\end{verbatim}
+
+\paragraph{Tahoe Characteristics}
+\begin{itemize}[leftmargin=*]
+  \item \textbf{Pros}: Simple, stable, proven to prevent congestion collapse.
+  \item \textbf{Cons}: Very conservative---resetting cwnd to 1 after every loss wastes bandwidth during recovery.
+  \item \textbf{Throughput pattern}: Sawtooth with deep valleys after losses.
 \end{itemize}
 
 \paragraph{TCP Reno (loss-driven with fast recovery)}

@@ -202,7 +202,9 @@ def maybe_plot(
                     fid = int(fid_str)
                     if metric_key == "throughput":
                         for point in flow_data.get("throughput_series", []):
-                            data[f"{proto} flow{fid}"].append(transform(point["throughput_bps"]))
+                            data[f"{proto} flow{fid}"].append(
+                                transform(point["throughput_bps"])
+                            )
                     elif metric_key == "rtt":
                         for point in payload.get("rtt_samples", {}).get(fid, []):
                             val = point.get("srtt_seconds")
@@ -211,7 +213,13 @@ def maybe_plot(
         return data
 
     cdf_specs = [
-        ("throughput", "Throughput CDF", lambda v: v / 1e6, "throughput_cdf.png", "Mbps"),
+        (
+            "throughput",
+            "Throughput CDF",
+            lambda v: v / 1e6,
+            "throughput_cdf.png",
+            "Mbps",
+        ),
         ("rtt", "RTT CDF", lambda v: v * 1000, "rtt_cdf.png", "ms"),
     ]
     for metric_key, title, transform, filename, unit in cdf_specs:
@@ -240,7 +248,9 @@ def maybe_plot(
         plt.close()
 
     # Time-series plots (average across runs) for throughput and RTT
-    def average_time_series(data_points: List[Tuple[float, float]]) -> Dict[float, List[float]]:
+    def average_time_series(
+        data_points: List[Tuple[float, float]],
+    ) -> Dict[float, List[float]]:
         buckets: Dict[float, List[float]] = defaultdict(list)
         for t, val in data_points:
             buckets[t].append(val)
@@ -501,7 +511,13 @@ def main() -> None:
                 for fid_str, flow_data in payload["flows"].items():
                     for point in flow_data.get("throughput_series", []):
                         writer.writerow(
-                            [proto, run_id, fid_str, point["t"], point["throughput_bps"]]
+                            [
+                                proto,
+                                run_id,
+                                fid_str,
+                                point["t"],
+                                point["throughput_bps"],
+                            ]
                         )
 
     rtt_csv = csv_dir / "rtt_samples.csv"
@@ -512,7 +528,9 @@ def main() -> None:
             for run_id, payload in runs.items():
                 for fid, samples in payload.get("rtt_samples", {}).items():
                     for point in samples:
-                        writer.writerow([proto, run_id, fid, point["t"], point["srtt_seconds"]])
+                        writer.writerow(
+                            [proto, run_id, fid, point["t"], point["srtt_seconds"]]
+                        )
 
     queue_csv = csv_dir / "queue_samples.csv"
     with queue_csv.open("w", newline="") as fh:
@@ -521,7 +539,9 @@ def main() -> None:
         for proto, runs in metrics_by_proto.items():
             for run_id, payload in runs.items():
                 for point in payload.get("queue_samples", []):
-                    writer.writerow([proto, run_id, point["t"], point["qlen"], point["drops"]])
+                    writer.writerow(
+                        [proto, run_id, point["t"], point["qlen"], point["drops"]]
+                    )
 
     # Generate LaTeX table for aggregate means
     table_path = out_root / "summary_table.tex"
@@ -536,7 +556,9 @@ def main() -> None:
                 thr = stats.get("throughput_bps", {}).get("mean", 0.0) / 1e6
                 rtt = stats.get("srtt_seconds", {}).get("mean", 0.0) * 1000
                 loss = stats.get("loss_rate", {}).get("mean", 0.0) * 100
-                fh.write(f"{proto} / flow {fid} & {thr:.3f} & {rtt:.3f} & {loss:.3f}\\\\\n")
+                fh.write(
+                    f"{proto} / flow {fid} & {thr:.3f} & {rtt:.3f} & {loss:.3f}\\\\\n"
+                )
         fh.write("\\bottomrule\n")
         fh.write("\\end{tabular}\n")
 

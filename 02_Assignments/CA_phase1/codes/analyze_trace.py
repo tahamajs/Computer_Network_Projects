@@ -49,7 +49,9 @@ def _parse_node_id(token: str) -> int | None:
 
 def parse_trace(
     trace_path: Path, duration: float | None = None, bin_size: float = 1.0
-) -> Tuple[Dict[int, FlowStats], float, Dict[int, Dict[int, int]], Dict[int, Dict[int, int]]]:
+) -> Tuple[
+    Dict[int, FlowStats], float, Dict[int, Dict[int, int]], Dict[int, Dict[int, int]]
+]:
     flows: Dict[int, FlowStats] = {1: FlowStats(), 2: FlowStats()}
     dest_for_fid = {1: 5, 2: 6}
     last_time = 0.0
@@ -209,7 +211,8 @@ def run(
     drop_series = {}
     for fid, bins in drop_bins.items():
         drop_series[fid] = [
-            {"t": bin_idx * bin_size, "drops": count} for bin_idx, count in sorted(bins.items())
+            {"t": bin_idx * bin_size, "drops": count}
+            for bin_idx, count in sorted(bins.items())
         ]
 
     payload = {
