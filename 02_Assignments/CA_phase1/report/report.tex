@@ -370,12 +370,18 @@ Figures~\ref{fig:throughput}--\ref{fig:loss-avg} embed placeholders that will re
 \label{fig:throughput}
 \end{figure}
 
+Analysis (Per-run Throughput):
+This plot shows individual run variability for throughput over time, with each line representing one flow from one protocol across 10 runs. The six distinct line patterns reveal run-to-run differences due to variable access delays and random startup timing. Look for convergence patterns, oscillatory behavior during loss recovery, and differences in stability between protocols. Vegas typically shows more consistent lines with fewer deep valleys, while Reno and Tahoe exhibit more pronounced throughput fluctuations during congestion episodes. Compare line clustering to assess protocol stability across different network conditions.
+
 \begin{figure}[h]
 \centering
 \IfFileExists{\throughputplotavg}{\includegraphics[width=\linewidth]{\throughputplotavg}}{\fbox{\parbox{0.9\linewidth}{Average throughput plot missing at \throughputplotavg}}}
 \caption{Average throughput per flow (10-run mean).}
 \label{fig:throughput-avg}
 \end{figure}
+
+Analysis (Average Throughput):
+The bar chart aggregates throughput across all 10 runs, providing statistical significance by averaging out individual run variability. Compare bar heights to identify which protocols achieve higher sustained throughput. Look for fairness between flows within each protocol - equal bars indicate balanced sharing, while unequal bars suggest one flow dominates. Vegas may show different flow imbalances compared to Reno/Tahoe due to its delay-based control strategy. The error bars (when available) indicate statistical confidence in the measurements.
 
 \begin{figure}[h]
 \centering
@@ -384,12 +390,18 @@ Figures~\ref{fig:throughput}--\ref{fig:loss-avg} embed placeholders that will re
 \label{fig:rtt}
 \end{figure}
 
+Analysis (Per-run RTT):
+Individual run RTT traces reveal temporal delay patterns and their correlation with congestion events. Spikes in RTT correspond to queue buildup periods, while stable low values indicate uncongested operation. Vegas typically shows lower and more stable RTT lines due to proactive backoff, while Reno and Tahoe exhibit more frequent and higher spikes during loss-driven recoveries. Compare the amplitude and frequency of spikes to understand delay stability and identify runs with extreme congestion episodes.
+
 \begin{figure}[h]
 \centering
 \IfFileExists{\rttplotavg}{\includegraphics[width=\linewidth]{\rttplotavg}}{\fbox{\parbox{0.9\linewidth}{Average RTT plot missing at \rttplotavg}}}
 \caption{Average RTT per flow (10-run mean).}
 \label{fig:rtt-avg}
 \end{figure}
+
+Analysis (Average RTT):
+This aggregated view shows mean RTT across runs, providing a robust measure of typical delay performance. Lower bars indicate better delay characteristics, which is crucial for interactive and real-time applications. Vegas should show the lowest RTT bars due to its queue management strategy. Compare relative bar heights to understand the delay-throughput tradeoff - protocols with lower RTT may sacrifice some throughput for better responsiveness. The aggregation reduces noise from individual run variability.
 
 \begin{figure}[h]
 \centering
@@ -398,12 +410,18 @@ Figures~\ref{fig:throughput}--\ref{fig:loss-avg} embed placeholders that will re
 \label{fig:loss}
 \end{figure}
 
+Analysis (Per-run Loss):
+Individual run loss rates reveal how often each protocol experiences packet drops due to buffer overflow. Zero or near-zero lines indicate successful congestion avoidance, while non-zero values show loss-driven recovery patterns. Tahoe may show higher loss rates due to its conservative recovery, while Vegas typically maintains very low loss through proactive control. Look for loss clustering and correlation with RTT spikes to understand the congestion dynamics in each run.
+
 \begin{figure}[h]
 \centering
 \IfFileExists{\lossplotavg}{\includegraphics[width=\linewidth]{\lossplotavg}}{\fbox{\parbox{0.9\linewidth}{Average loss plot missing at \lossplotavg}}}
 \caption{Average packet loss rate per flow (10-run mean).}
 \label{fig:loss-avg}
 \end{figure}
+
+Analysis (Average Loss):
+The aggregated loss rates provide statistical reliability by averaging across runs. Very low or zero bars indicate effective congestion control that prevents buffer overflow, while higher bars suggest more aggressive filling of available capacity. Compare across protocols to understand their loss tolerance and recovery efficiency. Loss rates directly impact application performance and should be correlated with throughput and RTT measurements to understand the complete performance tradeoff.
 
 \subsection{Additional Visualizations}
 To complement line and bar charts, the automation produces distributional and time-based views plus queue diagnostics for the bottleneck.
@@ -414,11 +432,17 @@ To complement line and bar charts, the automation produces distributional and ti
 \caption{CDF of per-bin throughput across all runs.}
 \end{figure}
 
+Analysis (Throughput CDF):
+The cumulative distribution function reveals the probability distribution of throughput values across all time bins and runs. A curve shifted to the right indicates higher typical throughput values, while the steepness shows variability. Vegas may show a more right-shifted CDF with less spread, reflecting its stable performance. Reno and Tahoe might exhibit wider distributions with more low-throughput outliers due to loss recovery periods. The 50th percentile (median) provides a robust measure of typical performance, while the 95th percentile shows best-case scenarios. This plot helps identify whether performance gains come from consistent improvements or occasional high-throughput bursts.
+
 \begin{figure}[h]
 \centering
 \IfFileExists{\rttcdf}{\includegraphics[width=\linewidth]{\rttcdf}}{\fbox{\parbox{0.9\linewidth}{RTT CDF missing at \rttcdf}}}
 \caption{CDF of sampled RTT across runs.}
 \end{figure}
+
+Analysis (RTT CDF):
+This plot shows the distribution of round-trip time measurements across all runs and sampling points. Vegas typically shows a left-shifted curve with lower median RTT and less spread, indicating more predictable delay performance. Reno and Tahoe may have right-shifted distributions with heavier tails, reflecting occasional high RTT spikes during congestion. The interquartile range (25th to 75th percentile) indicates delay stability, while extreme percentiles reveal worst-case scenarios. Compare the curves to understand delay variability and identify protocols that provide more consistent latency for time-sensitive applications.
 
 \begin{figure}[h]
 \centering
@@ -426,11 +450,17 @@ To complement line and bar charts, the automation produces distributional and ti
 \caption{Average throughput over time (bin-averaged across runs).}
 \end{figure}
 
+Analysis (Throughput Time-Series):
+This smoothed time-series shows average throughput evolution over the simulation duration, averaged across all runs. Early periods often show startup transients as TCP connections ramp up, while later periods reflect steady-state behavior. Vegas typically converges to stable throughput levels faster due to its delay-based control. Reno and Tahoe may show more oscillatory patterns during the aggressive probing phase. Look for convergence behavior, periodic patterns, and the smoothness of the curves. This complements per-run plots by showing temporal trends rather than individual run variability.
+
 \begin{figure}[h]
 \centering
 \IfFileExists{\rttts}{\includegraphics[width=\linewidth]{\rttts}}{\fbox{\parbox{0.9\linewidth}{RTT time-series missing at \rttts}}}
 \caption{Average RTT over time (sampled every 0.5\,s).}
 \end{figure}
+
+Analysis (RTT Time-Series):
+The fine-grained RTT evolution captures dynamic queuing behavior over time, averaged across runs. Early spikes indicate initial buffer filling during startup, while sustained high periods suggest persistent congestion. Vegas shows lower and more stable RTT trajectories due to proactive backoff. Reno and Tahoe exhibit more variable patterns with spikes corresponding to loss events. The 0.5s sampling provides good temporal resolution while smoothing per-packet noise. Compare amplitude and frequency of oscillations to understand delay stability and correlate with throughput and queue plots.
 
 \begin{figure}[h]
 \centering
@@ -438,11 +468,17 @@ To complement line and bar charts, the automation produces distributional and ti
 \caption{Core queue occupancy (R1$\rightarrow$R2) averaged across runs.}
 \end{figure}
 
+Analysis (Queue Occupancy Time-Series):
+This plot directly visualizes bottleneck buffer dynamics averaged across runs. Vegas typically maintains lower queue occupancy due to delay-based early backoff, appearing as consistently lower lines. Reno and Tahoe show higher and more variable queue levels with peaks during aggressive probing. Identify saturation events approaching the 10-packet limit and their timing relative to loss and RTT spikes. Sustained high occupancy indicates periods where offered load exceeds capacity, while low occupancy suggests underutilization. Cross-reference with throughput and RTT series to understand the congestion control dynamics.
+
 \begin{figure}[h]
 \centering
 \IfFileExists{\queuedrops}{\includegraphics[width=\linewidth]{\queuedrops}}{\fbox{\parbox{0.9\linewidth}{Queue drop plot missing at \queuedrops}}}
 \caption{Cumulative drops on the core queue over time.}
 \end{figure}
+
+Analysis (Cumulative Queue Drops):
+This cumulative plot shows the running total of buffer overflow events over time, averaged across runs. The slope indicates drop rate, with steeper slopes meaning more frequent losses. Vegas typically shows flatter curves or zero slope due to proactive control. Reno and Tahoe exhibit increasing cumulative drops with steeper slopes, especially Tahoe with its aggressive resets. Look for drop clustering patterns and timing relative to queue occupancy peaks. The cumulative nature reveals overall loss severity and helps distinguish between protocols with different loss patterns and recovery behaviors.
 
 \subsection{Summary Table}
 Aggregated means (ten runs) for all protocol/flow combinations are generated automatically from \texttt{aggregate.json}. If present, the table below is included verbatim:
