@@ -37,6 +37,19 @@ Reliable transport over congested networks depends on the congestion control str
 
 We select NS-2 as the simulator because it provides mature C++ implementations of the TCP agents and a flexible OTcl interface for constructing topologies. The design is fully automated: a Tcl script defines the network and logs summaries, while Python orchestrates multiple runs, parses traces, aggregates metrics, and produces the required charts.
 
+\section{Requirement Checklist (per assignment)}
+\begin{itemize}[leftmargin=*]
+  \item \textbf{Topology}: Dumbbell with two senders (1,2), two routers (R1,R2), two receivers (5,6); bottleneck 100\,Kb/s, 1\,ms; access 100\,Mb/s with delays as specified.
+  \item \textbf{Delays}: Fixed 5\,ms on links 1$\leftrightarrow$R1 and R2$\leftrightarrow$5; random 5--25\,ms per run on 2$\leftrightarrow$R1 and R2$\leftrightarrow$6.
+  \item \textbf{Queue}: DropTail, limit 10 packets on all router-facing links.
+  \item \textbf{Traffic}: Two infinite FTP/TCP flows, start at 0.1\,s, run to 1000\,s.
+  \item \textbf{Packet/TTL}: TCP payload 1000\,B; TTL 64.
+  \item \textbf{Protocols}: Tahoe, Reno, Vegas (one run set of ten per protocol).
+  \item \textbf{Metrics}: Throughput, RTT, packet loss per flow; rendered as per-run series and 10-run averages.
+  \item \textbf{Runs}: Default 10 runs per protocol with reproducible seeds (configurable).
+  \item \textbf{Defaults doc}: Summary files log window-related TCP defaults (cwnd, init cwnd, ssthresh, maxcwnd) when available.
+\end{itemize}
+
 \section{Background and Related Work}
 \subsection{NS-2 Overview}
 NS-2 is a discrete-event simulator. Protocol logic is implemented in C++ for speed, while OTcl exposes configuration and object wiring. The Tclcl bridge keeps C++ and OTcl object hierarchies aligned. Time progresses via a scheduler that processes events in timestamp order; no real time elapses during simulation.
