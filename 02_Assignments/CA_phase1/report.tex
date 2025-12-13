@@ -1,0 +1,124 @@
+\documentclass[conference]{IEEEtran}
+
+\usepackage{amsmath}
+\usepackage{graphicx}
+\usepackage{booktabs}
+\usepackage{siunitx}
+\usepackage{hyperref}
+
+\newcommand{\throughputplot}{results/plots/throughput.png}
+\newcommand{\rttplot}{results/plots/rtt.png}
+\newcommand{\lossplot}{results/plots/loss.png}
+
+\title{Performance Comparison of TCP Reno, Tahoe, and Vegas on a Dumbbell Topology}
+
+\author{\IEEEauthorblockN{Your Name}%
+\IEEEauthorblockA{Department of Computer Engineering\\
+University\\
+Email: you@example.com}}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+This report evaluates the performance of TCP Reno, TCP Tahoe, and TCP Vegas on a canonical dumbbell topology using NS-2. Two long-lived FTP flows share a congested core link while access links include random variable delays between 5\,ms and 25\,ms. Each protocol is simulated for ten independent runs of 1000\,s. We compare average throughput, round-trip time (RTT), and packet loss rate across flows and protocols, and provide reproducible scripts and data artifacts.
+\end{abstract}
+
+\begin{IEEEkeywords}
+NS-2, TCP congestion control, Reno, Tahoe, Vegas, throughput, RTT, packet loss, dumbbell topology
+\end{IEEEkeywords}
+
+\section{Introduction}
+TCP congestion control variants differ in how they probe available bandwidth and react to loss or delay. This study compares TCP Reno, Tahoe, and Vegas under identical conditions to illustrate their behavior in a shared bottleneck with variable access delays. NS-2 is used as a discrete-event simulator with C++ protocol implementations exposed through OTcl for topology scripting.
+
+\section{Background}
+\textbf{TCP Tahoe} uses slow start, congestion avoidance, fast retransmit, and returns to slow start after a loss event, making it conservative after congestion. \textbf{TCP Reno} adds fast recovery, avoiding a full restart when a single loss is detected. \textbf{TCP Vegas} departs from pure loss-based control by using RTT-based estimates to adjust the congestion window proactively, often achieving smoother queues but potentially lower throughput on contested links.
+
+\section{Topology and Parameters}
+The simulated dumbbell includes two senders (nodes 1 and 2), two routers (R1, R2), and two receivers (nodes 5 and 6). Flows are: 1$\rightarrow$5 and 2$\rightarrow$6. Access links from node~2 to R1 and from R2 to node~6 draw a random one-time delay per run in the 5--25\,ms range. Table~\ref{tab:links} summarizes the link settings.
+
+\begin{table}[h]
+\centering
+\caption{Link configuration}
+\label{tab:links}
+\begin{tabular}{lllc}
+\toprule
+Link & Bandwidth & Delay & Queue \\
+\midrule
+1$\rightarrow$R1, R1$\rightarrow$1 & 100\,Mb/s & 5\,ms & DropTail, 10 pkts \\
+2$\rightarrow$R1, R1$\rightarrow$2 & 100\,Mb/s & 5--25\,ms (random) & DropTail, 10 pkts \\
+R1$\rightarrow$R2, R2$\rightarrow$R1 & 100\,Kb/s & 1\,ms & DropTail, 10 pkts \\
+R2$\rightarrow$5, 5$\rightarrow$R2 & 100\,Mb/s & 5\,ms & DropTail, 10 pkts \\
+R2$\rightarrow$6, 6$\rightarrow$R2 & 100\,Mb/s & 5--25\,ms (random) & DropTail, 10 pkts \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+Other parameters: IPv4 throughout, TCP payload size 1000\,bytes (NS-2 default), TTL\,{=}\,64, FTP sources start at 0.1\,s and run until 1000\,s. TCP agent defaults for initial and maximum window sizes are left unchanged from NS-2; no explicit caps are set beyond the default agent behavior.
+
+\section{Methodology}
+Simulations are scripted in \texttt{tcp\_dumbbell.tcl}. Each run draws fresh variable delays for the two specified access links and sets a deterministic seed (1000+run). The Python harness \texttt{run\_experiments.py} automates ten runs per protocol, invokes NS-2, parses traces, aggregates metrics, and renders plots. Trace parsing (\texttt{analyze\_trace.py}) computes per-flow throughput in bits per second, packet loss rate based on sent vs.\ received TCP packets, and smoothed RTT (when available from NS-2 summaries).
+
+We perform ten independent repetitions per protocol for 1000\,s each, then average per-flow metrics to mitigate randomness from variable delays and queue dynamics.
+
+\section{Metrics}
+\begin{itemize}
+  \item \textbf{Throughput} (bps): $8 \times$ delivered bytes / simulation duration.
+  \item \textbf{Packet loss rate}: drops / (drops + received) for TCP packets.
+  \item \textbf{RTT}: average of sampled smoothed RTT (\texttt{srtt\_}) values taken every 0.5\,s from each TCP agent.
+\end{itemize}
+
+\section{Execution and Reproducibility}
+\begin{enumerate}
+  \item Install NS-2 (tested with ns-2.35) and ensure \texttt{ns} is on \texttt{PATH}; install \texttt{matplotlib} for plotting.
+  \item From \texttt{02\_Assignments/CA\_phase1}, run:
+  \begin{verbatim}
+  python3 run_experiments.py --runs 10 --simtime 1000
+  \end{verbatim}
+  Optional: \texttt{--ns-path /path/to/ns}, \texttt{--out results}.
+  \item Outputs: per-run traces and summaries under \texttt{results/<proto>/}, per-run metrics JSON, aggregated metrics at \texttt{results/aggregate.json}, and plots under \texttt{results/plots/}.
+\end{enumerate}
+
+\section{Results and Discussion}
+Figures~\ref{fig:throughput}--\ref{fig:loss} summarize the averaged metrics across ten runs. Replace the discussion text below with your observed trends after executing the simulations.
+
+\textbf{Throughput:} Discuss how Vegas compares to Reno/Tahoe on the shared 100\,Kb/s core, and whether flow fairness is maintained.
+
+\textbf{RTT:} Note queueing effects; Vegas typically targets smaller queues, so expect lower RTT if the bottleneck is stable.
+
+\textbf{Packet loss:} Compare loss frequency; Vegas may trade lower loss for potentially reduced throughput.
+
+\begin{figure}[h]
+\centering
+\IfFileExists{\throughputplot}{\includegraphics[width=\linewidth]{\throughputplot}}{\fbox{\parbox{0.9\linewidth}{Throughput plot missing at \throughputplot}}}
+\caption{Average throughput per flow (10 runs).}
+\label{fig:throughput}
+\end{figure}
+
+\begin{figure}[h]
+\centering
+\IfFileExists{\rttplot}{\includegraphics[width=\linewidth]{\rttplot}}{\fbox{\parbox{0.9\linewidth}{RTT plot missing at \rttplot}}}
+\caption{Average RTT per flow (10 runs).}
+\label{fig:rtt}
+\end{figure}
+
+\begin{figure}[h]
+\centering
+\IfFileExists{\lossplot}{\includegraphics[width=\linewidth]{\lossplot}}{\fbox{\parbox{0.9\linewidth}{Loss plot missing at \lossplot}}}
+\caption{Average packet loss rate per flow (10 runs).}
+\label{fig:loss}
+\end{figure}
+
+\section{Conclusion}
+This study compares three TCP congestion control strategies on a shared bottleneck with variable access delays. Insert your measured outcomes here: e.g., whether Vegas achieves lower RTT with comparable throughput, or whether Reno/Tahoe dominate throughput at the cost of higher loss. Summarize fairness observations and highlight how delay-sensitive control behaves under mixed delays.
+
+\section*{Acknowledgment}
+We thank the course staff for guidance and the NS-2 community for tooling.
+
+\begin{thebibliography}{00}
+\bibitem{wiki} ``TCP congestion control,'' Wikipedia, \url{https://en.wikipedia.org/wiki/TCP_congestion_control}.
+\bibitem{ns2guide} NS2 Guide, Lucerne University of Applied Sciences and Arts.
+\bibitem{slogix} SLogix NS2 Samples, \url{https://slogix.in/ns2/ns2-projects/}.
+\end{thebibliography}
+
+\end{document}
