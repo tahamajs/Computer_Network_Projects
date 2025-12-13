@@ -133,3 +133,4 @@ To verify everything works:
 **All core requirements from Description.md are correctly implemented.** The code goes beyond requirements by providing additional analysis tools (CDFs, time-series, CSV exports) which enhance the study but don't conflict with requirements.
 
 The report structure is complete and ready for data insertion once simulations are run.
+

@@ -28,3 +28,4 @@ pdflatex -interaction=nonstopmode report.tex >/dev/null || true
 popd >/dev/null
 
 echo "Done. Results under '$OUT_DIR' and PDF at report/report.pdf"
+
