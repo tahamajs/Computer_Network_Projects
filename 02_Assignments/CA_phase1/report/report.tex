@@ -172,6 +172,9 @@ R2$\rightarrow$6, 6$\rightarrow$R2 & 100 Mb/s & 5--25 ms (random per run) & Drop
 \end{tabular}
 \end{table}
 
+Analysis (Link Configuration Table):
+This table defines the dumbbell network topology used for all experiments, establishing the baseline conditions for fair protocol comparison. The bottleneck link (R1↔R2) at 100 Kb/s creates the congestion point where TCP behavior matters most. High-speed access links (100 Mb/s) ensure congestion occurs at the core rather than edges. Fixed 5 ms delays on most links provide baseline propagation, while variable delays on flows 2 introduce asymmetry to test protocol robustness. The 10-packet DropTail queues on all router links determine the buffer capacity that protocols must manage. This configuration creates a realistic bottleneck scenario where the 2:1 speed ratio between access and core links, combined with small buffers, ensures persistent congestion and meaningful protocol differentiation.
+
 % ---------------------------
 \section{Results}
 \label{sec:results}
@@ -484,6 +487,9 @@ This cumulative plot shows the running total of buffer overflow events over time
 Aggregated means (ten runs) for all protocol/flow combinations are generated automatically from \texttt{aggregate.json}. If present, the table below is included verbatim:
 
 \IfFileExists{\summarytable}{\input{\summarytable}}{\fbox{\parbox{0.9\linewidth}{Summary table missing at \summarytable}}}
+
+Analysis (Summary Table):
+This table provides the statistical summary of all experimental results, showing mean values across 10 runs for each protocol and flow combination. The three columns (Throughput, RTT, Loss) give the complete performance characterization for each TCP variant. Compare throughput values to identify which protocols achieve higher data transfer rates - Vegas typically shows balanced flow rates while Reno/Tahoe may exhibit unfairness. RTT values reveal delay performance, with Vegas generally showing lower latency due to proactive queue management. Loss percentages indicate reliability, where zero loss for Vegas demonstrates effective congestion avoidance versus Reno/Tahoe's loss-driven recovery. Cross-reference table values with the corresponding plots to understand variability and identify statistical significance. The table serves as the quantitative foundation for all visual analyses in this report.
 
 \section{Execution Guide}
 \subsection{Prerequisites}
