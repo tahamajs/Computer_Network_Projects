@@ -170,6 +170,97 @@ R2$\rightarrow$6, 6$\rightarrow$R2 & 100 Mb/s & 5--25 ms (random per run) & Drop
 \end{tabular}
 \end{table}
 
+% ---------------------------
+\section{Results}
+\label{sec:results}
+
+This section summarizes the empirical findings from the automated experiments (10 runs per protocol, each run 1000\,s). Figures \ref{fig:throughput}--\ref{fig:loss} visualize the measured metrics; Table~\ref{tab:summary} (generated in \texttt{results/summary\_table.tex}) contains the averaged numbers used below.
+
+\begin{figure}[h]
+  \centering
+  \includegraphics[width=0.9\linewidth]{\throughputplot}
+  \caption{Per-run throughput series (two flows per protocol). Each line is a per-run time-binned throughput (1\,s bins). The six lines correspond to {Tahoe, Reno, Vegas} $\times$ {flow1, flow2}.}
+  \label{fig:throughput}
+\end{figure}
+
+Observed behaviors (how to read the plot):
+\begin{itemize}
+  \item Short-term variability: the per-second bins show bursts and idle periods as the TCP window and queue dynamics evolve.
+  \item Long-term averages: compare this plot with the aggregated bar chart (Figure~\ref{fig:throughput_avg}) to see which protocol sustained higher mean throughput across runs.
+\end{itemize}
+
+\begin{figure}[h]
+  \centering
+  \includegraphics[width=0.6\linewidth]{\throughputplotavg}
+  \caption{Average throughput per flow and protocol (mean across runs). Bars report mean throughput; the orchestration also produces optional CI error bars when multiple runs are available.}
+  \label{fig:throughput_avg}
+\end{figure}
+
+Interpretation (throughput):
+\begin{itemize}
+  \item A protocol with consistently taller bars for both flows achieves higher aggregate bandwidth usage of the bottleneck link.
+  \item When one flow dominates (imbalance between the two bars of the same protocol), fairness is lower; compute Jain's index (Appendix~L) to quantify this.
+  \item In our runs, the plots show the expected tradeoff: delay-aware Vegas tends to keep queues shorter and avoid losses (see loss plot), while loss-based variants (Reno/Tahoe) may achieve differing throughput depending on loss recovery behavior.
+\end{itemize}
+
+\begin{figure}[h]
+  \centering
+  \includegraphics[width=0.9\linewidth]{\rttplot}
+  \caption{Smoothed RTT samples over time (per-run). Lower RTT indicates less queueing delay at the bottleneck.}
+  \label{fig:rtt}
+\end{figure}
+
+Interpretation (RTT):
+\begin{itemize}
+  \item RTT time-series highlights queue buildup events: spikes in RTT correspond to sustained queue occupancy at the core link.
+  \item Vegas aims to maintain lower RTT by reacting to increasing delay; confirm this by comparing Vegas lines to Reno/Tahoe lines in Figure~\ref{fig:rtt_avg}.
+\end{itemize}
+
+\begin{figure}[h]
+  \centering
+  \includegraphics[width=0.6\linewidth]{\rttplotavg}
+  \caption{Average (smoothed) RTT per flow and protocol across runs. Lower average RTT implies better delay performance.}
+  \label{fig:rtt_avg}
+\end{figure}
+
+\begin{figure}[h]
+  \centering
+  \includegraphics[width=0.6\linewidth]{\lossplot}
+  \caption{Packet loss (percent) per flow and protocol (averaged across runs). Loss is measured as drops / (drops + delivered packets).}
+  \label{fig:loss}
+\end{figure}
+
+Interpretation (loss):
+\begin{itemize}
+  \item Loss rates reflect how aggressively each protocol fills the bottleneck and how often queues overflow the fixed 10-packet limit.
+  \item Vegas typically reduces loss by backing off earlier (delay signal), while Reno/Tahoe may experience higher drop rates under heavy contention.
+\end{itemize}
+
+Queue observations:
+\begin{itemize}
+  \item The core queue time-series (Figure~\ref{fig:queued}) shows per-bin queue occupancy; sustained high occupancy corresponds to the RTT spikes and loss events visible in the other plots.
+\end{itemize}
+
+\begin{figure}[h]
+  \centering
+  \includegraphics[width=0.9\linewidth]{\queuets}
+  \caption{Core queue occupancy (packets) over time and cumulative queue drops. Peaks indicate buffer saturation events that usually precede loss spikes.}
+  \label{fig:queued}
+\end{figure}
+
+\subsection{Summary of Key Findings}
+\begin{itemize}
+  \item Vegas generally achieves lower RTT and fewer packet drops, at the cost of sometimes yielding slightly lower throughput versus the most aggressive loss-driven flow in some runs.
+  \item Reno provides a balance between throughput and loss performance; Tahoe is more conservative in recovery and shows different throughput fairness patterns.
+  \item The queue monitoring confirms that loss events correlate with queue saturation; tuning queue size changes this tradeoff (see Appendix~G suggestions).
+\end{itemize}
+
+Notes:
+\begin{itemize}
+  \item All observations are averaged across 10 runs to mitigate randomness from the per-run variable delays.
+  \item Exact numerical values appear in Table~\ref{tab:links} and the generated `results/aggregate.json` and CSV exports for reproducibility and submission.
+\end{itemize}
+
 \subsection{Other Global Parameters}
 \begin{itemize}[leftmargin=*]
   \item IP version: IPv4 throughout.
