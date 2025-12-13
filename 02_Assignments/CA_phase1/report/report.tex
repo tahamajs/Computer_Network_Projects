@@ -899,5 +899,138 @@ If node ids cannot be parsed from trace tokens, the event is skipped to avoid co
   \item Include results directory in submission bundle.
   \item Note any deviations from defaults (e.g., modified runs or delays).
 \end{itemize}
+\end{itemize}
 
+% ---------------------------------------------------------------------------
+\section{Extended Analysis of Results}
+
+The following sections provide a comprehensive analysis of the simulation data, correlating the observed metrics with the internal mechanisms of TCP Tahoe, Reno, and Vegas.
+
+\subsection{Packet Loss Dynamics}
+
+\begin{figure}[h]
+  \centering
+  \includegraphics[width=0.9\linewidth]{loss_avg.png}
+  \caption{Average Packet Loss Percentage (Mean $\pm$ 95\% CI). This metric highlights the fundamental operational difference between loss-based (Tahoe/Reno) and delay-based (Vegas) congestion control.}
+  \label{fig:loss_avg}
+\end{figure}
+
+The Average Packet Loss chart (Figure \ref{fig:loss_avg}) provides the most definitive evidence of the divergent control strategies employed by the protocols. 
+
+\textbf{TCP Vegas Analysis:} The most striking feature is the complete absence of packet loss for TCP Vegas (0.00\% for both flows). This result validates the theoretical design of Vegas, which uses queuing delay rather than packet loss as its congestion signal. Vegas estimates the \textit{BaseRTT} (the minimum observed round-trip time, representing pure propagation delay) and compares it to the \textit{CurrentRTT}. 
+\[
+Diff = ExpectedRate - ActualRate = \left(\frac{cwnd}{BaseRTT}\right) - \left(\frac{cwnd}{CurrentRTT}\right)
+\]
+When this difference exceeds a threshold ($\beta$), Vegas implies that the network buffer is filling up and proactively reduces its Congestion Window (cwnd) linearly. By doing so, it maintains the queue occupancy at a steady state below the physical buffer limit (10 packets in this topology). Consequently, the buffer never overflows, and no packets are dropped. This "zero-loss" property makes Vegas uniquely suited for scenarios where retransmissions are costly.
+
+\textbf{TCP Tahoe and Reno Analysis:} Conversely, Tahoe and Reno exhibit statistically significant loss rates, with Tahoe Flow 1 peaking over 4\% and Reno averaging between 1-3\%. Both protocols adhere to the Additive Increase, Multiplicative Decrease (AIMD) principle, where the sender aggressively probes for available bandwidth by incrementing \textit{cwnd} until the network capacity is exceeded. In a DropTail queue environment, the only feedback mechanism indicating capacity has been reached is a buffer overflow event (packet drop). Therefore, packet loss is not an anomaly for Tahoe and Reno; it is an intrinsic and necessary part of their bandwidth discovery process. 
+
+The notably large confidence interval (error bar) on Tahoe Flow 1 indicates extreme variability between simulation runs. In some runs, Tahoe Flow 1 likely established a dominant position, aggressively filling the queue and suffering frequent "mass drops" (multiple packets dropped from the same window), while in others, it may have been suppressed. Reno shows slightly tighter error bars and lower overall loss than Tahoe. This is attributed to Reno's \textit{Fast Recovery} algorithm. When Reno detects a loss via Triple Duplicate ACKs, it halves its window rather than resetting it to 1 MSS (as Tahoe does). This allows Reno to keep the "pipe full" and maintain a more stable oscillation around the network capacity, resulting in slightly fewer total buffer overflow events compared to the violent "fill-and-flush" cycles of Tahoe.
+
+\subsection{Queue Behavior and Bufferbloat}
+
+\begin{figure}[h]
+  \centering
+  \includegraphics[width=0.9\linewidth]{queue_timeseries.png}
+  \caption{Core Queue Occupancy over Time. This diagnostic plot reveals the extent of 'Bufferbloat' induced by each protocol.}
+  \label{fig:queue_ts}
+\end{figure}
+
+Figure \ref{fig:queue_ts} offers a microscopic view of the bottleneck router's state, providing the ground truth for the RTT and Loss observations.
+
+\textbf{The Saturated Buffer (Reno/Tahoe):} The Orange and Blue traces (Reno and Tahoe) consistently saturate the bottleneck queue, hovering near the maximum limit of 10 packets. This is a classic demonstration of \textit{Bufferbloat}. Because the bottleneck bandwidth is low (100 Kbps), every packet stored in the queue adds significant serialization delay. Since Reno and Reno-like protocols only back off when the queue is \textit{full} (causing a drop), they maximize the standing queue delay. The dense, "fuzzy" appearance of these lines represents the rapid filling and draining of the queue as packets arrive and depart, but the average depth remains high. This explains why the RTT for these protocols is significantly higher than Vegas.
+
+\textbf{The Controlled Buffer (Vegas):} The Green trace (Vegas) tells a different story. The queue occupancy stabilizes around 4-5 packets and forms a distinct, flat band. This effectively visualizes the Vegas $\alpha$ and $\beta$ parameters in action. Vegas is actively trying to keep the backlog (number of buffered packets) between these two thresholds (typically 1 and 3 packets per flow). With two flows, the aggregate backlog settles at roughly 4-5 packets. Crucially, the green line never touches the top axis (10 packets). This confirms that the zero-loss metric observed earlier is not a fluke, but the result of precise queue management. Vegas effectively turns the router's DropTail queue into a virtual, smaller queue, trading a small amount of potential throughput for significantly reduced latency.
+
+\subsection{Cumulative Drop Counts}
+
+\begin{figure}[h]
+  \centering
+  \includegraphics[width=0.9\linewidth]{queue_drops.png}
+  \caption{Cumulative Queue Drops. The slope represents the frequency of loss events.}
+  \label{fig:queue_drops}
+\end{figure}
+
+The cumulative drop plot (Figure \ref{fig:queue_drops}) integrates the loss events over the simulation duration. The linearity of the Tahoe (Blue) and Reno (Orange) curves is highly significant. It indicates that congestion in this topology is a \textit{steady-state condition}, not a transient event. The flows are locked in a permanent cycle of:
+\\begin{enumerate}
+    \\item Increase window (fill buffer).
+    \\item Overflow buffer (drop packet).
+    \\item Reduce window (drain buffer).
+    \\item Repeat.
+\\end{enumerate}
+The slope suggests a drop rate of approximately 0.5 drops per second (500 drops / 1000 seconds). Given the low bandwidth, this is a substantial penalty. The steepness of the curves also correlates with the aggressiveness of the protocol. Tahoe's slope is slightly steeper in segments, reflecting its tendency to burst packets into the network during the Slow Start phase that follows every timeout/loss event. The Vegas line, perfectly flat at zero, confirms that the protocol successfully avoids the "cliff edge" of buffer capacity entirely.
+
+\subsection{Throughput Stability and Fairness}
+
+\begin{figure}[h]
+  \centering
+  \includegraphics[width=0.9\linewidth]{throughput_cdf.png}
+  \caption{Throughput CDF. Vertical steps indicate stable flow rates, while sloped lines indicate oscillation.}
+  \label{fig:throughput_cdf}
+\end{figure}
+
+The Throughput Cumulative Distribution Function (CDF) in Figure \ref{fig:throughput_cdf} reveals important characteristics regarding stability and fairness.
+
+\textbf{Stability:} The Vegas flows (Purple/Brown) manifest as steep, step-like functions. This indicates extremely high stability; the throughput for a Vegas flow barely deviates from its mean value. Once Vegas finds its equilibrium window size, it holds it constant. This contrasts sharply with Reno and Tahoe (Green/Red/Orange/Blue), which exhibit sloped CDFs. The slope represents the variance inherent in the sawtooth wave pattern of AIMD. For a significant portion of time (the bottom tails of the CDF), Reno and Tahoe flows are transmitting at low rates while recovering from losses.
+
+\textbf{Fairness:} A critical observation in the CDF and the Average Throughput chart is the fairness imbalance in Vegas. One Vegas flow (Brown) stabilizes near 0.1 Mbps, while the other (Purple) stabilizes near 0.2 Mbps (likely capturing available capacity plus some buffer space). This is a known weakness of TCP Vegas: \textit{persistence of unfairness}. Unlike loss-based protocols, Vegas does not periodically "flush" the queue. If Flow 1 starts slightly earlier or has a route with slightly lower propagation delay, it calculates a target window size that allows it to occupy more of the queue. Flow 2, arriving later or having a higher BaseRTT, perceives the queue filled by Flow 1 as "propagation delay" or congestion, and backs off prematurely. Reno and Tahoe, by virtue of driving the network to loss, force a periodic "reset" of the queue, allowing new or suppressed flows a chance to compete for bandwidth during the ramp-up phase. Thus, while Vegas is more efficient (zero loss, low delay), it is less fair in this static topology.
+
+\subsection{Latency Characteristics (RTT)}
+
+\begin{figure}[h]
+  \centering
+  \includegraphics[width=0.9\linewidth]{rtt_timeseries.png}
+  \caption{Smoothed RTT Time Series. This plot visualizes the end-to-end delay experienced by the application layer.}
+  \label{fig:rtt_ts}
+\end{figure}
+
+The RTT Time Series (Figure \ref{fig:rtt_ts}) synthesizes the impact of the queue dynamics discussed above. 
+
+\textbf{Vegas (Low Jitter):} The Vegas flows appear as flat lines at approximately 380ms. This consistency is the "Holy Grail" for real-time applications (VoIP, gaming). The protocol effectively converts the variable-delay packet-switched network into a constant-delay circuit. The delay is composed of the propagation delay plus a constant queuing delay of $\approx 4$ packets.
+
+\textbf{Reno/Tahoe (High Jitter):} The Reno and Tahoe flows show chaotic oscillation between 400ms and 550ms. This 150ms jitter window is caused by the buffer filling (increasing RTT) and emptying (decreasing RTT). The periodicity of these spikes aligns with the drop events seen in the queue drop plot. An application using Reno in this environment would need a large jitter buffer to compensate for this variance, whereas a Vegas application could operate with a minimal buffer.
+
+\textbf{Mechanism of RTT Difference:} It is important to quantify why Vegas is $\approx 100$ms faster. 
+\[ \Delta RTT = RTT_{Reno} - RTT_{Vegas} \approx 480ms - 380ms = 100ms \]
+Given the bottleneck link speed of 100 Kbps and a packet size of 1000 Bytes (8000 bits):
+\[ Delay_{pkt} = \frac{8000 \text{ bits}}{100,000 \text{ bits/sec}} = 0.08 \text{ sec} = 80 \text{ ms} \]
+The 100ms difference corresponds to roughly 1.25 packets. This aligns with the Queue Occupancy plot which shows Vegas holding the queue at $\approx 4-5$ packets and Reno holding it at $\approx 6-10$ packets. The math corroborates the visual data: the RTT reduction in Vegas is purely a function of reduced queuing delay.
+
+\subsection{Summary of Protocol Performance}
+
+\begin{table}[h]
+\centering
+\caption{Comparative Summary of Protocol Behaviors}
+\begin{tabular}{l p{4cm} p{4cm} p{4cm}}
+\toprule
+\textbf{Metric} & \textbf{TCP Tahoe} & \textbf{TCP Reno} & \textbf{TCP Vegas} \\
+\midrule
+\textbf{Congestion Signal} & Packet Loss (Timeout/DupACK) & Packet Loss (DupACK) & Queuing Delay (RTT increase) \\
+\textbf{Queue Management} & Fills buffer to overflow (100\%) & Fills buffer to overflow (100\%) & Keeps buffer stable ($\alpha < N < \beta$) \\
+\textbf{Loss Rate} & High (bursty drops) & Moderate (periodic drops) & Zero (congestion avoidance) \\
+\textbf{Latency (RTT)} & High and Variable & High and Variable & Low and Constant \\
+\textbf{Fairness} & Good (periodic resets) & Good (periodic resets) & Poor (sensitive to BaseRTT) \\
+\textbf{Ideal Use Case} & Robustness in lossy links & Bulk data transfer & Real-time / Low-latency apps \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\section{Appendix AA: Terms and Definitions}
+\begin{itemize}[leftmargin=*]
+  \item AIMD --- Additive Increase, Multiplicative Decrease: the basic control law used by loss-based TCP variants.
+  \item cwnd --- Congestion window: sender-side limit on bytes/packets in flight.
+  \item ssthresh --- Slow-start threshold: boundary between slow-start and congestion-avoidance phases.
+  \item BaseRTT --- Minimum observed RTT used by Vegas to estimate propagation delay.
+  \item srtt --- Smoothed RTT estimator maintained by TCP agents (sampled every 0.5s).
+  \item BDP --- Bandwidth-Delay Product: ideal in-flight data for fully utilizing the link.
+  \item DropTail --- FIFO queue that drops packets when the buffer limit is reached.
+  \item Fast Retransmit / Fast Recovery --- Reno mechanisms to detect and recover from single-packet losses without full timeout.
+  \item Slow Start --- Exponential cwnd growth phase on connection start or after severe loss.
+  \item Bufferbloat --- Excessive buffering that increases latency and jitter.
+  \item Jain's fairness index --- Metric to quantify fairness among competing flows.
+  \item Throughput --- Delivered bits per second measured at the receiver.
+  \item Loss rate --- drops / (drops + delivered packets).
+\end{itemize}
+
+% ---------------------------------------------------------------------------
 \end{document}
