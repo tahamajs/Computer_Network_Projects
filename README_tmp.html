@@ -1,0 +1,939 @@
+<!DOCTYPE html>
+<html>
+<head>
+<title>README.md</title>
+<meta http-equiv="Content-type" content="text/html;charset=UTF-8">
+
+<style>
+/* https://github.com/microsoft/vscode/blob/master/extensions/markdown-language-features/media/markdown.css */
+/*---------------------------------------------------------------------------------------------
+ *  Copyright (c) Microsoft Corporation. All rights reserved.
+ *  Licensed under the MIT License. See License.txt in the project root for license information.
+ *--------------------------------------------------------------------------------------------*/
+
+body {
+	font-family: var(--vscode-markdown-font-family, -apple-system, BlinkMacSystemFont, "Segoe WPC", "Segoe UI", "Ubuntu", "Droid Sans", sans-serif);
+	font-size: var(--vscode-markdown-font-size, 14px);
+	padding: 0 26px;
+	line-height: var(--vscode-markdown-line-height, 22px);
+	word-wrap: break-word;
+}
+
+#code-csp-warning {
+	position: fixed;
+	top: 0;
+	right: 0;
+	color: white;
+	margin: 16px;
+	text-align: center;
+	font-size: 12px;
+	font-family: sans-serif;
+	background-color:#444444;
+	cursor: pointer;
+	padding: 6px;
+	box-shadow: 1px 1px 1px rgba(0,0,0,.25);
+}
+
+#code-csp-warning:hover {
+	text-decoration: none;
+	background-color:#007acc;
+	box-shadow: 2px 2px 2px rgba(0,0,0,.25);
+}
+
+body.scrollBeyondLastLine {
+	margin-bottom: calc(100vh - 22px);
+}
+
+body.showEditorSelection .code-line {
+	position: relative;
+}
+
+body.showEditorSelection .code-active-line:before,
+body.showEditorSelection .code-line:hover:before {
+	content: "";
+	display: block;
+	position: absolute;
+	top: 0;
+	left: -12px;
+	height: 100%;
+}
+
+body.showEditorSelection li.code-active-line:before,
+body.showEditorSelection li.code-line:hover:before {
+	left: -30px;
+}
+
+.vscode-light.showEditorSelection .code-active-line:before {
+	border-left: 3px solid rgba(0, 0, 0, 0.15);
+}
+
+.vscode-light.showEditorSelection .code-line:hover:before {
+	border-left: 3px solid rgba(0, 0, 0, 0.40);
+}
+
+.vscode-light.showEditorSelection .code-line .code-line:hover:before {
+	border-left: none;
+}
+
+.vscode-dark.showEditorSelection .code-active-line:before {
+	border-left: 3px solid rgba(255, 255, 255, 0.4);
+}
+
+.vscode-dark.showEditorSelection .code-line:hover:before {
+	border-left: 3px solid rgba(255, 255, 255, 0.60);
+}
+
+.vscode-dark.showEditorSelection .code-line .code-line:hover:before {
+	border-left: none;
+}
+
+.vscode-high-contrast.showEditorSelection .code-active-line:before {
+	border-left: 3px solid rgba(255, 160, 0, 0.7);
+}
+
+.vscode-high-contrast.showEditorSelection .code-line:hover:before {
+	border-left: 3px solid rgba(255, 160, 0, 1);
+}
+
+.vscode-high-contrast.showEditorSelection .code-line .code-line:hover:before {
+	border-left: none;
+}
+
+img {
+	max-width: 100%;
+	max-height: 100%;
+}
+
+a {
+	text-decoration: none;
+}
+
+a:hover {
+	text-decoration: underline;
+}
+
+a:focus,
+input:focus,
+select:focus,
+textarea:focus {
+	outline: 1px solid -webkit-focus-ring-color;
+	outline-offset: -1px;
+}
+
+hr {
+	border: 0;
+	height: 2px;
+	border-bottom: 2px solid;
+}
+
+h1 {
+	padding-bottom: 0.3em;
+	line-height: 1.2;
+	border-bottom-width: 1px;
+	border-bottom-style: solid;
+}
+
+h1, h2, h3 {
+	font-weight: normal;
+}
+
+table {
+	border-collapse: collapse;
+}
+
+table > thead > tr > th {
+	text-align: left;
+	border-bottom: 1px solid;
+}
+
+table > thead > tr > th,
+table > thead > tr > td,
+table > tbody > tr > th,
+table > tbody > tr > td {
+	padding: 5px 10px;
+}
+
+table > tbody > tr + tr > td {
+	border-top: 1px solid;
+}
+
+blockquote {
+	margin: 0 7px 0 5px;
+	padding: 0 16px 0 10px;
+	border-left-width: 5px;
+	border-left-style: solid;
+}
+
+code {
+	font-family: Menlo, Monaco, Consolas, "Droid Sans Mono", "Courier New", monospace, "Droid Sans Fallback";
+	font-size: 1em;
+	line-height: 1.357em;
+}
+
+body.wordWrap pre {
+	white-space: pre-wrap;
+}
+
+pre:not(.hljs),
+pre.hljs code > div {
+	padding: 16px;
+	border-radius: 3px;
+	overflow: auto;
+}
+
+pre code {
+	color: var(--vscode-editor-foreground);
+	tab-size: 4;
+}
+
+/** Theming */
+
+.vscode-light pre {
+	background-color: rgba(220, 220, 220, 0.4);
+}
+
+.vscode-dark pre {
+	background-color: rgba(10, 10, 10, 0.4);
+}
+
+.vscode-high-contrast pre {
+	background-color: rgb(0, 0, 0);
+}
+
+.vscode-high-contrast h1 {
+	border-color: rgb(0, 0, 0);
+}
+
+.vscode-light table > thead > tr > th {
+	border-color: rgba(0, 0, 0, 0.69);
+}
+
+.vscode-dark table > thead > tr > th {
+	border-color: rgba(255, 255, 255, 0.69);
+}
+
+.vscode-light h1,
+.vscode-light hr,
+.vscode-light table > tbody > tr + tr > td {
+	border-color: rgba(0, 0, 0, 0.18);
+}
+
+.vscode-dark h1,
+.vscode-dark hr,
+.vscode-dark table > tbody > tr + tr > td {
+	border-color: rgba(255, 255, 255, 0.18);
+}
+
+</style>
+
+<style>
+/* Tomorrow Theme */
+/* http://jmblog.github.com/color-themes-for-google-code-highlightjs */
+/* Original theme - https://github.com/chriskempson/tomorrow-theme */
+
+/* Tomorrow Comment */
+.hljs-comment,
+.hljs-quote {
+	color: #8e908c;
+}
+
+/* Tomorrow Red */
+.hljs-variable,
+.hljs-template-variable,
+.hljs-tag,
+.hljs-name,
+.hljs-selector-id,
+.hljs-selector-class,
+.hljs-regexp,
+.hljs-deletion {
+	color: #c82829;
+}
+
+/* Tomorrow Orange */
+.hljs-number,
+.hljs-built_in,
+.hljs-builtin-name,
+.hljs-literal,
+.hljs-type,
+.hljs-params,
+.hljs-meta,
+.hljs-link {
+	color: #f5871f;
+}
+
+/* Tomorrow Yellow */
+.hljs-attribute {
+	color: #eab700;
+}
+
+/* Tomorrow Green */
+.hljs-string,
+.hljs-symbol,
+.hljs-bullet,
+.hljs-addition {
+	color: #718c00;
+}
+
+/* Tomorrow Blue */
+.hljs-title,
+.hljs-section {
+	color: #4271ae;
+}
+
+/* Tomorrow Purple */
+.hljs-keyword,
+.hljs-selector-tag {
+	color: #8959a8;
+}
+
+.hljs {
+	display: block;
+	overflow-x: auto;
+	color: #4d4d4c;
+	padding: 0.5em;
+}
+
+.hljs-emphasis {
+	font-style: italic;
+}
+
+.hljs-strong {
+	font-weight: bold;
+}
+</style>
+
+<style>
+/*
+ * Markdown PDF CSS
+ */
+
+ body {
+	font-family: -apple-system, BlinkMacSystemFont, "Segoe WPC", "Segoe UI", "Ubuntu", "Droid Sans", sans-serif, "Meiryo";
+	padding: 0 12px;
+}
+
+pre {
+	background-color: #f8f8f8;
+	border: 1px solid #cccccc;
+	border-radius: 3px;
+	overflow-x: auto;
+	white-space: pre-wrap;
+	overflow-wrap: break-word;
+}
+
+pre:not(.hljs) {
+	padding: 23px;
+	line-height: 19px;
+}
+
+blockquote {
+	background: rgba(127, 127, 127, 0.1);
+	border-color: rgba(0, 122, 204, 0.5);
+}
+
+.emoji {
+	height: 1.4em;
+}
+
+code {
+	font-size: 14px;
+	line-height: 19px;
+}
+
+/* for inline code */
+:not(pre):not(.hljs) > code {
+	color: #C9AE75; /* Change the old color so it seems less like an error */
+	font-size: inherit;
+}
+
+/* Page Break : use <div class="page"/> to insert page break
+-------------------------------------------------------- */
+.page {
+	page-break-after: always;
+}
+
+</style>
+
+<script src="https://unpkg.com/mermaid/dist/mermaid.min.js"></script>
+</head>
+<body>
+  <script>
+    mermaid.initialize({
+      startOnLoad: true,
+      theme: document.body.classList.contains('vscode-dark') || document.body.classList.contains('vscode-high-contrast')
+          ? 'dark'
+          : 'default'
+    });
+  </script>
+<h1 id="cn--course-network-simulations-repo-root">CN — Course Network Simulations (repo root)</h1>
+<p>This repository contains NS-2 experiments, analysis scripts and a LaTeX report (Persian) for the CA_phase1 assignment.</p>
+<p>Purpose</p>
+<ul>
+<li>Store simulation scripts and results for comparing TCP variants (Tahoe, Reno, Vegas) in a dumbbell topology.</li>
+<li>Provide utilities to ensure English words/sentences in Persian LaTeX are rendered left-to-right using <code>\lr{...}</code> without breaking LaTeX.</li>
+</ul>
+<p>Important files and folders</p>
+<ul>
+<li><code>02_Assignments/CA_phase1/report/</code> — LaTeX report source and generated outputs.</li>
+<li><code>scripts/</code> — helper Python scripts for wrapping and fixing <code>\lr{}</code> usage.</li>
+<li><code>results/</code> — expected location for simulation outputs, plots and CSVs (generated by <code>run_experiments.py</code>).</li>
+</ul>
+<p>Scripts (what they do and how to use)</p>
+<ul>
+<li>
+<p><code>scripts/wrap_english_lr.py</code></p>
+<ul>
+<li>Heuristic scanner that wraps ASCII/English runs with <code>\lr{...}</code>.</li>
+<li>Usage (dry run, writes <code>*.lr.tex</code>):<br>
+<code>python3 scripts/wrap_english_lr.py 02_Assignments/CA_phase1/report/report_per.tex</code></li>
+<li>Overwrite in-place (creates a <code>.bak</code>):<br>
+<code>python3 scripts/wrap_english_lr.py 02_Assignments/CA_phase1/report/report_per.tex --inplace</code></li>
+<li>Notes: heuristic; review output before compiling.</li>
+</ul>
+</li>
+<li>
+<p><code>scripts/latex_lr_wrapper.py</code></p>
+<ul>
+<li>Masking-based wrapper: safer than naive regex; masks comments, math, verbatim-like environments and common commands before wrapping, then unmasks.</li>
+<li>Usage: <code>python3 scripts/latex_lr_wrapper.py</code> (defaults to <code>02_Assignments/CA_phase1/report/report_per.tex</code>, writes <code>report_per_lr.tex</code>).</li>
+<li>If you want another file, open the script and change <code>INPUT_FILE</code>/<code>OUTPUT_FILE</code> or run it from the CLI after editing.</li>
+</ul>
+</li>
+<li>
+<p><code>scripts/add_lr_simple.py</code></p>
+<ul>
+<li>A simpler wrapping script (configurable ignore list) used during development. It masks sensitive regions before wrapping.</li>
+<li>Usage: edit <code>file_path</code>/<code>output_path</code> variables or run directly (it writes <code>report_per_fixed.tex</code> by default).</li>
+<li>NOTE: still may create <code>\lr{}</code> inside some LaTeX constructs (tables, command args) — see the fixer below.</li>
+</ul>
+</li>
+<li>
+<p><code>scripts/latex_lr_wrapper.py</code> and <code>scripts/add_lr_simple.py</code> were iterated to improve masking; prefer the masking-based approach for safety.</p>
+</li>
+<li>
+<p><code>scripts/fix_lr_artifacts.py</code></p>
+<ul>
+<li>Post-processor to remove problematic <code>\lr{...}</code> occurrences that break LaTeX (table preambles, command arguments like <code>\hr</code>, <code>\ref</code>, <code>\label</code>, <code>\caption</code>, <code>\textbf</code>, <code>\texttt</code>, etc.).</li>
+<li>Usage: <code>python3 scripts/fix_lr_artifacts.py 02_Assignments/CA_phase1/report/report_per_fixed.tex</code></li>
+<li>Writes <code>report_per_fixed.fixed.tex</code>. Review before compiling.</li>
+<li>This script makes more aggressive replacements to guarantee LaTeX parses; keep a backup of the original generated file.</li>
+</ul>
+</li>
+</ul>
+<p>Recommended workflow (safe)</p>
+<ol>
+<li>Backup original LaTeX file:<br>
+<code>cp 02_Assignments/CA_phase1/report/report_per.tex 02_Assignments/CA_phase1/report/report_per.tex.bak</code></li>
+<li>Run the safer wrapper:<br>
+<code>python3 scripts/latex_lr_wrapper.py</code><br>
+or, to try the other wrapper:<br>
+<code>python3 scripts/add_lr_simple.py</code></li>
+<li>Review the produced file (<code>report_per_lr.tex</code> or <code>report_per_fixed.tex</code>) in an editor for any suspicious <code>\lr{}</code> placements (tables, <code>\ref</code>, <code>\label</code>, <code>\includegraphics</code>).</li>
+<li>Run the fixer if you see LaTeX-breaking <code>\lr{}</code> occurrences:<br>
+<code>python3 scripts/fix_lr_artifacts.py 02_Assignments/CA_phase1/report/report_per_fixed.tex</code></li>
+<li>Compile with XeLaTeX (the report uses Persian fonts and xepersian is expected):<br>
+<code>xelatex report_per_fixed.fixed.tex</code><br>
+Run twice to resolve references.</li>
+<li>If compilation fails, revert to the <code>.bak</code> and open an issue in this repo describing the problem.</li>
+</ol>
+<p>Troubleshooting common LaTeX errors introduced by wrapping</p>
+<ul>
+<li>Unknown control sequence like <code>\hr{\lr{Probe}}</code> — caused by <code>\lr{}</code> wrapping inside a macro name or argument. Fix by removing <code>\lr{}</code> inside that command (the fixer script targets these).</li>
+<li><code>\begin{tabular}{\lr{llll}}</code> or similar — <code>\lr{}</code> must not appear in column preamble; use the fixer or avoid wrapping inside <code>\begin{tabular}{...}</code>.</li>
+<li><code>Package array Error: Illegal pream-token (\lr): 'c' used.</code> — same cause as above; remove <code>\lr{}</code> from the preamble.</li>
+<li>Missing font shapes for Persian fonts — ensure your XeLaTeX setup has the specified fonts (e.g., Far_Nazanin). If fonts are missing, fall back to system fonts or update the preamble to use available fonts.</li>
+</ul>
+<p>Notes on safety and review</p>
+<ul>
+<li>Automatic wrapping is heuristic. Always inspect the output before compiling.</li>
+<li>The fixer performs blanket removals in some spots and can be aggressive; keep backups.</li>
+<li>If you have custom LaTeX macros or environments, add them to the scripts' protected lists (<code>protected_cmds</code> / <code>envs</code>) to prevent accidental wrapping.</li>
+</ul>
+<p>Commits and repository hygiene</p>
+<ul>
+<li>New scripts were added and committed with clear messages — see git history for details.</li>
+<li>If you want me to amend the scripts to include more protected commands or to run the full pipeline and compile the resulting PDF, tell me which behavior you prefer (generate new <code>.lr.tex</code> vs overwrite original).</li>
+</ul>
+<p>If you want</p>
+<ul>
+<li>I can run the full pipeline on your report and attempt a compile; I will create backups and show the compiler log.</li>
+<li>I can add a <code>--dry-run</code> flag and CLI options to the scripts for more control.</li>
+</ul>
+<p>Contact
+If anything in the pipeline changes your LaTeX semantics unexpectedly, paste the first LaTeX error and the few lines surrounding the problematic source and I will update the masking/fixer to handle it.</p>
+<h1 id="computer-networks-course-repository-%F0%9F%93%9A">Computer Networks Course Repository 📚</h1>
+<blockquote>
+<p>A comprehensive repository for the Computer Networks course at the University</p>
+</blockquote>
+<p><a href="https://www.python.org/"><img src="https://img.shields.io/badge/Python-3.8+-blue.svg" alt="Python"></a>
+<a href="LICENSE"><img src="https://img.shields.io/badge/License-Academic-green.svg" alt="License"></a>
+<a href="."><img src="https://img.shields.io/badge/Status-Active-success.svg" alt="Status"></a></p>
+<h2 id="%F0%9F%93%91-table-of-contents">📑 Table of Contents</h2>
+<ul>
+<li><a href="#overview">Overview</a></li>
+<li><a href="#-project-structure">Project Structure</a></li>
+<li><a href="#-quick-start">Quick Start</a></li>
+<li><a href="#-assignments">Assignments</a>
+<ul>
+<li><a href="#homeworks">Homeworks</a></li>
+<li><a href="#computer-assignments">Computer Assignments</a></li>
+</ul>
+</li>
+<li><a href="#-study-materials">Study Materials</a></li>
+<li><a href="#-prerequisites">Prerequisites</a></li>
+<li><a href="#-installation">Installation</a></li>
+<li><a href="#-usage-examples">Usage Examples</a></li>
+<li><a href="#-technologies-used">Technologies</a></li>
+<li><a href="#-contributing">Contributing</a></li>
+<li><a href="#-resources">Resources</a></li>
+<li><a href="#-troubleshooting">Troubleshooting</a></li>
+<li><a href="#-license">License</a></li>
+</ul>
+<hr>
+<h2 id="overview">Overview</h2>
+<p>This repository contains all materials, assignments, and resources for the Computer Networks course. The repository is organized systematically for easy navigation and learning.</p>
+<h3 id="key-features">Key Features</h3>
+<ul>
+<li>📚 Complete course materials (books, slides, notes)</li>
+<li>💻 Practical assignments (homeworks and computer assignments)</li>
+<li>🌐 Web server implementation with multithreading</li>
+<li>📡 P4 programming for network switches</li>
+<li>🎮 Network programming examples</li>
+<li>📊 Previous semester materials for reference</li>
+</ul>
+<hr>
+<h2 id="%F0%9F%93%81-project-structure">📁 Project Structure</h2>
+<pre class="hljs"><code><div>CN/
+├── 01_Study_Materials/      📖 Course learning materials
+│   ├── Books/              - PDF textbooks (Kurose, Peterson &amp; Davie)
+│   ├── Slides/             - Chapter slides (CH01, CH2, ...)
+│   └── Lecture_Notes/      - Additional study materials
+│
+├── 02_Assignments/          📝 All coursework
+│   ├── Homeworks/
+│   │   ├── HW1/           - First homework assignment
+│   │   └── HW2/           - Web Server Implementation ⭐
+│   └── Computer_Assignments/
+│       └── CA1/           - P4 Learning &amp; Network Programming
+│
+├── 03_Past_Courses/        🕒 Previous semester materials
+│   ├── CN-Spring02/       - Spring 2022 materials
+│   └── HWs_last_term/     - Past homework samples
+│
+├── 04_Resources/           📚 Additional resources
+│   ├── Reports/            - Research reports and papers
+│   └── CN Source/         - Source code examples
+│
+└── 05_Archive/             📦 Archived files
+    ├── Zip_files/          - Compressed archives
+    └── pdf_converter_env/  - Python virtual environment
+</div></code></pre>
+<hr>
+<h2 id="%F0%9F%9A%80-quick-start">🚀 Quick Start</h2>
+<h3 id="1-clone-the-repository">1. Clone the Repository</h3>
+<pre class="hljs"><code><div>git <span class="hljs-built_in">clone</span> &lt;repository-url&gt;
+<span class="hljs-built_in">cd</span> CN
+</div></code></pre>
+<h3 id="2-navigate-to-current-assignment">2. Navigate to Current Assignment</h3>
+<pre class="hljs"><code><div><span class="hljs-built_in">cd</span> 02_Assignments/Homeworks/HW2
+</div></code></pre>
+<h3 id="3-run-the-web-server">3. Run the Web Server</h3>
+<pre class="hljs"><code><div><span class="hljs-comment"># Basic single-threaded server</span>
+python3 webserver.py
+
+<span class="hljs-comment"># Multithreaded server (recommended)</span>
+python3 webserver_multithreaded.py
+</div></code></pre>
+<h3 id="4-test-the-server">4. Test the Server</h3>
+<p>Open your browser and visit:</p>
+<ul>
+<li>http://localhost:6789/index.html</li>
+<li>http://localhost:6789/HelloWorld.html</li>
+</ul>
+<hr>
+<h2 id="%F0%9F%93%9D-assignments">📝 Assignments</h2>
+<h3 id="homeworks">Homeworks</h3>
+<h4 id="hw1---introduction-assignment"><strong>HW1</strong> - Introduction Assignment</h4>
+<ul>
+<li><strong>Location</strong>: <code>02_Assignments/Homeworks/HW1/</code></li>
+<li><strong>Files</strong>: <code>CA1_final.pdf</code>, <code>Template___Student.zip</code></li>
+<li><strong>Status</strong>: Completed ✅</li>
+</ul>
+<h4 id="hw2---web-server-implementation-%E2%AD%90"><strong>HW2</strong> - Web Server Implementation ⭐</h4>
+<ul>
+<li><strong>Location</strong>: <code>02_Assignments/Homeworks/HW2/</code></li>
+<li><strong>Question</strong>: Question 10 - HTTP/1.1 Web Server</li>
+<li><strong>Status</strong>: Fully Implemented ✅</li>
+</ul>
+<h5 id="files">Files:</h5>
+<ul>
+<li><code>webserver.py</code> - Basic HTTP/1.1 web server</li>
+<li><code>webserver_multithreaded.py</code> - Multithreaded concurrent server</li>
+<li><code>test_client.py</code> - HTTP test client</li>
+<li><code>HelloWorld.html</code> - Beautiful test page</li>
+<li><code>index.html</code> - Server homepage</li>
+<li><code>IMPLEMENTATION_SUMMARY.md</code> - Complete documentation</li>
+</ul>
+<h5 id="features">Features:</h5>
+<ul>
+<li>✅ HTTP/1.1 protocol support</li>
+<li>✅ GET request handling</li>
+<li>✅ Proper HTTP headers (Content-Type, etc.)</li>
+<li>✅ File serving (HTML, CSS, JS)</li>
+<li>✅ 404 error handling</li>
+<li>✅ Multithreaded concurrent request handling</li>
+<li>✅ Socket programming with TCP/IP</li>
+<li>✅ Command-line test client</li>
+<li>✅ Modern, beautiful HTML test pages</li>
+</ul>
+<h5 id="how-to-use">How to Use:</h5>
+<pre class="hljs"><code><div><span class="hljs-comment"># Start server</span>
+<span class="hljs-built_in">cd</span> 02_Assignments/Homeworks/HW2
+python3 webserver_multithreaded.py
+
+<span class="hljs-comment"># Test with browser</span>
+<span class="hljs-comment"># Open: http://localhost:6789/index.html</span>
+
+<span class="hljs-comment"># Test with command-line client</span>
+python3 test_client.py localhost 6789 HelloWorld.html
+</div></code></pre>
+<hr>
+<h3 id="computer-assignments">Computer Assignments</h3>
+<h4 id="ca1---network-programming-with-p4-%E2%AD%90"><strong>CA1</strong> - Network Programming with P4 ⭐</h4>
+<ul>
+<li><strong>Location</strong>: <code>02_Assignments/Computer_Assignments/CA1/</code></li>
+<li><strong>Status</strong>: In Progress 🚧</li>
+</ul>
+<h5 id="components">Components:</h5>
+<ol>
+<li>
+<p><strong>Base Codes</strong> (<code>base_codes/CN-CA1/</code>)</p>
+<ul>
+<li>Bomberman game with network support</li>
+<li>TCP/UDP management</li>
+<li>Qt-based GUI</li>
+<li>Multiplayer networking</li>
+<li>Build files and executables</li>
+</ul>
+</li>
+<li>
+<p><strong>P4 Learning</strong> (<code>p4-learning/</code>)</p>
+<ul>
+<li>Complete P4 learning environment</li>
+<li>20+ example programs</li>
+<li>Exercises and solutions</li>
+<li>Documentation and slides</li>
+</ul>
+</li>
+<li>
+<p><strong>Description</strong> (<code>description/</code>)</p>
+<ul>
+<li>Assignment PDFs (Persian)</li>
+<li>P4 installation guide</li>
+<li>CA1 instructions</li>
+</ul>
+</li>
+</ol>
+<h5 id="example-programs-in-p4">Example Programs in P4:</h5>
+<ul>
+<li>IP forwarding</li>
+<li>MAC learning (L2)</li>
+<li>Simple INT (In-band Network Telemetry)</li>
+<li>ECMP (Equal-Cost Multi-Path)</li>
+<li>Source routing</li>
+<li>Stateful firewall</li>
+<li>Metering and policing</li>
+<li>Flowlet switching</li>
+</ul>
+<h5 id="how-to-use-p4-examples">How to Use P4 Examples:</h5>
+<pre class="hljs"><code><div><span class="hljs-built_in">cd</span> 02_Assignments/Computer_Assignments/CA1/p4-learning/examples/
+
+<span class="hljs-comment"># Example: Run IP forwarding example</span>
+<span class="hljs-built_in">cd</span> ip_forwarding
+make run
+
+<span class="hljs-comment"># Example: Run MAC learning</span>
+<span class="hljs-built_in">cd</span> l2_learning
+make run
+
+<span class="hljs-comment"># Build and test any P4 program</span>
+<span class="hljs-built_in">cd</span> &lt;example_name&gt;
+make run    <span class="hljs-comment"># Start mininet</span>
+make stop   <span class="hljs-comment"># Stop mininet</span>
+</div></code></pre>
+<hr>
+<h2 id="%F0%9F%93%96-study-materials">📖 Study Materials</h2>
+<h3 id="books-01studymaterialsbooks">Books (01_Study_Materials/Books/)</h3>
+<ul>
+<li><strong>Computer Networking: A Top-Down Approach (8th Edition)</strong> - Kurose &amp; Ross</li>
+<li><strong>Computer Networks: A Systems Approach</strong> - Peterson &amp; Davie</li>
+<li><strong>Computer Networks (5th Edition)</strong> - MK Systems Approach</li>
+</ul>
+<h3 id="slides-01studymaterialsslides">Slides (01_Study_Materials/Slides/)</h3>
+<ul>
+<li><strong>CH01/</strong>: Chapter 1 slides (Network fundamentals)</li>
+<li><strong>CH2/</strong>: Chapter 2 slides (Application layer)</li>
+<li>Complete lecture presentations in PDF format</li>
+</ul>
+<h3 id="lecture-notes-01studymaterialslecturenotes">Lecture Notes (01_Study_Materials/Lecture_Notes/)</h3>
+<ul>
+<li>Additional study materials</li>
+<li>Extra resources and guides</li>
+</ul>
+<hr>
+<h2 id="%F0%9F%94%A7-prerequisites">🔧 Prerequisites</h2>
+<h3 id="software-requirements">Software Requirements</h3>
+<ul>
+<li><strong>Python 3.8+</strong> (for web server and assignments)</li>
+<li><strong>P4</strong> (for computer assignments)</li>
+<li><strong>Mininet</strong> (for network simulation)</li>
+<li><strong>GCC/G++</strong> (for C++ assignments)</li>
+<li><strong>Qt6</strong> (for GUI applications)</li>
+<li><strong>Web Browser</strong> (for testing)</li>
+</ul>
+<h3 id="hardware-requirements">Hardware Requirements</h3>
+<ul>
+<li>Modern CPU (multicore recommended)</li>
+<li>4GB+ RAM</li>
+<li>Network interface card</li>
+</ul>
+<h3 id="installation">Installation</h3>
+<h4 id="python-if-not-installed">Python (if not installed)</h4>
+<pre class="hljs"><code><div><span class="hljs-comment"># macOS</span>
+brew install python3
+
+<span class="hljs-comment"># Ubuntu/Debian</span>
+sudo apt-get install python3 python3-pip
+
+<span class="hljs-comment"># Check installation</span>
+python3 --version
+</div></code></pre>
+<h4 id="p4-environment-for-ca1">P4 Environment (for CA1)</h4>
+<pre class="hljs"><code><div><span class="hljs-comment"># Follow the installation guide in:</span>
+02_Assignments/Computer_Assignments/CA1/description/
+</div></code></pre>
+<hr>
+<h2 id="%F0%9F%92%A1-usage-examples">💡 Usage Examples</h2>
+<h3 id="example-1-running-the-web-server">Example 1: Running the Web Server</h3>
+<pre class="hljs"><code><div><span class="hljs-comment"># Terminal 1: Start the server</span>
+<span class="hljs-built_in">cd</span> 02_Assignments/Homeworks/HW2
+python3 webserver_multithreaded.py
+
+<span class="hljs-comment"># Output:</span>
+<span class="hljs-comment"># Server started on port 6789</span>
+<span class="hljs-comment"># Thread MainThread: Waiting for connections...</span>
+</div></code></pre>
+<pre class="hljs"><code><div><span class="hljs-comment"># Terminal 2: Test with browser</span>
+open http://localhost:6789/index.html
+
+<span class="hljs-comment"># Or test with curl</span>
+curl http://localhost:6789/HelloWorld.html
+</div></code></pre>
+<pre class="hljs"><code><div><span class="hljs-comment"># Terminal 3: Use the test client</span>
+python3 test_client.py localhost 6789 index.html
+</div></code></pre>
+<h3 id="example-2-testing-error-handling">Example 2: Testing Error Handling</h3>
+<pre class="hljs"><code><div><span class="hljs-comment"># Test 404 error with curl</span>
+curl http://localhost:6789/nonexistent.html
+
+<span class="hljs-comment"># Expected response:</span>
+<span class="hljs-comment"># HTTP/1.1 404 Not Found</span>
+<span class="hljs-comment"># Connection: close</span>
+</div></code></pre>
+<h3 id="example-3-concurrent-requests">Example 3: Concurrent Requests</h3>
+<pre class="hljs"><code><div><span class="hljs-comment"># Test multithreaded server with multiple clients</span>
+<span class="hljs-keyword">for</span> i <span class="hljs-keyword">in</span> {1..5}; <span class="hljs-keyword">do</span>
+    python3 test_client.py localhost 6789 HelloWorld.html &amp;
+<span class="hljs-keyword">done</span>
+<span class="hljs-built_in">wait</span>
+</div></code></pre>
+<h3 id="example-4-running-p4-examples">Example 4: Running P4 Examples</h3>
+<pre class="hljs"><code><div><span class="hljs-comment"># Navigate to P4 example</span>
+<span class="hljs-built_in">cd</span> 02_Assignments/Computer_Assignments/CA1/p4-learning/examples/ip_forwarding
+
+<span class="hljs-comment"># Start mininet</span>
+make run
+
+<span class="hljs-comment"># Test connectivity</span>
+mininet&gt; pingall
+
+<span class="hljs-comment"># Exit mininet</span>
+mininet&gt; <span class="hljs-built_in">exit</span>
+</div></code></pre>
+<hr>
+<h2 id="%F0%9F%9B%A0%EF%B8%8F-technologies-used">🛠️ Technologies Used</h2>
+<h3 id="programming-languages">Programming Languages</h3>
+<ul>
+<li><strong>Python</strong> - Web server, network programming, scripting</li>
+<li><strong>P4</strong> - Network switch programming</li>
+<li><strong>C++</strong> - System programming, Qt applications</li>
+<li><strong>HTML/CSS/JavaScript</strong> - Web interfaces</li>
+</ul>
+<h3 id="protocols--standards">Protocols &amp; Standards</h3>
+<ul>
+<li><strong>HTTP/1.1</strong> - Web protocols</li>
+<li><strong>TCP/IP</strong> - Transport and network layers</li>
+<li><strong>UDP</strong> - Datagram protocol</li>
+<li><strong>Socket API</strong> - Network programming interface</li>
+</ul>
+<h3 id="tools--frameworks">Tools &amp; Frameworks</h3>
+<ul>
+<li><strong>Threading</strong> - Concurrent programming</li>
+<li><strong>Socket Programming</strong> - Network communication</li>
+<li><strong>Qt6</strong> - GUI framework</li>
+<li><strong>Mininet</strong> - Network emulation</li>
+<li><strong>BMv2</strong> - P4 software switch</li>
+</ul>
+<hr>
+<h2 id="%F0%9F%93%9A-resources">📚 Resources</h2>
+<h3 id="documentation">Documentation</h3>
+<ul>
+<li><a href="HomeWorks/HW2/IMPLEMENTATION_SUMMARY.md">Web Server Documentation</a></li>
+<li><a href="QUICK_START.md">Quick Start Guide</a></li>
+<li><a href="REORGANIZATION_SUMMARY.md">Reorganization Summary</a></li>
+</ul>
+<h3 id="external-resources">External Resources</h3>
+<ul>
+<li><a href="https://p4.org/specs/">P4 Language Tutorial</a></li>
+<li><a href="http://mininet.org/">Mininet Documentation</a></li>
+<li><a href="https://docs.python.org/3/library/socket.html">Python Socket Programming</a></li>
+</ul>
+<h3 id="reference-materials">Reference Materials</h3>
+<ul>
+<li>Computer Networking textbooks in <code>01_Study_Materials/Books/</code></li>
+<li>Lecture slides in <code>01_Study_Materials/Slides/</code></li>
+<li>Past semester materials in <code>03_Past_Courses/</code></li>
+</ul>
+<hr>
+<h2 id="%F0%9F%A4%9D-contributing">🤝 Contributing</h2>
+<p>This is an academic project repository containing coursework and submitted assignments.</p>
+<h3 id="guidelines">Guidelines</h3>
+<ul>
+<li>All code is fully documented in English</li>
+<li>Follows best practices for academic projects</li>
+<li>Production-ready implementations</li>
+<li>Comprehensive error handling</li>
+<li>Clean, maintainable code</li>
+</ul>
+<h3 id="code-style">Code Style</h3>
+<ul>
+<li>Python: PEP 8 compliant</li>
+<li>C++: Standard practices</li>
+<li>Comments: English language</li>
+<li>Documentation: Complete docstrings</li>
+</ul>
+<hr>
+<h2 id="%F0%9F%90%9B-troubleshooting">🐛 Troubleshooting</h2>
+<h3 id="common-issues">Common Issues</h3>
+<h4 id="port-already-in-use">Port Already in Use</h4>
+<pre class="hljs"><code><div><span class="hljs-comment"># Error: OSError: [Errno 48] Address already in use</span>
+
+<span class="hljs-comment"># Solution: Kill the process using port 6789</span>
+lsof -ti:6789 | xargs <span class="hljs-built_in">kill</span> -9
+
+<span class="hljs-comment"># Or change the port in webserver.py</span>
+<span class="hljs-comment"># Edit: serverPort = 6789 → serverPort = 6788</span>
+</div></code></pre>
+<h4 id="file-not-found">File Not Found</h4>
+<pre class="hljs"><code><div><span class="hljs-comment"># Error: IOError: [Errno 2] No such file or directory</span>
+
+<span class="hljs-comment"># Solution: Run from the correct directory</span>
+<span class="hljs-built_in">cd</span> 02_Assignments/Homeworks/HW2
+python3 webserver.py
+</div></code></pre>
+<h4 id="permission-denied">Permission Denied</h4>
+<pre class="hljs"><code><div><span class="hljs-comment"># Error: Permission denied</span>
+
+<span class="hljs-comment"># Solution: Make Python scripts executable</span>
+chmod +x webserver.py
+<span class="hljs-comment"># Or run with: python3 webserver.py</span>
+</div></code></pre>
+<h4 id="import-errors">Import Errors</h4>
+<pre class="hljs"><code><div><span class="hljs-comment"># Error: ModuleNotFoundError</span>
+
+<span class="hljs-comment"># Solution: Ensure Python 3.8+ is installed</span>
+python3 --version  <span class="hljs-comment"># Should be 3.8 or higher</span>
+</div></code></pre>
+<hr>
+<h2 id="%F0%9F%93%8A-course-information">📊 Course Information</h2>
+<ul>
+<li><strong>Course</strong>: Computer Networks</li>
+<li><strong>Course Code</strong>: CN</li>
+<li><strong>Semester</strong>: Fall 2025</li>
+<li><strong>Institution</strong>: University</li>
+<li><strong>Language</strong>: English</li>
+<li><strong>Instructor</strong>: [Name]</li>
+</ul>
+<hr>
+<h2 id="%E2%9C%85-project-status">✅ Project Status</h2>
+<h3 id="completed-%E2%9C%93">Completed ✓</h3>
+<ul>
+<li>✓ HW1 - Introduction Assignment</li>
+<li>✓ HW2 - Web Server Implementation</li>
+<li>✓ Repository reorganization</li>
+<li>✓ Documentation (English)</li>
+</ul>
+<h3 id="in-progress-%F0%9F%9A%A7">In Progress 🚧</h3>
+<ul>
+<li>🚧 CA1 - P4 Learning and Network Programming</li>
+</ul>
+<h3 id="planned-%E2%8F%B3">Planned ⏳</h3>
+<ul>
+<li>⏳ Additional homeworks (HW3, HW4, ...)</li>
+<li>⏳ Additional computer assignments (CA2, CA3, ...)</li>
+<li>⏳ Course project</li>
+</ul>
+<hr>
+<h2 id="%F0%9F%93%84-license">📄 License</h2>
+<p>This repository contains academic coursework. Use responsibly.</p>
+<h3 id="academic-integrity">Academic Integrity</h3>
+<ul>
+<li>All assignments are submitted work</li>
+<li>This repository is for personal study and reference</li>
+<li>Do not plagiarize or copy code</li>
+<li>Follow your institution's academic integrity policies</li>
+</ul>
+<hr>
+<h2 id="%F0%9F%93%9E-support">📞 Support</h2>
+<p>For questions about the course materials or assignments, please contact your instructor or teaching assistant.</p>
+<h3 id="useful-links">Useful Links</h3>
+<ul>
+<li>Course materials: <code>01_Study_Materials/</code></li>
+<li>Assignments: <code>02_Assignments/</code></li>
+<li>Documentation: <code>*.md</code> files in project root</li>
+</ul>
+<hr>
+<h2 id="%F0%9F%8E%93-learning-objectives">🎓 Learning Objectives</h2>
+<p>By completing this course, you will understand:</p>
+<ol>
+<li><strong>Network Protocols</strong>: HTTP, TCP, UDP, IP</li>
+<li><strong>Socket Programming</strong>: Creating network applications</li>
+<li><strong>Web Servers</strong>: Implementing HTTP servers</li>
+<li><strong>Concurrent Programming</strong>: Multithreading for servers</li>
+<li><strong>P4 Programming</strong>: Programmable network switches</li>
+<li><strong>Network Simulation</strong>: Using tools like Mininet</li>
+<li><strong>Protocol Design</strong>: Understanding network protocols</li>
+</ol>
+<hr>
+<h2 id="%F0%9F%94%8D-repository-statistics">🔍 Repository Statistics</h2>
+<ul>
+<li><strong>Total Folders</strong>: 5 main directories (01-05)</li>
+<li><strong>Assignments</strong>: 2 homeworks, 1 computer assignment</li>
+<li><strong>Languages</strong>: Python, P4, C++</li>
+<li><strong>Files</strong>: 1000+ files across all directories</li>
+<li><strong>Documentation</strong>: Complete English documentation</li>
+<li><strong>Status</strong>: Active development</li>
+</ul>
+<hr>
+<p><strong>Last Updated</strong>: October 2025<br>
+<strong>Organization</strong>: Systematic folder structure with numbered prefixes for easy navigation<br>
+<strong>Maintained By</strong>: Student<br>
+<strong>Version</strong>: 1.0.0</p>
+<hr>
+<div align="center">
+</div><p>Made with ❤️ for Computer Networks Course</p>
+<p><a href="#computer-networks-course-repository-">⬆ Back to Top</a></p>
+
+
+</body>
+</html>
