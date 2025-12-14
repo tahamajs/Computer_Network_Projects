@@ -31,7 +31,7 @@ ns-allinone-2.36.rc2/
 # 02_Assignments/CA_phase1/**/*.rtt
 
 # Very large raw-sample CSVs (keep plots + compact summary CSVs instead)
-02_Assignments/CA_phase1/results/csv/queue_samples.csv
+# 02_Assignments/CA_phase1/results/csv/queue_samples.csv
 02_Assignments/CA_phase1/results/csv/rtt_samples.csv
 02_Assignments/CA_phase1/results/csv/throughput_timeseries.csv
 
