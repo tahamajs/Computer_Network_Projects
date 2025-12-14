@@ -1,0 +1,193 @@
+\documentclass{article}
+\usepackage{amsmath}
+\usepackage{graphicx}
+\usepackage{booktabs}
+\usepackage{siunitx}
+\usepackage{hyperref}
+\usepackage{enumitem}
+\usepackage{float}
+\usepackage[margin=1in]{geometry}
+
+% Figure and table paths (relative to this file)
+\newcommand{\throughputplot}{./throughput.png}
+\newcommand{\throughputplotavg}{./throughput_avg.png}
+\newcommand{\rttplot}{./rtt.png}
+\newcommand{\rttplotavg}{./rtt_avg.png}
+\newcommand{\lossplot}{./loss.png}
+\newcommand{\lossplotavg}{./loss_avg.png}
+\newcommand{\throughputcdf}{./throughput_cdf.png}
+\newcommand{\rttcdf}{./rtt_cdf.png}
+\newcommand{\throughputts}{./throughput_timeseries.png}
+\newcommand{\rttts}{./rtt_timeseries.png}
+\newcommand{\queuets}{./queue_timeseries.png}
+\newcommand{\queuedrops}{./queue_drops.png}
+\newcommand{\summarytable}{../results/summary_table.tex}
+
+\title{TCP Reno, Tahoe, and Vegas on a Dumbbell Topology: Clean Summary}
+\author{Taha Majs}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+We compare TCP Tahoe, Reno, and Vegas on a standard dumbbell topology using NS-2. Two long-lived FTP flows share a 100~Kb/s core link; access links run at 100~Mb/s with 5--25~ms randomized delays on one path to induce asymmetry. Each protocol is run for ten independent 1000~s simulations. Using automated Python tooling, we parse traces, aggregate throughput, RTT, and loss, and render plots and a summary table. Vegas minimizes queueing delay and avoids drops, while loss-based Tahoe and Reno trade higher utilization for higher latency and non-zero loss.
+\end{abstract}
+
+\section{Introduction}
+Modern TCP variants differ mainly in the signal they treat as congestion feedback. Loss-based Tahoe and Reno probe until buffers overflow, then back off. Delay-based Vegas reacts earlier to rising RTTs. We evaluate these behaviors under identical conditions to highlight throughput, delay, and fairness trade-offs.
+
+\section{Background}
+\subsection{Congestion signals and control}
+TCP maintains a congestion window (\texttt{cwnd}) and a slow-start threshold (\texttt{ssthresh}). Slow start doubles \texttt{cwnd} each RTT until \texttt{ssthresh}; congestion avoidance grows linearly. AIMD (additive increase, multiplicative decrease) governs steady state. Tahoe resets to one MSS on loss; Reno halves \texttt{cwnd} and uses fast recovery; Vegas adjusts \texttt{cwnd} based on RTT-derived queue estimates.
+
+\subsection{Metrics}
+We report per-flow throughput (bps at receiver), smoothed RTT (ms), packet loss rate (drops / (drops + delivered TCP packets)), and Jain's fairness index when applicable. Lower RTT reflects shorter queues; higher loss indicates more aggressive probing.
+
+\section{Methodology}
+\subsection{Topology and parameters}
+A five-link dumbbell connects senders (1,2) through routers (R1,R2) to receivers (5,6). Table~\ref{tab:links} lists link settings; queue limit is 10 packets on all router-facing links using DropTail. TCP payload size is 1000~B and TTL is 64.
+
+\begin{table}[H]
+\centering
+\caption{Link configuration}
+\label{tab:links}
+\begin{tabular}{@{}llll@{}}
+\toprule
+Link & Bandwidth & Delay & Queue \\
+\midrule
+1$\leftrightarrow$R1, R2$\leftrightarrow$5 & 100 Mb/s & 5 ms & DropTail, 10 pkts \\
+2$\leftrightarrow$R1, R2$\leftrightarrow$6 & 100 Mb/s & 5--25 ms (per run) & DropTail, 10 pkts \\
+R1$\leftrightarrow$R2 & 100 Kb/s & 1 ms & DropTail, 10 pkts \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\subsection{Traffic and runs}
+Two saturated FTP flows start at 0.1~s and run to 1000~s. Each protocol (Tahoe, Reno, Vegas) is simulated for ten runs with seeds \texttt{1000 + run\_id}; random access delays are fixed within a run.
+
+\subsection{Automation}
+Scripts \texttt{tcp\_dumbbell.tcl}, \texttt{run\_experiments.py}, and \texttt{analyze\_trace.py} orchestrate simulations, parse ns-2 traces, and aggregate metrics. Outputs include per-run JSON, aggregate JSON, CSV exports, PNG plots, and a LaTeX summary table.
+
+\section{Results}
+Figures use \texttt{\IfFileExists} fallbacks to avoid build failures when assets are missing.
+
+\subsection{Key numbers (10-run means)}
+- Throughput (Mb/s): Tahoe (0.117 / 0.187), Reno (0.138 / 0.166), Vegas (0.200 / 0.100).
+- Loss (\%): Tahoe (4.26 / 0.93), Reno (2.76 / 1.27), Vegas (0 / 0).
+- Smoothed RTT (ms): Tahoe (450 / 496), Reno (481 / 524), Vegas (383 / 383).
+
+\subsection{Throughput}
+\begin{figure}[h]
+  \centering
+  \IfFileExists{\throughputplot}{\includegraphics[width=0.9\linewidth]{\throughputplot}}{\fbox{Throughput plot missing at \throughputplot}}
+  \caption{Per-run throughput series (1~s bins) for both flows and all protocols.}
+\end{figure}
+
+\begin{figure}[h]
+  \centering
+  \IfFileExists{\throughputplotavg}{\includegraphics[width=0.6\linewidth]{\throughputplotavg}}{\fbox{Average throughput plot missing at \throughputplotavg}}
+  \caption{Mean throughput per flow across runs. Taller bars indicate higher sustained rate.}
+\end{figure}
+
+Vegas delivers the most balanced aggregate utilization with zero drops but can split bandwidth unevenly between flows; Reno is moderately aggressive; Tahoe shows the widest variability.
+
+\subsection{Delay}
+\begin{figure}[h]
+  \centering
+  \IfFileExists{\rttplot}{\includegraphics[width=0.9\linewidth]{\rttplot}}{\fbox{RTT plot missing at \rttplot}}
+  \caption{Smoothed RTT over time. Spikes trace queue buildup at the bottleneck.}
+\end{figure}
+
+\begin{figure}[h]
+  \centering
+  \IfFileExists{\rttplotavg}{\includegraphics[width=0.6\linewidth]{\rttplotavg}}{\fbox{Average RTT plot missing at \rttplotavg}}
+  \caption{Average RTT per flow. Lower bars indicate shorter queues.}
+\end{figure}
+
+Vegas maintains \(~100\)~ms lower RTT than loss-based variants by reacting to delay, confirming smaller standing queues.
+
+\subsection{Loss}
+\begin{figure}[h]
+  \centering
+  \IfFileExists{\lossplot}{\includegraphics[width=0.6\linewidth]{\lossplot}}{\fbox{Loss plot missing at \lossplot}}
+  \caption{Packet loss rate per flow across runs.}
+\end{figure}
+
+\begin{figure}[h]
+  \centering
+  \IfFileExists{\lossplotavg}{\includegraphics[width=0.6\linewidth]{\lossplotavg}}{\fbox{Average loss plot missing at \lossplotavg}}
+  \caption{Average packet loss rate.}
+\end{figure}
+
+Loss is intrinsic to Tahoe/Reno probing (2--4\% on average); Vegas avoids drops entirely.
+
+\subsection{Queue behavior and variability (optional)}
+\begin{figure}[h]
+  \centering
+  \IfFileExists{\queuets}{\includegraphics[width=0.9\linewidth]{\queuets}}{\fbox{Queue plot missing at \queuets}}
+  \caption{Bottleneck queue occupancy over time. Vegas holds 4--5 packets; loss-based variants fill to the 10-packet limit.}
+\end{figure}
+
+\begin{figure}[h]
+  \centering
+  \IfFileExists{\queuedrops}{\includegraphics[width=0.9\linewidth]{\queuedrops}}{\fbox{Queue drop plot missing at \queuedrops}}
+  \caption{Cumulative queue drops. Flat line indicates zero loss (Vegas).}
+\end{figure}
+
+CDF and smoothed time-series plots are available when generated:
+\begin{figure}[h]
+  \centering
+  \IfFileExists{\throughputcdf}{\includegraphics[width=0.8\linewidth]{\throughputcdf}}{\fbox{Throughput CDF missing at \throughputcdf}}
+  \caption{CDF of throughput samples. Steeper curves imply steadier rates.}
+\end{figure}
+
+\begin{figure}[h]
+  \centering
+  \IfFileExists{\rttcdf}{\includegraphics[width=0.8\linewidth]{\rttcdf}}{\fbox{RTT CDF missing at \rttcdf}}
+  \caption{CDF of RTT samples. Left-shifted curves indicate lower, steadier delay.}
+\end{figure}
+
+\begin{figure}[h]
+  \centering
+  \IfFileExists{\throughputts}{\includegraphics[width=0.9\linewidth]{\throughputts}}{\fbox{Throughput time series missing at \throughputts}}
+  \caption{Average throughput over time (bin-averaged across runs).}
+\end{figure}
+
+\begin{figure}[h]
+  \centering
+  \IfFileExists{\rttts}{\includegraphics[width=0.9\linewidth]{\rttts}}{\fbox{RTT time series missing at \rttts}}
+  \caption{Average RTT over time (0.5~s samples).}
+\end{figure}
+
+\subsection{Summary table}
+\IfFileExists{\summarytable}{\input{\summarytable}}{\fbox{Summary table missing at \summarytable}}
+
+\section{Discussion}
+- \textbf{Vegas}: Lowest delay and zero loss; can be less fair when flows have asymmetric base RTTs.
+- \textbf{Reno}: Balanced throughput with moderate loss and RTT; fast recovery reduces severe stalls.
+- \textbf{Tahoe}: Most variable; resets window to 1 MSS on loss, creating deeper throughput valleys.
+- Queue monitoring confirms that loss-based variants keep the buffer near capacity, while Vegas keeps a smaller, stable queue.
+
+\section{Conclusion}
+Delay-based control (Vegas) minimizes queueing delay and eliminates drops on this topology, while loss-based Tahoe and Reno accept queue buildup and loss to maintain throughput. The provided automation makes the study reproducible; regenerate plots after rerunning simulations to refresh this report.
+
+\appendix
+\section{How to rerun}
+From \texttt{02\_Assignments/CA\_phase1}:
+\begin{verbatim}
+python3 codes/run_experiments.py --runs 10 --simtime 1000
+pdflatex report_clean.tex
+\end{verbatim}
+Optional flags: \texttt{--ns-path}, \texttt{--out}, \texttt{--skip-sim}, \texttt{--bin-size}, \texttt{--queue-sample}.
+
+\section{Outputs}
+\begin{itemize}[leftmargin=*]
+  \item \texttt{results/<Protocol>/runX.tr}: ns-2 traces.
+  \item \texttt{results/<Protocol>/runX.txt}: per-run summaries (throughput, RTT, window vars).
+  \item \texttt{results/<Protocol>/runX\_metrics.json}: parsed metrics per run.
+  \item \texttt{results/aggregate.json}: aggregated metrics.
+  \item \texttt{results/plots/*.png}: plots consumed by this report.
+  \item \texttt{results/summary\_table.tex}: aggregated means (included above).
+\end{itemize}
+
+\end{document}
