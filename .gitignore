@@ -43,7 +43,7 @@ ns-allinone-2.36.rc2/
 *.exe
 
 # Large binary files (PDFs, archives, media)
-*.pdf
+# *.pdf
 *.zip
 *.7z
 *.rar
