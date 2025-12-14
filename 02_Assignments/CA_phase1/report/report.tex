@@ -35,10 +35,198 @@ This report evaluates TCP Reno, TCP Tahoe, and TCP Vegas on a canonical dumbbell
 \end{abstract}
 
 
-\section{Introduction}
+
+
+\section{Introduction: Transport Layer Architecture and the Vital Role of TCP}
 Reliable transport over congested networks depends on the congestion control strategy. TCP variants differ primarily in how they infer congestion and adjust the congestion window (cwnd). This study contrasts three classical variants---Tahoe, Reno, and Vegas---on an identical network to observe differences in throughput, delay, and loss under steady, long-lived traffic with variable access delays.
 
 We select NS-2 as the simulator because it provides mature C++ implementations of the TCP agents and a flexible OTcl interface for constructing topologies. The design is fully automated: a Tcl script defines the network and logs summaries, while Python orchestrates multiple runs, parses traces, aggregates metrics, and produces the required charts.
+
+
+
+In the complex, multi-layered architecture of modern computer networks, the \textbf{Transport Layer} acts as an irreplaceable bridge between the physical/logical network infrastructure and the application layer. Positioned directly above the Internet Layer in the TCP/IP reference model, this layer is responsible for providing \textbf{End-to-End} communication services. Among the numerous protocols in this layer, the \textbf{Transmission Control Protocol (TCP)} is recognized as the backbone of the Internet. The significance of TCP lies not only in guaranteeing the correct and ordered delivery of data but also in its advanced mechanisms for managing data flow and maintaining network stability against the destructive phenomenon of \textbf{Congestion}.
+
+Rooted in research by the US Department of Defense (DoD) and the ARPANET project, TCP was designed to create a \textbf{Reliable} communication channel over heterogeneous and unreliable networks. It is a \textbf{Connection-oriented} protocol, meaning it establishes a logical, stable path between sender and receiver before any data exchange occurs.
+
+However, with the explosive growth of the Internet and increasing traffic volumes, limited network resources (such as link bandwidth and router buffer capacity) became a serious challenge. Without control mechanisms, unrestrained data transmission by hosts could lead to resource saturation and a phenomenon known as \textbf{Congestion Collapse}—a state where, despite massive packet transmission, the rate of useful data delivery drops precipitously.
+
+This report provides a deep dissection of TCP congestion control mechanisms. The analysis begins with the internal structure of TCP packets and connection establishment, progressing to a detailed explanation of classic and modern algorithms (e.g., Tahoe, Reno, Vegas). Furthermore, the interplay between router queue management algorithms (such as DropTail and RED) and emerging phenomena like \textbf{Bufferbloat} will be evaluated.
+\subsection{Anatomy of the TCP Header and Control Fields}
+To deeply understand congestion control algorithms, one must recognize the structure of the TCP Segment and Header. The header contains information enabling precise flow management, error detection, and connection status control.
+
+\begin{table}[H]
+\centering
+\caption{TCP Header Fields and Functions}
+\label{tab:header}
+\begin{tabular}{@{}lp{2cm}p{10cm}@{}}
+\toprule
+\textbf{Field} & \textbf{Size} & \textbf{Function and Role in Congestion Control} \\ \midrule
+Source/Dest Port & 16 bits & Identification of source and destination processes (Multiplexing). \\
+Sequence Number & 32 bits & Determines data position in the stream; vital for detecting packet loss and reordering. \\
+Acknowledgment Number & 32 bits & Indicates the next expected byte by the receiver; the primary tool for sending \textbf{Feedback} to the sender. \\
+Data Offset & 4 bits & Specifies TCP header length (variable due to Options). \\
+Flags & 9 bits & Control bits like SYN, ACK, FIN, RST that alter the TCP state machine. \\
+Window Size & 16 bits & Advertises receiver's available buffer space; the basis of \textbf{Flow Control}. \\
+Checksum & 16 bits & Guarantees data integrity and detects bit errors along the path. \\
+Urgent Pointer & 16 bits & Pointer to urgent (high priority) data. \\ \bottomrule
+\end{tabular}
+\end{table}
+
+The roles of the \textbf{Sequence Number} and \textbf{Acknowledgment Number} are critical. Congestion control algorithms monitor these numbers to detect \textbf{Packet Loss} or out-of-order delivery. For instance, receiving multiple \textbf{Duplicate ACKs} for a specific sequence number is a strong signal of network congestion or error, triggering mechanisms like \textbf{Fast Retransmit}.
+\subsection{Connection Establishment: The Three-Way Handshake}
+Before sending data, TCP undergoes a parameter agreement process known as the Three-Way Handshake. This is essential for synchronizing Initial Sequence Numbers (ISN) and ensuring both parties are ready.
+
+\begin{enumerate}
+    \item \textbf{SYN Sent:} The client (initiator) sends a packet with the \textbf{SYN} flag active and a random sequence number $x$.
+    \item \textbf{SYN-ACK Sent:} The server receives the request. If willing to connect, it sends a packet with \textbf{SYN} and \textbf{ACK} flags. The Acknowledgment Number is $x+1$, and the server's own sequence number is $y$.
+    \item \textbf{ACK Sent:} The client sends a final packet with the \textbf{ACK} flag and Acknowledgment Number $y+1$, finalizing the connection.
+\end{enumerate}
+
+\subsection{Conceptual Distinction: Flow Control vs. Congestion Control}
+A fundamental concept often misunderstood is the difference between Flow Control and Congestion Control.
+\begin{itemize}
+    \item \textbf{Flow Control:} Focuses on the direct relationship between sender and receiver. Its goal is to prevent the \textbf{Receive Buffer} from overflowing. The receiver advertises its available space via the \texttt{Window Size} field (Advertised Window).
+    \item \textbf{Congestion Control:} Concerns the \textbf{entire network} and intermediate infrastructure. Bottlenecks and intermediate routers have limited capacities. If aggregate traffic exceeds these capacities, queues fill, and congestion occurs. Since the network does not explicitly notify the sender of buffer states (except in protocols like ECN), the sender must infer network health via signs like packet loss or increased latency.
+\end{itemize}
+
+\section{Phenomenology of Network Congestion and Evaluation Metrics}
+
+\subsection{Nature and Causes of Congestion}
+Congestion occurs when demand for resources (bandwidth or buffer) exceeds available supply. In packet-switched networks, traffic is typically \textbf{Bursty}. Even if the average rate is low, short-term spikes can exceed router output rates, causing buffering. If buffers fill, \textbf{Packet Drops} occur.
+
+\textbf{Main Causes:}
+\begin{itemize}
+    \item \textbf{Bottlenecks:} Links with lower bandwidth that limit the total flow rate.
+    \item \textbf{Traffic Synchronization:} Simultaneous high-volume transmission by multiple users.
+    \item \textbf{Insufficient/Unmanaged Buffers:} Inability to absorb bursty traffic.
+\end{itemize}
+
+\subsection{Key Performance Indicators: Bandwidth, Throughput, and Goodput}
+\begin{itemize}
+    \item \textbf{Bandwidth:} The physical or theoretical capacity of the channel (bps). A fixed potential maximum.
+    \item \textbf{Throughput:} The actual rate of data transfer measured in practice. It includes protocol overhead, headers, and retransmissions.
+    \item \textbf{Goodput:} The precise measure of efficiency from the end-user's perspective. It counts only useful \textbf{Application Layer Payload} delivered successfully.
+\end{itemize}
+
+The mathematical relationship is defined as:
+\begin{equation}
+Goodput = Throughput - (Headers + Retransmissions + ErrorPackets)
+\end{equation}
+
+\subsection{Latency and Jitter}
+\begin{itemize}
+    \item \textbf{Latency (Delay):} Total travel time from source to destination, comprising Propagation, Transmission, Processing, and \textbf{Queuing Delay}. Queuing delay is the most variable component linked to congestion.
+    \item \textbf{Jitter:} The variance in delay between consecutive packets. High jitter is more destructive than high static latency for real-time applications (VoIP, Gaming).
+\end{itemize}
+
+\subsection{Jain's Fairness Index}
+In shared networks, algorithms aim to distribute resources fairly. If $x_i$ is the throughput for flow $i$ and $n$ is the number of flows:
+\begin{equation}
+J(x_1, x_2, ..., x_n) = \frac{(\sum_{i=1}^{n} x_i)^2}{n \cdot \sum_{i=1}^{n} x_i^2}
+\end{equation}
+Values range from $1/n$ (worst case) to $1$ (best fairness). This is used to compare fair algorithms (like Vegas) against aggressive ones (like Reno).
+
+\section{Theoretical Framework of TCP Congestion Control}
+TCP operates on a \textbf{Feedback Loop}. It estimates network state based on transport layer events. The central variable is the \textbf{Congestion Window (cwnd)}.
+
+\subsection{The cwnd Concept}
+The \texttt{cwnd} limits the amount of data ``In-flight'' (unacknowledged) in the network.
+\begin{equation}
+SendingWindow = \min(cwnd, rwnd)
+\end{equation}
+
+\subsection{Slow Start}
+Despite the name, this phase involves \textbf{exponential growth}. To quickly find network capacity, \texttt{cwnd} starts small (e.g., 1 MSS). For every received ACK, \texttt{cwnd} increases by 1 MSS. Since a window is sent and acknowledged every Round Trip Time (RTT), the window size \textbf{doubles} every RTT. This continues until it hits the \texttt{ssthresh} (Slow Start Threshold).
+
+\subsection{Congestion Avoidance}
+Once $cwnd > ssthresh$, TCP assumes the network is near saturation. Growth shifts from exponential to \textbf{linear}. In every RTT, the window increases by only 1 MSS (or $1/cwnd$ per ACK). This cautious approach exploits remaining capacity with minimal risk.
+
+\subsection{AIMD (Additive Increase, Multiplicative Decrease)}
+In steady state, TCP follows the AIMD pattern:
+\begin{itemize}
+    \item \textbf{Additive Increase:} Linearly grow window until loss occurs.
+    \item \textbf{Multiplicative Decrease:} Upon loss, cut the window drastically (usually by half).
+\end{itemize}
+This creates a \textbf{Sawtooth} pattern, ensuring stability and convergence toward fairness.
+
+\section{Loss-Based Congestion Algorithms}
+These reactive algorithms interpret \textbf{Packet Loss} as the primary signal of congestion.
+
+\subsection{TCP Tahoe: The Pioneer}
+Introduced in 1988, Tahoe implemented Slow Start, Congestion Avoidance, and \textbf{Fast Retransmit}. Fast Retransmit detects loss via 3 Duplicate ACKs, resending the packet without waiting for a Timeout.
+\begin{itemize}
+    \item \textbf{Drawback:} Upon detecting loss, Tahoe reduces \texttt{cwnd} to \textbf{1} and restarts Slow Start. This ``draining of the pipe'' causes severe throughput drops.
+\end{itemize}
+
+\subsection{TCP Reno: Introducing Fast Recovery}
+Reno addressed the pipe-draining issue. When 3 Duplicate ACKs are received:
+\begin{enumerate}
+    \item Retransmit the lost packet.
+    \item Set \texttt{ssthresh} and \texttt{cwnd} to \textbf{half} the current value (instead of 1).
+    \item Enter \textbf{Fast Recovery}: Artificially inflate the window for every additional duplicate ACK to keep data flowing.
+    \item Once a \textit{new} ACK arrives, exit Fast Recovery and resume Congestion Avoidance.
+\end{enumerate}
+\subsection{TCP NewReno: Optimizing for Multiple Losses}
+Reno struggles when multiple packets are lost in a single window (it exits Fast Recovery too early). \textbf{NewReno} introduces the concept of \textbf{Partial ACKs}. If an ACK covers only part of the sent data, NewReno infers the next packet is also lost, retransmits it immediately, and stays in Fast Recovery.
+
+\subsection{TCP SACK (Selective Acknowledgment)}
+While not an algorithm itself, SACK allows the receiver to report non-contiguous data blocks explicitly. The sender retransmits \textit{only} the missing gaps, preventing redundant retransmissions common in standard Reno.
+
+\section{Delay-Based Algorithms}
+These algorithms are \textbf{Proactive}, using RTT changes to detect queue buildup \textit{before} packet loss occurs.
+
+\subsection{TCP Vegas: Predicting Congestion}
+Vegas (1994) assumes increasing RTT implies buffered packets. It calculates:
+\begin{itemize}
+    \item \textbf{BaseRTT:} Minimum observed RTT.
+    \item \textbf{Expected Rate:} $cwnd / BaseRTT$
+    \item \textbf{Actual Rate:} $cwnd / CurrentRTT$
+    \item \textbf{Diff:} $(Expected - Actual) \times BaseRTT$ (Estimate of buffered packets).
+\end{itemize}
+
+\textbf{Logic:}
+\begin{itemize}
+    \item If $Diff < \alpha$: Queue is empty $\rightarrow$ Increase window.
+    \item If $Diff > \beta$: Queue is busy $\rightarrow$ Decrease window.
+\end{itemize}
+\textbf{Issue:} Vegas is ``too polite.'' In a shared link with Reno, Reno fills the buffer until overflow. Vegas detects the rising RTT caused by Reno and backs off, leading to unfair bandwidth allocation favoring Reno.
+\section{Network Topology, Queue Management, and Modern Challenges}
+
+\subsection{Dumbbell Topology}
+The standard simulation model: multiple senders/receivers connected via a single shared bottleneck link between two routers. This isolates the analysis of flow competition.
+
+\subsection{Queue Management Strategies}
+\begin{description}
+    \item[DropTail:] The simplest method. Drops new packets when the buffer is full. Causes \textbf{Global Synchronization} (all TCP flows back off simultaneously).
+    \item[RED (Random Early Detection):] Active Queue Management (AQM). Randomly drops packets \textit{before} the queue is full based on average queue length. Prevents synchronization and reduces average latency.
+\end{description}
+
+\subsection{Bufferbloat: The Latent Cancer}
+Caused by \textbf{Oversized Buffers} in modern equipment. Loss-based algorithms (Reno/Cubic) fail to detect congestion because packets aren't dropped; they just sit in the queue for seconds.
+\begin{itemize}
+    \item \textbf{Result:} High Throughput but massive Latency (Lag).
+    \item \textbf{Solution:} Modern AQM like \textbf{CoDel} or \textbf{FQ-CoDel}, which manage queues based on packet ``sojourn time'' rather than queue length.
+\end{itemize}
+
+\section{Performance Evaluation with NS-2}
+
+\subsection{Comparative Scenarios}
+Simulation results typically show the differences highlighted in Table \ref{tab:comparison}.
+
+\begin{table}[H]
+\centering
+\caption{Comparison of TCP Algorithms}
+\label{tab:comparison}
+\begin{tabular}{@{}lp{3.5cm}p{3.5cm}p{3.5cm}@{}}
+\toprule
+\textbf{Feature} & \textbf{TCP Reno} & \textbf{TCP Vegas} & \textbf{TCP NewReno} \\ \midrule
+\textbf{Detection Mechanism} & Packet Loss & Delay (RTT) & Loss (Improved) \\
+\textbf{Reaction} & Drastic window cut & Fine-tuned rate adj. & Similar to Reno + better recovery \\
+\textbf{Stability} & Oscillating (Sawtooth) & Convergent/Stable & Oscillating \\
+\textbf{Fairness} & Good (among Reno flows) & Poor (against Reno) & Good \\
+\textbf{Best For} & Traditional Internet & Isolated Networks & Modern Public Internet \\ \bottomrule
+\end{tabular}
+\end{table}
 
 \section{Requirement Checklist (per assignment)}
 All requirements from the assignment description are fully implemented and verified:

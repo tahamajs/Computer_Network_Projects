@@ -239,3 +239,4 @@ if __name__ == "__main__":
         print("File not found:", p)
         sys.exit(2)
     process_file(p, inplace=args.inplace)
+

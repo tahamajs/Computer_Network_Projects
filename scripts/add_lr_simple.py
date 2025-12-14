@@ -221,10 +221,6 @@ def process_latex_file(input_file, output_file):
     # to avoid wrapping column letters like l, c, r into \\lr{}
     content_masked = re.sub(r"\\begin\{tabular\}\{[^\}]*\}", _mask, content_masked)
     # Mask other environments that take a column-specifier/braced argument right after \\begin{...}
-    content_masked = re.sub(r"\\begin\{array\}\{[^\}]*\}", _mask, content_masked)
-    content_masked = re.sub(r"\\begin\{tabularx\}\{[^\}]*\}", _mask, content_masked)
-    content_masked = re.sub(r"\\begin\{tabular\*\}\{[^\}]*\}", _mask, content_masked)
-    content_masked = re.sub(r"\\begin\{longtable\}\{[^\}]*\}", _mask, content_masked)
 
     # 5) Mask common commands with brace arguments (e.g., \includegraphics{...}, \caption{...})
     protected_cmds = [
