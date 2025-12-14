@@ -13,7 +13,7 @@ __pycache__/
 ns-allinone-2.36.rc2/
 02_Assignments/CA_phase1/ns-allinone-2.36.rc2/
 02_Assignments/CA_phase1/xquartz-extracted/
-02_Assignments/CA_phase1/videos/
+# 02_Assignments/CA_phase1/videos/
 
 # Large archives / installers (assignment-local only)
 02_Assignments/CA_phase1/*.zip
