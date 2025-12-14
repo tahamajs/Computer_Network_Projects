@@ -86,6 +86,14 @@ If you want
 Contact
 If anything in the pipeline changes your LaTeX semantics unexpectedly, paste the first LaTeX error and the few lines surrounding the problematic source and I will update the masking/fixer to handle it.
 
+Assignments overview (repo structure)
+- `02_Assignments/CA_phase1/`: NS-2 dumbbell simulations comparing TCP Tahoe/Reno/Vegas; includes OTcl scripts, Python analysis, results (plots/CSV/JSON), and the Persian LaTeX report.
+- `02_Assignments/Computer_Assignments/`: Supporting materials and binaries for course computer assignments (Qt resources, dlls, docs, etc.).
+- `02_Assignments/Homeworks/`:
+  - `HW1`: Course assignment writeup (`CA1_final.pdf`).
+  - `HW2`: Web server homework (HTML, multithreaded Python servers, tests, and docs).
+  - `HW3`: Solutions in LaTeX (`solutions.tex`).
+
 # Computer Networks Course Repository 📚
 
 > A comprehensive repository for the Computer Networks course at the University
