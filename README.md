@@ -87,12 +87,25 @@ Contact
 If anything in the pipeline changes your LaTeX semantics unexpectedly, paste the first LaTeX error and the few lines surrounding the problematic source and I will update the masking/fixer to handle it.
 
 Assignments overview (repo structure)
-- `02_Assignments/CA_phase1/`: NS-2 dumbbell simulations comparing TCP Tahoe/Reno/Vegas; includes OTcl scripts, Python analysis, results (plots/CSV/JSON), and the Persian LaTeX report.
-- `02_Assignments/Computer_Assignments/`: Supporting materials and binaries for course computer assignments (Qt resources, dlls, docs, etc.).
-- `02_Assignments/Homeworks/`:
-  - `HW1`: Course assignment writeup (`CA1_final.pdf`).
-  - `HW2`: Web server homework (HTML, multithreaded Python servers, tests, and docs).
-  - `HW3`: Solutions in LaTeX (`solutions.tex`).
+
+- `02_Assignments/CA_phase1/`
+  - Purpose: NS-2 dumbbell simulations comparing TCP variants (Tahoe, Reno, Vegas) with automated analysis and a Persian report.
+  - `codes/`: simulation and analysis code (`tcp_dumbbell.tcl`, `run_experiments.py`, `analyze_trace.py`).
+  - `report/`: LaTeX sources and generated variants (`report_per.tex`, `report_per_fixed.tex`, `report_per_fixed.fixed.tex`, `report_per_lr.tex`, `report.tex`), helper scripts (`convert.py`), and fonts (`Far_Nazanin/`).
+  - `results/`, `results_full/`, `results_smoke/`: produced plots, CSVs, JSON summaries, traces, and logs (full vs smoke subsets); `results_full.log` captures runs.
+  - `videos/`: reference PDFs/notes for NS-2 resources.
+  - `run_all.sh`: convenience script to run sims, analyze, and rebuild outputs.
+  - `README.md` inside this folder describes experiment usage.
+
+- `02_Assignments/Computer_Assignments/`
+  - Purpose: course-provided binaries/resources (Qt, DLLs, assets) and supporting docs for programming assignments.
+  - Content: mixed assets (images, DLLs, QM translation files, etc.); no primary code authored here.
+
+- `02_Assignments/Homeworks/`
+  - `HW1/`: writeup PDF (`CA1_final.pdf`).
+  - `HW2/`: web server homework (static HTML, multithreaded Python servers `webserver.py`, `webserver_multithreaded.py`, tests `test_client.py`, and docs `IMPLEMENTATION_SUMMARY.md`, `reorganization_plan.md`).
+  - `HW3/`: LaTeX solutions (`solutions.tex`).
+
 
 # Computer Networks Course Repository 📚
 
