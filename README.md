@@ -89,6 +89,7 @@ If anything in the pipeline changes your LaTeX semantics unexpectedly, paste the
 Assignments overview (repo structure)
 
 - `02_Assignments/CA_phase1/`
+
   - Purpose: NS-2 dumbbell simulations comparing TCP variants (Tahoe, Reno, Vegas) with automated analysis and a Persian report.
   - `codes/`: simulation and analysis code (`tcp_dumbbell.tcl`, `run_experiments.py`, `analyze_trace.py`).
   - `report/`: LaTeX sources and generated variants (`report_per.tex`, `report_per_fixed.tex`, `report_per_fixed.fixed.tex`, `report_per_lr.tex`, `report.tex`), helper scripts (`convert.py`), and fonts (`Far_Nazanin/`).
@@ -98,6 +99,7 @@ Assignments overview (repo structure)
   - `README.md` inside this folder describes experiment usage.
 
 - `02_Assignments/Computer_Assignments/`
+
   - Purpose: course-provided binaries/resources (Qt, DLLs, assets) and supporting docs for programming assignments.
   - Content: mixed assets (images, DLLs, QM translation files, etc.); no primary code authored here.
 
@@ -105,7 +107,6 @@ Assignments overview (repo structure)
   - `HW1/`: writeup PDF (`CA1_final.pdf`).
   - `HW2/`: web server homework (static HTML, multithreaded Python servers `webserver.py`, `webserver_multithreaded.py`, tests `test_client.py`, and docs `IMPLEMENTATION_SUMMARY.md`, `reorganization_plan.md`).
   - `HW3/`: LaTeX solutions (`solutions.tex`).
-
 
 # Computer Networks Course Repository 📚
 
