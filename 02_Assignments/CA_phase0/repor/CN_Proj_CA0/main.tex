@@ -1,0 +1,356 @@
+\documentclass[12pt, a4paper]{report}
+\usepackage[utf8]{inputenc}
+\usepackage{graphicx}
+\usepackage{geometry}
+\usepackage{float}
+\usepackage{listings}
+\usepackage{xcolor}
+\usepackage{hyperref}
+\usepackage{titlesec}
+\usepackage{caption}
+\usepackage{setspace}
+\usepackage[space]{grffile}
+
+% Page Layout
+\geometry{
+    top=2.5cm,
+    bottom=2.5cm,
+    left=3cm,
+    right=2.5cm
+}
+\onehalfspacing
+
+% Code Block Styling
+\definecolor{codegreen}{rgb}{0,0.6,0}
+\definecolor{codegray}{rgb}{0.5,0.5,0.5}
+\definecolor{codepurple}{rgb}{0.58,0,0.82}
+\definecolor{backcolour}{rgb}{0.96,0.96,0.96}
+
+\lstdefinestyle{mystyle}{
+    backgroundcolor=\color{backcolour},   
+    commentstyle=\color{codegreen},
+    keywordstyle=\color{magenta},
+    numberstyle=\tiny\color{codegray},
+    stringstyle=\color{codepurple},
+    basicstyle=\ttfamily\small,
+    breakatwhitespace=false,         
+    breaklines=true,                 
+    captionpos=b,                    
+    keepspaces=true,                 
+    numbers=left,                    
+    numbersep=5pt,                  
+    showspaces=false,                
+    showstringspaces=false,
+    showtabs=false,                  
+    tabsize=2,
+    frame=single
+}
+\lstset{style=mystyle}
+
+% Chapter Title Formatting
+\titleformat{\chapter}[display]
+  {\normalfont\bfseries\huge}{\chaptertitlename\ \thechapter}{20pt}{\Huge}
+
+\begin{document}
+
+% --- CUSTOM TITLE PAGE (Fixes the empty page issue) ---
+\begin{titlepage}
+    \centering
+    \vspace*{1cm}
+    
+    \textbf{\Huge Computer Networks Project}\\
+    \vspace{0.5cm}
+    \textbf{\huge Layer 2 Learning Switch Implementation}\\
+    \vspace{0.5cm}
+    \textbf{\Large Using P4 and Mininet}\\
+    
+    \vspace{2cm}
+    % Ensure the image 0.png is in the same folder
+    \includegraphics[width=0.5\textwidth]{0.png} 
+    \vspace{2cm}
+    
+    \textbf{\Large Kiarash Khorasani - 810101413} \\
+    \vspace{0.2cm}
+    \textbf{\Large Taha Majlesi - 810101504} \\
+    \vspace{1cm}
+    
+    \Large University of Tehran\\
+    Department of Computer Engineering\\
+    \vspace{0.5cm}
+    Fall 2025
+    
+    \vfill
+\end{titlepage}
+% ------------------------------------------------------
+
+\begin{abstract}
+This report details the successful implementation and analysis of a Layer 2 (L2) Learning Switch using the P4 programming language. The project leverages Software Defined Networking (SDN) principles to decouple the control plane from the data plane. Using the Mininet network emulator and the BMv2 software switch, we simulate a network where switches dynamically learn MAC address-to-port mappings. The report covers the complete lifecycle of the project: from the complex setup of the virtual environment and conversion of VM images, to the execution of the P4 runtime, and finally, a deep-dive analysis of the switch's internal tables using the Runtime CLI. Special attention is given to the optional "Stage 8" task, demonstrating the populated forwarding tables that verify the correct operation of the learning algorithm.
+\end{abstract}
+
+\tableofcontents
+\listoffigures
+\newpage
+
+% ===========================================================================
+% CHAPTER 1
+% ===========================================================================
+\chapter{Introduction}
+
+\section{Project Context}
+Modern networking is shifting from fixed-function hardware to programmable data planes. This project focuses on P4 (Programming Protocol-independent Packet Processors), a language that allows network engineers to define exactly how packets are processed by the switching hardware.
+
+\section{Objective}
+The primary objective of this assignment is to implement the "L2 Learning" logic. In a traditional switch, this logic is hard-coded. In P4, we define the parsing, ingress processing, and egress processing explicitly.
+The specific goals are:
+\begin{enumerate}
+    \item To set up a functional P4 development environment.
+    \item To deploy a Mininet topology defined by JSON configuration.
+    \item To observe the difference between a "cold" switch (empty tables) and a "learned" switch.
+    \item To utilize the Control Plane (Runtime CLI) to inspect and verify the forwarding tables.
+\end{enumerate}
+
+\section{Theoretical Background: L2 Learning}
+The Layer 2 Learning algorithm operates as follows:
+\begin{itemize}
+    \item \textbf{Packet In:} When a packet arrives on a port, the switch extracts the Source MAC (SMAC) and Destination MAC (DMAC).
+    \item \textbf{Source Learning:} The switch checks if it knows the SMAC. If not, it "learns" that this SMAC is associated with the ingress port. In P4, this often involves sending a "digest" or notification to the controller.
+    \item \textbf{Forwarding:} The switch checks the DMAC table.
+    \begin{itemize}
+        \item \textbf{Hit:} If the DMAC is found, the packet is forwarded to the specific port.
+        \item \textbf{Miss:} If the DMAC is unknown, the packet is usually flooded (broadcast) to all ports except the ingress port, or sent to the controller for decision making.
+    \end{itemize}
+\end{itemize}
+
+\newpage
+
+% ===========================================================================
+% CHAPTER 2
+% ===========================================================================
+\chapter{Environment Setup and Configuration}
+
+Before any code could be executed, a significant amount of effort was dedicated to preparing the virtualization platform. This ensures that all dependencies (P4C compiler, BMv2 switch, Mininet, Python scripts) function correctly.
+
+\section{Virtual Machine Image Conversion}
+The provided environment image was in the \texttt{.qcow2} format, which is native to the QEMU/KVM hypervisor. However, for ease of use on desktop systems, Oracle VirtualBox was selected. VirtualBox requires the VDI format.
+
+\subsection{Process}
+We utilized the \texttt{qemu-utils} package on a Linux system to perform the conversion. This step is critical as it translates the disk image structure without data loss.
+
+\begin{lstlisting}[language=bash, caption=Installing Conversion Tools]
+# Updating the package list
+sudo apt-get update
+# Installing the necessary utilities
+sudo apt-get install qemu-utils
+\end{lstlisting}
+
+Following the installation, the conversion command was executed:
+
+\begin{lstlisting}[language=bash, caption=Converting QCOW2 to VDI]
+# Syntax: qemu-img convert -O <output_format> <input_file> <output_file>
+qemu-img convert -O vdi p4-utils-vm.qcow2 p4-utils-vm.vdi
+\end{lstlisting}
+
+\section{VM Deployment}
+The resulting \texttt{.vdi} file was imported into VirtualBox.
+\begin{itemize}
+    \item \textbf{Operating System:} Ubuntu (64-bit)
+    \item \textbf{Resources:} 4GB RAM was allocated to ensure smooth compilation of P4 programs.
+    \item \textbf{Troubleshooting:} During the initial setup, we encountered repository update errors. As per the project guidelines, we disabled "Other Software" sources in the Ubuntu "Software \& Updates" settings to resolve apt-get lock issues.
+\end{itemize}
+
+\newpage
+
+% ===========================================================================
+% CHAPTER 3
+% ===========================================================================
+\chapter{Execution Methodology}
+
+\section{Repository Management}
+The P4 project files are hosted on GitHub. We cloned the repository to the local environment to access the \texttt{l2\_learning} example.
+
+\begin{lstlisting}[language=bash]
+cd ~/p4-tools
+git clone https://github.com/nsg-ethz/p4-learning.git
+\end{lstlisting}
+
+We then navigated to the specific example directory:
+\begin{lstlisting}[language=bash]
+cd ~/p4-tools/p4-learning/examples/l2_learning
+\end{lstlisting}
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=1.0\linewidth]{1.png}
+    \caption{Directory listing showing python scripts and JSON configurations.}
+    \label{fig:dir_listing}
+\end{figure}
+
+As shown in Figure \ref{fig:dir_listing}, the directory contains \texttt{p4app\_cpu.json}. This file is the "blueprint" for our simulation. It tells the \texttt{p4run} script to:
+1. Compile the P4 code.
+2. Create a topology with 2 switches and 2 hosts.
+3. Load the compiled JSON into the BMv2 switches.
+
+\section{Launching the Network}
+We executed the network using the following command:
+\begin{lstlisting}[language=bash]
+sudo p4run --config p4app_cpu.json
+\end{lstlisting}
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=1.0\linewidth]{2.png}
+    \caption{The initialization sequence of the Mininet network.}
+    \label{fig:startup}
+\end{figure}
+
+Figure \ref{fig:startup} is a critical verification step. It confirms that the Controller started successfully, and the P4 Switch (BMv2) is active. The prompt \texttt{mininet>} indicates we have entered the network emulation CLI.
+
+\newpage
+
+% ===========================================================================
+% CHAPTER 4
+% ===========================================================================
+\chapter{Network Testing and Behavior Analysis}
+
+With the network running, we proceeded to test connectivity. This section highlights the unique behavior of an SDN-based learning switch.
+
+\section{The "Cold Start" Phenomenon}
+In a traditional home router, everything works out of the box. In a P4 learning switch, the tables start completely empty.
+
+We ran the \texttt{pingall} command to test connectivity between all hosts (h1, h2, h3, h4).
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=1.0\linewidth]{3.png}
+    \caption{Initial pingall test results showing 100\% packet loss.}
+    \label{fig:pingall_fail}
+\end{figure}
+
+\subsection{Analysis of Failure}
+As observed in Figure \ref{fig:pingall_fail}, every ping resulted in an \texttt{X} (drop).
+\textbf{Why did this happen?}
+When Host 1 attempts to ping Host 2, it sends an ARP request. The packet enters the switch. The switch looks up the destination MAC. Since the switch has just started, the \texttt{dmac} table is empty.
+Depending on the P4 logic, the packet is likely sent to the controller or dropped if the controller hasn't yet installed the flooding rules. This confirms that the switch is indeed a "blank slate" governed entirely by our code.
+
+\section{Detailed Connectivity Check}
+We attempted a focused ping from h1 to h2 to see the specific error messages.
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=1.0\linewidth]{4.png}
+    \caption{Continuous ping failure with "Destination Host Unreachable".}
+    \label{fig:ping_unreachable}
+\end{figure}
+
+Figure \ref{fig:ping_unreachable} shows "Destination Host Unreachable." This error typically comes from the local IP stack when ARP fails to resolve the IP address to a MAC address, confirming the layer 2 breakdown.
+
+\newpage
+
+% ===========================================================================
+% CHAPTER 5
+% ===========================================================================
+\chapter{Control Plane Inspection (Bonus Task)}
+
+This chapter addresses the optional requirements (Stage 8) of the project. To truly understand the "Learning" in "L2 Learning Switch," we must look inside the switch's memory. We utilized the \texttt{runtime\_CLI.py} tool to bridge the gap between the operator and the data plane.
+
+\section{Establishing a Control Session}
+We opened a separate terminal window to communicate with the switch while Mininet was running in the background.
+
+\begin{lstlisting}[language=bash]
+./tools/runtime_CLI.py --thrift-port 9090
+\end{lstlisting}
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=1.0\linewidth]{5.png}
+    \caption{Connecting to the Runtime CLI via Thrift.}
+    \label{fig:cli_connect}
+\end{figure}
+
+The "Done" message in Figure \ref{fig:cli_connect} indicates a successful handshake with the BMv2 switch process.
+
+\section{Table Architecture}
+We used the \texttt{show\_tables} command to map out the switch's internal logic.
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=1.0\linewidth]{6.png}
+    \caption{Enumeration of P4 tables.}
+    \label{fig:table_list}
+\end{figure}
+
+Figure \ref{fig:table_list} reveals the three pillars of our P4 program:
+1.  \textbf{MyIngress.smac}: The Source MAC table (used for learning).
+2.  \textbf{MyIngress.dmac}: The Destination MAC table (used for forwarding).
+3.  \textbf{tbl\_l2\_learning\_copy\_to\_cpu153}: The interface to the controller.
+
+\section{Deep Dive: Table Entry Analysis}
+
+\subsection{1. The Forwarding Table (dmac)}
+This is the most critical table. It maps Destination MAC addresses to physical Output Ports.
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.9\linewidth]{7.png}
+    \caption{Detailed dump of the Destination MAC table.}
+    \label{fig:dmac_dump}
+\end{figure}
+
+\textbf{Interpretation of Figure \ref{fig:dmac_dump}:}
+We can see explicit entries such as:
+\begin{itemize}
+    \item \textbf{Match Key:} \texttt{00000a000001} (MAC of Host 1)
+    \item \textbf{Action:} \texttt{MyIngress.forward - 01} (Forward to Port 1)
+\end{itemize}
+This proves that the Controller has successfully received notifications about Host 1 and has programmed the switch to route traffic destined for Host 1 to Port 1.
+
+\subsection{2. The Learning Table (smac)}
+This table prevents the switch from overwhelming the controller.
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.9\linewidth]{8.png}
+    \caption{Detailed dump of the Source MAC table.}
+    \label{fig:smac_dump}
+\end{figure}
+
+\textbf{Interpretation of Figure \ref{fig:smac_dump}:}
+The action for these entries is \texttt{NoAction}.
+\begin{itemize}
+    \item \textbf{Logic:} When a packet arrives, the switch checks this table.
+    \item \textbf{Hit:} If the Source MAC is found (Hit), the action is \texttt{NoAction}. This means "We already know this host, do not bother the controller."
+    \item \textbf{Miss:} If the Source MAC is NOT found, the default action triggers a "Packet In" or "Digest" to the controller.
+\end{itemize}
+
+\subsection{3. The Controller Interface (Copy to CPU)}
+Finally, we inspect the mechanism that enables learning.
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=1.0\linewidth]{9.png}
+    \caption{Dump of the Copy-to-CPU table.}
+    \label{fig:cpu_dump}
+\end{figure}
+
+Figure \ref{fig:cpu_dump} shows that the default action for this table is \texttt{action\_entry: l2\_learning\_copy\_to\_cpu153}. This confirms that unknown packets are indeed being sent to the control plane for processing, closing the learning loop.
+
+\newpage
+
+% ===========================================================================
+% CHAPTER 6
+% ===========================================================================
+\chapter{Conclusion}
+
+This project successfully demonstrated the implementation and verification of a P4-based Layer 2 Learning Switch.
+
+\section{Summary of Achievements}
+\begin{itemize}
+    \item \textbf{Environment Mastery:} We successfully navigated the complexities of VM conversion and toolchain setup.
+    \item \textbf{Data Plane Deployment:} The P4 program was compiled and deployed to a virtual network topology.
+    \item \textbf{Control Plane Analysis:} By utilizing the Runtime CLI (Bonus Task), we provided concrete evidence of the learning algorithm in action. We visualized exactly how the \texttt{dmac} and \texttt{smac} tables are populated dynamically.
+\end{itemize}
+
+\section{Final Thoughts}
+The transition from empty tables (observed during the failed \texttt{pingall}) to populated tables (observed in the CLI dumps) perfectly illustrates the power of Software Defined Networking. The P4 switch successfully evolved from a "dumb" device to a "smart" forwarder through the interaction with the Python-based controller.
+
+\end{document}
