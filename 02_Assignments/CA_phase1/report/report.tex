@@ -1221,4 +1221,100 @@ The 100ms difference corresponds to roughly 1.25 packets. This aligns with the Q
 \end{itemize}
 
 % ---------------------------------------------------------------------------
+
+\section{Appendix: Detailed Analysis of the ns-2 Simulation Script (English)}
+
+This appendix provides a concise, code-oriented walkthrough of the
+`tcp\_dumbbell.tcl` script used in the experiments. It is intended for
+readers who prefer an English, implementation-focused description.
+
+\subsection{Introduction}
+The Tcl script for NS-2 configures a dumbbell topology with two long-lived FTP
+flows that compete over a low-bandwidth bottleneck. The script accepts
+command-line flags to choose TCP variant (Tahoe/Reno/Vegas), RNG seed, and
+per-run variable delays.
+
+\subsection{Configuration and Defaults}
+The script stores defaults in an \texttt{opt} array so runs are reproducible
+when no explicit flags are provided. Typical defaults used in this study:
+\begin{itemize}
+  \item Protocol: \texttt{Reno} (default)
+  \item Simulation time: 1000 s
+  \item Packet payload: 1000 bytes
+  \item Core (bottleneck) bandwidth: 100 Kb/s, delay: 1 ms
+  \item Access bandwidth: 100 Mb/s, access delays: fixed or sampled 5--25 ms
+  \item Queue limit: 10 packets (DropTail)
+\end{itemize}
+
+\subsection{Argument parsing and random delays}
+The script parses flags such as \texttt{-proto}, \texttt{-seed},
+\texttt{-varMin}, and \texttt{-varMax}. A helper procedure samples a uniform
+delay in milliseconds:
+\begin{verbatim}
+expr {$min_ms + (double($max_ms - $min_ms)) * rand()}
+\end{verbatim}
+This value is applied to the chosen access links for the duration of the run.
+
+\subsection{Topology construction}
+Nodes are instantiated and wired into a dumbbell:
+\begin{itemize}
+  \item Sources: nodes 1 and 2
+  \item Routers: R1 and R2 (the core)
+  \item Receivers: nodes 5 and 6
+\end{itemize}
+Links use \texttt{DropTail} queues and the queue limit is applied on router-facing
+interfaces to ensure congestion occurs at the core link (R1--R2).
+
+\subsection{Transport agents and flows}
+The script selects TCP agent classes depending on the variant:
+\begin{itemize}
+  \item Tahoe uses the legacy \texttt{Agent/TCP}
+  \item Reno and Vegas use \texttt{Agent/TCP/Reno} or \texttt{Agent/TCP/Vega s}
+\end{itemize}
+Two TCP agents are attached to FTP applications (infinite FTP) and start at
+0.1\,s to produce saturated sources.
+
+\subsection{Instrumentation and sampling}
+The script periodically samples agent state (every 0.5\,s by default):
+\begin{itemize}
+  \item \textbf{RTT sampling:} reads each TCP agent's smoothed RTT variable
+  (\texttt{srtt\_}) and logs samples for later aggregation.
+  \item \textbf{Queue monitoring:} if enabled, samples queue length and drop
+  counters at the bottleneck interface.
+\end{itemize}
+Sampling is implemented with recursive scheduled calls so it does not halt the
+simulator.
+
+\subsection{Finish and metrics}
+On simulation end, the \texttt{finish} procedure computes per-flow throughput:
+\[
+  T = \frac{N_{\text{bytes}} \times 8}{t_{\text{sim}}}
+\]
+The script writes:
+\begin{itemize}
+  \item Full trace file (\texttt{.tr}) with per-event logs.
+  \item Optional NAM trace (\texttt{.nam}) for visualization.
+  \item Summary file with throughput, averaged RTT, and TCP window variables
+  (\texttt{cwnd}, \texttt{ssthresh}, etc.).
+\end{itemize}
+
+\subsection{Recommended usage}
+Run the orchestrator to produce traces and plots:
+\begin{verbatim}
+python3 ../codes/run_experiments.py --runs 10 --simtime 1000
+\end{verbatim}
+Or run the Tcl directly with appropriate flags for a single run.
+
+\subsection{Why this matters}
+Including this appendix links the experimental observations in the report to
+the implementation details of the simulation, making it easier to reproduce,
+debug, and extend the experiments.
+
+\vspace{1em}
+\noindent\textit{If you would like the full verbatim script walkthrough (line-by-line
+explanation) inserted instead of this concise appendix, tell me and I will
+embed the longer English section verbatim.}
+
+\bigskip
 \end{document}
+
