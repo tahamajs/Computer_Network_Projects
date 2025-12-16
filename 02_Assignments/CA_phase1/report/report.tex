@@ -1316,5 +1316,93 @@ explanation) inserted instead of this concise appendix, tell me and I will
 embed the longer English section verbatim.}
 
 \bigskip
+
+\section{Appendix: Documentation of the Experiment Orchestration Script (run\_experiments.py)}
+
+The following appendix documents the Python orchestration script \texttt{run\_experiments.py}
+that automates simulation execution, parsing, aggregation, and plotting for the study.
+
+\subsection{Introduction}
+The script \texttt{run\_experiments.py} serves as the \textbf{orchestrator} for the comparative
+analysis of TCP protocols. It automates the entire experimental workflow: execution of ns-2
+simulations, parsing of raw traces, aggregation of statistical data, and generation of final
+plots and tables. This automation ensures reproducible results and consistent handling of the
+large datasets produced by multiple runs (default: 10 repetitions per protocol).
+
+\subsection{Architecture}
+The script is organized into three main phases:
+\begin{enumerate}
+  \item \textbf{Simulation execution:} call the ns-2 binary with the Tcl script and per-run flags.
+  \item \textbf{Data parsing:} invoke \texttt{analyze\_trace.py} to extract per-run metrics.
+  \item \textbf{Synthesis and reporting:} aggregate per-run metrics, compute statistics and
+    confidence intervals, and render plots and LaTeX tables.
+\end{enumerate}
+
+\subsection{Simulation execution phase}
+The function that runs simulations constructs a per-run command and launches ns-2. Key aspects:
+
+\paragraph{Seed management}
+To preserve reproducibility while varying randomness between runs the seed is derived from the
+run id:
+\[
+\text{seed}_{run} = 1000 + \text{ID}_{run}
+\]
+This ensures deterministic seeds for identical run ids across repeated experiments.
+
+\paragraph{Command construction}
+Each run invokes ns-2 with explicit trace and summary paths, e.g.:
+\begin{verbatim}
+ns tcp_dumbbell.tcl -proto <protocol> -run <id> -seed <seed> \
+   -trace results/<protocol>/run<id>.tr -summary results/<protocol>/run<id>.txt ...
+\end{verbatim}
+Outputs are isolated per-run to avoid collisions and simplify parsing.
+
+\subsection{Statistical aggregation}
+After parsing, the script computes descriptive statistics across $n$ repetitions for each metric $X$:
+\begin{itemize}
+  \item Mean: $\bar{X} = \frac{1}{n}\sum_{i=1}^n X_i$
+  \item Sample standard deviation: $\sigma = \sqrt{\frac{1}{n-1}\sum_{i=1}^n (X_i-\bar{X})^2}$
+  \item Standard error: $SE = \sigma / \sqrt{n}$
+  \item 95\% confidence interval: $CI_{95} = 1.96 \times SE$
+\end{itemize}
+These statistics enable visual comparison with error bars and support significance interpretation.
+
+\subsection{Visualization and reporting}
+The script uses \texttt{matplotlib} to produce:
+\begin{itemize}
+  \item Bar charts with error bars ($\bar{X}\pm CI_{95}$) to compare mean protocol performance.
+  \item CDFs aggregating per-bin samples across runs to highlight tail behavior.
+  \item Averaged time-series: for time bin $t$ compute $Y_t = \frac{1}{N_{runs}}\sum_{k=1}^{N_{runs}} y_{k,t}$.
+\end{itemize}
+These plots are exported as PNGs under \texttt{results/plots/} and embedded into the LaTeX report.
+
+\subsection{Data export}
+Processed data are exported in multiple formats:
+\begin{itemize}
+  \item JSON (hierarchical metrics for programmatic consumption).
+  \item CSV (flat tables for analysis in spreadsheets/Pandas).
+  \item LaTeX table snippet (\texttt{results/summary\_table.tex}) ready for inclusion in the report.
+\end{itemize}
+
+\subsection{LaTeX table generation}
+The script emits ready-to-include LaTeX table code similar to:
+\begin{verbatim}
+\begin{tabular}{lccc}
+Protocol/Flow & Throughput & RTT & Loss \\
+Reno / flow 1 & 0.450 & 120.5 & 2.1 \\
+\end{tabular}
+\end{verbatim}
+so the report assembly is fully automated.
+
+\subsection{Conclusion}
+The orchestration script transforms raw simulation capabilities into a robust scientific
+instrument. By automating the loop \textit{Run $\to$ Parse $\to$ Aggregate $\to$ Visualize},
+it facilitates rapid sensitivity analysis and consistent handling of experimental data.
+
+\vspace{1em}
+\noindent\textit{If you prefer the full code-commentary inserted verbatim (line-by-line),
+I can embed the longer walkthrough instead—tell me and I will replace this concise appendix.}
+
+\bigskip
 \end{document}
 

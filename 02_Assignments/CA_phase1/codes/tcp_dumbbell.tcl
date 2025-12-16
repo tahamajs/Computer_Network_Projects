@@ -1,12 +1,3 @@
-# NS-2 TCP Tahoe/Reno/Vegas comparison on the given dumbbell topology.
-# Usage example:
-#   ns tcp_dumbbell.tcl -proto Reno -run 1 -seed 1001 \
-#      -trace results/Reno/run1.tr -summary results/Reno/run1.txt
-#
-# Required metrics are emitted to the trace file for offline parsing.
-# A light-weight summary with sampled RTTs and throughput is also written
-# if -summary is provided.
-
 # ----------------------------
 # Default options
 # ----------------------------
