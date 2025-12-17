@@ -1,0 +1,60 @@
+# COPYRIGHT AND DISCLAIMER
+# 
+# Copyright (C) 1996-1997 by the Regents of the University of California.
+# Copyright (c) 1999 by the University of Southern California
+#
+# IN NO EVENT SHALL THE AUTHORS OR DISTRIBUTORS BE LIABLE TO ANY PARTY FOR
+# DIRECT, INDIRECT, SPECIAL, INCIDENTAL, OR CONSEQUENTIAL DAMAGES ARISING OUT
+# OF THE USE OF THIS SOFTWARE, ITS DOCUMENTATION, OR ANY DERIVATIVES THEREOF,
+# EVEN IF THE AUTHORS HAVE BEEN ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
+# 
+# THE AUTHORS AND DISTRIBUTORS SPECIFICALLY DISCLAIM ANY WARRANTIES,
+# INCLUDING, BUT NOT LIMITED TO, THE IMPLIED WARRANTIES OF MERCHANTABILITY,
+# FITNESS FOR A PARTICULAR PURPOSE, AND NON-INFRINGEMENT. THIS SOFTWARE IS
+# PROVIDED ON AN "AS IS" BASIS, AND THE AUTHORS AND DISTRIBUTORS HAVE NO
+# OBLIGATION TO PROVIDE MAINTENANCE, SUPPORT, UPDATES, ENHANCEMENTS, OR
+# MODIFICATIONS.
+#
+# Taken from the UCB Home-IP trace by Steve Gribble <gribble@cs.berkeley.edu>
+#
+# $Header: /cvsroot/nsnam/ns-2/indep-utils/webtrace-conv/ucb/Makefile.in,v 1.4 2004/05/18 15:10:42 johnh Exp $
+
+# Top level hierarchy
+prefix  = /usr/local
+# Pathname of directory to install the binary
+BINDEST = /usr/local/bin
+
+CC = clang++
+MKDEP	= ../../../conf/mkdep
+
+INCLUDE = -I. -I/Users/tahamajs/Documents/uni/CN/02_Assignments/CA_phase1/ns-allinone-2.36.rc2/tclcl-1.20 -I/Users/tahamajs/Documents/uni/CN/02_Assignments/CA_phase1/ns-allinone-2.36.rc2/otcl-1.14 -I/Users/tahamajs/Documents/uni/CN/02_Assignments/CA_phase1/ns-allinone-2.36.rc2/include -I/Users/tahamajs/Documents/uni/CN/02_Assignments/CA_phase1/ns-allinone-2.36.rc2/include -I/Users/tahamajs/Documents/uni/CN/02_Assignments/CA_phase1/ns-allinone-2.36.rc2/include -I/Users/tahamajs/Documents/uni/CN/02_Assignments/CA_phase1/ns-allinone-2.36.rc2/ns-2.36/pcap
+CFLAGS =  -Wall -Wno-write-strings -DCPP_NAMESPACE=std
+LDFLAGS = 
+LIBS = -L/Users/tahamajs/Documents/uni/CN/02_Assignments/CA_phase1/ns-allinone-2.36.rc2/lib -ltcl8.5  -lpcap -lm -framework CoreFoundation
+INSTALL = /opt/homebrew/bin/ginstall -c
+
+SRC = tr-stat.cc logparse.cc utils.cc
+OBJ = $(SRC:.cc=.o)
+
+all: ucb-tr-stat
+
+ucb-tr-stat: $(OBJ)
+	$(CC) $(LDFLAGS) $(CFLAGS) -o $@ $(OBJ) $(LIBS)
+
+install: ucb-tr-stat
+	$(INSTALL) -m 555 -o bin -g bin ucb-tr-stat $(DESTDIR)$(BINDEST)
+
+.SUFFIXES: .cc
+
+.cc.o: 
+	@rm -f $@
+	$(CC) -c $(CFLAGS) $(INCLUDE) -o $@ $*.cc
+
+clean:
+	-/bin/rm -f *.o *~ ucb-tr-stat *core
+
+FORCE:
+	;
+
+depend: $(SRC)
+	$(MKDEP) $(CFLAGS) $(INCLUDE) $(SRC)

@@ -1,0 +1,85 @@
+
+
+body { 
+   margin-left: 2em;
+   margin-right: 2em;
+   margin-top: 2em;
+   margin-bottom: 2em;
+   background: #44FF88;
+   font-family: Verdana, sans-serif;
+   font-size: small;
+}
+
+/* this works for all */
+body pre { font-family: courier; font-size: big; font-weight: bold }
+body code { font-family: courier; font-size: big; font-weight: bold }
+
+
+h1,h2,h3,h4,h5 { font-family: Verdana, sans-serif; font-variant: small-caps }
+
+div.top { text-align: center; }
+
+div.center { 
+   margin-left: 10em;
+   padding-top: 1em;
+}
+
+div.center h2 { padding-top: 1em; }
+
+div.center td { padding-right: 1em; padding-left: 1em; font-size: small }
+div.center th { padding-right: 1em; padding-left: 1em; font-size: small }
+
+
+.shaded { background-color: #22DD66; }
+.normal { background-color: #44FF88; }
+.lighter { background-color: #77FFAA; }
+.code { font-family: courier: font-size: large }
+
+div.leftmenu { 
+   margin: 0;
+   font-size: 90%;
+   font-weight: bold;
+   line-height: 1.1;
+   text-align: center;
+   position: fixed;
+   top: 8em;
+   left: 1em;
+   right: auto;
+   width: 10em;
+   border-right: solid;
+   border-color: #229922;
+   border-right-width: thin;
+   padding-right:1em;
+ }
+
+
+div.leftmenu p { 
+   margin: 0;
+   padding: 0.3em 0.4em;
+   font-family: Verdana, sans-serif;
+}
+
+div.leftmenu a, div.leftmenu em { 
+   display: block; 
+   padding: 0.3em 0.4em;
+/*   margin: 0 0.5em; */
+/*   border-top: 2px groove #900; */
+}
+
+div.leftmenu a:first-child {  border-top: none; }
+div.leftmenu em { color: #CFC }
+
+
+/* float the image to the right of the current division--
+   we put a little padding between this and other elements */
+img.floatright {  
+  float: right;
+  padding-left: 1em;
+  padding-bottom: 1em;
+}
+
+/*
+div.leftmenu a:link { text-decoration: none; color: #0000FF }
+div.leftmenu a:visited { text-decoration: none; color:  }
+div.leftmenu a:hover { background: black; color: white }
+*/

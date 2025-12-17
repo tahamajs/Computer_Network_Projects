@@ -1,0 +1,10 @@
+# TCP Tahoe run 0
+# seed=1 varDelay(2->r1)=22.106ms varDelay(r2->6)=18.548ms
+throughput_bps_flow1 6992.0
+throughput_bps_flow2 90691.199999999997
+srtt_flow1 227.595
+srtt_flow2 0.0
+tcp_window_window_ 20
+tcp_window_windowInit_ 2
+tcp_window_ssthresh_ 2
+tcp_window_maxcwnd_ 0

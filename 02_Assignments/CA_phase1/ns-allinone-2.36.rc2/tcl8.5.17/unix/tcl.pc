@@ -1,0 +1,14 @@
+# tcl pkg-config source file
+
+prefix=/Users/tahamajs/Documents/uni/CN/02_Assignments/CA_phase1/ns-allinone-2.36.rc2
+exec_prefix=/Users/tahamajs/Documents/uni/CN/02_Assignments/CA_phase1/ns-allinone-2.36.rc2
+libdir=/Users/tahamajs/Documents/uni/CN/02_Assignments/CA_phase1/ns-allinone-2.36.rc2/lib
+includedir=${prefix}/include
+
+Name: Tool Command Language
+Description: Tcl is a powerful, easy-to-learn dynamic programming language, suitable for a wide range of uses.
+URL: http://www.tcl.tk/
+Version: 8.5.17
+Libs: -L${libdir} -ltcl8.5
+Libs.private:   -framework CoreFoundation 
+Cflags: -I${includedir}
