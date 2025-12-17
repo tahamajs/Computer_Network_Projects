@@ -1,0 +1,163 @@
+/* Author: Chris GauthierDickey
+   Usage: You may certainly use ideas, which are mostly lame, from here */
+
+/* general body style */
+body { 
+   background: #000000;
+   font-family: Verdana, sans-serif;
+   font-size: small;
+   color: #FFFFFF;
+}
+
+li { padding-top: .5ex; padding-bottom: .5ex; }*/
+table {
+    float: left;
+}
+
+td { padding-top: .35ex; padding-bottom: .35ex; padding-left: .5em; padding-right: .5em; }
+
+/* pre and code style */
+body pre { font-family: courier; font-size: big; font-weight: bold }
+body code { font-family: courier; font-size: big; font-weight: bold }
+
+body img { margin: 0 auto; border-width: 0 }
+
+/* link decorations inside the body */
+body a:link { text-decoration: underline; color: #FFFFFF }
+body a:visited { text-decoration: underline; color: #BBBBFF }
+body a:hover { text-decoration: underline; color: #9999FF }
+body a:white { color:#FFFFFF }
+
+/* style for h1, which is centered and small-capped */
+h1 { 
+  font-family: Verdana, sans-serif; 
+  font-variant: small-caps; 
+  text-align: center; 
+}
+
+h2 {
+    font-family: Verdana, sans-serif; 
+    text-align: center;
+}
+    
+/* style for the other h2,h3,h4,h5 */
+h3,h4,h5 { font-family: Verdana, sans-serif }
+
+/* style for the top section, which has the menu items */
+div.top { 
+  text-align: center;
+  padding-bottom: .5em;
+  padding-top: .5em;
+  border-bottom: solid;
+  border-color: #9999AA;
+  border-bottom-width: thin;
+  font-weight: normal;
+}
+
+div.top a:link { text-decoration: none; color: #FFFFFF }
+div.top a:visited { text-decoration: none; color: #FFFFFF }
+div.top a:hover { text-decoration: none; color: #9999FF }
+div.top a:bluish { color: #9999FF }
+
+/* style when using a single, big column, like the main page. By placing block 
+   elements inside of one of these, we can keep text from spilling over the columns
+   next to images (purely for style reasons). So typically, I'll put an image on the
+   right or left, with a rightblock or leftblock next to it and enclose those into 
+   a onecolumn. The next onecolumn will then not spill into the rightblock or leftblock
+   and just looks prettier (I think). */
+div.onecolumn { 
+  text-align: left;
+  clear: both;
+}
+
+/* Here we use a class='floatleft' to make an image floating, which
+   means that we can wrap text around it. */
+img.floatleft { 
+  float: left; 
+}
+
+/* same idea as floatleft--and we put a little padding between this and other elements */
+img.floatright {  
+  float: right;
+}
+
+/* style to make a column on the right side of the page. the display:block
+   property keeps text from being continued inside. */
+div.rightblock { 
+  display: block;
+  margin-left: 52%;
+  width: 46%;
+  font-size: big;
+}
+
+/* A similar idea to the rightblock. */
+div.leftblock {
+  display: block;
+  width: 46%;
+  font-size: big;
+}
+
+
+/* style when using the center column, which is used with the leftmenu */
+div.center { 
+   padding-top: 1em;
+}
+
+div.center h2 { padding-top: 1em; }
+
+div.center td { padding-right: 1em; padding-left: 1em; font-size: small }
+div.center th { padding-right: 1em; padding-left: 1em; font-size: small }
+
+
+.darkgrey { background-color: #333333; }
+.lightgrey { background-color: #AAAAAA; }
+.shaded { background-color: #22DD66; }
+.normal { background-color: #44FF88;}
+.lighter { background-color: #77FFAA; }
+.code { font-family: courier: font-size: large }
+.bluish { color: #9999FF }
+.red { color: #FF7777 }
+a.white { color: #FFFFFF }
+.center { text-align: center }
+
+
+div.leftmenu { 
+   margin: 0;
+   font-size: 90%;
+   font-weight: bold;
+   line-height: 1.1;
+   text-align: center;
+   position: fixed;
+   top: 8em;
+   left: 1em;
+   right: auto;
+   width: 10em;
+   border-right: solid;
+   border-color:  #9999AA;
+   border-right-width: thin;
+   padding-right:1em;
+   padding-top: 1em;
+ }
+
+
+div.leftmenu p { 
+   margin: 0;
+   padding: 0.3em 0.4em;
+   font-family: Verdana, sans-serif;
+}
+
+div.leftmenu a, div.leftmenu em { 
+   display: block; 
+   padding: 0.3em 0.4em;
+/*   margin: 0 0.5em; */
+/*   border-top: 2px groove #900; */
+}
+
+div.leftmenu a:first-child {  border-top: none; }
+div.leftmenu em { color: #CFC }
+
+/*
+div.leftmenu a:link { text-decoration: none; color: #0000FF }
+div.leftmenu a:visited { text-decoration: none; color:  }
+div.leftmenu a:hover { background: black; color: white }
+*/

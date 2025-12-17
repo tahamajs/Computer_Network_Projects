@@ -1,0 +1,304 @@
+<!DOCTYPE HTML>
+<html>
+  <head>
+    <title>Chris GauthierDickey: Research</title>
+    <meta name="viewport" content="width=device-width,initial-scale=1.0">
+    <link type="text/css" rel="stylesheet" href="styles/style2014.css">
+  </head>
+				   
+
+  <body>
+    <div class="top">
+      <a href="index.html">Home</a> | <a class="bluish"
+      href="research.html">Research</a> | <a href="teaching.html">Teaching</a>
+      
+    </div>
+      
+      <div class="onecolumn">
+
+	<h1>Research</h1>
+
+	<p>
+	  My research tends to blend the areas of networking, security,
+      games, and distributed systems. I am currently working on
+      several projects, including the problem of large-scale consistency
+      in peer-to-peer systems, cheat-proof protocols for multiplayer
+      games, multiparty voice communications, real-time interaction in
+      a virtual environment using motion capture (ie, augmented reality), 
+      and the modeling and simulation of virtual worlds. 
+	</p>
+
+	<p>
+	  As part of our work, we are developing secure and
+	  cheat-proof protocols for peer-to-peer games, whether it be
+      for sharing state or sharing computations. Games are
+	  particularly challenging because players have an incentive
+	  to cheat while protocols must meet the real-time message
+	  passing requirements dictated by the type of game itself. We
+	  are currently using traffic traces and simulations to
+	  validate our protocols.
+	</p>
+      </div>
+
+      
+      <div class="onecolumn">
+          <h2>Peer-to-Peer Multiplayer Games</h2>
+          <p>
+          As part of our research in multiplayer games, we have
+          studyied the characteristics of virtual populations in
+          online games (see publications below). We have developed realistic
+          simulation models for these types of games so that future
+          architectures, whether they are client/server, peer-to-peer,
+          or some hybrid, can accurately predict their viability. Our work
+          now continues towards cheat-proof protocols for distributed computations
+          in large-scale virtual spaces. We have also looked more recently at
+          how to build large-scale trading card games in a peer-to-peer fashion.
+          
+          <a href="measurements">Source code</a> and <a href="mmoobservations">datasets</a>
+          for our measurements are freely available.
+          
+          Publications include:
+          
+          <ul>
+	    <li>C. GauthierDickey and C. Ritzdorf, "Secure Peer-to-Peer Trading in Small and Large-Scale Multiplayer Games," <em>to appear in Multimedia Systems Journal,</em> Springer, 2014.</li>
+              <li>C. GauthierDickey and C. Ritzdorf, <a href="publications/gauthierdickey-netgames12.pdf">Secure Peer-to-Peer Trading for Multiplayer Games</a>, <em>ACM NetGames</em>, Venice, Italy, November 2012. [20%]
+              </li>
+              <li>D. Pittman and C. GauthierDickey, <a href="publications/pittman-mmsj12.pdf">Match+Guardian: A Secure Peer-to-Peer Trading Card Game Protocol</a>, <em>Multimedia Systems Journal</em>, Springer, Volume 19, Issue 3 (2013), pp 303-314. (Original publication available at <a href="http://www.springerlink.com">www.springerlink.com</a>)
+              </li>
+              <li>D. Pittman and C. GauthierDickey, <a href="publications/pittman-netgames11.pdf">Cheat-Proof Peer-to-Peer Trading Card Games</a>, <em>ACM NetGames</em>, October 2011. [33%]
+              </li>
+              
+              <li>D. Pittman and C. GauthierDickey, <a
+                  href="publications/pittman-mmm10.pdf">Characterizing
+                  Virtual Populations in Massively
+                  Multiplayer Online Role-Playing Games</a>, <em>Proceedings
+                      of The 16th International
+                      Multimedia Modeling Conference</em>, Springer's Lecture Notes in Computer Science No. 5916, Chongqing, China,
+                  January 2010 (The original publication is available at <a href="http://www.springerlink.com">www.springerlink.com</a>).
+              </li>
+              
+              <li>D. Pittman and C. GauthierDickey, <a href="publications/pittman-netgames07.pdf"> A
+                  Measurement Study of Virtual Populations in Massively
+                  Multiplayer Online Games</a>, <em>Proceedings of ACM Netgames</em>, September 2007. </li>
+          </ul>
+          </p>
+      </div>
+
+
+    <div class="onecolumn">
+	<h2>Multi-Party Voice Communications</h2>
+	<p>
+	  We are investigating the characteristics of multi-party
+	  voice communication (MPVC) and their usage with games. In
+      addition, one can easily see that MPVC is crucial to interaction
+      in large-scale virtual spaces as it's the most natural method
+      of communication between groups of people. At this point in our 
+      work, we have developed mathematical models for voice patterns and
+      communication (see our published work below). We are now currently
+      designing and developing secure protocols for distributed multiparty
+      voice communication. Publications in this area include:
+      
+    <ul>
+      <li>G. Papp and C. GauthierDickey, <a href="publications/papp-vrst09.pdf">A 
+          Location Aware P2P Voice Communication Protocol for 
+          Networked Virtual Environments</a>, <em>Proceedings of the 16th ACM 
+          Symposium on Virtual 
+          Reality Software and Technology</em>, Kyoto, Japan, November 2009.
+      </li>
+      <li>G. Papp and C. GauthierDickey, <a href="publications/papp-itc08.pdf">
+          Characterizing and Modeling Multiparty Voice Communication for Multiplayer Games</a>,
+          <em>19th ITC Specialist Seminar on Network Usage and Traffic,</em> October, 2008.</li>
+
+      <li>G. Papp and C. GauthierDickey, <a href="publications/papp-sigmetrics08.pdf">
+	      Characterizing Multiparty Voice Communications for Multiplayer Games (extended 
+          abstract)</a> <a href="publications/papp-poster-sigmetrics08.pdf">[poster]</a>, 
+		  <em>ACM Sigmetrics</em>, June 2008.</li>
+    </ul>
+	</p>
+    
+    
+      </div>
+
+      
+
+    <div class="onecolumn">
+    <h2>DUP and Scale-Free, Multiparty Video Conferencing</h2>
+    <p>
+        In one of our research classes, we developed a new system for multi-stream
+        pipelines, which we named <a href="http://www.dupsystem.org">DUP</a>. The
+        goal of DUP is to provide a stream-based parallel programming paradigm that's
+        simple and easy to use. 
+    </p>
+    <p>
+        In an effort to show the efficacy of DUP in parallel programming, we have been
+        working on a system for scale-free, multiparty video conferencing. Granted,
+        we're not quite sure why you'd really want to scalably video-conference thousands
+        of people simultaneously, but it's currently beyond the capability of modern
+        systems to handle the computational load to do so. We use DUP and a set of 
+        filters that do parallel compression of the video streams on a GPU to get
+        massive performance gains. We expect publications to soon follow describing
+        our system. 
+    </p>
+    <ul>
+      <li>
+        K. Bader, T. Ei&szlig;ler, N. Evans, C. GauthierDickey, C. Grothoff, K. Grothoff, J. Keen,
+        H. Meier, C. Ritzdorf, M. Rutherford, <a href="publications/evans10npc.pdf">DUP: A Distributed Stream Processing Language</a>, 
+        <em>7th IFIP Interational Conference on Network and Parallel Computing (NPC'10)</em>, 
+        September 2010.
+      </li>
+      <li>N. Evans, C. GauthierDickey, C. Grothoff, 
+          K. Grothoff, J. Keene and M. Rutherford, <a href="publications/evans10anss.pdf">Simplifying Parallel and
+          Distributed Simulation with the DUP System</a>, <em>The 43rd Annual Simulation 
+          Symposium (ANSS)</em>, April 2010</li>
+    </ul>
+    </div>
+    
+    <div class="onecolumn">
+    <h2>The Netflix Prize</h2>
+    <p>
+        Like many other researchers, we started investigating the issue of accurate
+        collaborative filtering when the Netflix Prize provided a large data-set for
+        experimentation. However, instead of aiming to win the prize, we have used
+        the data-set to develop accurate methods for estimating Pearson's correlation
+        coefficients. 
+        <ul>
+        <li>T. Phillips, C. GauthierDickey, R. Thurimella, <a href="publications/phillips-dawak10.pdf">Using Transitivity to Increase the Accuracy of
+          Sample-Based Pearson Correlation Coefficients</a>, <em>to appear in
+          the 12th International Conference on Data Warehousing and Knowledge Discovery (DaWaK'10)</em>,
+          Bilbao, Spain, August 2010. (The original publication is available at <a href="http://www.springerlink.com/">www.springerlink.com</a>)
+        </li>
+        </ul>
+
+    </p>
+    </div>
+
+    
+    
+      <div class="onecolumn">
+	<p>
+
+
+
+	<h2>Complete Publication List</h2>
+	<ol>
+	    <li>C. GauthierDickey and C. Ritzdorf, "Secure Peer-to-Peer Trading in Small and Large-Scale Multiplayer Games," <em>to appear in Multimedia Systems Journal,</em> Springer, 2014.</li>
+        <li>C. GauthierDickey and C. Ritzdorf, <a href="publications/gauthierdickey-netgames12.pdf">Secure Peer-to-Peer Trading for Multiplayer Games</a>, <em>ACM NetGames</em>, Venice, Italy, November 2012. [20%]
+        </li>
+      <li>D. Pittman and C. GauthierDickey, <a href="publications/pittman-mmsj12.pdf">Match+Guardian: A Secure Peer-to-Peer Trading Card Game Protocol</a>, <em>to appear in Multimedia Systems Journal</em>, Springer, Volume 19, Issue 3 (2013), pp 303-314. (Original publication available at <a href="http://www.springerlink.com">www.springerlink.com</a>)
+      </li>
+      <li>D. Pittman and C. GauthierDickey, <a href="publications/pittman-netgames11.pdf">Cheat-Proof Peer-to-Peer Trading Card Games</a>, 
+          <em>ACM NetGames</em>, October 2011. [33%]
+      </li>
+      <li>
+        K. Bader, T. Ei&szlig;ler, N. Evans, C. GauthierDickey, C. Grothoff, K. Grothoff, J. Keen,
+        H. Meier, C. Ritzdorf, M. Rutherford, <a href="publications/evans10npc.pdf">DUP: A Distributed Stream Processing Language</a>,
+        <em>7th IFIP Interational Conference on Network and Parallel Computing (NPC'10)</em>, 
+        Zhengzhou, China, September 2010 [27% (24/89)].
+      </li>
+      <li>T. Phillips, C. GauthierDickey, R. Thurimella, <a href="publications/phillips-dawak10.pdf">Using Transitivity to Increase the Accuracy of
+          Sample-Based Pearson Correlation Coefficients</a>, <em>to appear in
+          the 12th International Conference on Data Warehousing and Knowledge Discovery (DaWaK'10)</em>,
+          Bilbao, Spain, August 2010 [29% (26/89)]. (The original publication is available at <a href="http://www.springerlink.com/">www.springerlink.com</a>)
+      </li>
+      <li>N. Evans, C. GauthierDickey, C. Grothoff, 
+          K. Grothoff, J. Keene and M. Rutherford, <a href="publications/evans10anss.pdf">Simplifying Parallel and
+          Distributed Simulation with the DUP System</a>, <em>The 43rd Annual Simulation 
+          Symposium (ANSS)</em>, Orlando, Florida, USA, April 2010</li>
+      <li>C. GauthierDickey, <a href="publications/chrisg-mmsys10.pdf">Blending Games, Multimedia,
+          and Reality</a>, <em>The First Annual ACM Multimedia Systems Conference</em>,
+          Scottsdale, Arizona, USA, February 2010. [invited paper]</li>
+      <li>D. Pittman and C. GauthierDickey, <a
+	href="publications/pittman-mmm10.pdf"> Characterizing Virtual Populations in Massively
+          Multiplayer Online Role-Playing Games</a>, <em>Proceedings
+	  of the 16th International
+          Multimedia Modeling Conference</em>, Chongqing, China, January 2010 [29%].
+      </li>
+      
+      <li>G. Papp and C. GauthierDickey, <a href="publications/papp-vrst09.pdf">A Location Aware P2P Voice Communication Protocol for 
+          Networked Virtual Environments</a>, <em>The 16th ACM Symposium on Virtual 
+          Reality Software and Technology</em>, Kyoto, Japan, November 2009 [28%].
+      </li>
+
+      <li>G. Papp and C. GauthierDickey, <a href="publications/papp-itc08.pdf">
+          Characterizing and Modeling Multiparty Voice Communication for Multiplayer Games</a>,
+          <em>19th ITC Specialist Seminar on Network Usage and Traffic,</em> October, 2008. [44%]</li>
+
+      
+	  <li>C. GauthierDickey and C. Grothoff, 
+          <a href="publications/chrisg-dasp2p08.pdf">
+	      Bootstrapping of Peer-to-Peer Networks</a>, <em>DAS-P2P</em>, July 2008 [47%].</li>
+          
+      <li>G. Papp and C. GauthierDickey, <a href="publications/papp-sigmetrics08.pdf">
+	      Characterizing Multiparty Voice Communications for Multiplayer Games (extended 
+          abstract)</a> <a href="publications/papp-poster-sigmetrics08.pdf">[poster]</a>, 
+		  <em>ACM Sigmetrics</em>, June 2008. [26% including extended abstracts]</li>
+    
+	  <li>N. Evans, C. GauthierDickey, and C. Grothoff, 
+          <a href="publications/evans-acsac07.pdf">Routing in the Dark: Pitch Black</a>,
+          <em>Proceedings of the Annual Computer Security Applications Conference (ACSAC'07) 2007</em>, December 2007 [22%].</li>
+        
+      <li>D. Pittman and C. GauthierDickey, <a href="publications/pittman-netgames07.pdf">
+          A Measurement Study of Virtual Populations in Massively Multiplayer Online Games</a>,
+          <em>Proceedings of ACM Netgames</em>, September 2007. [60%] </li>
+
+          
+      <li>C. GauthierDickey, V. Lo, D. Zappala,
+            <a href="publications/chrisg-nossdav05.pdf">Using N-Trees
+              for Scalable Event Ordering in Peer-to-Peer Games</a>,
+              <em>Proceedings of ACM NOSSDAV</em>, June
+	    2005. [38%]</li> 
+
+	  <li>V. Lo, D. Zhou, Y. Liu, C. GauthierDickey, J. Li,
+            <a href="publications/lo-supernode.pdf">Scalable Supernode
+	      Selection in Peer-to-Peer Overlay Networks</a>,
+	      <em>HotP2P</em>, July, 2005. [52%]</li>
+
+      <li>S. Zhao, V. Lo, and C. GauthierDickey, <a href="http://ieeexplore.ieee.org/xpl/freeabs_all.jsp?isnumber=33049&arnumber=1551018&count=40&index=8">Result Verification
+          and Trust-Based Scheduling in Peer-to-Peer Grids</a>,
+          IEEE International Conference on Peer-to-Peer Computing, August, 2005. [19%]</li>
+          
+	  <li>C. GauthierDickey, D. Zappala, V. Lo,
+	    <a href="publications/chrisg-netgames04-abstract.pdf">A Fully
+	      Distributed Architecture for Massively Multiplayer
+	      Online Games</a>, <em>Proceedings of ACM NetGames</em>, 
+              August 2004. [47%]</li>
+
+	  <li>C. GauthierDickey, D. Zappala, V. Lo, J. Marr,
+	    <a href="publications/chrisg-nossdav04.pdf">Low-Latency
+	      Cheat-Proof Event Ordering for Peer-to-Peer Games</a>,
+	      <em>Proceedings of ACM NOSSDAV</em>, June 2004. [25% (24/95)]</li>
+
+	  <li>D. Zappala, V. Lo, C. GauthierDickey, 
+	    <a href="publications/zappala-malloc-comnet04.pdf">The Multicast
+	      Address Allocation Problem: A Theoretical Framework and
+	      Performance Evaluation</a>, <em>Special Issue of Computer
+	    Networks</em>, Elsevier Science, Volume 45, Issue 1, pages
+	    55-73, May 2004.</li>
+
+	  <li>V. Lo, D. Zappala, C. GauthierDickey, and T. Singer, 
+	    <a href="publications/lo-gis02t.pdf">A Theoretical Framework
+	      for the Multicast Address Allocation Problem</a>,
+	      <em>Proceedings of Global Internet</em>, at Globecom 2002. 
+              [31%]</li> 
+
+	  <li>D. Zappala, C. GauthierDickey, V. Lo, 
+	    <a href="publications/zappala-gis02s.pdf">Modeling the Multicast
+	      Address Allocation Problem</a>, <em>Proceedings of Global 
+              Internet</em>, at
+              Globecom 2002. [31%]</li>  
+	</ol>
+
+	<h2>Technical Reports</h2>
+	<ul>
+	  <li>D. Zappala, C. GauthierDickey, V. Lo,
+	    <a href="publications/cis-tr-2004-2.pdf">
+	      Low-Latency and Cheat-proof Event Ordering for
+	      Distributed Games</a>, Tech Report CIS-TR-2004-2, June 2004.</li>
+	</ul>
+
+	</p>
+
+      </div>
+  </body>
+  
+</html>
