@@ -161,6 +161,44 @@ depend:
 	cd /Users/tahamajs/Documents/uni/CN/University_Assignments/CUHK_CSCI4430/assignment/assignment-2/cpp/build && $(CMAKE_COMMAND) -S$(CMAKE_SOURCE_DIR) -B$(CMAKE_BINARY_DIR) --check-build-system CMakeFiles/Makefile.cmake 1
 .PHONY : depend
 
+# Convenience name for target.
+src/loadBalancer/CMakeFiles/loadBalancer.dir/rule:
+	cd /Users/tahamajs/Documents/uni/CN/University_Assignments/CUHK_CSCI4430/assignment/assignment-2/cpp/build && $(MAKE) $(MAKESILENT) -f CMakeFiles/Makefile2 src/loadBalancer/CMakeFiles/loadBalancer.dir/rule
+.PHONY : src/loadBalancer/CMakeFiles/loadBalancer.dir/rule
+
+# Convenience name for target.
+loadBalancer: src/loadBalancer/CMakeFiles/loadBalancer.dir/rule
+.PHONY : loadBalancer
+
+# fast build rule for target.
+loadBalancer/fast:
+	cd /Users/tahamajs/Documents/uni/CN/University_Assignments/CUHK_CSCI4430/assignment/assignment-2/cpp/build && $(MAKE) $(MAKESILENT) -f src/loadBalancer/CMakeFiles/loadBalancer.dir/build.make src/loadBalancer/CMakeFiles/loadBalancer.dir/build
+.PHONY : loadBalancer/fast
+
+loadBalancer.o: loadBalancer.cpp.o
+.PHONY : loadBalancer.o
+
+# target to build an object file
+loadBalancer.cpp.o:
+	cd /Users/tahamajs/Documents/uni/CN/University_Assignments/CUHK_CSCI4430/assignment/assignment-2/cpp/build && $(MAKE) $(MAKESILENT) -f src/loadBalancer/CMakeFiles/loadBalancer.dir/build.make src/loadBalancer/CMakeFiles/loadBalancer.dir/loadBalancer.cpp.o
+.PHONY : loadBalancer.cpp.o
+
+loadBalancer.i: loadBalancer.cpp.i
+.PHONY : loadBalancer.i
+
+# target to preprocess a source file
+loadBalancer.cpp.i:
+	cd /Users/tahamajs/Documents/uni/CN/University_Assignments/CUHK_CSCI4430/assignment/assignment-2/cpp/build && $(MAKE) $(MAKESILENT) -f src/loadBalancer/CMakeFiles/loadBalancer.dir/build.make src/loadBalancer/CMakeFiles/loadBalancer.dir/loadBalancer.cpp.i
+.PHONY : loadBalancer.cpp.i
+
+loadBalancer.s: loadBalancer.cpp.s
+.PHONY : loadBalancer.s
+
+# target to generate assembly for a file
+loadBalancer.cpp.s:
+	cd /Users/tahamajs/Documents/uni/CN/University_Assignments/CUHK_CSCI4430/assignment/assignment-2/cpp/build && $(MAKE) $(MAKESILENT) -f src/loadBalancer/CMakeFiles/loadBalancer.dir/build.make src/loadBalancer/CMakeFiles/loadBalancer.dir/loadBalancer.cpp.s
+.PHONY : loadBalancer.cpp.s
+
 # Help Target
 help:
 	@echo "The following are some of the valid targets for this Makefile:"
@@ -173,6 +211,10 @@ help:
 	@echo "... install/strip"
 	@echo "... list_install_components"
 	@echo "... rebuild_cache"
+	@echo "... loadBalancer"
+	@echo "... loadBalancer.o"
+	@echo "... loadBalancer.i"
+	@echo "... loadBalancer.s"
 .PHONY : help
 
 

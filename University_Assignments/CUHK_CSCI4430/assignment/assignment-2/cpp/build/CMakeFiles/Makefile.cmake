@@ -104,4 +104,6 @@ set(CMAKE_DEPEND_INFO_FILES
   "pugixml/CMakeFiles/pugixml-static.dir/DependInfo.cmake"
   "spdlog/CMakeFiles/spdlog.dir/DependInfo.cmake"
   "src/common/CMakeFiles/common.dir/DependInfo.cmake"
+  "src/miProxy/CMakeFiles/miProxy.dir/DependInfo.cmake"
+  "src/loadBalancer/CMakeFiles/loadBalancer.dir/DependInfo.cmake"
   )

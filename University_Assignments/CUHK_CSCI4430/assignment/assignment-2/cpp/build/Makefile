@@ -200,6 +200,32 @@ common/fast:
 	$(MAKE) $(MAKESILENT) -f src/common/CMakeFiles/common.dir/build.make src/common/CMakeFiles/common.dir/build
 .PHONY : common/fast
 
+#=============================================================================
+# Target rules for targets named miProxy
+
+# Build rule for target.
+miProxy: cmake_check_build_system
+	$(MAKE) $(MAKESILENT) -f CMakeFiles/Makefile2 miProxy
+.PHONY : miProxy
+
+# fast build rule for target.
+miProxy/fast:
+	$(MAKE) $(MAKESILENT) -f src/miProxy/CMakeFiles/miProxy.dir/build.make src/miProxy/CMakeFiles/miProxy.dir/build
+.PHONY : miProxy/fast
+
+#=============================================================================
+# Target rules for targets named loadBalancer
+
+# Build rule for target.
+loadBalancer: cmake_check_build_system
+	$(MAKE) $(MAKESILENT) -f CMakeFiles/Makefile2 loadBalancer
+.PHONY : loadBalancer
+
+# fast build rule for target.
+loadBalancer/fast:
+	$(MAKE) $(MAKESILENT) -f src/loadBalancer/CMakeFiles/loadBalancer.dir/build.make src/loadBalancer/CMakeFiles/loadBalancer.dir/build
+.PHONY : loadBalancer/fast
+
 # Help Target
 help:
 	@echo "The following are some of the valid targets for this Makefile:"
@@ -213,6 +239,8 @@ help:
 	@echo "... list_install_components"
 	@echo "... rebuild_cache"
 	@echo "... common"
+	@echo "... loadBalancer"
+	@echo "... miProxy"
 	@echo "... pugixml-static"
 	@echo "... spdlog"
 .PHONY : help
