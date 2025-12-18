@@ -9,20 +9,21 @@ from loguru import logger
 logger.remove()
 logger.add(
     sys.stderr,
-    format="<cyan>{time:YYYY-MM-DD HH:mm:ss.SSS ZZ}</> <blue> - PID {process} - </> <green>{level}:</> <lvl>{message}</>"
+    format="<cyan>{time:YYYY-MM-DD HH:mm:ss.SSS ZZ}</> <blue> - PID {process} - </> <green>{level}:</> <lvl>{message}</>",
 )
 
 processes = []  # Store active processes for cleanup
 
+
 async def launch_webserver(port):
     """Run a subprocess and log its output."""
-    script_path = os.path.join(os.path.dirname(__file__), 'videoserver.py')
+    script_path = os.path.join(os.path.dirname(__file__), "videoserver.py")
     process = await asyncio.create_subprocess_shell(
         f"python3 {script_path} {port}",
         stdout=asyncio.subprocess.DEVNULL,
         stderr=asyncio.subprocess.PIPE,
     )
-    
+
     processes.append(process)  # Track process
     logger.info(f"Launched Videoserver on Port {port} with PID: {process.pid}")
 
@@ -36,7 +37,10 @@ async def launch_webserver(port):
 
 async def main(initial_port, num_servers):
     """Launch multiple web servers and handle shutdown."""
-    tasks = [asyncio.create_task(launch_webserver(initial_port + i)) for i in range(num_servers)]
+    tasks = [
+        asyncio.create_task(launch_webserver(initial_port + i))
+        for i in range(num_servers)
+    ]
 
     # Shutdown handler
     def shutdown_handler(sig, frame):
@@ -53,35 +57,38 @@ async def main(initial_port, num_servers):
 
 
 if __name__ == "__main__":
-    parser = argparse.ArgumentParser(description="Launch n webservers on consecutive ports.")
+    parser = argparse.ArgumentParser(
+        description="Launch n webservers on consecutive ports."
+    )
     parser.add_argument(
-        "-n", "--num-servers",
+        "-n",
+        "--num-servers",
         type=int,
         help="The number of servers to launch",
-        default=1
+        default=1,
     )
     parser.add_argument(
-        "-p", "--port",
+        "-p",
+        "--port",
         type=int,
         help="The port number to use (e.g., 8000)",
-        default=8000
+        default=8000,
     )
-
 
     # Parse the command-line arguments
     args = parser.parse_args()
-    
+
     # Validate the port number
     initial_port = args.port
     num_servers = args.num_servers
     if initial_port < 1024 or initial_port > 65535:
-        print("Error: Port number must be in the interval [1024, 65535]", file=sys.stderr)
+        print(
+            "Error: Port number must be in the interval [1024, 65535]", file=sys.stderr
+        )
         sys.exit(1)
-    
+
     if num_servers > 8:
         print(f"Error: That's too many servers ({num_servers})!")
         sys.exit(1)
-    
-    asyncio.run(main(initial_port, num_servers))
 
-    
+    asyncio.run(main(initial_port, num_servers))
