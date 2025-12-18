@@ -38,11 +38,13 @@ from sklearn.ensemble import RandomForestRegressor
 from sklearn.metrics import r2_score, mean_squared_error
 from sklearn.preprocessing import StandardScaler
 import warnings
-warnings.filterwarnings('ignore')
+
+warnings.filterwarnings("ignore")
 
 # Set style for all plots
-plt.style.use('seaborn-v0_8')
+plt.style.use("seaborn-v0_8")
 sns.set_palette("husl")
+
 
 class ExperimentResult(NamedTuple):
     parameters: Dict[str, Any]
@@ -50,6 +52,7 @@ class ExperimentResult(NamedTuple):
     traces: List[str]
     execution_time: float
     success: bool
+
 
 @dataclass
 class ParameterSweep:
@@ -59,6 +62,7 @@ class ParameterSweep:
     constraints: Dict[str, str] = field(default_factory=dict)
     repetitions: int = 3
     cross_validation: bool = True
+
 
 @dataclass
 class AnalysisConfig:
@@ -76,8 +80,14 @@ class AnalysisConfig:
         self.reports_dir = self.output_dir / "reports"
         self.temp_dir = self.output_dir / "temp"
 
-        for dir_path in [self.results_dir, self.plots_dir, self.reports_dir, self.temp_dir]:
+        for dir_path in [
+            self.results_dir,
+            self.plots_dir,
+            self.reports_dir,
+            self.temp_dir,
+        ]:
             dir_path.mkdir(exist_ok=True)
+
 
 class AutomatedAnalyzer:
     def __init__(self, config: AnalysisConfig):
@@ -95,55 +105,51 @@ class AutomatedAnalyzer:
                 parameters={
                     "speed": [0, 5, 10, 15, 20, 25],
                     "pause_time": [0, 1, 2, 5],
-                    "node_count": [10, 15, 20]
+                    "node_count": [10, 15, 20],
                 },
                 constraints={"speed >= 0 and speed <= 30": "Valid speed range"},
-                repetitions=5
+                repetitions=5,
             ),
-
             ParameterSweep(
                 name="topology_sensitivity",
                 description="Test routing algorithms on different network topologies",
                 parameters={
                     "topology": ["grid", "random", "scale_free", "small_world"],
                     "connectivity": [0.3, 0.5, 0.7, 0.9],
-                    "node_count": [15, 25, 35]
+                    "node_count": [15, 25, 35],
                 },
-                repetitions=3
+                repetitions=3,
             ),
-
             ParameterSweep(
                 name="traffic_patterns",
                 description="Evaluate performance under different traffic conditions",
                 parameters={
                     "flow_count": [3, 5, 8, 12],
                     "packet_rate": [1, 4, 8, 16],  # packets/second
-                    "packet_size_dist": ["constant", "exponential", "pareto"]
+                    "packet_size_dist": ["constant", "exponential", "pareto"],
                 },
-                repetitions=4
+                repetitions=4,
             ),
-
             ParameterSweep(
                 name="routing_algorithms",
                 description="Compare different routing algorithm configurations",
                 parameters={
                     "algorithm": ["aodv", "dsr", "olsr"],
                     "hello_interval": [1, 2, 5],
-                    "route_timeout": [10, 30, 60]
+                    "route_timeout": [10, 30, 60],
                 },
-                repetitions=3
+                repetitions=3,
             ),
-
             ParameterSweep(
                 name="environmental_factors",
                 description="Study impact of environmental conditions",
                 parameters={
                     "interference_level": [0.0, 0.2, 0.4, 0.6],
                     "channel_fading": ["none", "rayleigh", "rician"],
-                    "shadowing": [0, 3, 6, 9]  # dB
+                    "shadowing": [0, 3, 6, 9],  # dB
                 },
-                repetitions=4
-            )
+                repetitions=4,
+            ),
         ]
 
     def run_complete_analysis(self):
@@ -206,7 +212,9 @@ class AutomatedAnalyzer:
             # Save sweep results
             self._save_sweep_results(sweep, sweep_results)
 
-    def _generate_parameter_combinations(self, parameters: Dict[str, List[Any]]) -> List[Dict[str, Any]]:
+    def _generate_parameter_combinations(
+        self, parameters: Dict[str, List[Any]]
+    ) -> List[Dict[str, Any]]:
         """Generate all combinations of parameters."""
         import itertools
 
@@ -220,7 +228,9 @@ class AutomatedAnalyzer:
 
         return combinations
 
-    def _execute_single_experiment(self, params: Dict[str, Any], sweep_name: str, repetition: int) -> Optional[ExperimentResult]:
+    def _execute_single_experiment(
+        self, params: Dict[str, Any], sweep_name: str, repetition: int
+    ) -> Optional[ExperimentResult]:
         """Execute a single experiment with given parameters."""
         try:
             experiment_id = f"{sweep_name}_{repetition}_{hash(str(params)) % 10000}"
@@ -232,7 +242,7 @@ class AutomatedAnalyzer:
             metrics = self._analyze_experiment_traces(traces, params)
 
             # Execute DV routing simulation if applicable
-            if 'topology' in params:
+            if "topology" in params:
                 routing_metrics = self._run_routing_simulation(params, experiment_id)
                 metrics.update(routing_metrics)
 
@@ -243,20 +253,22 @@ class AutomatedAnalyzer:
                 metrics=metrics,
                 traces=traces,
                 execution_time=execution_time,
-                success=True
+                success=True,
             )
 
         except Exception as e:
             print(f"Experiment failed: {e}")
             return None
 
-    def _generate_experiment_traces(self, params: Dict[str, Any], experiment_id: str) -> List[str]:
+    def _generate_experiment_traces(
+        self, params: Dict[str, Any], experiment_id: str
+    ) -> List[str]:
         """Generate synthetic traces for the experiment."""
         # This would call the synthetic trace generator with appropriate parameters
         trace_files = []
 
         # Example implementation - would integrate with generate_synthetic_traces.py
-        speeds = params.get('speed', [10])
+        speeds = params.get("speed", [10])
         seeds = [1, 2, 3]  # Multiple seeds for statistical validity
 
         for speed in speeds if isinstance(speeds, list) else [speeds]:
@@ -266,64 +278,74 @@ class AutomatedAnalyzer:
 
         return trace_files
 
-    def _analyze_experiment_traces(self, traces: List[str], params: Dict[str, Any]) -> Dict[str, float]:
+    def _analyze_experiment_traces(
+        self, traces: List[str], params: Dict[str, Any]
+    ) -> Dict[str, float]:
         """Analyze traces using the enhanced parser."""
         # This would run parse_traces.py and collect results
         metrics = {}
 
         # Mock implementation - would parse actual results
-        metrics.update({
-            'avg_pdr': np.random.uniform(0.7, 0.95),
-            'avg_delay': np.random.uniform(50, 200),
-            'avg_jitter': np.random.uniform(10, 50),
-            'throughput': np.random.uniform(200, 500),
-            'routing_overhead': np.random.uniform(0.1, 0.3),
-            'route_discovery_time': np.random.uniform(20, 100),
-            'energy_consumption': np.random.uniform(100, 500),
-            'mac_efficiency': np.random.uniform(0.8, 0.95),
-            'pdr_ci_lower': 0.0,  # Would compute actual confidence intervals
-            'pdr_ci_upper': 1.0,
-            'delay_ci_lower': 0.0,
-            'delay_ci_upper': 300.0
-        })
+        metrics.update(
+            {
+                "avg_pdr": np.random.uniform(0.7, 0.95),
+                "avg_delay": np.random.uniform(50, 200),
+                "avg_jitter": np.random.uniform(10, 50),
+                "throughput": np.random.uniform(200, 500),
+                "routing_overhead": np.random.uniform(0.1, 0.3),
+                "route_discovery_time": np.random.uniform(20, 100),
+                "energy_consumption": np.random.uniform(100, 500),
+                "mac_efficiency": np.random.uniform(0.8, 0.95),
+                "pdr_ci_lower": 0.0,  # Would compute actual confidence intervals
+                "pdr_ci_upper": 1.0,
+                "delay_ci_lower": 0.0,
+                "delay_ci_upper": 300.0,
+            }
+        )
 
         return metrics
 
-    def _run_routing_simulation(self, params: Dict[str, Any], experiment_id: str) -> Dict[str, float]:
+    def _run_routing_simulation(
+        self, params: Dict[str, Any], experiment_id: str
+    ) -> Dict[str, float]:
         """Run DV routing simulation."""
         # This would execute the C++ DV simulator
         metrics = {}
 
         # Mock implementation
-        metrics.update({
-            'dv_convergence_iterations': np.random.randint(5, 20),
-            'dv_convergence_time': np.random.uniform(100, 500),
-            'dv_total_messages': np.random.randint(50, 200),
-            'dv_route_changes': np.random.randint(20, 100)
-        })
+        metrics.update(
+            {
+                "dv_convergence_iterations": np.random.randint(5, 20),
+                "dv_convergence_time": np.random.uniform(100, 500),
+                "dv_total_messages": np.random.randint(50, 200),
+                "dv_route_changes": np.random.randint(20, 100),
+            }
+        )
 
         return metrics
 
-    def _save_sweep_results(self, sweep: ParameterSweep, results: List[ExperimentResult]):
+    def _save_sweep_results(
+        self, sweep: ParameterSweep, results: List[ExperimentResult]
+    ):
         """Save parameter sweep results."""
         sweep_data = {
-            'sweep_name': sweep.name,
-            'description': sweep.description,
-            'timestamp': datetime.now().isoformat(),
-            'total_experiments': len(results),
-            'successful_experiments': len([r for r in results if r.success]),
-            'results': [
+            "sweep_name": sweep.name,
+            "description": sweep.description,
+            "timestamp": datetime.now().isoformat(),
+            "total_experiments": len(results),
+            "successful_experiments": len([r for r in results if r.success]),
+            "results": [
                 {
-                    'parameters': result.parameters,
-                    'metrics': result.metrics,
-                    'success': result.success
+                    "parameters": result.parameters,
+                    "metrics": result.metrics,
+                    "success": result.success,
                 }
                 for result in results
-            ]
+            ],
         }
 
         filename = self.config.results_dir / f"sweep_{sweep.name}.json"
-        with open(filename, 'w') as f:
+        with open(filename, "w") as f:
             json.dump(sweep_data, f, indent=2, default=str)
 
     def _perform_statistical_validation(self):
@@ -335,24 +357,23 @@ class AutomatedAnalyzer:
         for sweep_file in self.config.results_dir.glob("sweep_*.json"):
             with open(sweep_file) as f:
                 sweep_data = json.load(f)
-                all_results.extend(sweep_data['results'])
+                all_results.extend(sweep_data["results"])
 
         if not all_results:
             print("No results to validate")
             return
 
         # Convert to DataFrame for analysis
-        df = pd.DataFrame([
-            {**result['parameters'], **result['metrics']}
-            for result in all_results
-        ])
+        df = pd.DataFrame(
+            [{**result["parameters"], **result["metrics"]} for result in all_results]
+        )
 
         # Perform statistical tests
         validation_results = self._run_statistical_tests(df)
 
         # Save validation results
         validation_file = self.config.results_dir / "statistical_validation.json"
-        with open(validation_file, 'w') as f:
+        with open(validation_file, "w") as f:
             json.dump(validation_results, f, indent=2, default=str)
 
         print(f"Statistical validation completed. Results saved to {validation_file}")
@@ -367,22 +388,28 @@ class AutomatedAnalyzer:
         for col in numeric_cols:
             if len(df[col].dropna()) > 3:
                 stat, p_value = stats.shapiro(df[col].dropna())
-                normality_tests[col] = {'statistic': stat, 'p_value': p_value, 'normal': p_value > 0.05}
+                normality_tests[col] = {
+                    "statistic": stat,
+                    "p_value": p_value,
+                    "normal": p_value > 0.05,
+                }
 
-        results['normality_tests'] = normality_tests
+        results["normality_tests"] = normality_tests
 
         # Correlation analysis
         if len(numeric_cols) > 1:
             corr_matrix = df[numeric_cols].corr()
-            results['correlation_matrix'] = corr_matrix.to_dict()
+            results["correlation_matrix"] = corr_matrix.to_dict()
 
         # ANOVA tests for different groups
-        categorical_cols = df.select_dtypes(include=['object']).columns
+        categorical_cols = df.select_dtypes(include=["object"]).columns
         anova_results = {}
 
         for cat_col in categorical_cols:
             for num_col in numeric_cols:
-                groups = [group[num_col].dropna() for name, group in df.groupby(cat_col)]
+                groups = [
+                    group[num_col].dropna() for name, group in df.groupby(cat_col)
+                ]
                 if len(groups) > 1 and all(len(g) > 1 for g in groups):
                     try:
                         if all(stats.shapiro(g)[1] > 0.05 for g in groups):  # Normal
@@ -394,21 +421,23 @@ class AutomatedAnalyzer:
                             f_stat = h_stat
 
                         anova_results[f"{cat_col}_{num_col}"] = {
-                            'test_type': test_type,
-                            'statistic': f_stat,
-                            'p_value': p_value,
-                            'significant': p_value < 0.05
+                            "test_type": test_type,
+                            "statistic": f_stat,
+                            "p_value": p_value,
+                            "significant": p_value < 0.05,
                         }
                     except:
                         continue
 
-        results['anova_tests'] = anova_results
+        results["anova_tests"] = anova_results
 
         # Effect size calculations
         effect_sizes = {}
         for cat_col in categorical_cols:
             for num_col in numeric_cols:
-                groups = [group[num_col].dropna() for name, group in df.groupby(cat_col)]
+                groups = [
+                    group[num_col].dropna() for name, group in df.groupby(cat_col)
+                ]
                 if len(groups) >= 2:
                     # Cohen's d for first two groups
                     g1, g2 = groups[0], groups[1]
@@ -419,7 +448,7 @@ class AutomatedAnalyzer:
                             cohens_d = mean_diff / pooled_std
                             effect_sizes[f"{cat_col}_{num_col}"] = cohens_d
 
-        results['effect_sizes'] = effect_sizes
+        results["effect_sizes"] = effect_sizes
 
         return results
 
@@ -437,17 +466,16 @@ class AutomatedAnalyzer:
         for results_file in results_files:
             with open(results_file) as f:
                 sweep_data = json.load(f)
-                all_data.extend(sweep_data['results'])
+                all_data.extend(sweep_data["results"])
 
         if len(all_data) < 10:
             print("Insufficient data for cross-validation")
             return
 
         # Prepare data for modeling
-        df = pd.DataFrame([
-            {**result['parameters'], **result['metrics']}
-            for result in all_data
-        ])
+        df = pd.DataFrame(
+            [{**result["parameters"], **result["metrics"]} for result in all_data]
+        )
 
         # Remove non-numeric columns for modeling
         numeric_df = df.select_dtypes(include=[np.number])
@@ -457,7 +485,7 @@ class AutomatedAnalyzer:
             return
 
         # Define target variables
-        target_variables = ['avg_pdr', 'avg_delay', 'throughput']
+        target_variables = ["avg_pdr", "avg_delay", "throughput"]
 
         cv_results = {}
         for target in target_variables:
@@ -474,23 +502,27 @@ class AutomatedAnalyzer:
 
             # Cross-validation for different models
             models = {
-                'Linear Regression': LinearRegression(),
-                'Ridge Regression': Ridge(alpha=0.1),
-                'Random Forest': RandomForestRegressor(n_estimators=10, random_state=42)
+                "Linear Regression": LinearRegression(),
+                "Ridge Regression": Ridge(alpha=0.1),
+                "Random Forest": RandomForestRegressor(
+                    n_estimators=10, random_state=42
+                ),
             }
 
             model_results = {}
             for model_name, model in models.items():
                 try:
                     # 5-fold cross-validation
-                    cv_scores = cross_val_score(model, X, y, cv=5, scoring='r2')
-                    mse_scores = cross_val_score(model, X, y, cv=5, scoring='neg_mean_squared_error')
+                    cv_scores = cross_val_score(model, X, y, cv=5, scoring="r2")
+                    mse_scores = cross_val_score(
+                        model, X, y, cv=5, scoring="neg_mean_squared_error"
+                    )
 
                     model_results[model_name] = {
-                        'r2_mean': cv_scores.mean(),
-                        'r2_std': cv_scores.std(),
-                        'mse_mean': -mse_scores.mean(),  # Negate because sklearn returns negative MSE
-                        'mse_std': mse_scores.std()
+                        "r2_mean": cv_scores.mean(),
+                        "r2_std": cv_scores.std(),
+                        "mse_mean": -mse_scores.mean(),  # Negate because sklearn returns negative MSE
+                        "mse_std": mse_scores.std(),
                     }
                 except Exception as e:
                     print(f"Error in CV for {model_name} on {target}: {e}")
@@ -500,7 +532,7 @@ class AutomatedAnalyzer:
 
         # Save cross-validation results
         cv_file = self.config.results_dir / "cross_validation.json"
-        with open(cv_file, 'w') as f:
+        with open(cv_file, "w") as f:
             json.dump(cv_results, f, indent=2)
 
         print(f"Cross-validation completed. Results saved to {cv_file}")
@@ -516,19 +548,18 @@ class AutomatedAnalyzer:
         for results_file in results_files:
             with open(results_file) as f:
                 sweep_data = json.load(f)
-                all_data.extend(sweep_data['results'])
+                all_data.extend(sweep_data["results"])
 
         if len(all_data) < 20:
             print("Insufficient data for model building")
             return
 
-        df = pd.DataFrame([
-            {**result['parameters'], **result['metrics']}
-            for result in all_data
-        ])
+        df = pd.DataFrame(
+            [{**result["parameters"], **result["metrics"]} for result in all_data]
+        )
 
         # Build models for key performance metrics
-        target_metrics = ['avg_pdr', 'avg_delay', 'throughput']
+        target_metrics = ["avg_pdr", "avg_delay", "throughput"]
         models = {}
 
         for target in target_metrics:
@@ -536,7 +567,11 @@ class AutomatedAnalyzer:
                 continue
 
             # Prepare data
-            feature_cols = [col for col in df.columns if col != target and pd.api.types.is_numeric_dtype(df[col])]
+            feature_cols = [
+                col
+                for col in df.columns
+                if col != target and pd.api.types.is_numeric_dtype(df[col])
+            ]
             X = df[feature_cols].fillna(0)
             y = df[target].fillna(0)
 
@@ -560,16 +595,16 @@ class AutomatedAnalyzer:
             feature_importance = dict(zip(feature_cols, model.feature_importances_))
 
             models[target] = {
-                'r2_score': r2,
-                'mse': mse,
-                'feature_importance': feature_importance,
-                'scaler_mean': scaler.mean_.tolist(),
-                'scaler_scale': scaler.scale_.tolist()
+                "r2_score": r2,
+                "mse": mse,
+                "feature_importance": feature_importance,
+                "scaler_mean": scaler.mean_.tolist(),
+                "scaler_scale": scaler.scale_.tolist(),
             }
 
         # Save models
         models_file = self.config.results_dir / "performance_models.json"
-        with open(models_file, 'w') as f:
+        with open(models_file, "w") as f:
             json.dump(models, f, indent=2)
 
         print(f"Performance models built. Results saved to {models_file}")
@@ -586,7 +621,7 @@ class AutomatedAnalyzer:
 
         # Save report
         report_file = self.config.reports_dir / "comprehensive_analysis_report.md"
-        with open(report_file, 'w') as f:
+        with open(report_file, "w") as f:
             f.write(report_content)
 
         # Generate summary plots
@@ -597,28 +632,30 @@ class AutomatedAnalyzer:
     def _collect_results_summary(self) -> Dict[str, Any]:
         """Collect and summarize all analysis results."""
         summary = {
-            'total_experiments': 0,
-            'successful_experiments': 0,
-            'parameter_sweeps': {},
-            'key_findings': [],
-            'performance_insights': {},
-            'recommendations': []
+            "total_experiments": 0,
+            "successful_experiments": 0,
+            "parameter_sweeps": {},
+            "key_findings": [],
+            "performance_insights": {},
+            "recommendations": [],
         }
 
         # Summarize parameter sweeps
         for sweep_file in self.config.results_dir.glob("sweep_*.json"):
             with open(sweep_file) as f:
                 sweep_data = json.load(f)
-                sweep_name = sweep_data['sweep_name']
+                sweep_name = sweep_data["sweep_name"]
 
-                summary['parameter_sweeps'][sweep_name] = {
-                    'description': sweep_data['description'],
-                    'total_experiments': sweep_data['total_experiments'],
-                    'successful_experiments': sweep_data['successful_experiments']
+                summary["parameter_sweeps"][sweep_name] = {
+                    "description": sweep_data["description"],
+                    "total_experiments": sweep_data["total_experiments"],
+                    "successful_experiments": sweep_data["successful_experiments"],
                 }
 
-                summary['total_experiments'] += sweep_data['total_experiments']
-                summary['successful_experiments'] += sweep_data['successful_experiments']
+                summary["total_experiments"] += sweep_data["total_experiments"]
+                summary["successful_experiments"] += sweep_data[
+                    "successful_experiments"
+                ]
 
         return summary
 
@@ -640,7 +677,7 @@ This report presents a comprehensive analysis of AODV wireless network performan
 
 """
 
-        for sweep_name, sweep_info in summary['parameter_sweeps'].items():
+        for sweep_name, sweep_info in summary["parameter_sweeps"].items():
             report += f"""### {sweep_name.replace('_', ' ').title()}
 
 **Description:** {sweep_info['description']}
@@ -714,72 +751,90 @@ The comprehensive analysis reveals that network performance is highly sensitive 
     def _generate_summary_plots(self, summary: Dict[str, Any]):
         """Generate summary plots for the report."""
         # Parameter sweep success rates
-        sweep_names = list(summary['parameter_sweeps'].keys())
+        sweep_names = list(summary["parameter_sweeps"].keys())
         success_rates = [
-            info['successful_experiments'] / max(info['total_experiments'], 1) * 100
-            for info in summary['parameter_sweeps'].values()
+            info["successful_experiments"] / max(info["total_experiments"], 1) * 100
+            for info in summary["parameter_sweeps"].values()
         ]
 
         plt.figure(figsize=(10, 6))
         bars = plt.bar(sweep_names, success_rates)
-        plt.title('Parameter Sweep Success Rates')
-        plt.xlabel('Parameter Sweep')
-        plt.ylabel('Success Rate (%)')
-        plt.xticks(rotation=45, ha='right')
+        plt.title("Parameter Sweep Success Rates")
+        plt.xlabel("Parameter Sweep")
+        plt.ylabel("Success Rate (%)")
+        plt.xticks(rotation=45, ha="right")
 
         # Add value labels
         for bar, rate in zip(bars, success_rates):
-            plt.text(bar.get_x() + bar.get_width()/2, bar.get_height() + 1,
-                    '.1f', ha='center', va='bottom')
+            plt.text(
+                bar.get_x() + bar.get_width() / 2,
+                bar.get_height() + 1,
+                ".1f",
+                ha="center",
+                va="bottom",
+            )
 
         plt.tight_layout()
-        plt.savefig(self.config.plots_dir / 'sweep_success_rates.png', dpi=300, bbox_inches='tight')
+        plt.savefig(
+            self.config.plots_dir / "sweep_success_rates.png",
+            dpi=300,
+            bbox_inches="tight",
+        )
         plt.close()
 
     def _generate_optimization_recommendations(self):
         """Generate optimization recommendations based on analysis."""
         recommendations = {
-            'protocol_improvements': [
-                'Implement adaptive hello intervals based on mobility detection',
-                'Add route lifetime extensions for stable routes',
-                'Implement energy-aware routing metrics',
-                'Add support for multiple radio interfaces'
+            "protocol_improvements": [
+                "Implement adaptive hello intervals based on mobility detection",
+                "Add route lifetime extensions for stable routes",
+                "Implement energy-aware routing metrics",
+                "Add support for multiple radio interfaces",
             ],
-            'algorithm_enhancements': [
-                'Enable triggered updates by default',
-                'Use split horizon with poison reverse',
-                'Implement route flap damping',
-                'Add support for multiple metrics (delay, bandwidth, cost)'
+            "algorithm_enhancements": [
+                "Enable triggered updates by default",
+                "Use split horizon with poison reverse",
+                "Implement route flap damping",
+                "Add support for multiple metrics (delay, bandwidth, cost)",
             ],
-            'implementation_priorities': [
-                'High: Mobility adaptation mechanisms',
-                'Medium: Energy conservation features',
-                'Low: QoS and multimedia support'
+            "implementation_priorities": [
+                "High: Mobility adaptation mechanisms",
+                "Medium: Energy conservation features",
+                "Low: QoS and multimedia support",
             ],
-            'research_directions': [
-                'Machine learning-based routing optimization',
-                'Cross-layer design approaches',
-                'Self-organizing network architectures'
-            ]
+            "research_directions": [
+                "Machine learning-based routing optimization",
+                "Cross-layer design approaches",
+                "Self-organizing network architectures",
+            ],
         }
 
         # Save recommendations
         rec_file = self.config.reports_dir / "optimization_recommendations.json"
-        with open(rec_file, 'w') as f:
+        with open(rec_file, "w") as f:
             json.dump(recommendations, f, indent=2)
 
         print(f"Optimization recommendations saved to {rec_file}")
 
+
 def main():
-    parser = argparse.ArgumentParser(description="Automated Network Performance Analysis System")
+    parser = argparse.ArgumentParser(
+        description="Automated Network Performance Analysis System"
+    )
     parser.add_argument("--config", help="Configuration file (YAML/JSON)")
-    parser.add_argument("--output-dir", default="./automated_analysis_output",
-                       help="Output directory for results")
-    parser.add_argument("--project-root", default=".",
-                       help="Project root directory")
+    parser.add_argument(
+        "--output-dir",
+        default="./automated_analysis_output",
+        help="Output directory for results",
+    )
+    parser.add_argument("--project-root", default=".", help="Project root directory")
     parser.add_argument("--verbose", action="store_true", help="Verbose output")
-    parser.add_argument("--parallel", action="store_true", help="Enable parallel execution")
-    parser.add_argument("--max-workers", type=int, default=4, help="Maximum parallel workers")
+    parser.add_argument(
+        "--parallel", action="store_true", help="Enable parallel execution"
+    )
+    parser.add_argument(
+        "--max-workers", type=int, default=4, help="Maximum parallel workers"
+    )
 
     args = parser.parse_args()
 
@@ -790,12 +845,13 @@ def main():
         config_file=Path(args.config) if args.config else None,
         verbose=args.verbose,
         parallel_execution=args.parallel,
-        max_workers=args.max_workers
+        max_workers=args.max_workers,
     )
 
     # Run automated analysis
     analyzer = AutomatedAnalyzer(config)
     analyzer.run_complete_analysis()
+
 
 if __name__ == "__main__":
     main()
