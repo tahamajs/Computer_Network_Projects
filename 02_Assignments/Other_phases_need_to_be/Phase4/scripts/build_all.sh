@@ -64,3 +64,4 @@ g++ -std=c++17 -O2 -I. src/routing/holographic_routing.cpp -o bin/holographic
 echo "All components built successfully!"
 echo "Executables are in bin/ directory:"
 ls -la bin/
+

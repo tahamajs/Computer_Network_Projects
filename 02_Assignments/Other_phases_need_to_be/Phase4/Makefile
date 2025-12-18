@@ -123,3 +123,4 @@ test-dv: distance_vector
 test-ls: link_state
 	@echo "Testing Link State..."
 	./$(BINDIR)/link_state topologies/ring_topo.txt > /dev/null && echo "✓ LS test passed"
+

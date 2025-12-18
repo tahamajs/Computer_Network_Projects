@@ -54,3 +54,4 @@ fi
 echo "Plot generation completed!"
 echo "Figures are in results/figures/ directory:"
 ls -la results/figures/ 2>/dev/null || echo "  No figures generated"
+

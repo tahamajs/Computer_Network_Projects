@@ -343,3 +343,4 @@ if __name__ == "__main__":
     print("  - routing_tables.png: Before/after failure routing tables")
     print("  - protocol_comparison.png: Algorithm comparison chart")
     print("  - simulation_timeline.png: Network simulation events timeline")
+

@@ -46,3 +46,4 @@ echo "  Westwood trace saved"
 echo "NS-2 experiments completed!"
 echo "Trace files and logs are in results/ directory:"
 ls -la results/*.tr results/*.log 2>/dev/null || true
+

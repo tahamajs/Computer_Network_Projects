@@ -54,3 +54,4 @@ echo "Build tests passed! All components ready."
 echo "You can now run:"
 echo "  ./scripts/run_demos.sh        # Run all demonstrations"
 echo "  ./scripts/generate_plots.sh  # Generate analysis plots"
+

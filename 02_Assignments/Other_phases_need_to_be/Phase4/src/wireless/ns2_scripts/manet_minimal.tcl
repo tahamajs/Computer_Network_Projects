@@ -51,3 +51,4 @@ $ns at 6.0 "finish"
 # Enable tracing after agents are attached to ensure events are captured
 $ns trace-all $tracefile
 $ns run
+
