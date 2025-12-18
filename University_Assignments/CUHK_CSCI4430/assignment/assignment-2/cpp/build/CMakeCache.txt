@@ -14,6 +14,9 @@
 # EXTERNAL cache entries
 ########################
 
+//Build demo executables
+BUILD_APPS:BOOL=OFF
+
 //Build shared instead of static library
 BUILD_SHARED_LIBS:BOOL=OFF
 
