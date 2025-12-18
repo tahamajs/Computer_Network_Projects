@@ -1,0 +1,53 @@
+# Binaries and executables
+bin/
+*.exe
+*.out
+
+# Results and logs
+results/
+*.log
+*.tr
+*.pcap
+
+# Generated figures and plots
+*.png
+*.pdf
+*.svg
+
+# Temporary files
+*.tmp
+*.bak
+*~
+
+# OS files
+.DS_Store
+Thumbs.db
+
+# Build artifacts
+*.o
+*.d
+
+# Python cache
+__pycache__/
+*.pyc
+*.pyo
+
+# LaTeX auxiliary files
+*.aux
+*.bbl
+*.blg
+*.fdb_latexmk
+*.fls
+*.log
+*.synctex.gz
+*.toc
+
+# IDE files
+.vscode/
+.idea/
+*.swp
+*.swo
+
+# Custom topologies (keep examples, ignore generated)
+topologies/custom_*.txt
+topologies/test_*.txt
