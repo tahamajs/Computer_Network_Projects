@@ -248,6 +248,7 @@ Extend your C++ code into a full network simulator with:
 #### Task F3: Performance Metrics Collection
 
 Implement comprehensive metrics:
+
 - **Convergence Time:** Time to reach stable routing state.
 - **Message Overhead:** Control plane bandwidth usage.
 - **Route Stability:** How often routes change unnecessarily.
@@ -395,11 +396,13 @@ Create a comprehensive benchmark comparing all implemented protocols:
 ### Mathematical Background
 
 #### Graph Theory Essentials
+
 - **Shortest Path Algorithms:** Dijkstra vs Bellman-Ford vs Floyd-Warshall
 - **Network Flow:** Max-flow min-cut, multicommodity flow
 - **Graph Connectivity:** Biconnectivity, articulation points
 
 #### Stochastic Processes
+
 - **Markov Chains:** Modeling protocol state transitions
 - **Queueing Theory:** M/M/1, M/G/1 queue analysis
 - **Random Graphs:** Erdős–Rényi model for network topology
@@ -407,11 +410,13 @@ Create a comprehensive benchmark comparing all implemented protocols:
 ### Implementation Best Practices
 
 #### Code Organization
+
 - **Modular Design:** Separate protocol logic from simulation framework
 - **Event-Driven Architecture:** Proper event scheduling and handling
 - **Logging and Debugging:** Comprehensive logging for protocol analysis
 
 #### Performance Optimization
+
 - **Data Structures:** Efficient implementations of priority queues, hash tables
 - **Algorithm Tuning:** Optimize for memory and CPU usage
 - **Parallel Processing:** Multi-threaded simulation where applicable
@@ -419,11 +424,13 @@ Create a comprehensive benchmark comparing all implemented protocols:
 ### Troubleshooting Guide
 
 #### Common Issues
+
 - **Non-Convergence:** Debugging routing loops and black holes
 - **Performance Problems:** Identifying bottlenecks in protocol implementation
 - **Correctness Issues:** Verifying algorithm implementations against specifications
 
 #### Debugging Techniques
+
 - **State Visualization:** Tools for visualizing routing table evolution
 - **Packet Tracing:** Following packet paths through the network
 - **Invariant Checking:** Asserting protocol correctness properties
