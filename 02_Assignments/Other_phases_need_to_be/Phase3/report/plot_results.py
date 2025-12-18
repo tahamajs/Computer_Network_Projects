@@ -1,53 +1,63 @@
 #!/usr/bin/env python3
-import pandas as pd
-import matplotlib.pyplot as plt
+"""
+Plot results (report-level) into report/plots using matplotlib.
+Reads results.csv in report/ and writes pdr_vs_speed.png and delay_vs_speed.png into report/plots.
+"""
+import csv
 from pathlib import Path
-import sys
+import matplotlib.pyplot as plt
+import numpy as np
 
-csv_in = Path("results.csv")
-out_dir = Path(sys.argv[1]) if len(sys.argv) > 1 else Path(".")
+REPORT_DIR = Path(__file__).resolve().parent
+PLOTS_DIR = REPORT_DIR / 'plots'
+PLOTS_DIR.mkdir(exist_ok=True)
+CSV = REPORT_DIR / 'results.csv'
+if not CSV.exists():
+    print('results.csv not found in report/. Run parse_traces first.')
+    raise SystemExit(1)
 
-if not csv_in.exists():
-    print("results.csv not found in current directory")
-    sys.exit(1)
+speeds = []
+pdr = []
+delay = []
 
-df = pd.read_csv(csv_in)
-# Convert speed to numeric where possible
-try:
-    df["speed"] = pd.to_numeric(df["speed"])
-except Exception:
-    pass
+with CSV.open() as f:
+    reader = csv.DictReader(f)
+    groups = {}
+    for r in reader:
+        s = r.get('speed')
+        try:
+            s = int(float(s))
+        except Exception:
+            continue
+        groups.setdefault(s, []).append(r)
 
-# Group by speed and average across seeds
-if "speed" in df.columns:
-    agg = (
-        df.groupby("speed").agg({"avg_pdr": "mean", "avg_delay": "mean"}).reset_index()
-    )
-else:
-    agg = df
+for s in sorted(groups.keys()):
+    grp = groups[s]
+    pdr_vals = [float(x.get('avg_pdr', 0) or 0) for x in grp]
+    delay_vals = [float(x.get('avg_delay', 0) or 0) for x in grp]
+    speeds.append(s)
+    pdr.append(np.mean(pdr_vals) if pdr_vals else 0)
+    delay.append(np.mean(delay_vals) if delay_vals else 0)
 
-out_dir = Path(out_dir)
-out_dir.mkdir(parents=True, exist_ok=True)
-
-plt.figure()
-plt.plot(agg["speed"], agg["avg_pdr"], marker="o")
-plt.ylim(0, 1)
-plt.xlabel("Node speed (m/s)")
-plt.ylabel("Packet Delivery Ratio")
-plt.title("PDR vs Node Speed (from NS-2)")
+# PDR
+plt.figure(figsize=(6,4))
+plt.plot(speeds, pdr, marker='o')
+plt.ylim(0,1)
+plt.xlabel('Node speed (m/s)')
+plt.ylabel('Packet Delivery Ratio')
+plt.title('PDR vs Node Speed')
 plt.grid(True)
-plt.savefig(out_dir / "pdr_vs_speed.png", dpi=150)
+plt.savefig(PLOTS_DIR / 'pdr_vs_speed.png', dpi=150)
 plt.close()
 
-plt.figure()
-plt.plot(agg["speed"], agg["avg_delay"], marker="o", color="orange")
-plt.xlabel("Node speed (m/s)")
-plt.ylabel("Average end-to-end delay (ms)")
-plt.title("Delay vs Node Speed (from NS-2)")
+# Delay
+plt.figure(figsize=(6,4))
+plt.plot(speeds, delay, marker='o', color='orange')
+plt.xlabel('Node speed (m/s)')
+plt.ylabel('Average end-to-end delay (ms)')
+plt.title('Delay vs Node Speed')
 plt.grid(True)
-plt.savefig(out_dir / "delay_vs_speed.png", dpi=150)
+plt.savefig(PLOTS_DIR / 'delay_vs_speed.png', dpi=150)
 plt.close()
 
-print("Saved plots to", out_dir)
-
-
+print('Saved plots to', PLOTS_DIR)
