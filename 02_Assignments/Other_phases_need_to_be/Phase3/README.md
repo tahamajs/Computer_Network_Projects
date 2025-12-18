@@ -1,6 +1,7 @@
 # Phase3 — Wireless AODV & Distance Vector
 
 Folders:
+
 - `code/` — simulation and code (NS-2 TCL scripts, C++ sources)
 - `report/` — LaTeX report source
 - `description./` — assignment description (this repo)
@@ -22,6 +23,7 @@ ns Phase3/code/phase3_aodv.tcl
 ```
 
 Notes:
+
 - For mobility experiments, use `setdest` to generate movement patterns and run multiple trials.
 - LaTeX build:
 
@@ -29,4 +31,3 @@ Notes:
 cd Phase3/report
 pdflatex rep.tex
 ```
-
