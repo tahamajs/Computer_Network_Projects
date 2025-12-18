@@ -5,7 +5,9 @@ This directory contains assignments for the University of Auckland's COMPSCI7039
 ## Contents:
 
 ### Assignment - 1
+
 This assignment focuses on building a non-blocking web server.
+
 - `Assignment/`: Contains the problem description in `Non-blocking Web Server.pdf`.
 - `RFC 1945/`: Includes `rfc1945.txt`, which is likely a reference for HTTP/1.0 specification.
 - `Solution/`: Contains the implementation of the web server.
@@ -14,7 +16,9 @@ This assignment focuses on building a non-blocking web server.
   - `public/`: Contains `index.html`, the default web page served by the server.
 
 ### Assignment - 2
+
 This assignment deals with reliable data transfer protocols, specifically Alternating Bit Protocol and Go-Back-N.
+
 - `Analysis_Quiz/`: Contains `Practical 2_ (Analysis).pdf` for analysis related to the assignment.
 - `Assignment/`: Contains the problem description in `Problem.pdf`.
 - `Solution/`: Contains implementations of the protocols.
@@ -24,7 +28,9 @@ This assignment deals with reliable data transfer protocols, specifically Altern
   - `Oracle - GBN/`: Reference or oracle solution for Go-Back-N.
 
 ### Assignment - 3
+
 This assignment focuses on routing algorithms, particularly Distance Vector and Poison Reverse.
+
 - `Assignment/`: Contains the problem description in `Problem.pdf`.
 - `ChangeConfigL/`: Scripts (`changeConfigL`, `changeConfigL1`, `ManualChangeConfigL`) for dynamically changing network configurations.
 - `CodeOutput/`: Contains output logs for various routing simulations, including `DistanceVector_CodeOutputForChangeConfigL`, `PoisonReverse_CodeOutputForChangeConfigL1`, etc.

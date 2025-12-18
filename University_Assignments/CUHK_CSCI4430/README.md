@@ -5,12 +5,16 @@ This directory contains assignments for the CUHK CSCI4430 Computer Networks cour
 ## Contents:
 
 ### assignment-1
+
 This assignment focuses on basic network topology setup.
+
 - `assignment1_topology.png`: Image illustrating the network topology.
 - `starter_code/`: Provides starter files including `answers.txt`, `assignment1_topology.py` for defining the topology, and `TODO_Makefile.txt`.
 
 ### assignment-2
+
 This assignment appears to be a large project, likely involving a Content Delivery Network (CDN) or a similar complex network application.
+
 - `cpp/`: Contains C++ source code and build files, including:
   - `src/common/`: Network utility functions and `LoadBalancerProtocol.h`.
   - `src/loadBalancer/`: C++ implementation for a load balancer.
@@ -23,7 +27,9 @@ This assignment appears to be a large project, likely involving a Content Delive
 - `videoserver/`: A Python-based video server application, including `videoserver.py`, `launch_videoservers.py`, static assets (CSS, JavaScript, HTML templates), and sample video files.
 
 ### assignment-3
+
 This assignment seems to cover reliable transport protocols and router implementation.
+
 - Image files (`base_case.PNG`, `improvement.PNG`, `improvement_2.PNG`) potentially showing performance improvements.
 - `p1/`: Likely related to a reliable transport protocol (WTP) implementation.
   - `Makefile`: Build file.
@@ -36,4 +42,5 @@ This assignment seems to cover reliable transport protocols and router implement
   - Configuration files (`arp_cache`, `rtable`).
 
 ### estr.md
+
 - A markdown file, potentially containing extended study notes or a report.
