@@ -1,0 +1,84 @@
+% Phase 3 Report — Wireless AODV & Distance Vector
+\documentclass[11pt,a4paper]{article}
+\usepackage[utf8]{inputenc}
+\usepackage{graphicx}
+\usepackage{amsmath}
+\usepackage{booktabs}
+\usepackage{hyperref}
+\usepackage{caption}
+\usepackage{listings}
+\usepackage{geometry}
+\geometry{margin=1in}
+
+\title{Phase 3: Wireless AODV Simulation \& Distance-Vector Implementation}
+\author{Course: Advanced Computer Networks}
+\date{\today}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+This report documents the wireless AODV NS-2 experiments (mobility vs. PDR) and the Distance-Vector C++ implementation (convergence and poisoning). It includes methodology, results, plots and analysis.
+\end{abstract}
+
+\section{Introduction}
+Briefly summarize goals: measure AODV performance under mobility and implement/analyze classical Distance-Vector routing.
+
+\section{AODV NS-2 Simulation}
+\subsection{Topology and Parameters}
+\begin{itemize}
+  \item Node count: 15
+  \item Area: 1000 m $\times$ 1000 m
+  \item Mobility model: RandomWaypoint (speeds: 0,5,10,20 m/s; pause: 10s)
+  \item Traffic: 3 CBR UDP flows, 2 TCP flows
+  \item Routing protocol: AODV
+  \item Simulation time: 200 seconds
+\end{itemize}
+
+\subsection{Metrics}
+\begin{itemize}
+  \item Packet Delivery Ratio (PDR)
+  \item Average end-to-end delay
+  \item Routing overhead (control packets / data packets)
+\end{itemize}
+
+\subsection{Results}
+Include plots here (PDR vs speed, Delay vs speed). Example:
+\begin{figure}[h]
+  \centering
+  \includegraphics[width=0.8\textwidth]{pdr_vs_speed.png}
+  \caption{Packet Delivery Ratio vs Node Speed}
+\end{figure}
+
+\section{Distance-Vector Implementation}
+\subsection{Design}
+Describe synchronous-round DV updates, data structures and poison reverse option.
+
+\subsection{Usage}
+Build:
+\begin{lstlisting}[language=bash]
+g++ -std=c++17 -O2 distance_vector.cpp -o distance_vector
+\end{lstlisting}
+Run:
+\begin{lstlisting}[language=bash]
+./distance_vector sample_topo.txt --max-iter 50 --poison
+\end{lstlisting}
+
+\subsection{Sample Output}
+Show routing table snapshots and convergence iterations.
+
+\section{Discussion}
+Analyze why mobility degrades PDR in AODV (route break frequency, route discovery latency) and how DV behaves under link failures (count-to-infinity and mitigation).
+
+\section{Conclusion}
+Summarize findings and suggested improvements.
+
+\section*{Appendix A: Files}
+\begin{itemize}
+  \item `Phase3/code/phase3_aodv.tcl` — NS-2 simulation script
+  \item `Phase3/code/distance_vector.cpp` — C++ implementation
+  \item `Phase3/code/sample_topo.txt` — Example topology
+\end{itemize}
+
+\end{document}
+
