@@ -24,3 +24,11 @@ if [ -f "$CODE_DIR/distance_vector" ]; then
 fi
 
 echo "Repository organized under $(pwd)"
+
+
+
+
+
+
+
+
