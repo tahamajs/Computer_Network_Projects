@@ -1,0 +1,395 @@
+Reading topology from: topologies/ring_topo.txt
+Topology: 10 nodes, 10 edges
+=== Initial LSP Flooding ===
+
+--- Round 0 ---
+Router 1 updated LSDB for 0
+Router 1 floods LSP from 0 to 2
+Router 2 updated LSDB for 0
+Router 2 floods LSP from 0 to 1
+Router 2 floods LSP from 0 to 3
+Router 3 updated LSDB for 0
+Router 3 floods LSP from 0 to 2
+Router 3 floods LSP from 0 to 4
+Router 4 updated LSDB for 0
+Router 4 floods LSP from 0 to 3
+Router 4 floods LSP from 0 to 5
+Router 5 updated LSDB for 0
+Router 5 floods LSP from 0 to 4
+Router 5 floods LSP from 0 to 6
+Router 6 updated LSDB for 0
+Router 6 floods LSP from 0 to 5
+Router 6 floods LSP from 0 to 7
+Router 7 updated LSDB for 0
+Router 7 floods LSP from 0 to 6
+Router 7 floods LSP from 0 to 8
+Router 8 updated LSDB for 0
+Router 8 floods LSP from 0 to 7
+Router 8 floods LSP from 0 to 9
+Router 9 updated LSDB for 0
+Router 9 floods LSP from 0 to 8
+Router 0 updated LSDB for 1
+Router 0 floods LSP from 1 to 9
+Router 2 updated LSDB for 1
+Router 2 floods LSP from 1 to 3
+Router 3 updated LSDB for 1
+Router 3 floods LSP from 1 to 2
+Router 3 floods LSP from 1 to 4
+Router 4 updated LSDB for 1
+Router 4 floods LSP from 1 to 3
+Router 4 floods LSP from 1 to 5
+Router 5 updated LSDB for 1
+Router 5 floods LSP from 1 to 4
+Router 5 floods LSP from 1 to 6
+Router 6 updated LSDB for 1
+Router 6 floods LSP from 1 to 5
+Router 6 floods LSP from 1 to 7
+Router 7 updated LSDB for 1
+Router 7 floods LSP from 1 to 6
+Router 7 floods LSP from 1 to 8
+Router 8 updated LSDB for 1
+Router 8 floods LSP from 1 to 7
+Router 8 floods LSP from 1 to 9
+Router 9 updated LSDB for 1
+Router 9 floods LSP from 1 to 8
+Router 9 floods LSP from 1 to 0
+Router 0 updated LSDB for 2
+Router 0 floods LSP from 2 to 1
+Router 0 floods LSP from 2 to 9
+Router 1 updated LSDB for 2
+Router 1 floods LSP from 2 to 0
+Router 3 updated LSDB for 2
+Router 3 floods LSP from 2 to 4
+Router 4 updated LSDB for 2
+Router 4 floods LSP from 2 to 3
+Router 4 floods LSP from 2 to 5
+Router 5 updated LSDB for 2
+Router 5 floods LSP from 2 to 4
+Router 5 floods LSP from 2 to 6
+Router 6 updated LSDB for 2
+Router 6 floods LSP from 2 to 5
+Router 6 floods LSP from 2 to 7
+Router 7 updated LSDB for 2
+Router 7 floods LSP from 2 to 6
+Router 7 floods LSP from 2 to 8
+Router 8 updated LSDB for 2
+Router 8 floods LSP from 2 to 7
+Router 8 floods LSP from 2 to 9
+Router 9 updated LSDB for 2
+Router 9 floods LSP from 2 to 8
+Router 9 floods LSP from 2 to 0
+Router 0 updated LSDB for 3
+Router 0 floods LSP from 3 to 1
+Router 0 floods LSP from 3 to 9
+Router 1 updated LSDB for 3
+Router 1 floods LSP from 3 to 0
+Router 1 floods LSP from 3 to 2
+Router 2 updated LSDB for 3
+Router 2 floods LSP from 3 to 1
+Router 4 updated LSDB for 3
+Router 4 floods LSP from 3 to 5
+Router 5 updated LSDB for 3
+Router 5 floods LSP from 3 to 4
+Router 5 floods LSP from 3 to 6
+Router 6 updated LSDB for 3
+Router 6 floods LSP from 3 to 5
+Router 6 floods LSP from 3 to 7
+Router 7 updated LSDB for 3
+Router 7 floods LSP from 3 to 6
+Router 7 floods LSP from 3 to 8
+Router 8 updated LSDB for 3
+Router 8 floods LSP from 3 to 7
+Router 8 floods LSP from 3 to 9
+Router 9 updated LSDB for 3
+Router 9 floods LSP from 3 to 8
+Router 9 floods LSP from 3 to 0
+Router 0 updated LSDB for 4
+Router 0 floods LSP from 4 to 1
+Router 0 floods LSP from 4 to 9
+Router 1 updated LSDB for 4
+Router 1 floods LSP from 4 to 0
+Router 1 floods LSP from 4 to 2
+Router 2 updated LSDB for 4
+Router 2 floods LSP from 4 to 1
+Router 2 floods LSP from 4 to 3
+Router 3 updated LSDB for 4
+Router 3 floods LSP from 4 to 2
+Router 5 updated LSDB for 4
+Router 5 floods LSP from 4 to 6
+Router 6 updated LSDB for 4
+Router 6 floods LSP from 4 to 5
+Router 6 floods LSP from 4 to 7
+Router 7 updated LSDB for 4
+Router 7 floods LSP from 4 to 6
+Router 7 floods LSP from 4 to 8
+Router 8 updated LSDB for 4
+Router 8 floods LSP from 4 to 7
+Router 8 floods LSP from 4 to 9
+Router 9 updated LSDB for 4
+Router 9 floods LSP from 4 to 8
+Router 9 floods LSP from 4 to 0
+Router 0 updated LSDB for 5
+Router 0 floods LSP from 5 to 1
+Router 0 floods LSP from 5 to 9
+Router 1 updated LSDB for 5
+Router 1 floods LSP from 5 to 0
+Router 1 floods LSP from 5 to 2
+Router 2 updated LSDB for 5
+Router 2 floods LSP from 5 to 1
+Router 2 floods LSP from 5 to 3
+Router 3 updated LSDB for 5
+Router 3 floods LSP from 5 to 2
+Router 3 floods LSP from 5 to 4
+Router 4 updated LSDB for 5
+Router 4 floods LSP from 5 to 3
+Router 6 updated LSDB for 5
+Router 6 floods LSP from 5 to 7
+Router 7 updated LSDB for 5
+Router 7 floods LSP from 5 to 6
+Router 7 floods LSP from 5 to 8
+Router 8 updated LSDB for 5
+Router 8 floods LSP from 5 to 7
+Router 8 floods LSP from 5 to 9
+Router 9 updated LSDB for 5
+Router 9 floods LSP from 5 to 8
+Router 9 floods LSP from 5 to 0
+Router 0 updated LSDB for 6
+Router 0 floods LSP from 6 to 1
+Router 0 floods LSP from 6 to 9
+Router 1 updated LSDB for 6
+Router 1 floods LSP from 6 to 0
+Router 1 floods LSP from 6 to 2
+Router 2 updated LSDB for 6
+Router 2 floods LSP from 6 to 1
+Router 2 floods LSP from 6 to 3
+Router 3 updated LSDB for 6
+Router 3 floods LSP from 6 to 2
+Router 3 floods LSP from 6 to 4
+Router 4 updated LSDB for 6
+Router 4 floods LSP from 6 to 3
+Router 4 floods LSP from 6 to 5
+Router 5 updated LSDB for 6
+Router 5 floods LSP from 6 to 4
+Router 7 updated LSDB for 6
+Router 7 floods LSP from 6 to 8
+Router 8 updated LSDB for 6
+Router 8 floods LSP from 6 to 7
+Router 8 floods LSP from 6 to 9
+Router 9 updated LSDB for 6
+Router 9 floods LSP from 6 to 8
+Router 9 floods LSP from 6 to 0
+Router 0 updated LSDB for 7
+Router 0 floods LSP from 7 to 1
+Router 0 floods LSP from 7 to 9
+Router 1 updated LSDB for 7
+Router 1 floods LSP from 7 to 0
+Router 1 floods LSP from 7 to 2
+Router 2 updated LSDB for 7
+Router 2 floods LSP from 7 to 1
+Router 2 floods LSP from 7 to 3
+Router 3 updated LSDB for 7
+Router 3 floods LSP from 7 to 2
+Router 3 floods LSP from 7 to 4
+Router 4 updated LSDB for 7
+Router 4 floods LSP from 7 to 3
+Router 4 floods LSP from 7 to 5
+Router 5 updated LSDB for 7
+Router 5 floods LSP from 7 to 4
+Router 5 floods LSP from 7 to 6
+Router 6 updated LSDB for 7
+Router 6 floods LSP from 7 to 5
+Router 8 updated LSDB for 7
+Router 8 floods LSP from 7 to 9
+Router 9 updated LSDB for 7
+Router 9 floods LSP from 7 to 8
+Router 9 floods LSP from 7 to 0
+Router 0 updated LSDB for 8
+Router 0 floods LSP from 8 to 1
+Router 0 floods LSP from 8 to 9
+Router 1 updated LSDB for 8
+Router 1 floods LSP from 8 to 0
+Router 1 floods LSP from 8 to 2
+Router 2 updated LSDB for 8
+Router 2 floods LSP from 8 to 1
+Router 2 floods LSP from 8 to 3
+Router 3 updated LSDB for 8
+Router 3 floods LSP from 8 to 2
+Router 3 floods LSP from 8 to 4
+Router 4 updated LSDB for 8
+Router 4 floods LSP from 8 to 3
+Router 4 floods LSP from 8 to 5
+Router 5 updated LSDB for 8
+Router 5 floods LSP from 8 to 4
+Router 5 floods LSP from 8 to 6
+Router 6 updated LSDB for 8
+Router 6 floods LSP from 8 to 5
+Router 6 floods LSP from 8 to 7
+Router 7 updated LSDB for 8
+Router 7 floods LSP from 8 to 6
+Router 9 updated LSDB for 8
+Router 9 floods LSP from 8 to 0
+Router 0 updated LSDB for 9
+Router 0 floods LSP from 9 to 1
+Router 1 updated LSDB for 9
+Router 1 floods LSP from 9 to 0
+Router 1 floods LSP from 9 to 2
+Router 2 updated LSDB for 9
+Router 2 floods LSP from 9 to 1
+Router 2 floods LSP from 9 to 3
+Router 3 updated LSDB for 9
+Router 3 floods LSP from 9 to 2
+Router 3 floods LSP from 9 to 4
+Router 4 updated LSDB for 9
+Router 4 floods LSP from 9 to 3
+Router 4 floods LSP from 9 to 5
+Router 5 updated LSDB for 9
+Router 5 floods LSP from 9 to 4
+Router 5 floods LSP from 9 to 6
+Router 6 updated LSDB for 9
+Router 6 floods LSP from 9 to 5
+Router 6 floods LSP from 9 to 7
+Router 7 updated LSDB for 9
+Router 7 floods LSP from 9 to 6
+Router 7 floods LSP from 9 to 8
+Router 8 updated LSDB for 9
+Router 8 floods LSP from 9 to 7
+
+--- Round 1 ---
+
+--- Round 2 ---
+
+--- Round 3 ---
+
+--- Round 4 ---
+
+=== Computing Shortest Paths ===
+Router 0 Routing Table:
+Dest	Next Hop	Cost
+0	0		1000000000
+1	1		1
+2	1		1000000000
+3	1		1000000000
+4	1		1000000000
+5	1		1000000000
+6	9		1000000000
+7	9		1000000000
+8	9		1000000000
+9	9		1
+
+Router 1 Routing Table:
+Dest	Next Hop	Cost
+0	0		1
+1	1		1000000000
+2	2		1
+3	2		1000000000
+4	2		1000000000
+5	2		1000000000
+6	2		1000000000
+7	0		1000000000
+8	0		1000000000
+9	0		1000000000
+
+Router 2 Routing Table:
+Dest	Next Hop	Cost
+0	1		1000000000
+1	1		1
+2	2		1000000000
+3	3		1
+4	3		1000000000
+5	3		1000000000
+6	3		1000000000
+7	3		1000000000
+8	1		1000000000
+9	1		1000000000
+
+Router 3 Routing Table:
+Dest	Next Hop	Cost
+0	2		1000000000
+1	2		1000000000
+2	2		1
+3	3		1000000000
+4	4		1
+5	4		1000000000
+6	4		1000000000
+7	4		1000000000
+8	4		1000000000
+9	2		1000000000
+
+Router 4 Routing Table:
+Dest	Next Hop	Cost
+0	3		1000000000
+1	3		1000000000
+2	3		1000000000
+3	3		1
+4	4		1000000000
+5	5		1
+6	5		1000000000
+7	5		1000000000
+8	5		1000000000
+9	3		1000000000
+
+Router 5 Routing Table:
+Dest	Next Hop	Cost
+0	4		1000000000
+1	4		1000000000
+2	4		1000000000
+3	4		1000000000
+4	4		1
+5	5		1000000000
+6	6		1
+7	6		1000000000
+8	6		1000000000
+9	6		1000000000
+
+Router 6 Routing Table:
+Dest	Next Hop	Cost
+0	7		1000000000
+1	7		1000000000
+2	5		1000000000
+3	5		1000000000
+4	5		1000000000
+5	5		1
+6	6		1000000000
+7	7		1
+8	7		1000000000
+9	7		1000000000
+
+Router 7 Routing Table:
+Dest	Next Hop	Cost
+0	8		1000000000
+1	8		1000000000
+2	8		1000000000
+3	6		1000000000
+4	6		1000000000
+5	6		1000000000
+6	6		1
+7	7		1000000000
+8	8		1
+9	8		1000000000
+
+Router 8 Routing Table:
+Dest	Next Hop	Cost
+0	9		1000000000
+1	9		1000000000
+2	9		1000000000
+3	9		1000000000
+4	7		1000000000
+5	7		1000000000
+6	7		1000000000
+7	7		1
+8	8		1000000000
+9	9		1
+
+Router 9 Routing Table:
+Dest	Next Hop	Cost
+0	0		1
+1	0		1000000000
+2	0		1000000000
+3	0		1000000000
+4	0		1000000000
+5	8		1000000000
+6	8		1000000000
+7	8		1000000000
+8	8		1
+9	9		1000000000
+

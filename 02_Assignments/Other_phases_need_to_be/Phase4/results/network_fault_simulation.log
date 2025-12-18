@@ -1,0 +1,376 @@
+Network Simulator Framework Demo
+=================================
+Starting network simulation...
+[8ms] Packet 0 arrived at 0 destined for 3
+  Path: 0 -> 1 -> 2 -> 3
+[33ms] Packet 0 arrived at 3 destined for -1
+  Path: 3 -> 2 -> 1 -> 0 -> -1
+[63ms] Packet 0 arrived at -1 destined for -1
+  No path found - packet dropped!
+[230ms] Packet 1 arrived at 0 destined for 3
+  Path: 0 -> 1 -> 2 -> 3
+[251ms] Packet 2 arrived at 0 destined for 3
+  Path: 0 -> 1 -> 2 -> 3
+[255ms] Packet 1 arrived at 3 destined for -1
+  No path found - packet dropped!
+[276ms] Packet 2 arrived at 3 destined for -1
+  No path found - packet dropped!
+[301ms] Packet 3 arrived at 0 destined for 3
+  Path: 0 -> 1 -> 2 -> 3
+[326ms] Packet 3 arrived at 3 destined for -1
+  No path found - packet dropped!
+[437ms] Packet 4 arrived at 0 destined for 3
+  Path: 0 -> 1 -> 2 -> 3
+[462ms] Packet 4 arrived at 3 destined for -1
+  No path found - packet dropped!
+[519ms] Packet 5 arrived at 0 destined for 3
+  Path: 0 -> 1 -> 2 -> 3
+[544ms] Packet 5 arrived at 3 destined for -1
+  No path found - packet dropped!
+[684ms] Packet 6 arrived at 0 destined for 3
+  Path: 0 -> 1 -> 2 -> 3
+[709ms] Packet 6 arrived at 3 destined for -1
+  No path found - packet dropped!
+[755ms] Packet 7 arrived at 0 destined for 3
+  Path: 0 -> 1 -> 2 -> 3
+[780ms] Packet 7 arrived at 3 destined for -1
+  No path found - packet dropped!
+[1286ms] Packet 8 arrived at 0 destined for 3
+  Path: 0 -> 1 -> 2 -> 3
+[1311ms] Packet 8 arrived at 3 destined for -1
+  No path found - packet dropped!
+[1625ms] Packet 9 arrived at 0 destined for 3
+  Path: 0 -> 1 -> 2 -> 3
+[1650ms] Packet 9 arrived at 3 destined for -1
+  No path found - packet dropped!
+[1680ms] Packet 10 arrived at 0 destined for 3
+  Path: 0 -> 1 -> 2 -> 3
+[1705ms] Packet 10 arrived at 3 destined for -1
+  No path found - packet dropped!
+[1785ms] Packet 11 arrived at 0 destined for 3
+  Path: 0 -> 1 -> 2 -> 3
+[1810ms] Packet 11 arrived at 3 destined for -1
+  No path found - packet dropped!
+[2000ms] Link failed: 1 <-> 2
+[2110ms] Packet 12 arrived at 0 destined for 3
+  Path: 0 -> 1 -> 2 -> 3
+[2135ms] Packet 12 arrived at 3 destined for -1
+  No path found - packet dropped!
+[2305ms] Packet 13 arrived at 0 destined for 3
+  Path: 0 -> 1 -> 2 -> 3
+[2330ms] Packet 13 arrived at 3 destined for -1
+  No path found - packet dropped!
+[2339ms] Packet 14 arrived at 0 destined for 3
+  Path: 0 -> 1 -> 2 -> 3
+[2364ms] Packet 14 arrived at 3 destined for -1
+  No path found - packet dropped!
+[2392ms] Packet 15 arrived at 0 destined for 3
+  Path: 0 -> 1 -> 2 -> 3
+[2417ms] Packet 15 arrived at 3 destined for -1
+  No path found - packet dropped!
+[2464ms] Packet 16 arrived at 0 destined for 3
+  Path: 0 -> 1 -> 2 -> 3
+[2489ms] Packet 16 arrived at 3 destined for -1
+  No path found - packet dropped!
+[2619ms] Packet 17 arrived at 0 destined for 3
+  Path: 0 -> 1 -> 2 -> 3
+[2644ms] Packet 17 arrived at 3 destined for -1
+  No path found - packet dropped!
+[2697ms] Packet 18 arrived at 0 destined for 3
+  Path: 0 -> 1 -> 2 -> 3
+[2706ms] Packet 19 arrived at 0 destined for 3
+  Path: 0 -> 1 -> 2 -> 3
+[2722ms] Packet 18 arrived at 3 destined for -1
+  No path found - packet dropped!
+[2731ms] Packet 19 arrived at 3 destined for -1
+  No path found - packet dropped!
+[2762ms] Packet 20 arrived at 0 destined for 3
+  Path: 0 -> 1 -> 2 -> 3
+[2787ms] Packet 20 arrived at 3 destined for -1
+  No path found - packet dropped!
+[2948ms] Packet 21 arrived at 0 destined for 3
+  Path: 0 -> 1 -> 2 -> 3
+[2973ms] Packet 21 arrived at 3 destined for -1
+  No path found - packet dropped!
+[3096ms] Packet 22 arrived at 0 destined for 3
+  Path: 0 -> 1 -> 2 -> 3
+[3117ms] Packet 23 arrived at 0 destined for 3
+  Path: 0 -> 1 -> 2 -> 3
+[3121ms] Packet 22 arrived at 3 destined for -1
+  No path found - packet dropped!
+[3142ms] Packet 23 arrived at 3 destined for -1
+  No path found - packet dropped!
+[3268ms] Packet 24 arrived at 0 destined for 3
+  Path: 0 -> 1 -> 2 -> 3
+[3288ms] Packet 25 arrived at 0 destined for 3
+  Path: 0 -> 1 -> 2 -> 3
+[3293ms] Packet 24 arrived at 3 destined for -1
+  No path found - packet dropped!
+[3313ms] Packet 25 arrived at 3 destined for -1
+  No path found - packet dropped!
+[3374ms] Packet 26 arrived at 0 destined for 3
+  Path: 0 -> 1 -> 2 -> 3
+[3399ms] Packet 26 arrived at 3 destined for -1
+  No path found - packet dropped!
+[3411ms] Packet 27 arrived at 0 destined for 3
+  Path: 0 -> 1 -> 2 -> 3
+[3436ms] Packet 27 arrived at 3 destined for -1
+  No path found - packet dropped!
+[3464ms] Packet 28 arrived at 0 destined for 3
+  Path: 0 -> 1 -> 2 -> 3
+[3489ms] Packet 28 arrived at 3 destined for -1
+  No path found - packet dropped!
+[3950ms] Packet 29 arrived at 0 destined for 3
+  Path: 0 -> 1 -> 2 -> 3
+[3967ms] Packet 30 arrived at 0 destined for 3
+  Path: 0 -> 1 -> 2 -> 3
+[3975ms] Packet 29 arrived at 3 destined for -1
+  No path found - packet dropped!
+[3992ms] Packet 30 arrived at 3 destined for -1
+  No path found - packet dropped!
+[4000ms] Node failed: 4
+[4007ms] Packet 31 arrived at 0 destined for 3
+  Path: 0 -> 1 -> 2 -> 3
+[4014ms] Packet 32 arrived at 0 destined for 3
+  Path: 0 -> 1 -> 2 -> 3
+[4032ms] Packet 31 arrived at 3 destined for -1
+  No path found - packet dropped!
+[4033ms] Packet 33 arrived at 0 destined for 3
+  Path: 0 -> 1 -> 2 -> 3
+[4036ms] Packet 34 arrived at 0 destined for 3
+  Path: 0 -> 1 -> 2 -> 3
+[4039ms] Packet 32 arrived at 3 destined for -1
+  No path found - packet dropped!
+[4058ms] Packet 33 arrived at 3 destined for -1
+  No path found - packet dropped!
+[4061ms] Packet 34 arrived at 3 destined for -1
+  No path found - packet dropped!
+[4099ms] Packet 35 arrived at 0 destined for 3
+  Path: 0 -> 1 -> 2 -> 3
+[4124ms] Packet 35 arrived at 3 destined for -1
+  No path found - packet dropped!
+[4211ms] Packet 36 arrived at 0 destined for 3
+  Path: 0 -> 1 -> 2 -> 3
+[4217ms] Packet 37 arrived at 0 destined for 3
+  Path: 0 -> 1 -> 2 -> 3
+[4236ms] Packet 36 arrived at 3 destined for -1
+  No path found - packet dropped!
+[4242ms] Packet 37 arrived at 3 destined for -1
+  No path found - packet dropped!
+[4266ms] Packet 38 arrived at 0 destined for 3
+  Path: 0 -> 1 -> 2 -> 3
+[4284ms] Packet 39 arrived at 0 destined for 3
+  Path: 0 -> 1 -> 2 -> 3
+[4291ms] Packet 38 arrived at 3 destined for -1
+  No path found - packet dropped!
+[4309ms] Packet 39 arrived at 3 destined for -1
+  No path found - packet dropped!
+[4752ms] Packet 40 arrived at 0 destined for 3
+  Path: 0 -> 1 -> 2 -> 3
+[4777ms] Packet 40 arrived at 3 destined for -1
+  No path found - packet dropped!
+[4956ms] Packet 41 arrived at 0 destined for 3
+  Path: 0 -> 1 -> 2 -> 3
+[4981ms] Packet 41 arrived at 3 destined for -1
+  No path found - packet dropped!
+[5067ms] Packet 42 arrived at 0 destined for 3
+  Path: 0 -> 1 -> 2 -> 3
+[5092ms] Packet 42 arrived at 3 destined for -1
+  No path found - packet dropped!
+[5155ms] Packet 43 arrived at 0 destined for 3
+  Path: 0 -> 1 -> 2 -> 3
+[5180ms] Packet 43 arrived at 3 destined for -1
+  No path found - packet dropped!
+[5184ms] Packet 44 arrived at 0 destined for 3
+  Path: 0 -> 1 -> 2 -> 3
+[5209ms] Packet 44 arrived at 3 destined for -1
+  No path found - packet dropped!
+[5273ms] Packet 45 arrived at 0 destined for 3
+  Path: 0 -> 1 -> 2 -> 3
+[5298ms] Packet 45 arrived at 3 destined for -1
+  No path found - packet dropped!
+[5304ms] Packet 46 arrived at 0 destined for 3
+  Path: 0 -> 1 -> 2 -> 3
+[5329ms] Packet 46 arrived at 3 destined for -1
+  No path found - packet dropped!
+[5335ms] Packet 47 arrived at 0 destined for 3
+  Path: 0 -> 1 -> 2 -> 3
+[5345ms] Packet 48 arrived at 0 destined for 3
+  Path: 0 -> 1 -> 2 -> 3
+[5360ms] Packet 47 arrived at 3 destined for -1
+  No path found - packet dropped!
+[5370ms] Packet 48 arrived at 3 destined for -1
+  No path found - packet dropped!
+[5445ms] Packet 49 arrived at 0 destined for 3
+  Path: 0 -> 1 -> 2 -> 3
+[5461ms] Packet 50 arrived at 0 destined for 3
+  Path: 0 -> 1 -> 2 -> 3
+[5470ms] Packet 49 arrived at 3 destined for -1
+  No path found - packet dropped!
+[5486ms] Packet 50 arrived at 3 destined for -1
+  No path found - packet dropped!
+[5758ms] Packet 51 arrived at 0 destined for 3
+  Path: 0 -> 1 -> 2 -> 3
+[5762ms] Packet 52 arrived at 0 destined for 3
+  Path: 0 -> 1 -> 2 -> 3
+[5783ms] Packet 51 arrived at 3 destined for -1
+  No path found - packet dropped!
+[5787ms] Packet 52 arrived at 3 destined for -1
+  No path found - packet dropped!
+[5894ms] Packet 53 arrived at 0 destined for 3
+  Path: 0 -> 1 -> 2 -> 3
+[5919ms] Packet 53 arrived at 3 destined for -1
+  No path found - packet dropped!
+[5956ms] Packet 54 arrived at 0 destined for 3
+  Path: 0 -> 1 -> 2 -> 3
+[5981ms] Packet 55 arrived at 0 destined for 3
+  Path: 0 -> 1 -> 2 -> 3
+[5981ms] Packet 54 arrived at 3 destined for -1
+  No path found - packet dropped!
+[6000ms] Link recovered: 1 <-> 2
+[6006ms] Packet 55 arrived at 3 destined for -1
+  No path found - packet dropped!
+[6065ms] Packet 56 arrived at 0 destined for 3
+  Path: 0 -> 1 -> 2 -> 3
+[6090ms] Packet 56 arrived at 3 destined for -1
+  No path found - packet dropped!
+[6157ms] Packet 57 arrived at 0 destined for 3
+  Path: 0 -> 1 -> 2 -> 3
+[6182ms] Packet 57 arrived at 3 destined for -1
+  No path found - packet dropped!
+[6276ms] Packet 58 arrived at 0 destined for 3
+  Path: 0 -> 1 -> 2 -> 3
+[6301ms] Packet 58 arrived at 3 destined for -1
+  No path found - packet dropped!
+[6385ms] Packet 59 arrived at 0 destined for 3
+  Path: 0 -> 1 -> 2 -> 3
+[6404ms] Packet 60 arrived at 0 destined for 3
+  Path: 0 -> 1 -> 2 -> 3
+[6410ms] Packet 59 arrived at 3 destined for -1
+  No path found - packet dropped!
+[6429ms] Packet 60 arrived at 3 destined for -1
+  No path found - packet dropped!
+[6543ms] Packet 61 arrived at 0 destined for 3
+  Path: 0 -> 1 -> 2 -> 3
+[6568ms] Packet 61 arrived at 3 destined for -1
+  No path found - packet dropped!
+[6717ms] Packet 62 arrived at 0 destined for 3
+  Path: 0 -> 1 -> 2 -> 3
+[6742ms] Packet 62 arrived at 3 destined for -1
+  No path found - packet dropped!
+[6856ms] Packet 63 arrived at 0 destined for 3
+  Path: 0 -> 1 -> 2 -> 3
+[6881ms] Packet 63 arrived at 3 destined for -1
+  No path found - packet dropped!
+[6894ms] Packet 64 arrived at 0 destined for 3
+  Path: 0 -> 1 -> 2 -> 3
+[6919ms] Packet 64 arrived at 3 destined for -1
+  No path found - packet dropped!
+[6970ms] Packet 65 arrived at 0 destined for 3
+  Path: 0 -> 1 -> 2 -> 3
+[6985ms] Packet 66 arrived at 0 destined for 3
+  Path: 0 -> 1 -> 2 -> 3
+[6995ms] Packet 65 arrived at 3 destined for -1
+  No path found - packet dropped!
+[7010ms] Packet 66 arrived at 3 destined for -1
+  No path found - packet dropped!
+[7142ms] Packet 67 arrived at 0 destined for 3
+  Path: 0 -> 1 -> 2 -> 3
+[7167ms] Packet 67 arrived at 3 destined for -1
+  No path found - packet dropped!
+[7385ms] Packet 68 arrived at 0 destined for 3
+  Path: 0 -> 1 -> 2 -> 3
+[7410ms] Packet 68 arrived at 3 destined for -1
+  No path found - packet dropped!
+[7543ms] Packet 69 arrived at 0 destined for 3
+  Path: 0 -> 1 -> 2 -> 3
+[7543ms] Packet 70 arrived at 0 destined for 3
+  Path: 0 -> 1 -> 2 -> 3
+[7568ms] Packet 69 arrived at 3 destined for -1
+  No path found - packet dropped!
+[7568ms] Packet 70 arrived at 3 destined for -1
+  No path found - packet dropped!
+[7614ms] Packet 71 arrived at 0 destined for 3
+  Path: 0 -> 1 -> 2 -> 3
+[7639ms] Packet 71 arrived at 3 destined for -1
+  No path found - packet dropped!
+[7649ms] Packet 72 arrived at 0 destined for 3
+  Path: 0 -> 1 -> 2 -> 3
+[7674ms] Packet 72 arrived at 3 destined for -1
+  No path found - packet dropped!
+[7731ms] Packet 73 arrived at 0 destined for 3
+  Path: 0 -> 1 -> 2 -> 3
+[7756ms] Packet 73 arrived at 3 destined for -1
+  No path found - packet dropped!
+[7801ms] Packet 74 arrived at 0 destined for 3
+  Path: 0 -> 1 -> 2 -> 3
+[7826ms] Packet 74 arrived at 3 destined for -1
+  No path found - packet dropped!
+[7838ms] Packet 75 arrived at 0 destined for 3
+  Path: 0 -> 1 -> 2 -> 3
+[7863ms] Packet 75 arrived at 3 destined for -1
+  No path found - packet dropped!
+[8000ms] Node recovered: 4
+[8243ms] Packet 76 arrived at 0 destined for 3
+  Path: 0 -> 1 -> 2 -> 3
+[8268ms] Packet 76 arrived at 3 destined for -1
+  No path found - packet dropped!
+[8576ms] Packet 77 arrived at 0 destined for 3
+  Path: 0 -> 1 -> 2 -> 3
+[8601ms] Packet 77 arrived at 3 destined for -1
+  No path found - packet dropped!
+[8635ms] Packet 78 arrived at 0 destined for 3
+  Path: 0 -> 1 -> 2 -> 3
+[8660ms] Packet 78 arrived at 3 destined for -1
+  No path found - packet dropped!
+[8671ms] Packet 79 arrived at 0 destined for 3
+  Path: 0 -> 1 -> 2 -> 3
+[8676ms] Packet 80 arrived at 0 destined for 3
+  Path: 0 -> 1 -> 2 -> 3
+[8696ms] Packet 79 arrived at 3 destined for -1
+  No path found - packet dropped!
+[8701ms] Packet 80 arrived at 3 destined for -1
+  No path found - packet dropped!
+[8837ms] Packet 81 arrived at 0 destined for 3
+  Path: 0 -> 1 -> 2 -> 3
+[8862ms] Packet 81 arrived at 3 destined for -1
+  No path found - packet dropped!
+[9249ms] Packet 82 arrived at 0 destined for 3
+  Path: 0 -> 1 -> 2 -> 3
+[9254ms] Packet 83 arrived at 0 destined for 3
+  Path: 0 -> 1 -> 2 -> 3
+[9274ms] Packet 82 arrived at 3 destined for -1
+  No path found - packet dropped!
+[9279ms] Packet 83 arrived at 3 destined for -1
+  No path found - packet dropped!
+[9281ms] Packet 84 arrived at 0 destined for 3
+  Path: 0 -> 1 -> 2 -> 3
+[9292ms] Packet 85 arrived at 0 destined for 3
+  Path: 0 -> 1 -> 2 -> 3
+[9306ms] Packet 84 arrived at 3 destined for -1
+  No path found - packet dropped!
+[9317ms] Packet 85 arrived at 3 destined for -1
+  No path found - packet dropped!
+[9368ms] Packet 86 arrived at 0 destined for 3
+  Path: 0 -> 1 -> 2 -> 3
+[9393ms] Packet 86 arrived at 3 destined for -1
+  No path found - packet dropped!
+[9441ms] Packet 87 arrived at 0 destined for 3
+  Path: 0 -> 1 -> 2 -> 3
+[9466ms] Packet 87 arrived at 3 destined for -1
+  No path found - packet dropped!
+[9481ms] Packet 88 arrived at 0 destined for 3
+  Path: 0 -> 1 -> 2 -> 3
+[9506ms] Packet 88 arrived at 3 destined for -1
+  No path found - packet dropped!
+[9519ms] Packet 89 arrived at 0 destined for 3
+  Path: 0 -> 1 -> 2 -> 3
+[9544ms] Packet 89 arrived at 3 destined for -1
+  No path found - packet dropped!
+[9900ms] Packet 90 arrived at 0 destined for 3
+  Path: 0 -> 1 -> 2 -> 3
+[9925ms] Packet 90 arrived at 3 destined for -1
+  No path found - packet dropped!
+[10032ms] Packet 91 arrived at 0 destined for 3
+  Path: 0 -> 1 -> 2 -> 3
+Simulation completed at 10032ms

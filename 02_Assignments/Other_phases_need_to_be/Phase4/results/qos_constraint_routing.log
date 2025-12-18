@@ -1,0 +1,22 @@
+QoS-Aware Routing Demonstration
+=================================
+Router 0 link states:
+  To 1: Capacity=100Mbps, Load=20Mbps, Delay=5ms, Loss=100ppm, Status=UP
+  To 2: Capacity=50Mbps, Load=10Mbps, Delay=10ms, Loss=500ppm, Status=UP
+
+Finding path for Best Effort traffic (BW=0Mbps, Delay<=1000ms):
+  No suitable path found!
+
+Finding path for Silver traffic (BW=10Mbps, Delay<=100ms):
+  No suitable path found!
+
+Finding path for Gold traffic (BW=50Mbps, Delay<=50ms):
+  No suitable path found!
+
+Finding path for Platinum traffic (BW=100Mbps, Delay<=20ms):
+  No suitable path found!
+
+Link states after flow admissions:
+Router 0 link states:
+  To 1: Capacity=100Mbps, Load=20Mbps, Delay=5ms, Loss=100ppm, Status=UP
+  To 2: Capacity=50Mbps, Load=10Mbps, Delay=10ms, Loss=500ppm, Status=UP

@@ -1,0 +1,19 @@
+Blockchain-Based Routing Consensus Demonstration
+=================================================
+Network setup: 4 routers
+Required votes for consensus: 3
+
+=== Route Update Proposal ===
+Router 0 proposed route update: 3 -> 25
+Broadcasting transaction 0_3_1766062100210
+
+=== Consensus Process ===
+Router 1 received transaction from 0: 3 -> 25
+Transaction validated, broadcasting vote
+Router 1 votes YES on transaction 0_3_1766062100210
+Router 2 received transaction from 0: 3 -> 25
+Transaction validated, broadcasting vote
+Router 2 votes YES on transaction 0_3_1766062100210
+Router 3 received transaction from 0: 3 -> 25
+Transaction validated, broadcasting vote
+Router 3 votes YES on transaction 0_3_1766062100210

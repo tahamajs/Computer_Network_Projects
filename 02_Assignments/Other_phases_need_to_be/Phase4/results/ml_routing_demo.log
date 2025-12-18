@@ -1,0 +1,13 @@
+Machine Learning-Enhanced Routing Demonstration
+===============================================
+Network setup with some congested links
+Predicted congested links: 3_4 1_2 
+
+Testing ML routing decisions:
+Router 0 -> 5 (confidence: 1)
+Router 1 -> 5 (confidence: 1)
+Router 2 -> 5 (confidence: 1)
+
+ML routing adapts to network conditions using reinforcement learning
+Q-learning enables routers to learn optimal paths through experience
+Traffic prediction helps avoid congested links proactively

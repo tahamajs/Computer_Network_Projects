@@ -1,0 +1,36 @@
+Byzantine Fault Tolerant Routing Demonstration
+==============================================
+Total routers: 7
+Maximum faulty: 2
+Required consensus: 5 votes
+
+=== Testing Normal Operation ===
+Router 0 broadcasting PRE-PREPARE for route to 3
+Router 0 started consensus for route to 3 with cost 15
+
+=== Testing Byzantine Fault Tolerance ===
+Router 0 is Byzantine
+Router 0 broadcasting PRE-PREPARE for route to 4
+Router 0 started consensus for route to 4 with cost 833
+Router 0 broadcasting PRE-PREPARE for route to 0
+Router 0 started consensus for route to 0 with cost 0
+Router 0 exhibiting Byzantine behavior in round 0
+Router 0 broadcasting PRE-PREPARE for route to 3
+Router 0 started consensus for route to 3 with cost 4
+Router 0 broadcasting PRE-PREPARE for route to 2
+Router 0 started consensus for route to 2 with cost 381
+Router 0 broadcasting PRE-PREPARE for route to 3
+Router 0 started consensus for route to 3 with cost 0
+Router 0 exhibiting Byzantine behavior in round 2
+Router 1 is Byzantine
+Router 1 broadcasting PRE-PREPARE for route to 1
+Router 1 started consensus for route to 1 with cost 7
+Router 1 broadcasting PRE-PREPARE for route to 0
+Router 1 started consensus for route to 0 with cost 51
+Router 1 broadcasting PRE-PREPARE for route to 4
+Router 1 started consensus for route to 4 with cost 1025
+Router 1 broadcasting PRE-PREPARE for route to 4
+Router 1 started consensus for route to 4 with cost 0
+Router 1 exhibiting Byzantine behavior in round 2
+
+Byzantine fault tolerance ensures consensus despite 2 faulty routers
