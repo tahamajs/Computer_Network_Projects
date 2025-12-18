@@ -5,6 +5,7 @@ This document describes the advanced components added to Phase4 for deeper learn
 ## Advanced Routing Protocols
 
 ### Path Vector Routing (BGP-like)
+
 - **Location**: `src/routing/path_vector/`
 - **Purpose**: Internet-scale routing with policy-based decisions
 - **Key Features**:
@@ -13,6 +14,7 @@ This document describes the advanced components added to Phase4 for deeper learn
   - Best path selection algorithm
 
 ### QoS-Aware Routing
+
 - **Location**: `src/routing/qos_routing/`
 - **Purpose**: Constraint-based routing for multimedia traffic
 - **Key Features**:
@@ -23,6 +25,7 @@ This document describes the advanced components added to Phase4 for deeper learn
 ## Advanced Simulation Framework
 
 ### Network Simulator
+
 - **Location**: `src/simulation/network_simulator.cpp`
 - **Purpose**: Event-driven network simulation with fault injection
 - **Key Features**:
@@ -31,6 +34,7 @@ This document describes the advanced components added to Phase4 for deeper learn
   - Link/node failure simulation
 
 ### Performance Analysis
+
 - **Location**: `src/simulation/performance_analysis.cpp`
 - **Purpose**: Comparative protocol analysis and complexity evaluation
 - **Key Features**:
@@ -41,6 +45,7 @@ This document describes the advanced components added to Phase4 for deeper learn
 ## Wireless Network Extensions
 
 ### Hidden Terminal Analysis
+
 - **Location**: `src/wireless/ns2_scripts/wireless_hidden_terminal.tcl`
 - **Purpose**: RTS/CTS effectiveness evaluation
 - **Key Features**:
@@ -49,6 +54,7 @@ This document describes the advanced components added to Phase4 for deeper learn
   - Collision analysis
 
 ### Energy-Constrained Networks
+
 - **Location**: `src/wireless/ns2_scripts/energy_aware_aodv.tcl`
 - **Purpose**: Battery-aware MANET simulation
 - **Key Features**:
@@ -59,6 +65,7 @@ This document describes the advanced components added to Phase4 for deeper learn
 ## Analysis Tools
 
 ### Convergence Plotting
+
 - **Location**: `tools/plot_convergence.py`
 - **Purpose**: Compare routing protocol convergence behavior
 - **Features**:
@@ -67,6 +74,7 @@ This document describes the advanced components added to Phase4 for deeper learn
   - Multi-protocol comparison
 
 ### Trace Analysis
+
 - **Location**: `tools/plot_traces.py`
 - **Purpose**: NS-2 trace file analysis
 - **Features**:
@@ -75,6 +83,7 @@ This document describes the advanced components added to Phase4 for deeper learn
   - Packet loss analysis
 
 ### Energy Analysis
+
 - **Location**: `tools/parse_energy.py`
 - **Purpose**: Battery consumption analysis
 - **Features**:
@@ -85,11 +94,13 @@ This document describes the advanced components added to Phase4 for deeper learn
 ## Mathematical Foundations
 
 ### Algorithm Complexity
+
 - **DV Convergence**: O(diameter) stable, O(∞) worst case
 - **LS Flooding**: O(N×M) messages, O((N+M)log N) SPF computation
 - **PV Selection**: O(candidates × path_length) policy evaluation
 
 ### Stochastic Modeling
+
 - **Traffic Generation**: Poisson arrival processes
 - **Channel Modeling**: Markov chain fading states
 - **Failure Patterns**: Exponential failure distributions
@@ -97,16 +108,19 @@ This document describes the advanced components added to Phase4 for deeper learn
 ## Research Topics
 
 ### Performance Optimization
+
 - **Memory-efficient LSDB**: Summarization techniques
 - **Hierarchical Routing**: Area-based architectures
 - **Traffic Engineering**: Load balancing algorithms
 
 ### Security Extensions
+
 - **Secure Neighbor Discovery**: Cryptographic authentication
 - **Byzantine Fault Tolerance**: Consensus-based routing
 - **Intrusion Detection**: Anomaly-based monitoring
 
 ### Emerging Technologies
+
 - **SDN Integration**: Centralized control planes
 - **NFV Routing**: Virtualized network functions
 - **IoT Protocols**: Constrained device routing
@@ -114,6 +128,7 @@ This document describes the advanced components added to Phase4 for deeper learn
 ## Usage Examples
 
 ### Comparative Analysis
+
 ```bash
 # Run all protocols on same topology
 ./scripts/run_demos.sh
@@ -126,6 +141,7 @@ python3 tools/plot_convergence.py --dv results/dv_holddown.log --ls results/ls_f
 ```
 
 ### Wireless Experiments
+
 ```bash
 # Test RTS/CTS effectiveness
 RTSTHRESH=0 ./scripts/run_ns2_experiments.sh  # RTS enabled
@@ -136,6 +152,7 @@ RTSTHRESH=3000 ./scripts/run_ns2_experiments.sh  # RTS disabled
 ```
 
 ### Custom Topologies
+
 ```bash
 # Create custom topology
 echo "5 6" > topologies/custom_topo.txt  # 5 nodes, 6 links
@@ -159,12 +176,14 @@ By the end of Phase4 Advanced, you should understand:
 ## Future Extensions
 
 ### Potential Additions
+
 - **Machine Learning**: ML-based routing optimization
 - **Blockchain**: Consensus-based routing updates
 - **Quantum Networks**: Quantum-resistant security protocols
 - **Satellite Networks**: High-latency, intermittent connectivity
 
 ### Integration Points
+
 - **OpenFlow/SDN**: Software-defined networking integration
 - **5G/6G Networks**: Next-generation wireless protocols
 - **Edge Computing**: Distributed computation-aware routing
