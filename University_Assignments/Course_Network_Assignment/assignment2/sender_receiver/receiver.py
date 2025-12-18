@@ -26,10 +26,14 @@ def receiver(receiver_port, window_size):
         pkt_header.checksum = 0
         computed_checksum = compute_checksum(pkt_header / msg)
         if pkt_checksum != computed_checksum:
-            print "checksums not match"
+            print("checksums not match")
 
-        # print payload
-        print msg
+        # print payload (decode bytes safely)
+        try:
+            print(msg.decode('utf-8', errors='replace'))
+        except Exception:
+            print(msg)
+
 
 def main():
     """Parse command-line argument and call receiver function """

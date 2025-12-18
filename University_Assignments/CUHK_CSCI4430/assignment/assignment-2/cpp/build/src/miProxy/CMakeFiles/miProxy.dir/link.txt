@@ -1,0 +1,1 @@
+/usr/bin/c++ -g -arch arm64 -Wl,-search_paths_first -Wl,-headerpad_max_install_names CMakeFiles/miProxy.dir/miproxy.cpp.o -o ../../bin/miProxy  ../common/libcommon.a ../../spdlog/libspdlogd.a /opt/homebrew/lib/libboost_regex.dylib ../../pugixml/libpugixml.a

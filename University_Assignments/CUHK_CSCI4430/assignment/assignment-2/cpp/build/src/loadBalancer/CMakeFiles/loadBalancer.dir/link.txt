@@ -1,0 +1,1 @@
+/usr/bin/c++ -g -arch arm64 -Wl,-search_paths_first -Wl,-headerpad_max_install_names CMakeFiles/loadBalancer.dir/loadBalancer.cpp.o -o ../../bin/loadBalancer  ../common/libcommon.a ../../spdlog/libspdlogd.a /opt/homebrew/lib/libboost_regex.dylib ../../pugixml/libpugixml.a

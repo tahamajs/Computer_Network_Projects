@@ -1,0 +1,15 @@
+{
+	"InstallScripts" : 
+	[
+		"/Users/tahamajs/Documents/uni/CN/University_Assignments/CUHK_CSCI4430/assignment/assignment-2/cpp/build/cmake_install.cmake",
+		"/Users/tahamajs/Documents/uni/CN/University_Assignments/CUHK_CSCI4430/assignment/assignment-2/cpp/build/pugixml/cmake_install.cmake",
+		"/Users/tahamajs/Documents/uni/CN/University_Assignments/CUHK_CSCI4430/assignment/assignment-2/cpp/build/spdlog/cmake_install.cmake",
+		"/Users/tahamajs/Documents/uni/CN/University_Assignments/CUHK_CSCI4430/assignment/assignment-2/cpp/build/cxxopts/cmake_install.cmake",
+		"/Users/tahamajs/Documents/uni/CN/University_Assignments/CUHK_CSCI4430/assignment/assignment-2/cpp/build/cxxopts/include/cmake_install.cmake",
+		"/Users/tahamajs/Documents/uni/CN/University_Assignments/CUHK_CSCI4430/assignment/assignment-2/cpp/build/src/cmake_install.cmake",
+		"/Users/tahamajs/Documents/uni/CN/University_Assignments/CUHK_CSCI4430/assignment/assignment-2/cpp/build/src/common/cmake_install.cmake",
+		"/Users/tahamajs/Documents/uni/CN/University_Assignments/CUHK_CSCI4430/assignment/assignment-2/cpp/build/src/miProxy/cmake_install.cmake",
+		"/Users/tahamajs/Documents/uni/CN/University_Assignments/CUHK_CSCI4430/assignment/assignment-2/cpp/build/src/loadBalancer/cmake_install.cmake"
+	],
+	"Parallel" : false
+}

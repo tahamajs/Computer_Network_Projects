@@ -13,4 +13,11 @@ class PacketHeader(Packet):
     ]
 
 def compute_checksum(pkt):
-    return binascii.crc32(str(pkt))
+    """Compute CRC32 checksum over bytes.
+
+    Accepts scapy Packet or bytes/str; returns integer CRC32.
+    """
+    try:
+        return binascii.crc32(bytes(pkt))
+    except Exception:
+        return binascii.crc32(str(pkt).encode())

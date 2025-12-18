@@ -1,4 +1,4 @@
-WORKSPACE=/vagrant/exercises
+WORKSPACE="${WORKSPACE:-/vagrant/exercises}"
 
 function test_lb {
   printf "\n========= lb test ============\n"
@@ -9,7 +9,8 @@ function test_lb {
 }
 
 function test_acl {
-  printf "\n========== acl test ==========\n"
+  printf "\n========== acl test =========="
+  printf "\n"
   cd $WORKSPACE/acl
   make stop > /dev/null 2>&1
   make clean > /dev/null 2>&1

@@ -10,12 +10,19 @@ import socket
 from util import *
 
 def sender(receiver_ip, receiver_port, window_size):
-    """TODO: Open socket and send message from sys.stdin"""
+    """Open socket and send message from sys.stdin"""
     s = socket.socket(socket.AF_INET, socket.SOCK_DGRAM)
-    pkt_header = PacketHeader(type=2, seq_num=10, length=14)
-    pkt_header.checksum = compute_checksum(pkt_header / "Hello, world!\n")
-    pkt = pkt_header / "Hello, world!\n"
-    s.sendto(str(pkt), (receiver_ip, receiver_port))
+
+    # Read message from stdin as bytes
+    message = sys.stdin.buffer.read()
+    if not message:
+        message = b"Hello, world!\n"
+
+    pkt_header = PacketHeader(type=2, seq_num=10, length=len(message), checksum=0)
+    pkt_header.checksum = compute_checksum(pkt_header / message)
+    pkt = pkt_header / message
+    s.sendto(bytes(pkt), (receiver_ip, receiver_port))
+
 
 def main():
     """Parse command-line arguments and call sender function """
