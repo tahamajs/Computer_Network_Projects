@@ -1,9 +1,3 @@
-Here is a comprehensive, advanced-level assignment structure for a Computer Networks course. This assignment bridges the gap between classical control theory (NS2) and modern programmable data planes (P4).
-
-I have designed this with a **high difficulty curve** by introducing **Parameter Sensitivity Analysis** in the NS2 section and **ECMP (Equal-Cost Multi-Path) Routing** in the P4 section. These additions require deep theoretical understanding and non-trivial coding logic.
-
----
-
 # Assignment 2: Advanced Congestion Control & Programmable Data Plane Logic
 
 **Course:** CS401: Advanced Computer Networks
@@ -170,3 +164,105 @@ Export to Sheets
 1. **NS2:** When running the sensitivity sweep, use `awk` to parse the trace files automatically. Do not manually open 20 trace files. Look for the `r` (receive) events at the sink nodes to calculate throughput.
 2. **P4:** Debugging P4 is difficult. Use `puts()` or `log_msg` in the simulation logs to print out your calculated hash values to ensure they are varying as expected.
 3. **Bit-widths:** In P4, be careful when performing modulo operations on differing bit-widths (e.g., 32-bit hash vs 16-bit counts). You may need to cast variables explicitly.
+
+---
+
+## Part C: Routing Algorithms & Wireless AODV (Phase 3)
+
+### 3.1 Context and Theory
+
+This phase has two complementary components:
+
+- A wireless simulation using NS-2 with the AODV routing protocol to study route discovery latency, packet delivery ratio (PDR) and performance under mobility.
+- A classical Distance-Vector routing implementation in C++ to demonstrate convergence properties, count-to-infinity behavior and route poisoning techniques.
+
+Both components are graded on correctness, documentation, and the depth of analysis.
+
+### 3.2 Wireless Simulation (NS-2) — AODV
+
+Topology & Constraints:
+
+- Create an ad-hoc wireless scenario with 15 mobile nodes in a 1000m x 1000m area.
+- Use AODV as the routing protocol for all nodes.
+- Simulate 3 CBR (UDP) flows and 2 TCP flows running concurrently to stress the ad-hoc routing layer.
+- Mobility: Use the random waypoint model with speeds uniformly sampled from 0–20 m/s and a pause time of 10s.
+
+Tasks:
+
+1. Write `phase3_aodv.tcl` that:
+
+   - Configures the wireless channel, propagation model, and physical/link parameters reasonably (e.g., TwoRayGround propagation).
+   - Installs AODV agents and traffic sources/sinks.
+   - Writes `.tr` and `.nam` traces for post-processing.
+
+2. Measure:
+
+   - Packet Delivery Ratio (PDR) for each flow.
+   - Average end-to-end delay.
+   - Routing overhead (# of control packets per data packet delivered).
+
+3. Run experiments varying node speed (0, 5, 10, 20 m/s) and plot PDR vs speed.
+
+Deliverables (Wireless):
+
+- `phase3_aodv.tcl` placed in `Phase3/code/`.
+- Analysis plots (PDR vs speed, delay vs speed).
+- Short discussion (1 page) explaining the observed effect of mobility on AODV performance.
+
+### 3.3 Distance Vector (C++) — Algorithmic Study
+
+Goals:
+
+- Implement a console program `distance_vector.cpp` that:
+  - Reads a weighted directed graph (adjacency matrix or edge list).
+  - Runs the Distance-Vector update iterations until convergence or until a user-specified iteration cap.
+  - Prints per-node routing tables after each iteration and reports convergence time (iterations).
+  - Demonstrates route poisoning (split horizon with poison reverse) as an optional mode.
+
+Interface (recommended):
+
+- Input file format (edge list):
+  - First line: N M (#nodes, #edges)
+  - Next M lines: u v w (edge from u to v with weight w)
+  - Example:
+    4 5
+    0 1 1
+    1 2 2
+    2 3 1
+    3 1 5
+    0 2 4
+
+Usage:
+
+./distance_vector topofile.txt --max-iter 50 --poison
+
+Tasks:
+
+1. Implement classic Bellman-Ford-style DV updates where each node keeps a vector of distances to all destinations and exchanges them with neighbors each round (synchronous rounds).
+2. Provide a sample topology that demonstrates a count-to-infinity scenario and show how route poisoning mitigates it.
+3. Include clear build/run instructions in `Phase3/README.md`.
+
+Deliverables (Distance Vector):
+
+- `distance_vector.cpp` in `Phase3/code/`.
+- A `sample_topo.txt` demonstrating count-to-infinity and a short log of program output showing convergence with and without poison reverse.
+
+### 3.4 Grading (Phase 3)
+
+| Component                      | Weight | Criteria                                                              |
+| ------------------------------ | ------ | --------------------------------------------------------------------- |
+| NS-2 AODV simulation           | 40%    | Correct NS-2 script, proper trace collection, clear PDR/delay plots   |
+| Distance Vector implementation | 40%    | Correctness, clear output logs, poison reverse implementation (bonus) |
+| Report & Analysis              | 20%    | Clarity, plots, explanation of phenomena and mitigation strategies    |
+
+### 3.5 Submission Checklist (Phase 3)
+
+1. `Phase3/code/phase3_aodv.tcl`
+2. `Phase3/code/distance_vector.cpp`
+3. `Phase3/code/sample_topo.txt`
+4. `Phase3/report/rep.tex` (LaTeX source)
+5. Exported `rep.pdf` (optional; include if generated)
+
+---
+
+End of Phase 3 description.
