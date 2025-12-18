@@ -1,7 +1,3 @@
-# Ring topology for Phase4 routing demonstrations
-# Format: N M  (N=nodes, M=edges)
-# Followed by M lines of: u v w  (undirected edge from u to v with weight w)
-
 10 10
 0 1 1
 1 2 1

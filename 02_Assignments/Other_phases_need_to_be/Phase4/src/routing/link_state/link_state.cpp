@@ -24,14 +24,22 @@ struct LinkStatePacket {
 class LinkStateRouter {
 private:
     int my_id;
-    map<int, LinkStatePacket> lsdb;  // router_id -> latest LSP
-    map<int, int> routing_table;     // dest -> next_hop
     vector<vector<pair<int, int>>> adj;  // physical topology
     set<pair<int, int>> flooded;      // (dest, seq) pairs already flooded
 
 public:
+    map<int, LinkStatePacket> lsdb;  // router_id -> latest LSP
+    map<int, int> routing_table;     // dest -> next_hop
+
+public:
     LinkStateRouter(int id, const vector<vector<pair<int, int>>>& topology)
         : my_id(id), adj(topology) {
+        // Safety check
+        if (my_id >= (int)adj.size()) {
+            cerr << "Error: Router ID " << my_id << " is out of range for topology size " << adj.size() << endl;
+            return;
+        }
+
         // Initialize LSDB with self
         LinkStatePacket self_lsp;
         self_lsp.router_id = my_id;
@@ -139,6 +147,7 @@ int main(int argc, char** argv) {
     }
 
     string fname = argv[1];
+    cout << "Reading topology from: " << fname << endl;
     ifstream in(fname);
     if (!in) {
         cerr << "Failed to open " << fname << endl;
@@ -147,6 +156,7 @@ int main(int argc, char** argv) {
 
     int N, M;
     in >> N >> M;
+    cout << "Topology: " << N << " nodes, " << M << " edges" << endl;
     vector<vector<pair<int, int>>> adj(N);
 
     for (int i = 0; i < M; i++) {
@@ -156,10 +166,18 @@ int main(int argc, char** argv) {
         adj[v].push_back({u, w});
     }
 
-    // Create routers
+    // Create routers and have them originate their LSPs
     vector<LinkStateRouter*> routers;
     for (int i = 0; i < N; i++) {
         routers.push_back(new LinkStateRouter(i, adj));
+        // Each router originates its own LSP
+        LinkStatePacket self_lsp;
+        self_lsp.router_id = i;
+        self_lsp.sequence_number = 1;
+        for (auto& neighbor : adj[i]) {
+            self_lsp.neighbors[neighbor.first] = neighbor.second;
+        }
+        routers[i]->lsdb[i] = self_lsp;
     }
 
     // Simulate LSP flooding (simplified synchronous rounds)

@@ -1,6 +1,7 @@
 #include <iostream>
 #include <vector>
 #include <map>
+#include <set>
 #include <memory>
 #include <algorithm>
 #include <string>
@@ -45,6 +46,7 @@ protected:
 
 public:
     ProtocolAnalyzer(const string& name) : protocol_name(name) {}
+    virtual ~ProtocolAnalyzer() = default;  // Virtual destructor
 
     virtual void analyze_convergence(const vector<vector<int>>& routing_tables_over_time) = 0;
     virtual void analyze_message_overhead(const vector<pair<int, int>>& messages) = 0;
@@ -191,7 +193,7 @@ private:
 
 public:
     void add_analyzer(unique_ptr<ProtocolAnalyzer> analyzer) {
-        analyzers.push_back(move(analyzer));
+        analyzers.push_back(std::move(analyzer));
     }
 
     void run_comparison(int network_size, int simulation_time) {
