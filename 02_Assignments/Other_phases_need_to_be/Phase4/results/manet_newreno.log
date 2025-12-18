@@ -1,0 +1,9 @@
+invalid command name "elseif"
+    while executing
+"elseif { $mode == "energy" } {
+    # Energy model with 20 mobile nodes and multiple flows
+    set N 20
+    create_nodes $N
+    # Node initial random p..."
+    (file "src/wireless/ns2_scripts/wireless_mobility.tcl" line 118)
+num_nodes is set 50

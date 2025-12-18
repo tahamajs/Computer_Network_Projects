@@ -460,8 +460,7 @@ def main():
     if results:
         speeds = [r['speed'] for r in results if r['speed'] != "NA"]
         if speeds:
-            print("
-Summary by speed:")
+            print("\nSummary by speed:")
             speed_groups = defaultdict(list)
             for r in results:
                 if r['speed'] != "NA":

@@ -1,0 +1,37 @@
+{
+  "generated_files": [
+    "/Users/tahamajs/Documents/uni/CN/02_Assignments/Other_phases_need_to_be/Phase3/code/traces/phase3_aodv_0_1.tr",
+    "/Users/tahamajs/Documents/uni/CN/02_Assignments/Other_phases_need_to_be/Phase3/code/traces/phase3_aodv_0_2.tr",
+    "/Users/tahamajs/Documents/uni/CN/02_Assignments/Other_phases_need_to_be/Phase3/code/traces/phase3_aodv_0_3.tr",
+    "/Users/tahamajs/Documents/uni/CN/02_Assignments/Other_phases_need_to_be/Phase3/code/traces/phase3_aodv_5_1.tr",
+    "/Users/tahamajs/Documents/uni/CN/02_Assignments/Other_phases_need_to_be/Phase3/code/traces/phase3_aodv_5_2.tr",
+    "/Users/tahamajs/Documents/uni/CN/02_Assignments/Other_phases_need_to_be/Phase3/code/traces/phase3_aodv_5_3.tr",
+    "/Users/tahamajs/Documents/uni/CN/02_Assignments/Other_phases_need_to_be/Phase3/code/traces/phase3_aodv_10_1.tr",
+    "/Users/tahamajs/Documents/uni/CN/02_Assignments/Other_phases_need_to_be/Phase3/code/traces/phase3_aodv_10_2.tr",
+    "/Users/tahamajs/Documents/uni/CN/02_Assignments/Other_phases_need_to_be/Phase3/code/traces/phase3_aodv_10_3.tr",
+    "/Users/tahamajs/Documents/uni/CN/02_Assignments/Other_phases_need_to_be/Phase3/code/traces/phase3_aodv_20_1.tr",
+    "/Users/tahamajs/Documents/uni/CN/02_Assignments/Other_phases_need_to_be/Phase3/code/traces/phase3_aodv_20_2.tr",
+    "/Users/tahamajs/Documents/uni/CN/02_Assignments/Other_phases_need_to_be/Phase3/code/traces/phase3_aodv_20_3.tr"
+  ],
+  "parameters": {
+    "speeds": [
+      0.0,
+      5.0,
+      10.0,
+      20.0
+    ],
+    "seeds": [
+      1,
+      2,
+      3
+    ],
+    "sim_time": 200.0,
+    "mobility_model": "random_waypoint",
+    "num_nodes": 15,
+    "area_size": [
+      1000,
+      1000
+    ]
+  },
+  "timestamp": "2025-12-18T16:31:52.673984"
+}

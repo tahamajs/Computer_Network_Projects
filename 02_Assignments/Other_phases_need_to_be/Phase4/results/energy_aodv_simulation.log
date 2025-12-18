@@ -339,12 +339,22 @@ routes not yet computed
 routes not yet computed
 routes not yet computed
 routes not yet computed
-routes nns: monitor_energy: bad variable name "val(nn)": can't create a scalar variable that looks like an array element
-    while executing
-"global ns node_ val(nn) energy_file"
-    (procedure "monitor_energy" line 2)
+routes nns: _o11 setdest 451 275 7.6479058780930504: 
+    (_o11 cmd line 1)
     invoked from within
-"monitor_energy"
+"_o11 cmd setdest 451 275 7.6479058780930504"
+    invoked from within
+"catch "$self cmd $args" ret"
+    invoked from within
+"if [catch "$self cmd $args" ret] {
+set cls [$self info class]
+global errorInfo
+set savedInfo $errorInfo
+error "error when calling class $cls: $args" $..."
+    (procedure "_o11" line 2)
+    (SplitObject unknown line 2)
+    invoked from within
+"_o11 setdest 451 275 7.6479058780930504"
 ot yet computed
 routes not yet computed
 routes not yet computed
