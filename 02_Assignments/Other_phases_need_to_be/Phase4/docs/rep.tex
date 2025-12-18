@@ -203,6 +203,24 @@ Enabling RTS/CTS reduces PDR to under 10\% by reserving the medium before transm
 \textbf{Overhead Analysis:}
 While RTS/CTS adds protocol overhead (additional control frames), the throughput improvement from 0.35 Mbps to 0.92 Mbps demonstrates that the collision reduction more than compensates for the added overhead in this hidden terminal scenario.
 
+\subsection{MANET Example Trace}
+
+To provide a packet-level example for students, we ran a small 802.11 ad-hoc example using the ns-2 example suite and parsed the resulting trace to extract congestion window and throughput time-series. The resulting example figures are shown below and demonstrate typical TCP behaviour in a simple ad-hoc setting (NewReno).
+
+\begin{figure}[h]
+  \centering
+  \includegraphics[width=0.9\textwidth]{../results/figures/cwnd_overlay.png}
+  \caption{Example TCP congestion window (cwnd) over time — sample MANET run}
+  \label{fig:manet_cwnd}
+\end{figure}
+
+\begin{figure}[h]
+  \centering
+  \includegraphics[width=0.9\textwidth]{../results/figures/throughput_overlay.png}
+  \caption{Example application-layer throughput over time — sample MANET run}
+  \label{fig:manet_throughput}
+\end{figure}
+
 \section{Energy-Constrained Ad-Hoc Networks}
 
 \subsection{Energy Model Implementation}
