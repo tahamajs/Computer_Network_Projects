@@ -41,13 +41,13 @@ class DVrouter(Router):
 
     def compute_distances(self):
         """Recompute distance table from neighbor vectors and direct links.
-           Returns True if distances changed."""
-        INF = float('inf')
+        Returns True if distances changed."""
+        INF = float("inf")
         new_dist = {self.addr: 0}
         new_forward = {}
         # include direct neighbors
         for n, info in self.neighbors.items():
-            new_dist[n] = info['cost']
+            new_dist[n] = info["cost"]
             new_forward[n] = n
         # consider destinations known by neighbors
         all_dests = set()
@@ -61,7 +61,7 @@ class DVrouter(Router):
             for n, vec in self.neigh_vecs.items():
                 if dest in vec and n in self.neighbors:
                     try:
-                        cand = float(vec[dest]) + float(self.neighbors[n]['cost'])
+                        cand = float(vec[dest]) + float(self.neighbors[n]["cost"])
                     except Exception:
                         continue
                     if cand < best:
@@ -87,12 +87,13 @@ class DVrouter(Router):
     def send_distance_vector(self):
         """Broadcast current distance vector to all neighbors"""
         import json
+
         vec = {k: v for k, v in self.dist.items()}
         content = json.dumps(vec)
         for n, info in self.neighbors.items():
             pkt = Packet(Packet.ROUTING, self.addr, n, content=content)
             try:
-                self.send(info['port'], pkt)
+                self.send(info["port"], pkt)
             except Exception:
                 pass
 
@@ -103,16 +104,17 @@ class DVrouter(Router):
                 continue
             pkt = Packet(Packet.ROUTING, self.addr, n, content=content)
             try:
-                self.send(info['port'], pkt)
+                self.send(info["port"], pkt)
             except Exception:
                 pass
 
     def compute_routes_from_lsdb(self):
         """Compute forwarding table using accumulated LSDB (Dijkstra)"""
         import heapq
+
         graph = {}
         for origin, entry in self.lsdb.items():
-            graph[origin] = dict(entry.get('links', {}))
+            graph[origin] = dict(entry.get("links", {}))
         if self.addr not in graph:
             graph[self.addr] = {}
         dist = {self.addr: 0}
@@ -120,11 +122,11 @@ class DVrouter(Router):
         pq = [(0, self.addr)]
         while pq:
             d, u = heapq.heappop(pq)
-            if d != dist.get(u, float('inf')):
+            if d != dist.get(u, float("inf")):
                 continue
             for v, w in graph.get(u, {}).items():
                 nd = d + w
-                if nd < dist.get(v, float('inf')):
+                if nd < dist.get(v, float("inf")):
                     dist[v] = nd
                     prev[v] = u
                     heapq.heappush(pq, (nd, v))
@@ -149,7 +151,10 @@ class DVrouter(Router):
             changed = True
         else:
             for k in new_dist:
-                if abs(new_dist.get(k, float('inf')) - self.dist.get(k, float('inf'))) > 1e-6:
+                if (
+                    abs(new_dist.get(k, float("inf")) - self.dist.get(k, float("inf")))
+                    > 1e-6
+                ):
                     changed = True
                     break
         self.dist = new_dist
@@ -165,15 +170,14 @@ class DVrouter(Router):
         if packet.isTraceroute():
             dst = packet.dstAddr
             if dst in self.neighbors:
-                self.send(self.neighbors[dst]['port'], packet)
+                self.send(self.neighbors[dst]["port"], packet)
                 return
             if dst in self.forward:
                 next_hop = self.forward[dst]
                 if next_hop in self.neighbors:
-                    self.send(self.neighbors[next_hop]['port'], packet)
+                    self.send(self.neighbors[next_hop]["port"], packet)
             return
         return
-
 
     def handleNewLink(self, port, endpoint, cost):
         """TODO: handle new link"""
@@ -181,11 +185,10 @@ class DVrouter(Router):
         if self._ls:
             return self._ls.handleNewLink(port, endpoint, cost)
         # fallback
-        self.neighbors[endpoint] = {'port': port, 'cost': cost}
+        self.neighbors[endpoint] = {"port": port, "cost": cost}
         self.neigh_vecs.setdefault(endpoint, {})
         if self.compute_distances():
             self.send_distance_vector()
-
 
     def handleRemoveLink(self, port):
         """TODO: handle removed link"""
@@ -194,7 +197,7 @@ class DVrouter(Router):
         # fallback
         removed = None
         for n, info in list(self.neighbors.items()):
-            if info['port'] == port:
+            if info["port"] == port:
                 removed = n
                 break
         if removed is None:
@@ -205,7 +208,6 @@ class DVrouter(Router):
         if self.compute_distances():
             self.send_distance_vector()
 
-
     def handleTime(self, timeMillisecs):
         """TODO: handle current time"""
         if timeMillisecs - self.last_time >= self.heartbeatTime:
@@ -214,7 +216,6 @@ class DVrouter(Router):
             if self._ls:
                 return self._ls.handleTime(timeMillisecs)
             self.send_distance_vector()
-
 
     def debugString(self):
         """TODO: generate a string for debugging in network visualizer"""
