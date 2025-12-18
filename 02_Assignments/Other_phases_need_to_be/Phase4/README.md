@@ -1,41 +1,58 @@
-# Phase4 — Wireless Cross-Layer Dynamics & Control Plane
+# Phase4 — Advanced Mobile Networks & Distributed Routing
 
-Contents:
+## Overview
 
-- `description/desc.md` — assignment spec and run instructions.
-- `code/wireless_mobility.tcl` — NS2 TCL scenario (two-ray + error model, hidden-terminal, energy modes).
-- `code/distance_vector.cpp` — C++ DV daemon and simulator (Poison Reverse + Hold-Down).
-- `code/link_state.cpp` — C++ Link State daemon (LSP flooding + Dijkstra).
-- `report/rep.tex` — LaTeX report template.
+Phase 4 extends Phase 3 with advanced wireless networking challenges:
+- MAC layer RTS/CTS analysis for hidden terminal problem
+- Energy-aware routing in battery-constrained networks
+- Link State routing implementation (OSPF-like) in C++
+- Comparative analysis of DV vs. LS convergence
 
-Quick commands:
+## Structure
 
-1. Compile C++ simulators:
+- `code/` — NS-2 TCL scripts, C++ routing implementations
+- `report/` — LaTeX report and analysis scripts
+- `description/` — Assignment specification
 
-   mkdir -p bin
-   g++ -std=c++17 -O2 code/distance_vector.cpp -o bin/dv
-   ./bin/dv > dv.log
+## Quick Build/Run
 
-   g++ -std=c++17 -O2 code/link_state.cpp -o bin/ls
-   ./bin/ls > ls.log
+### Distance Vector (Enhanced)
+```bash
+cd Phase4/code
+g++ -std=c++17 -O2 distance_vector.cpp -o distance_vector
+./distance_vector ring_topo.txt --max-iter 50 --hold-down
+```
 
-2. Run NS2 experiments:
+### Link State Implementation
+```bash
+cd Phase4/code
+g++ -std=c++17 -O2 link_state.cpp -o link_state
+./link_state ring_topo.txt
+```
 
-   # MANET (default, TCP NewReno or Westwood)
+### NS-2 Simulations
+```bash
+cd Phase4/code
+ns wireless_hidden_terminal.tcl  # RTS/CTS analysis
+ns energy_aware_aodv.tcl         # Energy model simulation
+```
 
-   ns code/wireless_mobility.tcl manet NewReno trace_newreno.tr
-   ns code/wireless_mobility.tcl manet Westwood trace_westwood.tr
+### Generate Report
+```bash
+cd Phase4/report
+pdflatex rep.tex
+```
 
-   # Hidden terminal experiment (set RTSTHRESH env var to 0 or 3000)
+## Key Components
 
-   RTSTHRESH=0 ns code/wireless_mobility.tcl hidden UDP trace_hidden_rts_on.tr
-   RTSTHRESH=3000 ns code/wireless_mobility.tcl hidden UDP trace_hidden_rts_off.tr
+1. **MAC Analysis**: RTS/CTS threshold sweep for hidden terminal scenarios
+2. **Energy Model**: Node death simulation in ad-hoc networks
+3. **DV Enhancement**: Hold-down timers for route flapping prevention
+4. **LS Implementation**: Dijkstra-based shortest path first routing
+5. **Comparative Study**: Convergence time analysis (DV vs. LS)
 
-   # Energy / node-death simulation
+## Notes
 
-   ns code/wireless_mobility.tcl energy NewReno trace_energy.tr
-
-Notes:
-
-- If TCP/Westwood is not available in your NS-2 build, enable or recompile NS-2 with Westwood support, or change the TCP agent type accordingly.
-- Place large trace outputs in `results/` and do not commit them.
+- Requires NS-2.35 for wireless simulations
+- C++ implementations use STL containers and algorithms
+- Report includes performance comparisons and analysis
