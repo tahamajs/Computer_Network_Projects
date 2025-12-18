@@ -1,6 +1,7 @@
 # CN — Project CLAUDE.md (root)
 
 ## Overview
+
 - **Type**: Academic course materials repository (mono-repo like layout)
 - **Stack**: Python, LaTeX, P4, NS-2 (Tcl), C++/Qt, shell scripts
 - **Architecture**: Collection of assignments, experiments, scripts and reports. Each assignment is self-contained; some shared scripts live in `scripts/`.
@@ -15,6 +16,7 @@ Subdirectory CLAUDE.md files may extend these rules for local contexts.
 ## Universal Development Rules (MUST / SHOULD / MUST NOT)
 
 ### Code Quality (MUST)
+
 - **MUST** keep all edits to LaTeX sources backed up before automated changes (create `.bak` or commit).
 - **MUST** include clear commit messages that explain "why" not just "what".
 - **MUST** run any automated formatter (Python: `black`/`ruff` where available) after Python edits.
@@ -22,12 +24,14 @@ Subdirectory CLAUDE.md files may extend these rules for local contexts.
 - **MUST NOT** commit secrets, private keys, or credentials to git.
 
 ### Best Practices (SHOULD)
+
 - **SHOULD** prefer safe, masking-based transformations for LaTeX (use `scripts/latex_lr_wrapper.py`).
 - **SHOULD** keep generated artifacts (PDFs, large result sets) out of git unless intentional.
 - **SHOULD** co-locate small tests with code where present (e.g., webserver tests in HW2).
 - **SHOULD** add a small smoke-run flag to all heavy experiment invocations.
 
 ### Anti-Patterns (MUST NOT)
+
 - **MUST NOT** run destructive shell commands without explicit confirmation (examples: `rm -rf`, `git push --force`).
 - **MUST NOT** overwrite original LaTeX sources without creating a `.bak` or preserving a git commit.
 - **MUST NOT** rely on regex-only wrappers for LaTeX without masking; this causes broken output.
@@ -37,12 +41,14 @@ Subdirectory CLAUDE.md files may extend these rules for local contexts.
 ## Core Commands (Project-level)
 
 ### Development
+
 - `python3 -m pip install -r requirements.txt` — install Python deps (if requirements exist)
 - `./run_all.sh` — run assignment-specific pipeline (read header before executing)
 - `scripts/latex_lr_wrapper.py` — safer wrapper for `\lr{}` wrapping (dry-run by default)
 - `scripts/wrap_english_lr.py` — heuristic wrapper (use with caution)
 
 ### Quality Gates (run before PR)
+
 ```bash
 # Example (local checklist)
 # 1) Backup LaTeX
@@ -71,6 +77,7 @@ Each major directory SHOULD contain a local `CLAUDE.md` for specific guidance (s
 ## Quick Find Commands (JIT index)
 
 ### Code Navigation (examples that work in this repo)
+
 ```bash
 # Find LaTeX report sources
 rg -n "report_per.tex" .
@@ -83,6 +90,7 @@ rg -n "latex_lr_wrapper.py" scripts -S
 ```
 
 ### Experiment & Results
+
 ```bash
 # Run a smoke experiment (recommended)
 python3 02_Assignments/CA_phase1/run_experiments.py --smoke
@@ -96,11 +104,13 @@ python3 02_Assignments/CA_phase1/analyze_trace.py results_smoke/
 ## Security & Secrets
 
 ### Secrets Management
+
 - **NEVER** commit tokens, API keys, or credentials to the repository.
 - Use local `.env` files ignored by git and CI secrets in the pipeline.
 - PII or student-identifying data MUST be redacted before sharing results.
 
 ### Safe Operations
+
 - Always review generated bash commands before execution.
 - Confirm before: `git push --force`, `rm -rf`, or database/schema destructive operations.
 - Use smoke runs for experiments before full runs.
@@ -127,11 +137,13 @@ python3 02_Assignments/CA_phase1/analyze_trace.py results_smoke/
 ## Available Tools & Permissions
 
 ### Tools commonly available
+
 - Standard shell utilities (`rg`, `git`, `python3`, `make`)
 - Local Python environment (3.8+)
 - P4/Mininet tooling in CA1 directories (use with caution)
 
 ### Default Tool Permissions (for Claude Code)
+
 - ✅ Read any file
 - ✅ Run read-only shell commands and linters
 - ✅ Run smoke experiments (time-limited)
@@ -146,6 +158,7 @@ python3 02_Assignments/CA_phase1/analyze_trace.py results_smoke/
 ## Hooks & Automation (high-level guidance)
 
 - PreToolUse hooks MUST:
+
   - Block dangerous shell patterns and require human confirmation
   - When editing LaTeX (`*.tex`), ensure a `.bak` is created and run wrapper in dry-run first
 
@@ -182,4 +195,3 @@ If a directory lacks a `CLAUDE.md`, treat the root CLAUDE.md as authoritative.
 
 Start in `02_Assignments/CA_phase1/` for simulation work or `scripts/` for LaTeX processing.
 If you want me to proceed and create directory-specific CLAUDE.md files, say "create subdirectory CLAUDE.md".
-

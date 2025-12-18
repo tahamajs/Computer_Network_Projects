@@ -15,6 +15,6 @@ Usage:
 6. If compile errors occur, revert to backup and open an issue describing the problem.
 
 Notes:
+
 - Always create backups before running automated wrapper/fixer.
 - Prefer manual review for complex macros or tables.
-

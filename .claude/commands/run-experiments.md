@@ -12,6 +12,6 @@ Usage:
    python3 02_Assignments/CA_phase1/analyze_trace.py results_smoke/ --summary
 
 Notes:
+
 - Always run smoke runs before a full run.
 - If parallel / long runs are triggered, ensure the machine has sufficient resources and run under a controlled environment (or ask for permission).
-
