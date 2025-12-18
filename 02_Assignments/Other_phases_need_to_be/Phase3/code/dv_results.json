@@ -1,0 +1,59 @@
+{
+  "topology": {
+    "name": "",
+    "nodes": 4,
+    "edges": 5
+  },
+  "configuration": {
+    "synchronous": true,
+    "poison_reverse": false,
+    "split_horizon": false,
+    "triggered_updates": false,
+    "max_iterations": 20
+  },
+  "convergence": {
+    "iterations": 3,
+    "time_ms": 0,
+    "converged": true,
+    "total_messages": 30,
+    "total_route_changes": 9
+  },
+  "final_routes": [
+    {
+      "node": 0,
+      "routes": [
+        {"dest": 0, "cost": 0, "next_hop": 0},
+        {"dest": 1, "cost": 1, "next_hop": 1},
+        {"dest": 2, "cost": 2, "next_hop": 1},
+        {"dest": 3, "cost": 3, "next_hop": 1}
+      ]
+    },
+    {
+      "node": 1,
+      "routes": [
+        {"dest": 0, "cost": 1, "next_hop": 0},
+        {"dest": 1, "cost": 0, "next_hop": 1},
+        {"dest": 2, "cost": 1, "next_hop": 2},
+        {"dest": 3, "cost": 2, "next_hop": 2}
+      ]
+    },
+    {
+      "node": 2,
+      "routes": [
+        {"dest": 0, "cost": 2, "next_hop": 1},
+        {"dest": 1, "cost": 1, "next_hop": 1},
+        {"dest": 2, "cost": 0, "next_hop": 2},
+        {"dest": 3, "cost": 1, "next_hop": 3}
+      ]
+    },
+    {
+      "node": 3,
+      "routes": [
+        {"dest": 0, "cost": 3, "next_hop": 2},
+        {"dest": 1, "cost": 2, "next_hop": 2},
+        {"dest": 2, "cost": 1, "next_hop": 2},
+        {"dest": 3, "cost": 0, "next_hop": 3}
+      ]
+    }
+  ]
+}

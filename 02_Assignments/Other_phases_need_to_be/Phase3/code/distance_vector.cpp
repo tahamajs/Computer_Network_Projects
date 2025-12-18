@@ -345,20 +345,21 @@ private:
 
     bool perform_synchronous_update() {
         bool changed = false;
-        vector<vector<pair<int, int>>> advertisements(topology.num_nodes);
+        int message_count = 0;
 
-        // Phase 1: Collect advertisements from all nodes
+        // For each node u, advertise its distance vector to all neighbors v and
+        // immediately let v process the advertisement. This preserves the
+        // neighbor weight (w_uv) in scope and avoids storing complex nested types.
         for (int u = 0; u < topology.num_nodes; ++u) {
             for (const auto& [v, w_uv] : topology.adj[u]) {
-                advertisements[u].push_back({v, nodes[u].get_advertisement(
-                    v, config.poison_reverse, config.split_horizon)});
-            }
-        }
+                // node u advertises to neighbor v
+                auto adv = nodes[u].get_advertisement(v, config.poison_reverse, config.split_horizon);
+                message_count++;
 
-        // Phase 2: Process advertisements
-        for (int u = 0; u < topology.num_nodes; ++u) {
-            for (const auto& [v, adv] : advertisements[u]) {
-                for (const auto& [dest, advertised_cost] : adv) {
+                // neighbor v processes advertisement from u
+                for (const auto& pr : adv) {
+                    int dest = pr.first;
+                    int advertised_cost = pr.second;
                     int via_cost = (advertised_cost >= INF ? INF : advertised_cost + w_uv);
                     if (nodes[v].update_route(dest, via_cost, u, u)) {
                         changed = true;
@@ -372,7 +373,7 @@ private:
             }
         }
 
-        convergence_metrics.total_messages += advertisements.size();
+        convergence_metrics.total_messages += message_count;
         return !changed;
     }
 
