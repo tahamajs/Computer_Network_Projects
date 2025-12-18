@@ -797,9 +797,88 @@ python automated_analysis.py --config config/experiment_config.yaml
 # Generate report
 make report
 \end{lstlisting}
+\section{Complete Report}
+
+\subsection{Executive Summary}
+This complete report collects the synthetic AODV experiments, Distance-Vector simulator results, visualizations and a basic ML summary produced by the analysis pipeline. Main findings:
+\begin{itemize}
+  \item Packet Delivery Ratio (PDR) decreases as mobility increases: mean PDR \(\approx 0.96\) at 0 m/s down to \(\approx 0.48\) at 20 m/s.
+  \item Quadratic regression of mean PDR vs speed has \(R^2 \approx 0.986\), indicating a strong mobility–PDR relationship.
+  \item The Distance-Vector simulator converged in 3 iterations on the sample topology; DV results are saved to \texttt{code/dv_results.json}.
+\end{itemize}
+
+\subsection{Methods}
+\begin{itemize}
+  \item Synthetic traces were generated for speeds \{0,5,10,20\} and seeds \{1,2,3\}.
+  \item Traces were parsed to \texttt{report/results.csv}.
+  \item Visualizations were created (matplotlib fallback): PDR vs speed and Delay vs speed.
+  \item Lightweight ML analysis computed per-speed averages and a quadratic fit (saved as \texttt{ml_analysis_summary.json}).
+  \item The C++ Distance-Vector simulator (\texttt{code/distance_vector}) was compiled and run on \texttt{code/sample_topo.txt}; output saved to \texttt{code/dv_results.json}.
+\end{itemize}
+
+\subsection{Results}
+\subsubsection{Aggregated metrics (per speed)}
+\begin{table}[H]
+\centering
+\begin{tabular}{@{}r r r r r r@{}}
+\toprule
+Speed (m/s) & N & Mean PDR & Std PDR & Mean Delay (ms) & Std Delay (ms) \\
+\midrule
+0  & 3 & 0.9602 & 0.0032 & 0.1045 & 0.0007 \\
+5  & 3 & 0.8960 & 0.0100 & 0.1037 & 0.0012 \\
+10 & 3 & 0.7179 & 0.0167 & 0.1035 & 0.0023 \\
+20 & 3 & 0.4791 & 0.0146 & 0.1052 & 0.0012 \\
+\bottomrule
+\end{tabular}
+\caption{Per-speed aggregated metrics (from lightweight analysis)}
+\end{table}
+
+\subsubsection{Regression (PDR vs speed)}
+Quadratic fit coefficients (highest → constant):
+\begin{verbatim}
+coeffs = [-0.00019090909090909095, -0.021072121212121212, 0.9727434343434346]
+R^2 = 0.9862
+\end{verbatim}
+
+\subsection{Visualizations}
+\begin{figure}[H]
+  \centering
+  \includegraphics[width=0.7\textwidth]{../pdr_vs_speed.png}
+  \caption{Packet Delivery Ratio vs Node Speed}
+\end{figure}
+\begin{figure}[H]
+  \centering
+  \includegraphics[width=0.7\textwidth]{../delay_vs_speed.png}
+  \caption{Average End-to-End Delay vs Node Speed}
+\end{figure}
+
+\subsection{Distance-Vector Simulator}
+DV simulation (sample\_topo.txt) summary:
+\begin{itemize}
+  \item Topology: 4 nodes, 5 edges
+  \item Converged in 3 iterations
+  \item Total messages exchanged: 30
+  \item Total route changes: 9
+\end{itemize}
+Full results saved at \texttt{code/dv_results.json}.
+
+\subsection{Files produced}
+\begin{itemize}
+  \item Synthetic traces: \texttt{code/traces/phase3\_aodv\_<speed>\_<seed>.tr}
+  \item Parsed CSV: \texttt{report/results.csv}
+  \item Plots: \texttt{pdr\_vs\_speed.png}, \texttt{delay\_vs\_speed.png}
+  \item Lightweight ML summary: \texttt{ml\_analysis\_summary.json}
+  \item DV simulator results: \texttt{code/dv\_results.json}
+\end{itemize}
+
+\subsection{Reproducibility and Next Steps}
+\begin{enumerate}
+  \item For full ML analysis, install: seaborn, scikit-learn, statsmodels, plotly and re-run \texttt{report/ml\_performance\_analyzer.py}.
+  \item To create PDF, install a TeX engine (pdflatex) and run pandoc or latexmk.
+  \item Increase simulation time and seeds for more stable statistics.
+\end{enumerate}
 
 \section{Nomenclature}
-
 \input{nomenclature}
 
 \bibliographystyle{ieeetr}
