@@ -38,3 +38,4 @@ except Exception as e:
     print("Pandoc->HTML failed or pandoc not installed", e)
     print("Final report remains as Markdown:", md)
     sys.exit(1)
+

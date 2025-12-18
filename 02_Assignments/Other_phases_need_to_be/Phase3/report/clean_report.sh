@@ -21,3 +21,4 @@ fi
 rm -f "$REPOROOT"/*~ "$REPOROOT"/*.bak_auto 2>/dev/null || true
 
 echo "Report folder cleaned and organized. Plots -> $PLOTS"
+
