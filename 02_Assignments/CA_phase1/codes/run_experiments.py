@@ -386,11 +386,19 @@ def build_arg_parser() -> argparse.ArgumentParser:
         default=Path("results"),
         help="Output directory for traces and plots.",
     )
+    parser.add_argument(
+        "--is-smoke", action="store_true", help="Run a quick smoke test (1 run, 100s simtime)."
+    )
     return parser
 
 
 def main() -> None:
     args = build_arg_parser().parse_args()
+
+    if args.is_smoke:
+        args.runs = 1
+        args.simtime = 100.0
+        args.out = Path("results_smoke")
     root = Path(__file__).parent.resolve()
     sim_script = root / "tcp_dumbbell.tcl"
     out_root = root.parent / args.out
