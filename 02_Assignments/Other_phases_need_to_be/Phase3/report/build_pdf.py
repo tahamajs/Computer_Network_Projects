@@ -17,8 +17,8 @@ if not md.exists():
     print(f"File not found: {md}")
     sys.exit(1)
 
-out_pdf = md.with_suffix('.pdf')
-out_html = md.with_suffix('.html')
+out_pdf = md.with_suffix(".pdf")
+out_html = md.with_suffix(".html")
 
 # Try pandoc -> pdf
 try:
