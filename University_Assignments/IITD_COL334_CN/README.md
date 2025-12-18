@@ -5,10 +5,13 @@ This directory contains assignments and course materials for the COL334 Computer
 ## Contents:
 
 ### Assignments
+
 This subdirectory holds all the graded assignments for the course.
 
 #### Assignment1 - Internet Architecture
+
 This assignment explores various aspects of internet architecture, including network measurement and packet analysis.
+
 - `1_internet_architecture.pdf`: Problem statement for Assignment 1.
 - `maxping.py`: Python script for conducting maximum ping experiments.
 - `Peering Experiments/`: Contains data files (`.txt`) from peering experiments with various global locations (e.g., Beijing, Lagos, Luxembourg, Manama) and major services (Facebook, Google).
@@ -20,7 +23,9 @@ This assignment explores various aspects of internet architecture, including net
 - `Wireshark/`: Contains Wireshark capture files (`.pcapng`) for network traffic analysis (e.g., `act4d.pcapng`, `iitd.pcapng`, `indianexpress.pcapng`).
 
 #### Assignment2 - Distributed File Transfer
+
 This assignment focuses on implementing a distributed file transfer system.
+
 - `2_distributed_file_download_-_changes.pdf`, `2_distributed_file_download.pdf`: Problem statements for Assignment 2 (including updates).
 - `Graphs/`: Contains various PNG images and text files (`.txt`) visualizing the performance and behavior of the distributed file transfer system under different configurations and with different numbers of participants (e.g., `All_Members.png`, `Anish.png`, `Comparison.png`).
 - `Master Final.py`: Python script for the master component of the distributed system.
@@ -29,7 +34,9 @@ This assignment focuses on implementing a distributed file transfer system.
 - `Slave Final.py`, `Slave_Final_0.py`, `Slave_Final_1.py`: Python scripts for slave components of the distributed system.
 
 #### Assignment3 - Reliable Data Transfer with Congestion Control
+
 This assignment involves implementing a reliable data transfer protocol with congestion control mechanisms.
+
 - `Assignment3.pdf`: Problem statement for Assignment 3.
 - `Checkpoint1/`: First checkpoint of the assignment.
   - `Graphs/`: Contains text files (`receivetime.txt`, `receivetimemain.txt`, `sendtime.txt`, `sendtimemain.txt`) and PNG images (`Sequence Number Trace.png`, `Zoomed in Sequence Number Trace.png`) for plotting and visualizing sequence number traces.
@@ -48,7 +55,9 @@ This assignment involves implementing a reliable data transfer protocol with con
 - `server/`: Contains server-side components including `big.txt` (a large file for transfer), `ClientConn.class`, and `UDPServer.class` (Java compiled classes).
 
 ### Readme.md
+
 - A top-level README for the assignments directory.
 
-### Computer Networking _ A Top Down Approach, 7th, converted.pdf
+### Computer Networking \_ A Top Down Approach, 7th, converted.pdf
+
 - A PDF version of the textbook "Computer Networking: A Top-Down Approach" (7th edition).
