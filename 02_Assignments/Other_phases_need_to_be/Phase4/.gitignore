@@ -4,14 +4,14 @@ bin/
 *.out
 
 # Results and logs
-*.log
-*.tr
-*.pcap
+# *.log
+# *.tr
+# *.pcap
 
 # Generated figures and plots
-*.png
-*.pdf
-*.svg
+# *.png
+# *.pdf
+# *.svg
 
 # Temporary files
 *.tmp
