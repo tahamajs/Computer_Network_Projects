@@ -22,14 +22,17 @@ Quick commands:
 2. Run NS2 experiments:
 
    # MANET (default, TCP NewReno or Westwood)
+
    ns code/wireless_mobility.tcl manet NewReno trace_newreno.tr
    ns code/wireless_mobility.tcl manet Westwood trace_westwood.tr
 
    # Hidden terminal experiment (set RTSTHRESH env var to 0 or 3000)
+
    RTSTHRESH=0 ns code/wireless_mobility.tcl hidden UDP trace_hidden_rts_on.tr
    RTSTHRESH=3000 ns code/wireless_mobility.tcl hidden UDP trace_hidden_rts_off.tr
 
    # Energy / node-death simulation
+
    ns code/wireless_mobility.tcl energy NewReno trace_energy.tr
 
 Notes:
