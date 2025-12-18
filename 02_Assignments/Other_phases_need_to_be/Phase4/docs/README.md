@@ -73,6 +73,10 @@ Phase4/
 | Link State      | `src/routing/link_state/`      | Dijkstra SPF, LSP flooding          | O(N²) messages   |
 | Path Vector     | `src/routing/path_vector/`     | AS path loop prevention, policy     | Internet-scale   |
 | QoS Routing     | `src/routing/qos_routing/`     | Constraint-based, admission control | Real-time aware  |
+| **Byzantine**   | `src/routing/byzantine_routing/`| PBFT consensus, fault tolerance     | Doctoral         |
+| **ML Routing**  | `src/routing/ml_routing/`      | Q-learning, traffic prediction      | Doctoral         |
+| **Blockchain**  | `src/routing/blockchain_routing/`| Consensus routing, immutability     | Doctoral         |
+| **SDN/NFV**     | `src/routing/sdn_routing/`     | Programmable networking, VNFs      | Doctoral         |
 
 ### Wireless Experiments
 
@@ -94,22 +98,27 @@ Phase4/
 
 ### Technical Skills
 
-- **Routing Protocol Implementation**: DV, LS, PV algorithms from scratch
-- **Network Simulation**: Event-driven simulation with fault injection
+- **Routing Protocol Implementation**: DV, LS, PV, Byzantine, ML, Blockchain algorithms from scratch
+- **Network Simulation**: Event-driven simulation with fault injection and multi-scale modeling
 - **Cross-Layer Analysis**: MAC/transport interaction in wireless networks
+- **Advanced Algorithms**: Machine learning, consensus, programmable networking, quantum-safe protocols
 - **Performance Evaluation**: Comparative protocol analysis and benchmarking
 
 ### Research Methodology
 
-- **Experimental Design**: Controlled wireless network experiments
+- **Experimental Design**: Controlled wireless network experiments with advanced scenarios
 - **Data Analysis**: Statistical analysis of network performance metrics
 - **Visualization**: Effective presentation of complex network behavior
+- **Cutting-Edge Research**: Implementation of doctoral-level networking concepts
 
 ### Advanced Concepts
 
-- **Scalability Trade-offs**: Small network vs Internet-scale routing
-- **Resource Constraints**: Energy, bandwidth, processing limitations
-- **Protocol Interactions**: How different layers affect each other
+- **Scalability Trade-offs**: Small network vs Internet-scale routing vs space networks
+- **Resource Constraints**: Energy, bandwidth, processing, and quantum limitations
+- **Protocol Interactions**: How different layers affect each other in complex systems
+- **Emerging Technologies**: SDN/NFV, blockchain, ML, quantum-safe protocols, 5G/6G
+- **Fault Tolerance**: Byzantine agreement, consensus algorithms, distributed trust
+- **Future Networking**: Satellite constellations, IoT protocols, AI-driven routing
 
 ## Expected Results
 

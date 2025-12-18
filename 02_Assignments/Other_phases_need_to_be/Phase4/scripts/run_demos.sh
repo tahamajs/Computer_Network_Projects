@@ -39,6 +39,26 @@ echo "Running Protocol Performance Comparison..."
 ./bin/performance_analysis > results/protocol_comparison.log 2>&1
 echo "Analysis log saved to results/protocol_comparison.log"
 
+# Run Byzantine Fault Tolerance Demo
+echo "Running Byzantine Fault Tolerance Demo..."
+./bin/byzantine > results/byzantine_demo.log 2>&1
+echo "Byzantine demo log saved"
+
+# Run Machine Learning Routing Demo
+echo "Running Machine Learning Routing Demo..."
+./bin/ml_routing > results/ml_routing_demo.log 2>&1
+echo "ML routing demo log saved"
+
+# Run Blockchain Routing Demo
+echo "Running Blockchain Routing Demo..."
+./bin/blockchain > results/blockchain_demo.log 2>&1
+echo "Blockchain demo log saved"
+
+# Run SDN/NFV Routing Demo
+echo "Running SDN/NFV Routing Demo..."
+./bin/sdn_routing > results/sdn_demo.log 2>&1
+echo "SDN demo log saved"
+
 echo "All demonstrations completed!"
 echo "Results are in results/ directory:"
 ls -la results/

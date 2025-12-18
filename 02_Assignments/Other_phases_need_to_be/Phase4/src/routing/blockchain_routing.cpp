@@ -55,7 +55,7 @@ struct RouteBlock {
              timestamp.time_since_epoch()).count();
 
         // Simple hash simulation (in real blockchain, use SHA-256)
-        hash<string> hasher;
+        std::hash<std::string> hasher;
         return to_string(hasher(ss.str()));
     }
 
@@ -226,6 +226,11 @@ public:
                  << " (" << block.transactions.size() << " tx)" << endl;
         }
     }
+
+    // Public method for demonstration (access pending transactions)
+    const unordered_map<string, RouteUpdate>& get_pending_transactions() const {
+        return pending_transactions;
+    }
 };
 
 // Demonstration of blockchain-based routing
@@ -254,14 +259,16 @@ void demonstrate_blockchain_routing() {
     cout << "\n=== Consensus Process ===" << endl;
 
     // All routers receive and validate the transaction
-    RouteUpdate tx = routers[0]->pending_transactions.begin()->second;
+    auto& pending = routers[0]->get_pending_transactions();
+    RouteUpdate tx = pending.begin()->second;
 
     for (int i = 1; i < TOTAL_ROUTERS; ++i) {
         routers[i]->receive_transaction(tx, 0);
     }
 
     // Simulate voting (all approve for demo)
-    for (const auto& tx_pair : routers[0]->pending_transactions) {
+    auto& pending_txs = routers[0]->get_pending_transactions();
+    for (const auto& tx_pair : pending_txs) {
         string tx_id = tx_pair.first;
         for (int voter = 1; voter < TOTAL_ROUTERS; ++voter) {
             routers[0]->receive_vote(tx_id, voter, true);
