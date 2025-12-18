@@ -64,7 +64,7 @@ def _start_timer(s, receiver_ip, receiver_port):
                             f"Retransmitting START packet with seq_num {packets[0][1].seq_num}",
                             file=sys.stderr,
                         )
-                        s.sendto(str(packets[0][0]), (receiver_ip, receiver_port))
+                        s.sendto(bytes(packets[0][0]), (receiver_ip, receiver_port))
                 elif not all_data_sent or send_base < len(packets):
                     # Retransmit unacknowledged DATA packets
                     for i in range(send_base, next_seq_num):
@@ -73,7 +73,7 @@ def _start_timer(s, receiver_ip, receiver_port):
                                 f"Retransmitting DATA packet with seq_num {packets[i][1].seq_num}",
                                 file=sys.stderr,
                             )
-                            s.sendto(str(packets[i][0]), (receiver_ip, receiver_port))
+                            s.sendto(bytes(packets[i][0]), (receiver_ip, receiver_port))
                 elif (
                     all_data_sent and not acked_end
                 ):  # Retransmit END packet if not acknowledged
@@ -87,7 +87,7 @@ def _start_timer(s, receiver_ip, receiver_port):
                             f"Retransmitting END packet with seq_num {packets[-1][1].seq_num}",
                             file=sys.stderr,
                         )
-                        s.sendto(str(packets[-1][0]), (receiver_ip, receiver_port))
+                        s.sendto(bytes(packets[-1][0]), (receiver_ip, receiver_port))
 
             time.sleep(RETRANSMISSION_TIMEOUT)
         print("Timer function finished.", file=sys.stderr)
@@ -109,7 +109,7 @@ def sender(receiver_ip, receiver_port, window_size):
     # --- START Handshake ---
     start_seq_num = random.randint(0, 10000)  # Random sequence number for START
     start_packet = _make_packet(TYPE_START, start_seq_num)
-    start_packet_obj = PacketHeader(start_packet[:16])  # For easier access to seq_num
+    start_packet_obj = PacketHeader(bytes(start_packet)[:16])  # For easier access to seq_num
 
     with lock:
         packets.append(
@@ -119,7 +119,7 @@ def sender(receiver_ip, receiver_port, window_size):
         # ack_received[len(packets)-1] = False # Mark START packet as unacknowledged
 
     print(f"Sending START packet with seq_num {start_seq_num}", file=sys.stderr)
-    s.sendto(str(start_packet), (receiver_ip, receiver_port))
+    s.sendto(bytes(start_packet), (receiver_ip, receiver_port))
 
     _start_timer(s, receiver_ip, receiver_port)  # Start the retransmission timer
 
@@ -165,7 +165,7 @@ def sender(receiver_ip, receiver_port, window_size):
     for i in range(0, len(message), MAX_PAYLOAD_SIZE):
         chunk = message[i : i + MAX_PAYLOAD_SIZE]
         data_packet = _make_packet(TYPE_DATA, chunk_num, chunk)
-        data_packets_raw.append((data_packet, PacketHeader(data_packet[:16])))
+        data_packets_raw.append((data_packet, PacketHeader(bytes(data_packet)[:16])))
         chunk_num += 1
 
     # Add data packets to the global packets list after the START packet
@@ -209,7 +209,7 @@ def sender(receiver_ip, receiver_port, window_size):
                         f"Sending DATA packet with seq_num {pkt_obj_to_send.seq_num}",
                         file=sys.stderr,
                     )
-                    s.sendto(str(pkt_to_send), (receiver_ip, receiver_port))
+                    s.sendto(bytes(pkt_to_send), (receiver_ip, receiver_port))
                     next_seq_num += 1
                 else:
                     break  # All data packets sent
@@ -276,7 +276,7 @@ def sender(receiver_ip, receiver_port, window_size):
         packets[-1][1].seq_num + 1 if packets else random.randint(0, 10000)
     )  # Use next sequence number or random
     end_packet = _make_packet(TYPE_END, end_seq_num)
-    end_packet_obj = PacketHeader(end_packet[:16])
+    end_packet_obj = PacketHeader(bytes(end_packet)[:16])
 
     with lock:
         # Add END packet to the packets list at the end
@@ -284,7 +284,7 @@ def sender(receiver_ip, receiver_port, window_size):
         ack_received[len(packets) - 1] = False  # Mark END packet as unacknowledged
 
     print(f"Sending END packet with seq_num {end_seq_num}", file=sys.stderr)
-    s.sendto(str(end_packet), (receiver_ip, receiver_port))
+    s.sendto(bytes(end_packet), (receiver_ip, receiver_port))
 
     # Wait for ACK for END packet
     while not acked_end:
@@ -331,4 +331,3 @@ def main():
 
 if __name__ == "__main__":
     main()
-
