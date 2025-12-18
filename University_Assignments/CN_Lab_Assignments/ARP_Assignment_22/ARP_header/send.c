@@ -59,8 +59,14 @@ int main (int argc, char **argv)
     target = allocate_strmem(40);
     src_ip = allocate_strmem(INET_ADDRSTRLEN);
 
-    // Interface to send packet through.
-    strcpy (interface, "eno1");
+    // Get interface name, source IP, and target IP from command line arguments.
+    if (argc < 4) {
+        fprintf(stderr, "Usage: %s <interface> <source_ip> <target_ip>\n", argv[0]);
+        exit(EXIT_FAILURE);
+    }
+    strcpy(interface, argv[1]);
+    strcpy(src_ip, argv[2]);
+    strcpy(target, argv[3]);
 
     // Submit request for a socket descriptor to look up interface.
     if ((sd = socket (AF_INET, SOCK_RAW, IPPROTO_RAW)) < 0) 
@@ -100,12 +106,6 @@ int main (int argc, char **argv)
 
     // Set destination MAC address: broadcast address
     memset (dst_mac, 0xff, 6 * sizeof (uint8_t));
-
-    // Source IPv4 address:  you need to fill this out
-    strcpy (src_ip, "11.12.13.14");
-
-    // Destination URL or IPv4 address (must be a link-local node): you need to fill this out
-    strcpy (target, "192.168.29.1");
 
     // Fill out hints for getaddrinfo().
     memset (&hints, 0, sizeof (struct addrinfo));
@@ -158,7 +158,7 @@ int main (int argc, char **argv)
     // Sender protocol address (32 bits)
     // See getaddrinfo() resolution of src_ip.
 
-    // Target hardware address (48 bits): zero, since we don't know it yet.
+    // Target hardware address (48 bits): zero, since we don\'t know it yet.
     memset (&arphdr.target_mac, 0, 6 * sizeof (uint8_t));
 
     // Target protocol address (32 bits)
@@ -173,7 +173,7 @@ int main (int argc, char **argv)
     memcpy (ether_frame, dst_mac, 6 * sizeof (uint8_t));
     memcpy (ether_frame + 6, src_mac, 6 * sizeof (uint8_t));
 
-    // Next is ethernet type code (ETH_P_ARP for ARP).
+    // Next is ethernet type code (ETH_P_ARP for ARP).\n
     // http://www.iana.org/assignments/ethernet-numbers
     ether_frame[12] = ETH_P_ARP / 256;
     ether_frame[13] = ETH_P_ARP % 256;
@@ -219,7 +219,7 @@ char * allocate_strmem (int len)
     if (len <= 0) 
     {
         fprintf (stderr, "ERROR: Cannot allocate memory because len = %i in allocate_strmem().\n", len);
-        exit (1);
+        exit (1);\n
     }
 
     tmp = (char *) malloc (len * sizeof (char));

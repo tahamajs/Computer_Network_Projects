@@ -11,6 +11,7 @@ SIZE = 1048576 * 8
 data_lines = [f"This is line {i}" for i in range(MAXLINES)]
 lines_sent_count = 0
 
+
 def handle_client(conn, addr):
     global lines_sent_count
     print(f"[Vayu Mock] Connection from {addr}")
@@ -32,7 +33,9 @@ def handle_client(conn, addr):
                     response = f"{line_num}\n{line_content}\n"
                     conn.sendall(response.encode())
                     lines_sent_count += 1
-                    print(f"[Vayu Mock] Sent line {line_num}. Total sent: {lines_sent_count}")
+                    print(
+                        f"[Vayu Mock] Sent line {line_num}. Total sent: {lines_sent_count}"
+                    )
                 else:
                     conn.sendall(b"NO_MORE_LINES\n")
                     print("[Vayu Mock] No more lines to send.")
@@ -44,14 +47,14 @@ def handle_client(conn, addr):
 
                 print(f"[Vayu Mock] Entry Number: {entry_number}")
                 print(f"[Vayu Mock] Max Lines Submitted: {max_lines_submitted}")
-                
+
                 # Read and store submitted lines
                 submitted_data = []
                 for _ in range(max_lines_submitted):
                     line_num = conn.recv(SIZE).decode().strip()
                     line_content = conn.recv(SIZE).decode().strip()
                     submitted_data.append(f"{line_num}: {line_content}")
-                
+
                 print(f"[Vayu Mock] Received {len(submitted_data)} submitted lines.")
                 # Optionally save submitted_data to a file for verification
 
@@ -65,6 +68,7 @@ def handle_client(conn, addr):
     conn.close()
     print(f"[Vayu Mock] Connection with {addr} closed.")
 
+
 def start_vayu_mock_server():
     server_socket = socket.socket(socket.AF_INET, socket.SOCK_STREAM)
     server_socket.bind((HOST, PORT))
@@ -75,6 +79,7 @@ def start_vayu_mock_server():
         conn, addr = server_socket.accept()
         client_handler = threading.Thread(target=handle_client, args=(conn, addr))
         client_handler.start()
+
 
 if __name__ == "__main__":
     start_vayu_mock_server()

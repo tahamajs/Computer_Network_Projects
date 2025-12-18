@@ -17,6 +17,8 @@
 #include <stdio.h>
 #include <string.h>
 #include <sys/wait.h>
+#include <stdbool.h> // For bool type
+#include <errno.h>   // For errno
 
 #include "config.h"
 #include "helpers.h"
@@ -49,13 +51,13 @@ int main(int argc, char *argv[])
   int connection_socket = -1;
   int port = 0;
 
-  /* id of child process to handle request */
-  pid_t pid = 0;
-
   char response_buffer[MAX_HTTP_RESPONSE_SIZE] = "";
   int status_code = -1;
   char *status_phrase = "";
-  int addrlen = sizeof(server_address);
+  socklen_t addrlen = sizeof(server_address);
+
+  int max_sd, sd;
+  fd_set master_fds, read_fds;
 
   /* 1) Create a socket */
   /* START CODE SNIPPET 1 */
@@ -63,7 +65,7 @@ int main(int argc, char *argv[])
   int socket_descriptor = socket(AF_INET , SOCK_STREAM , 0);
   if (socket_descriptor == -1)
   {
-    printf("Could not create socket");
+    perror("Could not create socket");
   }
   
 
@@ -114,7 +116,7 @@ int main(int argc, char *argv[])
 
   /* 4) Start listening for connections */
   /* START CODE SNIPPET 4 */
-  listen_socket = listen(socket_descriptor, 3);
+  listen_socket = listen(socket_descriptor, QLEN);
   if (listen_socket < 0) 
     { 
         perror("listen"); 
