@@ -1,0 +1,4 @@
+  File "/Users/tahamajs/Documents/uni/CN/University_Assignments/Advanced_CN_Assignments/HW3_Network_Topology_and_Routing/PartC/C2/server.py", line 26
+    print 'Connected by', addr
+    ^^^^^^^^^^^^^^^^^^^^^^^^^^
+SyntaxError: Missing parentheses in call to 'print'. Did you mean print(...)?

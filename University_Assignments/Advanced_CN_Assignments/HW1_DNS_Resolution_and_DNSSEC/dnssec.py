@@ -6,277 +6,290 @@ import datetime
 import sys
 from utils import GetRootServerList, SplitDomain, ParseAdditionalSection, SendTCPQuery
 
+
 def GetTLD(domain):
 
-	rrset = None
-	child_ds = None
-	child_algo = None
+    rrset = None
+    child_ds = None
+    child_algo = None
 
-	for rootServer in GetRootServerList():
-		# print rootServer
-		if ValidateRootServers(rootServer):
-			# print "validated"
-			rrset, child_ds, child_algo = GetNextLevelServers(domain, rootServer)
-			if rrset:
-				break
+    for rootServer in GetRootServerList():
+        # print rootServer
+        if ValidateRootServers(rootServer):
+            # print "validated"
+            rrset, child_ds, child_algo = GetNextLevelServers(domain, rootServer)
+            if rrset:
+                break
 
-	return rrset, child_ds, child_algo
+    return rrset, child_ds, child_algo
 
-#Check if the root server is validated
+
+# Check if the root server is validated
 def ValidateRootServers(server):
-	#http://data.iana.org/root-anchors/root-anchors.xml
-	root_dslist = ['19036 8 2 49aac11d7b6f6446702e54a1607371607a1a41855200fd2ce1cdde32f24e8fb5', '20326 8 2 e06d44b80b8f1d39a95c0b0d7c65d08458e880409bbc683457104237c7f8ec8d']
-	RRsig, RRset, ZSK = GetZSK('.', server)
-	if not ZSK or not RRsig or not RRset:
-	    return False
+    # http://data.iana.org/root-anchors/root-anchors.xml
+    root_dslist = [
+        "19036 8 2 49aac11d7b6f6446702e54a1607371607a1a41855200fd2ce1cdde32f24e8fb5",
+        "20326 8 2 e06d44b80b8f1d39a95c0b0d7c65d08458e880409bbc683457104237c7f8ec8d",
+    ]
+    RRsig, RRset, ZSK = GetZSK(".", server)
+    if not ZSK or not RRsig or not RRset:
+        return False
 
-	hash = dns.dnssec.make_ds('.', ZSK, 'sha256')
-	# print hash
+    hash = dns.dnssec.make_ds(".", ZSK, "sha256")
+    # print hash
 
-	#validate using two step verification
-	return TwoStepValidation('.', str(hash), root_dslist, RRsig, RRset)
+    # validate using two step verification
+    return TwoStepValidation(".", str(hash), root_dslist, RRsig, RRset)
 
 
-
-#https://stackoverflow.com/questions/4066614/how-can-i-find-the-authoritative-dns-server-for-a-domain-using-dnspython/4066624
+# https://stackoverflow.com/questions/4066614/how-can-i-find-the-authoritative-dns-server-for-a-domain-using-dnspython/4066624
 def GetNextLevelServers(domain, server):
-	# print domain + " - " + server + " - "
-	response = SendTCPQuery(domain, dns.rdatatype.DNSKEY, server, True)
-	if not response:
-		return None
+    # print domain + " - " + server + " - "
+    response = SendTCPQuery(domain, dns.rdatatype.DNSKEY, server, True)
+    if not response:
+        return [], None, None
 
-	# print "-----------------------------------------------------"
-	# print response
-	# print "-----------------------------------------------------"
+    # print "-----------------------------------------------------"
+    # print response
+    # print "-----------------------------------------------------"
 
+    child_ds, child_algo = ParseAuthoritySection(response)
 
-	child_ds,child_algo = ParseAuthoritySection(response)
+    # if there is answer section or there is soa type in authority field this is our server IP
+    if len(response.answer) > 0 or (
+        (len(response.authority) > 0)
+        and (response.authority[0].rdtype == dns.rdatatype.SOA)
+    ):
+        return [server], child_ds, child_algo
 
-	#if there is answer section or there is soa type in authority field this is our server IP
-	if (len(response.answer) > 0 or ((len(response.authority) > 0) and (response.authority[0].rdtype == dns.rdatatype.SOA))):
-		return [server], child_ds, child_algo
-	
-	#Check for addition fields first as they might have direct IPs
-	res = ParseAdditionalSection(response)
-	if res:
-		return res, child_ds, child_algo
+    # Check for addition fields first as they might have direct IPs
+    res = ParseAdditionalSection(response)
+    if res:
+        return res, child_ds, child_algo
 
-	#corner case
-	#Do check for authority section if none hit above as google.co.jp might have some authoritative NS
-	#If found Resolve it like previous
-	authoritative_ns = ParseAuthoritySectionForNS(response)
-	if authoritative_ns:	
-		# print authoritative_ns
-		return resolve(authoritative_ns), child_ds, child_algo
+    # corner case
+    # Do check for authority section if none hit above as google.co.jp might have some authoritative NS
+    # If found Resolve it like previous
+    authoritative_ns = ParseAuthoritySectionForNS(response)
+    if authoritative_ns:
+        # print authoritative_ns
+        return resolve(authoritative_ns), child_ds, child_algo
 
-	return [], None, None
+    return [], None, None
+
 
 def ParseRRsigSection(answer):
-	if len(answer) == 0:
-		return None
+    if len(answer) == 0:
+        return None
 
-	for entry in answer:
-		if (entry.rdtype == dns.rdatatype.RRSIG):
-			return entry
+    for entry in answer:
+        if entry.rdtype == dns.rdatatype.RRSIG:
+            return entry
 
-	return None
+    return None
+
 
 def ParseDNSKeySection(answer):
-	if len(answer) == 0:
-		return None, None
+    if len(answer) == 0:
+        return None, None
 
-	for entry in answer:
-		if (entry.rdtype == dns.rdatatype.DNSKEY):
-			# print entry
-			for record in entry:
-				if record.flags == 257:   #257 is KSK, 256 is ZSK
-					return entry, record
+    for entry in answer:
+        if entry.rdtype == dns.rdatatype.DNSKEY:
+            # print entry
+            for record in entry:
+                if record.flags == 257:  # 257 is KSK, 256 is ZSK
+                    return entry, record
 
-	return None, None
+    return None, None
+
 
 def ParseAuthoritySection(response):
-	child_ds = None
-	child_algo = None
-	
-	if len(response.authority) > 0:
-		#Extract the DS field of authorative section for child and algorithm
-		for auth in response.authority:
-			if (auth.rdtype == dns.rdatatype.DS):
-				child_ds = auth[0]
-				if (auth[0].digest_type == 1):
-					child_algo = "sha1"
-				elif (auth[0].digest_type == 2):
-					child_algo = "sha256"
-				# break
+    child_ds = None
+    child_algo = None
 
-	return child_ds, child_algo
+    if len(response.authority) > 0:
+        # Extract the DS field of authorative section for child and algorithm
+        for auth in response.authority:
+            if auth.rdtype == dns.rdatatype.DS:
+                child_ds = auth[0]
+                if auth[0].digest_type == 1:
+                    child_algo = "sha1"
+                elif auth[0].digest_type == 2:
+                    child_algo = "sha256"
+                # break
+
+    return child_ds, child_algo
 
 
 def ParseAuthoritySectionForNS(response):
-	if len(response.authority) > 0:
-		#pick the first authoritative server ;to do: check for other ns if any fails
-		if len(response.authority[0]) > 0:
-			return  response.authority[0][0].to_text()
+    if len(response.authority) > 0:
+        # pick the first authoritative server ;to do: check for other ns if any fails
+        if len(response.authority[0]) > 0:
+            return response.authority[0][0].to_text()
 
-	return None
+    return None
 
 
 def GetZSK(domain, server):
 
-	response = SendTCPQuery(domain, dns.rdatatype.DNSKEY, server, True)
-	if not response:
-		return None
+    response = SendTCPQuery(domain, dns.rdatatype.DNSKEY, server, True)
+    if not response:
+        return None, None, None
 
-	# print "******************************************************"
-	# print response
-	# print "******************************************************"
+    # print "******************************************************"
+    # print response
+    # print "******************************************************"
 
-	RRsig = ParseRRsigSection(response.answer)
-	RRset, ZSK = ParseDNSKeySection(response.answer)
-	return RRsig, RRset, ZSK
-
+    RRsig = ParseRRsigSection(response.answer)
+    RRset, ZSK = ParseDNSKeySection(response.answer)
+    return RRsig, RRset, ZSK
 
 
 def Validate(domain, ZSK, RRsig, RRset, child_ds, child_algo):
-	if child_algo and child_ds and ZSK and RRsig:
-	    hash_key = dns.dnssec.make_ds(domain, ZSK, child_algo)
-	    return TwoStepValidation(domain, hash_key, [child_ds], RRsig, RRset)
-	else:
-		print "DNSSEC not supported"
-		return False
+    if child_algo and child_ds and ZSK and RRsig:
+        hash_key = dns.dnssec.make_ds(domain, ZSK, child_algo)
+        return TwoStepValidation(domain, hash_key, [child_ds], RRsig, RRset)
+    else:
+        print("DNSSEC not supported")
+        return False
+
 
 def TwoStepValidation(domain, hash, dslist, RRsig, RRset):
-	#step 1: verify the hash with parent ds
-	hashverified = False;
-	for ds in dslist:
-		if ds == hash:
-			hashverified = True
+    # step 1: verify the hash with parent ds
+    hashverified = False
+    for ds in dslist:
+        if ds == hash:
+            hashverified = True
 
-	if not hashverified:
-		print "DNSSec verification failed"
-		return False
+    if not hashverified:
+        print("DNSSec verification failed")
+        return False
 
-	#step 2 : if ds matches check for validating the public key
-	try:
-		dns.dnssec.validate(RRset, RRsig, {dns.name.from_text(domain): RRset})
-	except dns.dnssec.ValidationFailure:
-		print "DNSSec verification failed"
-		return False
+    # step 2 : if ds matches check for validating the public key
+    try:
+        dns.dnssec.validate(RRset, RRsig, {dns.name.from_text(domain): RRset})
+    except dns.dnssec.ValidationFailure:
+        print("DNSSec verification failed")
+        return False
 
-	return True
+    return True
+
 
 def PopulateNextLevelServers(currLevelServers, query):
-	for server in currLevelServers:
-		try:
-			nextLevelServers, child_ds, child_algo = GetNextLevelServers(query, server)
-			if (nextLevelServers):
-				return nextLevelServers, child_ds, child_algo
-		except:
-			pass
+    for server in currLevelServers:
+        try:
+            nextLevelServers, child_ds, child_algo = GetNextLevelServers(query, server)
+            if nextLevelServers:
+                return nextLevelServers, child_ds, child_algo
+        except:
+            pass
 
-	return [], None, None
+    return [], None, None
 
-#https://www.grepular.com/Understanding_DNSSEC
+
+# https://www.grepular.com/Understanding_DNSSEC
 def resolve(name):
-	domainHier = SplitDomain(name)
+    domainHier = SplitDomain(name)
 
-	query = domainHier[0]+"."
-	currLevelServers, child_ds, child_algo = GetTLD(query)
-	
+    query = domainHier[0] + "."
+    currLevelServers, child_ds, child_algo = GetTLD(query)
 
-	for domain in domainHier[1:]:
-		ZSK = None
-		RRset = None
-		RRsig = None
+    for domain in domainHier[1:]:
+        ZSK = None
+        RRset = None
+        RRsig = None
 
-		for server in currLevelServers:
-			RRsig, RRset, ZSK = GetZSK(query, server)
-			if ZSK and RRsig and RRset:
-				break
+        for server in currLevelServers:
+            RRsig, RRset, ZSK = GetZSK(query, server)
+            if ZSK and RRsig and RRset:
+                break
 
-		if not Validate(query, ZSK, RRsig, RRset, child_ds, child_algo):
-			return None
+        if not Validate(query, ZSK, RRsig, RRset, child_ds, child_algo):
+            return None
 
-		query = domain + '.' + query
-		# print "Next Try" + query
+        query = domain + "." + query
+        # print "Next Try" + query
 
-		# print currLevelServers
-		if not currLevelServers:
-			break
+        # print currLevelServers
+        if not currLevelServers:
+            break
 
-		nextlevelServers, child_ds, child_algo = PopulateNextLevelServers(currLevelServers, query)
-		currLevelServers = nextlevelServers
+        nextlevelServers, child_ds, child_algo = PopulateNextLevelServers(
+            currLevelServers, query
+        )
+        currLevelServers = nextlevelServers
 
-	return currLevelServers
+    return currLevelServers
 
 
 # 216.239.34.10
 def _mydig(name, type):
-	servers = resolve(name)
+    servers = resolve(name)
 
-	if not servers:
-		return None
+    if not servers:
+        return None
 
-	for server in servers:
-		# print server
-		result = SendTCPQuery(name, type, server, False)
-		if result:
-			return result
+    for server in servers:
+        # print server
+        result = SendTCPQuery(name, type, server, False)
+        if result:
+            return result
 
-	return None
+    return None
 
 
 def Format(result, query_time, type):
-	rrset = result.answer[0]
-	rr = rrset[0]	
-	if(rr.rdtype == dns.rdatatype.CNAME):
-		cname_ans = _mydig(str(rr), type)
-		result.answer += cname_ans.answer
+    rrset = result.answer[0]
+    rr = rrset[0]
+    if rr.rdtype == dns.rdatatype.CNAME:
+        cname_ans = _mydig(str(rr), type)
+        result.answer += cname_ans.answer
 
-	output = ""
+    output = ""
 
-	output += "QUESTION SECTION:\n" + result.question[0].to_text() + "\n\n" + "ANSWER SECTION:\n"
+    output += (
+        "QUESTION SECTION:\n"
+        + result.question[0].to_text()
+        + "\n\n"
+        + "ANSWER SECTION:\n"
+    )
 
-	for ans in result.answer:
-		output += ans.to_text()
+    for ans in result.answer:
+        output += ans.to_text()
 
-	output += "\n\n" + "Query Time: "
-	output += str(query_time) + " sec\n"
+    output += "\n\n" + "Query Time: "
+    output += str(query_time) + " sec\n"
 
-	currentDT = datetime.datetime.now()
-	output += currentDT.strftime("%a %b %d %H:%M:%S %Y\n")
+    currentDT = datetime.datetime.now()
+    output += currentDT.strftime("%a %b %d %H:%M:%S %Y\n")
 
-	output += "MSG SIZE rcvd: " + str(sys.getsizeof(result))
+    output += "MSG SIZE rcvd: " + str(sys.getsizeof(result))
 
-	return output
+    return output
 
 
 def mydig(name, type):
-	#profiling
-	start_time = time.time()
-	result = _mydig(name, type)
-	time_taken = time.time() - start_time
-	if result:
-		return Format(result, time_taken, type)
-	else:
-		return ""
+    # profiling
+    start_time = time.time()
+    result = _mydig(name, type)
+    time_taken = time.time() - start_time
+    if result:
+        return Format(result, time_taken, type)
+    else:
+        return ""
 
 
-if __name__ == '__main__':
-	domain = sys.argv[1]
-	type = sys.argv[2]
-	# domain = "www.cnn.com"
-	print mydig(domain, type)
-	# query = dns.message.make_query("www.google.com", "A")
-	# response = dns.query.udp(query, "216.239.34.10", timeout=1)
-	# print response
-	# print Format(mydig("www.google.com", "A"), "A")
-	# print mydig("verisigninc.com")
-	# print mydig("google.com")
-	# print mydig("www.dnssec-failed.org")
-	# print mydig("dnssec-tools.org")
-	# print mydig("dnssec-deployment.org")
-
-	
-
-	
+if __name__ == "__main__":
+    domain = sys.argv[1]
+    type = sys.argv[2]
+    # domain = "www.cnn.com"
+    print(mydig(domain, type))
+    # query = dns.message.make_query("www.google.com", "A")
+    # response = dns.query.udp(query, "216.239.34.10", timeout=1)
+    # print response
+    # print Format(mydig("www.google.com", "A"), "A")
+    # print mydig("verisigninc.com")
+    # print mydig("google.com")
+    # print mydig("www.dnssec-failed.org")
+    # print mydig("dnssec-tools.org")
+    # print mydig("dnssec-deployment.org")

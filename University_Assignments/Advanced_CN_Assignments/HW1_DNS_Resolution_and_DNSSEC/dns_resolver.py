@@ -6,156 +6,165 @@ import sys
 from utils import GetRootServerList, SplitDomain, ParseAdditionalSection, SendUDPQuery
 
 
-#Get Top Level Domain IPs from root server
+# Get Top Level Domain IPs from root server
 def GetTLD(domain, type):
 
-	for rootServer in GetRootServerList():
-		response = GetNextLevelServers(domain, rootServer, type)
-		if response:
-			break
+    for rootServer in GetRootServerList():
+        response = GetNextLevelServers(domain, rootServer, type)
+        if response:
+            break
 
-	return response
+    return response
 
-#Split a URL by delimiter '.'
+
+# Split a URL by delimiter '.'
 def SplitDomain(dom):
-	domain = dns.name.from_text(dom)
-	domainList = str(domain).split('.')
-	domainList = domainList[:-1]
-	return list(reversed(domainList))
+    domain = dns.name.from_text(dom)
+    domainList = str(domain).split(".")
+    domainList = domainList[:-1]
+    return list(reversed(domainList))
 
 
-#https://stackoverflow.com/questions/4066614/how-can-i-find-the-authoritative-dns-server-for-a-domain-using-dnspython/4066624
+# https://stackoverflow.com/questions/4066614/how-can-i-find-the-authoritative-dns-server-for-a-domain-using-dnspython/4066624
 def GetNextLevelServers(domain, server, category):
-	# print domain + " - " + server + " - "
-	response = SendUDPQuery(domain, category, server)
-	if not response:
-		return None
+    # print domain + " - " + server + " - "
+    response = SendUDPQuery(domain, category, server)
+    if not response:
+        return None
 
-	# print "-------------------------------------"
-	# print response
-	# print "-------------------------------------"
+    # print "-------------------------------------"
+    # print response
+    # print "-------------------------------------"
 
-	#if there is answer section or there is soa type in authority field this is our server IP
-	if (len(response.answer) > 0 or ((len(response.authority) > 0) and (response.authority[0].rdtype == dns.rdatatype.SOA))):
-		return [server]
-	
-	#Check for addition fields first as they might have direct IPs
-	res = ParseAdditionalSection(response)
-	if res:
-		return res
+    # if there is answer section or there is soa type in authority field this is our server IP
+    if len(response.answer) > 0 or (
+        (len(response.authority) > 0)
+        and (response.authority[0].rdtype == dns.rdatatype.SOA)
+    ):
+        return [server]
 
-	#Do check for authority section if none hit above as google.co.jp might have some authoritative NS
-	#If found Resolve it like previous
-	authoritative_ns = ParseAuthoritySection(response)
-	if authoritative_ns:	
-		# print authoritative_ns
-		return resolve(authoritative_ns, category)
+    # Check for addition fields first as they might have direct IPs
+    res = ParseAdditionalSection(response)
+    if res:
+        return res
 
-	return []
+    # Do check for authority section if none hit above as google.co.jp might have some authoritative NS
+    # If found Resolve it like previous
+    authoritative_ns = ParseAuthoritySection(response)
+    if authoritative_ns:
+        # print authoritative_ns
+        return resolve(authoritative_ns, category)
+
+    return []
 
 
 def ParseAuthoritySection(response):
-	if len(response.authority) > 0:
-		#pick the first authoritative server ;to do: check for other ns if any fails
-		return  response.authority[0][0].to_text()
+    if len(response.authority) > 0:
+        # pick the first authoritative server ;to do: check for other ns if any fails
+        return response.authority[0][0].to_text()
 
-	return None
+    return None
+
 
 def PopulateNextLevelServers(currLevelServers, query, type):
-	for server in currLevelServers:
-		try:
-			nextlevelServers = GetNextLevelServers(query, server, type)
-			if nextlevelServers:
-				return nextlevelServers
-		except:
-			pass
+    for server in currLevelServers:
+        try:
+            nextlevelServers = GetNextLevelServers(query, server, type)
+            if nextlevelServers:
+                return nextlevelServers
+        except:
+            pass
 
-	return None
-
+    return None
 
 
 def resolve(name, type):
-	domainHier = SplitDomain(name)
+    domainHier = SplitDomain(name)
 
-	query = domainHier[0]+"."
-	currLevelServers = GetTLD(query, type)
-	
-	if not currLevelServers:
-		return []
+    query = domainHier[0] + "."
+    currLevelServers = GetTLD(query, type)
 
-	for domain in domainHier[1:]:
-		query = domain + '.' + query
-		# print "Next Try" + query
+    if not currLevelServers:
+        return []
 
-		# print currLevelServers 
-		#if at any level we dont find servers we cannot resolve the dns
-		if not currLevelServers:
-			return []
+    for domain in domainHier[1:]:
+        query = domain + "." + query
+        # print "Next Try" + query
 
-		nextlevelServers = PopulateNextLevelServers(currLevelServers, query, type)
-		currLevelServers = nextlevelServers
+        # print currLevelServers
+        # if at any level we dont find servers we cannot resolve the dns
+        if not currLevelServers:
+            return []
 
-	return currLevelServers
+        nextlevelServers = PopulateNextLevelServers(currLevelServers, query, type)
+        currLevelServers = nextlevelServers
+
+    return currLevelServers
 
 
 def Format(result, type, query_time):
-	if(len(result.answer)>0):
-		rrset = result.answer[0]
-		rr = rrset[0]	
-		if(type == "A" and rr.rdtype == dns.rdatatype.CNAME):
-			cname_ans = _mydig(str(rr), "A")
-			result.answer += cname_ans.answer
+    if len(result.answer) > 0:
+        rrset = result.answer[0]
+        rr = rrset[0]
+        if type == "A" and rr.rdtype == dns.rdatatype.CNAME:
+            cname_ans = _mydig(str(rr), "A")
+            result.answer += cname_ans.answer
 
-	output = ""
+    output = ""
 
-	output += "QUESTION SECTION:\n" + result.question[0].to_text() + "\n\n" + "ANSWER SECTION:\n"
+    output += (
+        "QUESTION SECTION:\n"
+        + result.question[0].to_text()
+        + "\n\n"
+        + "ANSWER SECTION:\n"
+    )
 
-	for ans in result.answer:
-		output += ans.to_text()+"\n"
+    for ans in result.answer:
+        output += ans.to_text() + "\n"
 
-	output += "\n" + "Query Time: "
-	output += str(query_time) + " sec\n"
+    output += "\n" + "Query Time: "
+    output += str(query_time) + " sec\n"
 
-	currentDT = datetime.datetime.now()
-	output += currentDT.strftime("%a %b %d %H:%M:%S %Y\n")
+    currentDT = datetime.datetime.now()
+    output += currentDT.strftime("%a %b %d %H:%M:%S %Y\n")
 
-	output += "MSG SIZE rcvd: " + str(sys.getsizeof(result))
+    output += "MSG SIZE rcvd: " + str(sys.getsizeof(result))
 
-	return output
+    return output
 
 
-def _mydig(name, type):	
-	servers = resolve(name, type)
+def _mydig(name, type):
+    servers = resolve(name, type)
 
-	if not servers:
-		return None
+    if not servers:
+        return None
 
-	#try query each server to resolve and return when success
-	for server in servers:
-		# print server
-		result = SendUDPQuery(name, type, server)
-		if result:
-			return result
+    # try query each server to resolve and return when success
+    for server in servers:
+        # print server
+        result = SendUDPQuery(name, type, server)
+        if result:
+            return result
 
-	return None
+    return None
 
 
 def mydig(name, type):
-	#profiling
-	start_time = time.time()
-	result = _mydig(name, type)
-	time_taken = time.time() - start_time
-	if result:
-		return Format(result, type, time_taken)
-	else:
-		print "Cannot Resolve DNS!"
+    # profiling
+    start_time = time.time()
+    result = _mydig(name, type)
+    time_taken = time.time() - start_time
+    if result:
+        return Format(result, type, time_taken)
+    else:
+        print("Cannot Resolve DNS!")
 
 
-if __name__ == '__main__':
-	domain = sys.argv[1]
-	type = sys.argv[2]
+if __name__ == "__main__":
+    domain = sys.argv[1]
+    type = sys.argv[2]
 
-	# domain = "google.co.jp"
-	# type = "MX"
+    # domain = "google.co.jp"
+    # type = "MX"
 
-	print mydig(domain, type)
+    print(mydig(domain, type))
