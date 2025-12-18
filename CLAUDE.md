@@ -197,3 +197,4 @@ Start in `02_Assignments/CA_phase1/` for simulation work or `scripts/` for LaTeX
 If you want me to proceed and create directory-specific CLAUDE.md files, say "create subdirectory CLAUDE.md".
 
 
+
