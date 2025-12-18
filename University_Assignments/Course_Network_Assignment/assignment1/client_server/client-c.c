@@ -13,6 +13,7 @@
 #include <sys/types.h>
 #include <netdb.h>
 #include <netinet/in.h>
+#include <arpa/inet.h> // Added for inet_pton
 #include <errno.h>
 
 #define SEND_BUFFER_SIZE 2048
@@ -52,8 +53,26 @@ int client(char *server_ip, char *server_port) {
   }
 
   // send data
-  char buffer[SEND_BUFFER_SIZE] = "Hello, world!\n";
-  send(sock, buffer, strlen(buffer), 0);
+  char buffer[SEND_BUFFER_SIZE];
+  ssize_t bytes_read;
+  while ((bytes_read = read(STDIN_FILENO, buffer, SEND_BUFFER_SIZE)) > 0) {
+    ssize_t bytes_sent = 0;
+    while (bytes_sent < bytes_read) {
+      ssize_t sent = send(sock, buffer + bytes_sent, bytes_read - bytes_sent, 0);
+      if (sent == -1) {
+        perror("send failed");
+        close(sock);
+        return -1; // Indicate failure
+      }
+      bytes_sent += sent;
+    }
+  }
+
+  if (bytes_read == -1) {
+    perror("read failed");
+    close(sock);
+    return -1; // Indicate failure
+  }
 
   // close socket
   close(sock);

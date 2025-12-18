@@ -53,29 +53,36 @@ int server(char *server_port) {
   }
 
   // listen to incoming connections
-  if (listen(server_fd, 1) < 0)
+  if (listen(server_fd, QUEUE_LENGTH) < 0)
   {
     perror("listen failed");
     exit(EXIT_FAILURE);
   }
 
-  // accept a connection
-  int sock;
-  int addrlen = sizeof(address);
-  if ((sock = accept(server_fd, (struct sockaddr *)&address, (socklen_t*)&addrlen))<0)
-  {
-    perror("accept failed");
-    exit(EXIT_FAILURE);
+  while (1) {
+    // accept a connection
+    int sock;
+    int addrlen = sizeof(address);
+    if ((sock = accept(server_fd, (struct sockaddr *)&address, (socklen_t*)&addrlen))<0)
+    {
+      perror("accept failed");
+      continue; // Continue to wait for the next client
+    }
+
+    // receive message
+    char buffer[RECV_BUFFER_SIZE];
+    int recv_bytes;
+    while ((recv_bytes = recv(sock, buffer, RECV_BUFFER_SIZE, 0)) > 0) {
+      fwrite(buffer, recv_bytes, 1, stdout);
+      fflush(stdout);
+    }
+    if (recv_bytes < 0) {
+      perror("recv failed");
+    }
+
+    // close socket
+    close(sock);
   }
-
-  // receive message
-  char buffer[RECV_BUFFER_SIZE];
-  int recv_bytes = recv(sock, buffer, RECV_BUFFER_SIZE, 0);
-  fwrite(buffer, recv_bytes, 1, stdout);
-  fflush(stdout);
-
-  // close socket
-  close(sock);
 
   return 0;
 }

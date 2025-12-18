@@ -4,9 +4,7 @@ import dns.dnssec
 import time
 import datetime
 import sys
-#https://www.iana.org/domains/root/servers
-def GetRootServerList():
-	return ['198.41.0.4', '199.9.14.201', '192.33.4.12', '199.7.91.13', '192.203.230.10', '192.5.5.241', '192.112.36.4', '198.97.190.53', '192.36.148.17', '192.58.128.30', '193.0.14.129', '199.7.83.42', '202.12.27.33'];
+from utils import GetRootServerList, SplitDomain, ParseAdditionalSection, SendTCPQuery
 
 def GetTLD(domain):
 
@@ -113,13 +111,6 @@ def ParseAuthoritySection(response):
 
 	return child_ds, child_algo
 
-def ParseAdditionalSection(response):
-	res = []
-	if(len(response.additional) > 0):
-		for add in response.additional:
-			res.append(add[0].to_text())
-	
-	return res
 
 def ParseAuthoritySectionForNS(response):
 	if len(response.authority) > 0:
@@ -129,12 +120,6 @@ def ParseAuthoritySectionForNS(response):
 
 	return None
 
-def SendTCPQuery(domain, type, toserver, dnssecflag):
-	try:
-		query = dns.message.make_query(domain, type, want_dnssec = dnssecflag)
-		return dns.query.tcp(query, toserver, timeout=10)
-	except:
-		return None
 
 def GetZSK(domain, server):
 
@@ -151,11 +136,6 @@ def GetZSK(domain, server):
 	return RRsig, RRset, ZSK
 
 
-def SplitDomain(dom):
-	domain = dns.name.from_text(dom)
-	domainList = str(domain).split('.')
-	domainList = domainList[:-1]
-	return list(reversed(domainList))
 
 def Validate(domain, ZSK, RRsig, RRset, child_ds, child_algo):
 	if child_algo and child_ds and ZSK and RRsig:
@@ -231,7 +211,7 @@ def resolve(name):
 
 
 # 216.239.34.10
-def _mydig(name):
+def _mydig(name, type):
 	servers = resolve(name)
 
 	if not servers:
@@ -239,18 +219,18 @@ def _mydig(name):
 
 	for server in servers:
 		# print server
-		result = SendTCPQuery(name, "A", server, False)
+		result = SendTCPQuery(name, type, server, False)
 		if result:
 			return result
 
 	return None
 
 
-def Format(result, query_time):
+def Format(result, query_time, type):
 	rrset = result.answer[0]
 	rr = rrset[0]	
 	if(rr.rdtype == dns.rdatatype.CNAME):
-		cname_ans = _mydig(str(rr))
+		cname_ans = _mydig(str(rr), type)
 		result.answer += cname_ans.answer
 
 	output = ""
@@ -271,21 +251,22 @@ def Format(result, query_time):
 	return output
 
 
-def mydig(name):
+def mydig(name, type):
 	#profiling
 	start_time = time.time()
-	result = _mydig(name)
+	result = _mydig(name, type)
 	time_taken = time.time() - start_time
 	if result:
-		return Format(result, time_taken)
+		return Format(result, time_taken, type)
 	else:
 		return ""
 
 
 if __name__ == '__main__':
 	domain = sys.argv[1]
+	type = sys.argv[2]
 	# domain = "www.cnn.com"
-	print mydig(domain)
+	print mydig(domain, type)
 	# query = dns.message.make_query("www.google.com", "A")
 	# response = dns.query.udp(query, "216.239.34.10", timeout=1)
 	# print response

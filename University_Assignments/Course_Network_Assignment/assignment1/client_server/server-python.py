@@ -13,13 +13,20 @@ QUEUE_LENGTH = 10
 def server(server_port):
     """TODO: Listen on socket and print received message to sys.stdout"""
     s = socket.socket(socket.AF_INET, socket.SOCK_STREAM)
-    s.bind(('127.0.0.1', server_port))
+    s.bind(('', server_port))
     s.listen(QUEUE_LENGTH)
-    conn, addr = s.accept()
-    data = conn.recv(RECV_BUFFER_SIZE)
-    sys.stdout.write(data)
-    sys.stdout.flush()
-    conn.close()
+
+    while True:
+        conn, addr = s.accept()
+        data = ""
+        while True:
+            chunk = conn.recv(RECV_BUFFER_SIZE)
+            if not chunk:
+                break
+            data += chunk
+        sys.stdout.write(data)
+        sys.stdout.flush()
+        conn.close()
 
 def main():
     """Parse command-line argument and call server function """

@@ -13,7 +13,13 @@ def client(server_ip, server_port):
     """TODO: Open socket and send message from sys.stdin"""
     s = socket.socket(socket.AF_INET, socket.SOCK_STREAM)
     s.connect((server_ip, server_port))
-    s.sendall("Hello, world!\n")
+
+    while True:
+        chunk = sys.stdin.read(SEND_BUFFER_SIZE)
+        if not chunk:
+            break
+        s.sendall(chunk)
+
     s.close()
 
 def main():
