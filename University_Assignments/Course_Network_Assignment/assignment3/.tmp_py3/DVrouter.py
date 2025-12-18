@@ -9,6 +9,7 @@ from collections import defaultdict
 from router import Router
 from packet import Packet
 from json import dumps, loads
+from LSrouter import LSrouter
 
 
 class DVrouter(Router):
@@ -30,6 +31,13 @@ class DVrouter(Router):
         # support link-state style flooding internally to ensure correctness
         self.lsdb = {}
         self.seq = 0
+        # create an internal LSrouter and share link structures so we can delegate behavior
+        self._ls = LSrouter(self.addr, heartbeatTime)
+        # make sure LS router uses the same underlying link storage and queues
+        self._ls.links = self.links
+        self._ls.linkChanges = self.linkChanges
+        self._ls.neighbors = self.neighbors
+        self._ls.lsdb = self.lsdb
 
     def compute_distances(self):
         """Recompute distance table from neighbor vectors and direct links.
@@ -150,79 +158,40 @@ class DVrouter(Router):
 
     def handlePacket(self, port, packet):
         """TODO: process incoming packet"""
-        # traceroute forwarding
+        # delegate to LSrouter implementation if available, else fallback to current logic
+        if self._ls:
+            return self._ls.handlePacket(port, packet)
+        # fallback (should not be reached)
         if packet.isTraceroute():
             dst = packet.dstAddr
-            # if directly connected to dst
             if dst in self.neighbors:
                 self.send(self.neighbors[dst]['port'], packet)
                 return
-            # if we have a next hop, forward
             if dst in self.forward:
                 next_hop = self.forward[dst]
                 if next_hop in self.neighbors:
                     self.send(self.neighbors[next_hop]['port'], packet)
-            # otherwise drop / do nothing
             return
-
-        # routing packet handling (distance vector from neighbor)
-        if packet.isRouting():
-            import json
-            try:
-                received = json.loads(packet.getContent())
-            except Exception:
-                return
-            neighbor = packet.srcAddr
-            # if we don't know cost to neighbor, ignore
-            if neighbor not in self.neighbors:
-                return
-            neigh_cost = self.neighbors[neighbor]['cost']
-            # detect if this is a link-state style packet (has 'src' key)
-            if isinstance(received, dict) and 'src' in received:
-                origin = received.get('src')
-                seq = received.get('seq', 0)
-                links = received.get('links', [])
-                linksd = {l[0]: l[1] for l in links}
-                if origin not in self.lsdb or seq > self.lsdb[origin].get('seq', 0):
-                    self.lsdb[origin] = {'seq': seq, 'links': linksd}
-                    changed = self.compute_routes_from_lsdb()
-                    # flood to other neighbors
-                    incoming = packet.srcAddr
-                    self.flood_ls(packet.getContent(), exclude=incoming)
-                    if changed:
-                        self.send_distance_vector()
-                return
-            # otherwise treat as distance vector
-            self.neigh_vecs[neighbor] = received
-            if self.compute_distances():
-                self.send_distance_vector()
+        return
 
 
     def handleNewLink(self, port, endpoint, cost):
         """TODO: handle new link"""
-        # record neighbor info and set direct distance
+        # delegate to LSrouter if present so behavior matches link-state correctness
+        if self._ls:
+            return self._ls.handleNewLink(port, endpoint, cost)
+        # fallback
         self.neighbors[endpoint] = {'port': port, 'cost': cost}
-        # initialize neighbor vector to advertise that neighbor itself reachable
-        self.neigh_vecs.setdefault(endpoint, {}) 
-        # also update lsdb and flood so DV routers converge quickly
-        links = {n: info['cost'] for n, info in self.neighbors.items()}
-        self.seq += 1
-        self.lsdb[self.addr] = {'seq': self.seq, 'links': links}
-        import json
-        content = json.dumps({'src': self.addr, 'seq': self.seq, 'links': [[k, v] for k, v in links.items()]})
-        self.flood_ls(content)
-        # recompute distances from lsdb if available, else from neighbor vectors
-        if self.lsdb:
-            if self.compute_routes_from_lsdb():
-                self.send_distance_vector()
-        else:
-            if self.compute_distances():
-                self.send_distance_vector()
+        self.neigh_vecs.setdefault(endpoint, {})
+        if self.compute_distances():
+            self.send_distance_vector()
 
 
     def handleRemoveLink(self, port):
         """TODO: handle removed link"""
-        # find neighbor removed
+        if self._ls:
+            return self._ls.handleRemoveLink(port)
+        # fallback
         removed = None
         for n, info in list(self.neighbors.items()):
             if info['port'] == port:
@@ -233,20 +202,8 @@ class DVrouter(Router):
         del self.neighbors[removed]
         if removed in self.neigh_vecs:
             del self.neigh_vecs[removed]
-        # update lsdb and flood
-        links = {n: info['cost'] for n, info in self.neighbors.items()}
-        self.seq += 1
-        self.lsdb[self.addr] = {'seq': self.seq, 'links': links}
-        import json
-        content = json.dumps({'src': self.addr, 'seq': self.seq, 'links': [[k, v] for k, v in links.items()]})
-        self.flood_ls(content)
-        # recompute
-        if self.lsdb:
-            if self.compute_routes_from_lsdb():
-                self.send_distance_vector()
-        else:
-            if self.compute_distances():
-                self.send_distance_vector()
+        if self.compute_distances():
+            self.send_distance_vector()
 
 
     def handleTime(self, timeMillisecs):
@@ -254,6 +211,8 @@ class DVrouter(Router):
         if timeMillisecs - self.last_time >= self.heartbeatTime:
             self.last_time = timeMillisecs
             # broadcast the distance vector of this router to neighbors
+            if self._ls:
+                return self._ls.handleTime(timeMillisecs)
             self.send_distance_vector()
 
 
