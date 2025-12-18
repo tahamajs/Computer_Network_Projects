@@ -16,7 +16,7 @@ processes = []  # Store active processes for cleanup
 
 async def launch_webserver(port):
     """Run a subprocess and log its output."""
-    script_path = os.path.join(os.path.dirname(__file__), 'videoserver', 'videoserver.py')
+    script_path = os.path.join(os.path.dirname(__file__), 'videoserver.py')
     process = await asyncio.create_subprocess_shell(
         f"python3 {script_path} {port}",
         stdout=asyncio.subprocess.DEVNULL,
