@@ -1,0 +1,40 @@
+% Auto-generated report for HW3: Network Topology and Routing
+\documentclass{article}
+\usepackage{verbatim}
+\usepackage{hyperref}
+\title{HW3 — Network Topology and Routing: Results}
+\author{Auto-generated}
+\date{\today}
+\begin{document}
+\maketitle
+\section*{Overview}
+This report contains logs and results from running Parts A, B and C of HW3.
+
+\section{How to reproduce}
+Run: \verb|bash run_all_hw3.sh| in the HW3 folder. Logs are written to the `results/` subdirectory.
+
+\section{Part A — Quagga / MiniNExT}
+Logs:
+\begin{verbatim}
+\input{results/C1_PartA.log}
+\end{verbatim}
+
+\section{Part B — Mininet tests}
+Logs:
+\begin{verbatim}
+\input{results/C1_PartB.log}
+\end{verbatim}
+
+\section{Part C — Distance-vector servers}
+Example server logs (C1/H1):
+\begin{verbatim}
+\input{results/C1-H1.log}
+\end{verbatim}
+
+\section{Notes and issues}
+\begin{itemize}
+\item Some components require root privileges and specific packages (mininext/quagga). If those are missing the logs will contain error traces.
+\item Server binding uses the IPs specified in `ip_config.txt`; if those IPs are not configured on the host the server will fail to bind.
+\end{itemize}
+
+\end{document}
