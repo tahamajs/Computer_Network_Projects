@@ -541,8 +541,7 @@ def main():
             except Exception as e:
                 print(f"Error generating trace for speed={speed}, seed={seed}: {e}")
 
-    print("
-Generated files:")
+    print("\nGenerated files:")
     for file in generated_files:
         print(f"  {file}")
 

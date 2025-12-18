@@ -48,19 +48,15 @@ from sklearn.metrics import r2_score, mean_squared_error
 from sklearn.preprocessing import StandardScaler
 import warnings
 
-<<<<<<< HEAD
-=======
 # Configure logging
+import logging
+
 logging.basicConfig(
     level=logging.INFO,
-    format='%(asctime)s - %(name)s - %(levelname)s - %(message)s',
-    handlers=[
-        logging.FileHandler('automated_analysis.log'),
-        logging.StreamHandler()
-    ]
+    format="%(asctime)s - %(name)s - %(levelname)s - %(message)s",
+    handlers=[logging.FileHandler("automated_analysis.log"), logging.StreamHandler()],
 )
 
->>>>>>> 72a81f5
 warnings.filterwarnings("ignore")
 
 # Set style for all plots

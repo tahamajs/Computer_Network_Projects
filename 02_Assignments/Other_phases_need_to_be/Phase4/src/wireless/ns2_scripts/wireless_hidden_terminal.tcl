@@ -79,7 +79,7 @@ set udp_cb [new Agent/UDP]
 set null_b2 [new Agent/Null]
 $ns attach-agent $node_(2) $udp_cb
 $ns attach-agent $node_(1) $null_b2
-$ns connect $udp_cb $null_cb
+$ns connect $udp_cb $null_b2
 
 set cbr_cb [new Application/Traffic/CBR]
 $cbr_cb set packetSize_ 512
