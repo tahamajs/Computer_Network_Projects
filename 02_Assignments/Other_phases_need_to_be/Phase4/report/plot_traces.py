@@ -21,26 +21,28 @@ import sys
 from collections import defaultdict
 import matplotlib.pyplot as plt
 
+
 def parse_cwnd(trace_path):
     # returns list of (time, cwnd)
     cwnd_samples = []
-    pat = re.compile(r'(?P<time>\d+\.\d+).*?(?:cwnd_|cwnd)[^0-9\-]*([0-9]+)')
-    with open(trace_path, 'r', errors='ignore') as f:
+    pat = re.compile(r"(?P<time>\d+\.\d+).*?(?:cwnd_|cwnd)[^0-9\-]*([0-9]+)")
+    with open(trace_path, "r", errors="ignore") as f:
         for line in f:
             m = pat.search(line)
             if m:
-                t = float(m.group('time'))
+                t = float(m.group("time"))
                 cw = int(m.group(2))
                 cwnd_samples.append((t, cw))
     return cwnd_samples
+
 
 def parse_throughput(trace_path, bin_size=0.5, fallback_pkt_size=512):
     # aggregate bytes received by AGT (application) per bin
     # look for lines with 'r' at start and 'AGT' token, then try to extract packet size
     th = defaultdict(int)
     time_min = None
-    size_pat = re.compile(r'\s(\d+)\s*$')  # heuristic: last integer often packet size
-    with open(trace_path, 'r', errors='ignore') as f:
+    size_pat = re.compile(r"\s(\d+)\s*$")  # heuristic: last integer often packet size
+    with open(trace_path, "r", errors="ignore") as f:
         for line in f:
             if not line:
                 continue
@@ -50,13 +52,13 @@ def parse_throughput(trace_path, bin_size=0.5, fallback_pkt_size=512):
             if len(parts) < 3:
                 continue
             event = parts[0]
-            if event != 'r':
+            if event != "r":
                 continue
             try:
                 t = float(parts[1])
             except:
                 continue
-            if 'AGT' not in line:
+            if "AGT" not in line:
                 continue
             # attempt to find packet size: many traces include size as an int near end
             size = None
@@ -78,15 +80,16 @@ def parse_throughput(trace_path, bin_size=0.5, fallback_pkt_size=512):
     if not th:
         return times, tput_kbps
     max_bin = max(th.keys())
-    for b in range(max_bin+1):
+    for b in range(max_bin + 1):
         times.append((b + 0.5) * bin_size)
         # bytes -> kilobits
         kbps = (th.get(b, 0) * 8.0) / (1000.0 * bin_size)
         tput_kbps.append(kbps)
     return times, tput_kbps
 
+
 def plot_cwnd(traces, labels, out="cwnd_overlay.png"):
-    plt.figure(figsize=(8,4))
+    plt.figure(figsize=(8, 4))
     for tr, lab in zip(traces, labels):
         samples = parse_cwnd(tr)
         if not samples:
@@ -102,8 +105,9 @@ def plot_cwnd(traces, labels, out="cwnd_overlay.png"):
     plt.savefig(out)
     print("wrote", out)
 
+
 def plot_throughput(traces, labels, out="throughput_overlay.png"):
-    plt.figure(figsize=(8,4))
+    plt.figure(figsize=(8, 4))
     for tr, lab in zip(traces, labels):
         times, tput = parse_throughput(tr)
         if not times:
@@ -118,15 +122,16 @@ def plot_throughput(traces, labels, out="throughput_overlay.png"):
     plt.savefig(out)
     print("wrote", out)
 
+
 def main():
     if len(sys.argv) < 2:
         print("Usage: python3 plot_traces.py <trace1> [<trace2> ...]")
         sys.exit(1)
     traces = sys.argv[1:]
-    labels = [t.split('/')[-1] for t in traces]
+    labels = [t.split("/")[-1] for t in traces]
     plot_cwnd(traces, labels)
     plot_throughput(traces, labels)
 
+
 if __name__ == "__main__":
     main()
-
