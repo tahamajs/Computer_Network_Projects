@@ -29,13 +29,18 @@ Brief motivation and summary of tasks.
 \end{itemize}
 
 \section{C++ Control Plane Implementation}
-Describe the `distance_vector.cpp` implementation, the poisoning logic and the ring topology used to test link failure convergence.
+Describe the `distance_vector.cpp` implementation (Split-Horizon + Poison Reverse + Hold-Down Timer), the `link_state.cpp` implementation (LSP flooding + Dijkstra), and the ring topology used to test link failure convergence. Include command outputs (`dv.log`, `ls.log`) and a short analysis comparing convergence rounds and message counts.
 
 \section{Results}
 \subsection{Throughput and cwnd}
 Include throughput vs time plots and cwnd overlays comparing NewReno and Westwood. Explain the observed behaviour and identify route break events.
-\subsection{Convergence Behaviour}
-Present the number of update messages and convergence rounds with and without Poison Reverse. Include a table or small plot.
+\subsection{Control Plane Comparison}
+Include:
+\begin{itemize}
+  \item Convergence rounds and message counts for Distance Vector (with/without Poison Reverse).
+  \item Convergence rounds and message counts for Link State (LSP flooding).
+  \item Discussion on trade-offs: messaging overhead vs convergence speed and state complexity.
+\end{itemize}
 
 \section{Conclusion}
 Summary of findings and lessons learned.
