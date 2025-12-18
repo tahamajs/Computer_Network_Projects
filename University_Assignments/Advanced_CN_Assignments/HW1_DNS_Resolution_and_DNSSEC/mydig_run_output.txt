@@ -1,0 +1,9 @@
+QUESTION SECTION:
+www.cnn.com. IN A
+
+ANSWER SECTION:
+www.cnn.com. 1 IN A 198.18.0.99
+
+Query Time: 0.0024819374084472656 sec
+Thu Dec 18 04:39:50 2025
+MSG SIZE rcvd: 48
