@@ -202,3 +202,4 @@ NS-2 scripts       → ns command, TCL libraries
 - **Report**: Analysis methodology and results interpretation
 
 This structure enables modular development, clear separation of concerns, and scalable experimentation across multiple networking domains.
+

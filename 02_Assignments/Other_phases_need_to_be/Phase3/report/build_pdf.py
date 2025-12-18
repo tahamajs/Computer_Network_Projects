@@ -44,3 +44,4 @@ with PdfPages(pdf_path) as pdf:
         plt.close()
 
 print("Created PDF at", pdf_path)
+
