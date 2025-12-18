@@ -67,16 +67,16 @@ Phase4/
 
 ### Core Routing Protocols
 
-| Protocol        | Location                       | Key Features                        | Complexity       |
-| --------------- | ------------------------------ | ----------------------------------- | ---------------- |
-| Distance Vector | `src/routing/distance_vector/` | Hold-down timers, split-horizon     | O(N) convergence |
-| Link State      | `src/routing/link_state/`      | Dijkstra SPF, LSP flooding          | O(N²) messages   |
-| Path Vector     | `src/routing/path_vector/`     | AS path loop prevention, policy     | Internet-scale   |
-| QoS Routing     | `src/routing/qos_routing/`     | Constraint-based, admission control | Real-time aware  |
-| **Byzantine**   | `src/routing/byzantine_routing/`| PBFT consensus, fault tolerance     | Doctoral         |
-| **ML Routing**  | `src/routing/ml_routing/`      | Q-learning, traffic prediction      | Doctoral         |
-| **Blockchain**  | `src/routing/blockchain_routing/`| Consensus routing, immutability     | Doctoral         |
-| **SDN/NFV**     | `src/routing/sdn_routing/`     | Programmable networking, VNFs      | Doctoral         |
+| Protocol        | Location                          | Key Features                        | Complexity       |
+| --------------- | --------------------------------- | ----------------------------------- | ---------------- |
+| Distance Vector | `src/routing/distance_vector/`    | Hold-down timers, split-horizon     | O(N) convergence |
+| Link State      | `src/routing/link_state/`         | Dijkstra SPF, LSP flooding          | O(N²) messages   |
+| Path Vector     | `src/routing/path_vector/`        | AS path loop prevention, policy     | Internet-scale   |
+| QoS Routing     | `src/routing/qos_routing/`        | Constraint-based, admission control | Real-time aware  |
+| **Byzantine**   | `src/routing/byzantine_routing/`  | PBFT consensus, fault tolerance     | Doctoral         |
+| **ML Routing**  | `src/routing/ml_routing/`         | Q-learning, traffic prediction      | Doctoral         |
+| **Blockchain**  | `src/routing/blockchain_routing/` | Consensus routing, immutability     | Doctoral         |
+| **SDN/NFV**     | `src/routing/sdn_routing/`        | Programmable networking, VNFs       | Doctoral         |
 
 ### Wireless Experiments
 

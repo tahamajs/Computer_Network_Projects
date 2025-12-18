@@ -59,6 +59,21 @@ echo "Running SDN/NFV Routing Demo..."
 ./bin/sdn_routing > results/sdn_demo.log 2>&1
 echo "SDN demo log saved"
 
+# Run Neuromorphic Routing Demo
+echo "Running Neuromorphic Routing Demo..."
+./bin/neuromorphic > results/neuromorphic_demo.log 2>&1
+echo "Neuromorphic demo log saved"
+
+# Run Swarm Intelligence Demo
+echo "Running Swarm Intelligence Routing Demo..."
+./bin/swarm_routing > results/swarm_demo.log 2>&1
+echo "Swarm intelligence demo log saved"
+
+# Run Holographic Routing Demo
+echo "Running Holographic Routing Demo..."
+./bin/holographic > results/holographic_demo.log 2>&1
+echo "Holographic demo log saved"
+
 echo "All demonstrations completed!"
 echo "Results are in results/ directory:"
 ls -la results/

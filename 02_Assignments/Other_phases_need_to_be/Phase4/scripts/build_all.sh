@@ -49,6 +49,18 @@ g++ -std=c++17 -O2 -I. src/routing/blockchain_routing.cpp -o bin/blockchain
 echo "Building SDN/NFV Routing..."
 g++ -std=c++17 -O2 -I. src/routing/sdn_routing.cpp -o bin/sdn_routing
 
+# Build Neuromorphic Routing
+echo "Building Neuromorphic Routing..."
+g++ -std=c++17 -O2 -I. src/routing/neuromorphic_routing.cpp -o bin/neuromorphic
+
+# Build Swarm Routing
+echo "Building Swarm Intelligence Routing..."
+g++ -std=c++17 -O2 -I. src/routing/swarm_routing.cpp -o bin/swarm_routing
+
+# Build Holographic Routing
+echo "Building Holographic Routing..."
+g++ -std=c++17 -O2 -I. src/routing/holographic_routing.cpp -o bin/holographic
+
 echo "All components built successfully!"
 echo "Executables are in bin/ directory:"
 ls -la bin/
