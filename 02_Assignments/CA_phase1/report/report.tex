@@ -25,7 +25,8 @@
 
 \title{Performance Comparison of TCP Reno, Tahoe, and Vegas on a Dumbbell Topology}
 
-\author{Taha Majs}
+% \author{}
+\author{Kiarash Khorasani - 810101413 \\ Taha Majlesi - 810101504}
 
 \begin{document}
 \maketitle
@@ -1087,7 +1088,6 @@ If node ids cannot be parsed from trace tokens, the event is skipped to avoid co
   \item Include results directory in submission bundle.
   \item Note any deviations from defaults (e.g., modified runs or delays).
 \end{itemize}
-\end{itemize}
 \section{Introduction}
 Reliable transport over congested networks depends on the congestion control strategy. TCP variants differ primarily in how they infer congestion and adjust the congestion window (\textit{cwnd}). This study contrasts three classical variants—Tahoe, Reno, and Vegas—on an identical network to observe differences in throughput, delay, and loss under steady, long-lived traffic with variable access delays.
 
@@ -1216,19 +1216,10 @@ This section summarizes empirical findings from 10 runs per protocol (1000 s eac
 
 \textbf{Tahoe:} Exhibits the largest variability and highest average loss for Flow 1, with notable per-run unfairness.
 
-\begin{figure}[htbp]
-\centering
-% \includegraphics[width=0.9\linewidth]{results/plots/throughput_per_run.png}
-\fbox{\parbox{0.9\linewidth}{\centering \vspace{1cm} Figure Placeholder: Per-run Throughput Series \vspace{1cm}}}
-\caption{Per-run throughput series (two flows per protocol). 1s bins.}
-\label{fig:per_run_thru}
-\end{figure}
-
-\textbf{Analysis (Per-run Throughput):} Figure \ref{fig:per_run_thru} reveals run-to-run differences. Vegas typically shows more consistent lines, whereas Reno and Tahoe exhibit pronounced fluctuations during congestion episodes.
 
 \begin{figure}[htbp]
 \centering
-% \includegraphics[width=0.9\linewidth]{results/plots/throughput_avg.png}
+\includegraphics[width=0.9\linewidth]{./throughput_avg.png}
 \fbox{\parbox{0.9\linewidth}{\centering \vspace{1cm} Figure Placeholder: Average Throughput \vspace{1cm}}}
 \caption{Average throughput per flow and protocol (mean across runs).}
 \label{fig:avg_thru}
