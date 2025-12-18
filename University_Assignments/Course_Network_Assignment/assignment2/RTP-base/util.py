@@ -3,6 +3,7 @@ import binascii
 from scapy.all import Packet
 from scapy.all import IntField
 
+
 class PacketHeader(Packet):
     name = "PacketHeader"
     fields_desc = [
@@ -11,6 +12,7 @@ class PacketHeader(Packet):
         IntField("length", 0),
         IntField("checksum", 0),
     ]
+
 
 def compute_checksum(pkt):
     """Compute CRC32 checksum over bytes.
