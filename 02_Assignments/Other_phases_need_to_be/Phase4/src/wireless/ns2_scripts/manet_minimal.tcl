@@ -1,7 +1,9 @@
 # Minimal MANET trace generator for Phase4
 # Creates static 5-node topology and a single TCP FTP flow to produce .tr events
 set ns [new Simulator]
-set tracefile [open $argv  w]
+# Expect first argument to be trace filename; default if missing
+set tracefile_name [expr {[llength $argv] > 0 ? [lindex $argv 0] : "results/trace_minq.tr"}]
+set tracefile [open $tracefile_name w]
 
 # Topology
 set topo [new Topography]
@@ -23,9 +25,9 @@ $node(3) set X_ 700; $node(3) set Y_ 200
 $node(4) set X_ 900; $node(4) set Y_ 200
 
 # Node config
-$ns node-config -macType Mac/802_11 -propType Propagation/TwoRayGround \
+$ns node-config -adhocRouting AODV -macType Mac/802_11 -propType Propagation/TwoRayGround \
                  -phyType Phy/WirelessPhy -channel [new Channel/WirelessChannel] \
-                 -topoInstance $topo -agentTrace ON -routerTrace OFF -macTrace OFF
+                 -topoInstance $topo -agentTrace ON -routerTrace ON -macTrace OFF
 
 # Install TCP on node0 -> node4
 set tcp [new Agent/TCP/Newreno]
