@@ -6,7 +6,7 @@ import matplotlib.pyplot as plt
 
 MAXLINES=1000
 HOST = "0.0.0.0"
-VAYU = "10.17.51.115"
+VAYU = "127.0.0.1"
 VPORT = 9801
 SIZE = 1048576*8
 ENTRYNUMBER = "2021CS10134"
