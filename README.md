@@ -9,14 +9,14 @@ This README gives a concise quick-start, repository layout, and reproduction ste
 
 ## Quick start (3 steps)
 
-1) Clone:
+1. Clone:
 
 ```bash
 git clone <repo-url> CN
 cd CN
 ```
 
-2) Install minimal prerequisites (example, Ubuntu):
+2. Install minimal prerequisites (example, Ubuntu):
 
 ```bash
 sudo apt update
@@ -24,7 +24,7 @@ sudo apt install -y python3 python3-pip texlive-latex-recommended git
 pip3 install matplotlib numpy
 ```
 
-3) Reproduce the main TCP (CA_phase1) experiment (smoke):
+3. Reproduce the main TCP (CA_phase1) experiment (smoke):
 
 ```bash
 cd 02_Assignments/CA_phase1
@@ -36,6 +36,7 @@ cd ../report && latexmk -pdf report.tex
 ```
 
 Notes:
+
 - Use `--ns-path /path/to/ns` to point to a custom ns-2 binary if `ns` is not on PATH.
 - `run_all.sh` is a convenience wrapper that runs a smoke pipeline and builds the report.
 
@@ -64,6 +65,7 @@ Location: `02_Assignments/CA_phase1`
 Purpose: compare TCP Tahoe/Reno/Vegas on a dumbbell topology (100 Kb/s bottleneck, 100 Mb/s access links). Automation includes OTcl topology (`tcp_dumbbell.tcl`), Python orchestrator (`run_experiments.py`), trace parser (`analyze_trace.py`), and plotting.
 
 Important files:
+
 - `codes/tcp_dumbbell.tcl` — NS-2 topology and logging
 - `codes/run_experiments.py` — orchestrates runs, calls analyzer, aggregates results
 - `codes/analyze_trace.py` — trace parser → JSON/CSV metrics
@@ -71,6 +73,7 @@ Important files:
 - `run_all.sh` (root of CA_phase1) — convenience wrapper
 
 Outputs (default `results/`):
+
 - `results/<Protocol>/runX.tr` — ns-2 trace per run
 - `results/<Protocol>/runX_metrics.json` — parsed metrics
 - `results/aggregate.json` — aggregated metrics across runs
@@ -105,7 +108,7 @@ python3 run_experiments.py --skip-sim --out results_existing
 ## Contributing & commits
 
 - Create a feature branch `feature/<short-desc>` for non-trivial work.
-- Use clear commit messages that explain *why* the change was made.
+- Use clear commit messages that explain _why_ the change was made.
 - Keep generated artifacts (large PDFs, raw traces) out of git unless necessary; include sources and instructions instead.
 
 If you want, I can run the full pipeline, translate Persian install guides (P4) to English, or add an automated `scripts/install_deps.sh` for Ubuntu. Tell me which task to pick next and I'll create files and commit with a clear message.
