@@ -3,9 +3,15 @@
 // Build: g++ -std=c++17 distance_vector.cpp -o distance_vector
 // Usage: ./distance_vector sample_topo.txt --max-iter 50 --poison
 
-#include <bits/stdc++.h>
+#include <iostream>
+#include <fstream>
+#include <vector>
+#include <string>
+#include <utility>
+#include <limits>
+#include <cstdlib>
 using namespace std;
-const int INF = 1e9;
+const int INF = 1000000000;
 
 struct Edge { int u,v,w; };
 

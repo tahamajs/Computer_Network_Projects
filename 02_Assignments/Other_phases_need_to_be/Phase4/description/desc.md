@@ -1,386 +1,190 @@
-# Advanced Network Architectures: Simulation, Implementation, and Analysis of Transport and Network Layer Protocols
+# Assignment 3: Advanced Mobile Architectures & Distributed Control Planes (Extended)
 
-## 1. Introduction and Architectural Framework
+Course: CS701: Network Systems & Infrastructure
 
-The evolution of computer networking education and research has progressively shifted from static, hardware-centric paradigms to dynamic, software-defined, and simulation-based methodologies. This report serves as a comprehensive execution plan and theoretical analysis for **Phase 2** and **Phase 3** of the Computer Networks course project, building upon the foundational work established in Phase 1 (TCP Congestion Control using NS2) and the initial P4 programmable data plane setup. By synthesizing the rigorous academic standards of the University of Tehran's computer engineering curriculum ^^ with the canonical theoretical frameworks provided by Kurose and Ross in _Computer Networking: A Top-Down Approach_ ^^, this document provides an exhaustive implementation guide. \*\* \*\*
+Difficulty Level: Doctoral / Capstone
 
-Phase 1 focused on the transport layer, specifically the end-to-end congestion control mechanisms of TCP Reno, Tahoe, and Vegas within a wired topology.^^ The subsequent phases detailed herein expand this scope significantly. Phase 2 transitions focus to the Network Layer, addressing the limitations of "dumb" drop-tail queues through Active Queue Management (AQM) strategies like Random Early Detection (RED) in NS2, while simultaneously advancing the P4 project from Layer 2 learning switches to fully programmable Layer 3 IPv4 routers. Phase 3 further extends the simulation environment into the stochastic domain of Wireless Sensor Networks (WSNs) and Mobile Ad-Hoc Networks (MANETs), requiring the implementation of 802.11 MAC protocols and dynamic routing algorithms such as AODV and Distance Vector. \*\* \*\*
+Estimated Workload: 40+ Hours
 
-This report adopts a top-down pedagogical approach, analyzing how application-layer requirements drive transport-layer adaptations, which in turn necessitate intelligent network-layer queue management and robust link-layer error handling. The implementation details provided leverage the Tool Command Language (Tcl) for NS2 orchestration, C++ for protocol internals, and the P4_16 language for data plane programming, ensuring a holistic mastery of modern network engineering.^^ \*\* \*\*
+Prerequisites: Graph Algorithms (Dijkstra vs. Bellman-Ford), Stochastic Processes, C++17
 
-## 2. Phase 2: Network Layer Interaction and Active Queue Management (NS2)
+Tools: NS-2.35, Awk, Gnuplot, C++ Compiler
 
-### 2.1 Theoretical Limitations of Tail-Drop Queuing
+---
 
-The analysis in Phase 1 relied on the default queuing discipline in NS2: `DropTail`. While computationally inexpensive, DropTail queues introduce severe performance pathologies in high-speed, congested networks, specifically the phenomenon of global synchronization.
+## 1. Executive Summary
 
-In a DropTail environment, the router buffer accepts packets until it reaches maximum capacity (**B**). When the buffer is full, any subsequent arriving packet is discarded. In a bottleneck link shared by multiple TCP flows (e.g., the topology defined in `CA-TCP-NS2.pdf` where nodes 1 and 2 transmit to 5 and 6 via routers R1 and R2), TCP's additive-increase/multiplicative-decrease (AIMD) mechanism causes flows to ramp up their transmission rates simultaneously. When the aggregate rate exceeds link capacity and fills the buffer, packets from multiple flows are dropped almost simultaneously.^^ \*\* \*\*
+This project simulates the "hostile" environments of modern networking: energy-constrained sensor networks, high-interference wireless channels, and massive scale distributed routing. You will move beyond simple connectivity to optimizing for **Network Lifetime** and **Convergence Speed** .
 
-This synchronized loss event triggers simultaneous fast retransmit or timeout mechanisms across all competing TCP sources. Consequently, all sources drastically reduce their congestion windows (**c**w**n**d) at the same moment, causing the aggregate throughput to plummet well below the link capacity. The buffer drains completely, leading to a period of link underutilization before the flows synchronize their ramp-up phase again. This "sawtooth" utilization pattern reduces overall network efficiency and introduces significant jitter.
+**New Objectives:**
 
-### 2.2 Random Early Detection (RED): Mathematical Model and Design
+1. **MAC Layer Optimization:** Analyze the **Hidden Terminal Problem** and the trade-offs of the RTS/CTS handshake mechanism.
+2. **Energy-Aware Routing:** Implement energy models in NS2 to simulate node death (battery depletion) and analyze how AODV copes with "dying" topologies.
+3. **Algorithmic Contrast:** Implement a **Link State (OSPF-like)** routing daemon in C++ (using Dijkstra) to empirically compare convergence time against your Distance Vector (RIP-like) implementation from Part B.
 
-To address global synchronization, Phase 2 implements Random Early Detection (RED). Unlike DropTail, which reacts to congestion only after the buffer overflows, RED proactively manages the queue size to prevent buffer saturation. This is achieved by dropping arriving packets probabilistically before the queue is full, thereby signaling incipient congestion to a subset of TCP senders.^^ \*\* \*\*
+---
 
-The RED algorithm relies on a calculated average queue size (**q**ˉ) rather than the instantaneous queue size (**q**in**s**t), acting as a low-pass filter to absorb transient bursts while reacting to sustained congestion. The weighted moving average is calculated as:
+## Part A: Wireless Transport & MAC Layer Dynamics (NS2)
 
-**q**ˉn**e**w=**(**1**−**w**q\*\***)**×**q**ˉ\*\***o**l**d\***\*+**w**q×**q**in**s\*\*t
+### 1.1 The "Hidden Terminal" & RTS/CTS
 
-Where **w**q is the queue weight factor. The packet drop probability **P**b is then determined by comparing **q**ˉ against two thresholds, **mi**n**t**h and **ma**x**t**h:
+Standard CSMA/CA (Carrier Sense Multiple Access) fails when Node A transmits to Node B, and Node C (hidden from A) also transmits to B, causing a collision at B.
 
-1. **No Drop Zone:** If **q**ˉ<**mi**n**t**h, **P**b=**0**. The queue is considered underutilized.
-2. **Early Drop Zone:** If **mi**n**t**h≤**q**ˉ<**ma**x**t**h, packets are dropped with a probability **P**b that increases linearly from 0 to **ma**x**p**:
-   **P**b=**ma**x**p\*\***×**ma**x**t**h−**mi**n**t**hq**ˉ\*\***−**mi**n**t**h
-3. **Forced Drop Zone:** If **q**ˉ≥**ma**x**t**h, **P**b=**1**. All packets are dropped to preserve network stability.
+#### Task A1: The RTS/CTS Threshold Sweep
 
-By dropping packets probabilistically, RED ensures that only a few TCP connections detect packet loss at any given time. These connections reduce their windows (desynchronizing the flows), while others continue to transmit, maintaining high average link utilization.
+Modify your `wireless_mobility.tcl`. You must enable/disable the Request-to-Send / Clear-to-Send (RTS/CTS) mechanism by manipulating the `RTSThreshold`.
 
-### 2.3 Phase 2 Implementation in NS2
+- **Experiment 1 (Hidden Terminal):** Place 3 static nodes in a line: **$A \leftrightarrow B \leftrightarrow C$**. Ensure **$A$** and **$C$** cannot hear each other (distance **$> 250m$**). Have **$A$** and **$C$** both send UDP traffic to **$B$** simultaneously.
+- **Measurement:** Measure the **Packet Delivery Ratio (PDR)** at Node B.
+- **Requirement:** Run this with `RTSThreshold = 3000` (Disabled) and `RTSThreshold = 0` (Enabled).
+- **Hypothesis Validation:** You must prove that enabling RTS/CTS increases PDR in this topology, despite the control overhead.
 
-The implementation of Phase 2 requires modifying the Tcl simulation script to replace the bottleneck link's DropTail queue with a RED queue and configuring the RED parameters to optimize TCP performance.
+---
 
-#### 2.3.1 Extended Topology Definition
+## Part B: Distance Vector Daemon (Refined)
 
-The topology consists of two source nodes (**n**1,**n**2), two intermediate routers (**R**1,**R**2), and two sink nodes (**n**5,**n**6). The bottleneck link lies between **R**1 and **R**2.
+_(Retain the Bellman-Ford tasks from the previous version, but add the following advanced constraint)_
 
-**Tcl Implementation Logic:**
+#### Task B4: Route Flapping & Hold-Down Timers
 
-**Tcl**
+Real networks suffer from "flapping" (a link goes up/down rapidly).
 
-```
-# Create the Simulator Instance
-set ns
+- **Requirement:** Implement a **Hold-Down Timer** in your C++ Router class.
+- **Logic:** If a route to Destination **$D$** becomes unreachable (Cost = **$\infty$**), the router must enter a "Hold-Down" state for **$D$** for 3 update cycles. During this time, it **refuses** to accept new routes to **$D$** with higher metrics (preventing loops from old information).
 
-# Define Trace Files for Analysis
-set tf [open phase2_red.tr w]
-$ns trace-all $tf
-set nf [open phase2_red.nam w]
-$ns namtrace-all $nf
+---
 
-# Define Nodes
-set n1 [$ns node]
-set n2 [$ns node]
-set r1 [$ns node] ;# Bottleneck Router Ingress
-set r2 [$ns node] ;# Bottleneck Router Egress
-set n5 [$ns node]
-set n6 [$ns node]
+## Part C: Energy-Constrained Ad-Hoc Networks (NS2)
 
-# Link Configuration
-# Edge links use DropTail as they are not bottlenecks
-$ns duplex-link $n1 $r1 100Mb 5ms DropTail
-$ns duplex-link $n2 $r1 100Mb 5ms DropTail
+### 3.1 Context: The "Green" Network
 
-# Bottleneck Link Configuration using RED
-# Bandwidth: 100kbps, Delay: 20ms (Simulating WAN)
-$ns duplex-link $r1 $r2 100kb 20ms RED
-$ns queue-limit $r1 $r2 50
+In Sensor Networks (WSN) or MANETs, nodes run on batteries. Routing protocols that pick the "shortest path" often deplete the batteries of central nodes, splitting the network in two (Network Partitioning).
 
-# Accessing and Tuning RED Parameters
-set red_queue [[$ns link $r1 $r2] queue]
-$red_queue set thresh_ 10        ;# min_th
-$red_queue set maxthresh_ 30     ;# max_th
-$red_queue set q_weight_ 0.002   ;# w_q
-$red_queue set linterm_ 10       ;# 1/max_p (max_p = 0.1)
-$red_queue set gentle_ 1         ;# Enable Gentle RED
-```
+### 3.2 Implementation Tasks
 
-#### 2.3.2 Traffic Agent Configuration
+#### Task C1: The Energy Model
 
-Phase 1 required comparing Reno, Tahoe, and Vegas. In Phase 2, we analyze how these protocols interact with RED. TCP Vegas, which uses delay (RTT variations) as a congestion signal, theoretically benefits from RED's ability to keep queue lengths low. In contrast, TCP Reno relies on packet loss; RED provides these loss signals earlier than DropTail.
+Modify your Tcl script to include the NS2 Energy Model.
 
 **Tcl**
 
 ```
-# Configure TCP Reno Flow (Flow 1)
-set tcp1
-$tcp1 set class_ 1
-$ns attach-agent $n1 $tcp1
-set sink1
-$ns attach-agent $n5 $sink1
-$ns connect $tcp1 $sink1
-
-# Configure FTP Application for Flow 1
-set ftp1
-$ftp1 attach-agent $tcp1
-$ns at 0.5 "$ftp1 start"
-
-# Configure TCP Vegas Flow (Flow 2)
-set tcp2
-$tcp2 set class_ 2
-$tcp2 set v_alpha_ 1  ;# Vegas Alpha Parameter
-$tcp2 set v_beta_ 3   ;# Vegas Beta Parameter
-$ns attach-agent $n2 $tcp2
-set sink2
-$ns attach-agent $n6 $sink2
-$ns connect $tcp2 $sink2
-
-# Configure FTP Application for Flow 2
-set ftp2
-$ftp2 attach-agent $tcp2
-$ns at 0.5 "$ftp2 start"
-
-# Simulation Termination
-$ns at 120.0 "finish"
-
-proc finish {} {
-    global ns tf nf
-    $ns flush-trace
-    close $tf
-    close $nf
-    puts "Simulation completed. Output files: phase2_red.tr, phase2_red.nam"
-    exit 0
-}
-
-$ns run
+# Energy Model Parameters (Simulating standard AA batteries)
+$ns node-config -energyModel "EnergyModel" \
+                -initialEnergy 100.0 \
+                -rxPower 0.3 \
+                -txPower 0.6 \
+                -idlePower 0.05 \
+                -sleepPower 0.001
 ```
 
-### 2.4 Analysis of Phase 2 Results
+#### Task C2: The "Death" Simulation
 
-To fully satisfy the project requirements, the trace files (`.tr`) must be parsed to extract Average Queue Size, Throughput, and Packet Drop Rates.
+- **Setup:** 20 Nodes, random motion.
+- **Traffic:** 5 parallel TCP flows crossing the center of the map.
+- **Observation:** As central nodes forward packets, their energy decreases. When Energy **$\le 0$**, the node dies (shuts down).
+- **Metric:** Plot **Alive Nodes vs. Time** .
+- **Hard Analysis:** Identify the exact moment the network becomes **Partitioned** (no path exists from Source to Sink). Does AODV generate massive routing overhead (RREQ floods) trying to find a path that no longer exists?
 
-**AWK Script for Queue Dynamics Analysis:** This script extracts the instantaneous queue size on the bottleneck link (**R**1→**R**2) to verify RED's stabilization effect.
+---
 
-**Awk**
+## Part D: Link State Routing Daemon (C++ - The Heavy Lifter)
 
-```
-# queue_analysis.awk
-BEGIN {
-    q_size = 0;
-}
-{
-    action = $1;
-    time = $2;
-    from = $3;
-    to = $4;
+### 4.1 Context and Theory
 
-    # Filter for the bottleneck link (node 2 to node 3)
-    if (from == 2 && to == 3) {
-        if (action == "+") {
-            q_size++;
-        } else if (action == "-") {
-            q_size--;
-        } else if (action == "d") {
-            q_size--; # Packet dropped
-        }
-        print time, q_size;
-    }
-}
-```
+Distance Vector (Part B) is simple but slow to converge (Count-to-Infinity). **Link State (LS)** protocols (like OSPF) converge faster but require every router to have a full map of the network (Link State Database - LSDB).
 
-**Insight:** Comparing the output of this script against the DropTail results from Phase 1 typically reveals that while DropTail oscillates between 0 and **B** (queue limit), RED maintains the queue size between **mi**n**t**h and **ma**x**t**h. This reduction in average queue size translates directly to **lower end-to-end latency** for interactive applications, satisfying the Quality of Service (QoS) implications discussed in advanced networking literature.^^ Furthermore, TCP Vegas flows, which often get starved by aggressive Reno flows in DropTail queues (due to Reno filling the buffer), perform significantly better in RED environments because the probabilistic drops curb Reno's aggression before the buffer saturates, allowing Vegas to estimate RTTs more accurately. \*\* \*\*
+**The Challenge:** You must implement a second routing engine in C++ based on **Dijkstra’s Algorithm** .
 
-## 4. Phase 3: Wireless Networking and Dynamic Routing Protocols
+### 4.2 Implementation Tasks
 
-**Phase 3 introduces the complexities of the wireless medium and node mobility, which are critical components of modern network engineering curricula.**^^ **This phase is divided into two sub-projects: Wireless Simulation in NS2 and the implementation of Dynamic Routing Algorithms (Distance Vector/Link State) in C++.** \*\* \*\*
+#### Task D1: The Link State Packet (LSP)
 
-### 4.1 Wireless Simulation in NS2
-
-**In a wired network (Phase 1 & 2), the link state is binary (up/down), and error rates are low. In wireless networks, signal fading, interference, and mobility creates a dynamic topology. Phase 3 utilizes the** `<span class="citation-5 citation-6 citation-7">mobilenode</span>` **structure in NS2 to simulate an 802.11 ad-hoc network.**
-
-#### 4.1.1 The "TCP over Wireless" Problem
-
-**A key insight required for this report is the behavior of TCP in wireless environments. TCP interprets packet loss as a signal of congestion (buffer overflow). However, in wireless networks, packet loss is often due to bit errors (BER) or handoffs, not congestion. Standard TCP (Reno) reacts to these non-congestion losses by halving its congestion window, leading to severe throughput degradation.**^^ **Phase 3 simulations demonstrate this inefficiency.** \*\* \*\*
-
-#### 4.1.2 NS2 Wireless Implementation (Tcl)
-
-**The following script sets up a 3-node mobile ad-hoc network using AODV (Ad-hoc On-demand Distance Vector) routing.**
-
-**Tcl**
-
-```
-# Wireless Simulation Parameters
-set val(chan)       Channel/WirelessChannel
-set val(prop)       Propagation/TwoRayGround
-set val(netif)      Phy/WirelessPhy
-set val(mac)        Mac/802_11
-set val(ifq)        Queue/DropTail/PriQueue
-set val(ll)         LL
-set val(ant)        Antenna/OmniAntenna
-set val(ifqlen)     50
-set val(nn)         3;# Number of mobile nodes
-set val(rp)         AODV       ;# Routing Protocol: AODV
-set val(x)          500;# X dimension
-set val(y)          500;# Y dimension
-
-set ns
-set tracefd [open phase3_wireless.tr w]
-$ns trace-all $tracefd
-set namtrace [open phase3_wireless.nam w]
-$ns namtrace-all-wireless $namtrace $val(x) $val(y)
-
-# Topography
-set topo
-$topo load_flatgrid $val(x) $val(y)
-create-god $val(nn)
-
-# Node Configuration
-$ns node-config -adhocRouting $val(rp) \
-                -llType $val(ll) \
-                -macType $val(mac) \
-                -ifqType $val(ifq) \
-                -ifqLen $val(ifqlen) \
-                -antType $val(ant) \
-                -propType $val(prop) \
-                -phyType $val(netif) \
-                -channelType $val(chan) \
-                -topoInstance $topo \
-                -agentTrace ON \
-                -routerTrace ON \
-                -macTrace OFF \
-                -movementTrace ON
-
-# Create Nodes
-for {set i 0} {$i < $val(nn)} {incr i} {
-    set node_($i) [$ns node]
-    $node_($i) random-motion 0
-}
-
-# Initial Positions
-$node_(0) set X_ 5.0; $node_(0) set Y_ 5.0; $node_(0) set Z_ 0.0
-$node_(1) set X_ 490.0; $node_(1) set Y_ 285.0; $node_(1) set Z_ 0.0
-$node_(2) set X_ 150.0; $node_(2) set Y_ 240.0; $node_(2) set Z_ 0.0
-
-# Mobility Definition (Node 0 moves towards Node 1)
-$ns at 10.0"$node_(0) setdest 250.0 250.0 15.0"
-
-# Traffic Flow
-set tcp
-$tcp set class_ 2
-set sink
-$ns attach-agent $node_(0) $tcp
-$ns attach-agent $node_(1) $sink
-$ns connect $tcp $sink
-set ftp
-$ftp attach-agent $tcp
-$ns at 1.0"$ftp start"
-
-# Simulation End
-$ns at 150.0"stop"
-$ns at 150.01"$ns halt"
-
-proc stop {} {
-    global ns tracefd namtrace
-    $ns flush-trace
-    close $tracefd
-    close $namtrace
-}
-
-$ns run
-```
-
-**Implementation Note:** **The choice of** **AODV** **is critical. Unlike DSDV (table-driven), AODV is reactive. When** `<span class="citation-5 citation-6 citation-7">node_(0)</span>` **moves, the route to** `<span class="citation-5 citation-6 citation-7">node_(1)</span>` **may break. AODV buffers the packet and initiates a Route Request (RREQ) flood. In the trace file, this appears as a latency spike. If the route discovery takes longer than the TCP Retransmission Timeout (RTO), TCP will time out and reset** `<span class="citation-5 citation-6 citation-7">cwnd</span>` **to 1 MSS, significantly impacting throughput.**
-
-### 4.2 Dynamic Routing Algorithms (C++ Implementation)
-
-**Complementing the NS2 simulation, Phase 3 typically involves the low-level implementation of routing algorithms to understand the control plane logic.**^^ **We focus on** **Distance Vector Routing** **(Bellman-Ford algorithm), which is the basis for protocols like RIP.** \*\* \*\*
-
-#### 4.2.1 Distance Vector Logic
-
-**Each node maintains a routing table containing** `<span class="citation-5 citation-6 citation-7">{Destination, Cost, NextHop}</span>`. Nodes periodically exchange their full routing tables with immediate neighbors. The core update logic relies on the Bellman-Ford equation:
-
-**D**x(**y**)**=**v**min\*\***{**c**(**x**,**v**)**+**D**v\*\***(**y**)}
-
-#### 4.2.2 C++ Implementation Strategy
-
-**The implementation simulates a network of routers using a Class structure.**
-
-**Key Components:**
-
-1. **Node Class:** **Stores the distance vector and link costs to neighbors.**
-2. **Update Function:** **Iterates through received vectors to check if a cheaper path exists.**
-3. **Count-to-Infinity Handling:** **Implementation of** **Poison Reverse** **. If Node A routes to destination D via Node B, Node A advertises a cost of** **∞** **for destination D to Node B. This prevents loops where B routes back to A.**
-
-**C++ Code Snippet (Routing Logic):**
+Define a struct for the LSP. Unlike Distance Vector, this packet contains only the sender's _direct neighbors_ .
 
 **C++**
 
 ```
-#include<iostream>
-#include<vector>
-#include<map>
-#include<algorithm>
-
-constint INF = 9999;
-
-structRoute {
-    int dest_id;
-    int cost;
-    int next_hop;
-};
-
-classRouter {
-public:
-    int id;
-    std::map<int, int> neighbors; // neighbor_id -> link_cost
-    std::vector<Route> routing_table;
-
-    Router(int _id) : id(_id) {}
-
-    // Initialize routing table with direct neighbors
-    voidinit(){
-        for (autoconst& [neighbor, cost] : neighbors) {
-            routing_table.push_back({neighbor, cost, neighbor});
-        }
-        // Entry for self
-        routing_table.push_back({id, 0, id});
-    }
-
-    // Process a distance vector received from a neighbor
-    boolupdate_table(int neighbor_id, conststd::vector<Route>& neighbor_dv){
-        bool changed = false;
-        int link_cost_to_neighbor = neighbors[neighbor_id];
-
-        for (constauto& entry : neighbor_dv) {
-            int dest = entry.dest_id;
-            int new_cost = link_cost_to_neighbor + entry.cost;
-
-            // Find current cost to this destination
-            auto it = std::find_if(routing_table.begin(), routing_table.end(),
-                [dest](const Route& r){ return r.dest_id == dest; });
-
-            if (it == routing_table.end()) {
-                // New destination discovered
-                routing_table.push_back({dest, new_cost, neighbor_id});
-                changed = true;
-            } else {
-                // Bellman-Ford Relaxation
-                if (new_cost < it->cost) {
-                    it->cost = new_cost;
-                    it->next_hop = neighbor_id;
-                    changed = true;
-                }
-            }
-        }
-        return changed;
-    }
+struct LinkStatePacket {
+    int router_id;
+    int sequence_number; // Critical for versioning
+    std::map<int, int> neighbors; // NeighborID -> Cost
 };
 ```
 
-## 5. Comparative Analysis and Synthesis
+#### Task D2: The Controlled Flood
 
-**The progression from Phase 1 to Phase 3 reveals the layered complexity of network architecture.**
+Implement the flooding mechanism. When a Router receives an LSP:
 
-### 5.1 Transport vs. Network Layer Responsibilities
+1. **Check Sequence Number:** If the LSP is older than one I already have from that Router, ignore it.
+2. **Update LSDB:** Store the new neighbor list for that Router.
+3. **Re-flood:** Send this LSP to all my neighbors (except the one I got it from).
 
-**In Phase 1, we observed that TCP Reno oscillates wildly in DropTail queues. Phase 2 results validate that** **Network Layer intervention (AQM/RED)** **significantly stabilizes the Transport Layer. By preventing buffer saturation, RED allows TCP flows to operate closer to their optimal congestion windows, reducing the occurrence of Timeouts (RTO) which are costly for throughput.**
+#### Task D3: Dijkstra’s Shortest Path First (SPF)
 
-### 5.2 The P4 Paradigm Shift
+Implement `run_dijkstra()`.
 
-**Comparing the C++ routing implementation (Phase 3) with the P4 implementation (Phase 2), we observe the decoupling of the Control Plane and Data Plane. The C++ code represents the Control Plane (calculating routes), while the P4 code represents the Data Plane (forwarding packets). In a real Software Defined Network (SDN), the C++ logic would run on a central controller, pushing the resulting "next_hop" values into the P4 tables (**`<span class="citation-5 citation-6 citation-7">ipv4_lpm</span>`) via the Python API.
+- Input: The LSDB (Global view of the graph).
+- Output: The `routing_table` (Next Hop for every destination).
+- **Logic:** Use a `std::priority_queue` to find the shortest path from `self` to all other nodes.
 
-### 5.3 Wireless Cross-Layer Implications
+#### Task D4: The "Head-to-Head" Battle
 
-**Phase 3's wireless simulations highlight the need for** **Cross-Layer Design** **. Standard TCP fails in wireless because it is agnostic to the Link Layer's error characteristics. A nuanced implementation recommendation derived from this data is the use of** **Split-TCP** **or** **Snoop TCP** **, where the base station buffers packets and performs local retransmissions at the Link Layer to hide wireless losses from the sender's TCP, preventing unnecessary congestion window reductions.**^^ \*\* \*\*
+Create a simulation harness that runs **both** algorithms (Part B Distance Vector vs. Part D Link State) on the same 10-node ring topology.
 
-## 6. Conclusion
-
-**This report has detailed the full implementation of Phase 2 and Phase 3 of the Computer Networks project.**
-
-1. **Phase 2** **successfully implemented Random Early Detection (RED) in NS2, demonstrating superior queue management over DropTail, and advanced the P4 project to support full IPv4 routing with Longest Prefix Match.**
-2. **Phase 3** **extended the simulation to Wireless networks using AODV and 802.11 MAC, quantifying the performance degradation of TCP in lossy environments. Additionally, the implementation of Distance Vector routing in C++ provided the necessary control plane logic.**
-
-**By integrating these diverse technologies—simulation (NS2), programming (C++/Python), and hardware description (P4)—this project fulfills the rigorous requirements of an advanced Computer Networks curriculum, providing a deep understanding of the interplay between congestion control, queue management, and dynamic routing protocols.**
+- **Event:** Cut a link at **$T=10s$**.
+- **Metric:** Measure **Wall-Clock Time** (in simulation steps) until all routers have the correct new path.
+- **Expected Result:** Link State should converge in **$O(Diameter)$** steps, while Distance Vector takes **$O(N)$** (or longer depending on counting-to-infinity).
 
 ---
 
-**Data References:** ^^ **"CA-TCP-NS2.pdf" - Phase 1 requirements.** ^^ **"CN_Fall04_P1.pdf" - P4 Project Phase 1.** ^^ _Computer Networking: A Top-Down Approach_ **- Theoretical basis.** ^^ **University of Tehran Project Syllabi - Defining CA2/CA3 scope.** ^^ **Research on RED/AQM implementation in NS2.** ^^ **Research on Wireless Routing (AODV) in NS2.** \*\* \*\*
+## 5. Master Grading Rubric (100 Points)
+
+| **Section** | **Component**            | **Difficulty** | **Points** | **Description**                                                                           |
+| ----------- | ------------------------ | -------------- | ---------- | ----------------------------------------------------------------------------------------- |
+| **A (NS2)** | **Wireless MAC**         | Med            | 15         | Demonstrating PDR improvement using RTS/CTS in Hidden Terminal scenario.                  |
+| **B (C++)** | **Distance Vector**      | High           | 20         | Correct Split-Horizon/Poison-Reverse and Hold-Down Timer logic.                           |
+| **C (NS2)** | **Energy Model**         | High           | 20         | Correctly simulating node death and plotting the "Network Partition" cliff.               |
+| **D (C++)** | **Link State Logic**     | **Extreme**    | 30         | Implementing LSP Flooding + Dijkstra + Sequence Number validation from scratch.           |
+| **D (C++)** | **Comparative Analysis** | High           | 10         | The Head-to-Head convergence graph (DV vs. LS).                                           |
+| **Rep**     | **Synthesis Report**     | Med            | 5          | Professional formatting, LaTeX math, and deep insight into the "Control Plane Trade-off". |
+
+---
+
+## 6. Implementation Hints for the "Extreme" Parts
+
+### Hint: Implementing Dijkstra in C++
+
+Don't write a raw heap. Use the STL:
+
+**C++**
+
+```
+using pii = std::pair<int, int>; // {current_cost, router_id}
+std::priority_queue<pii, std::vector<pii>, std::greater<pii>> pq;
+
+pq.push({0, my_id});
+dist[my_id] = 0;
+
+while (!pq.empty()) {
+    int u = pq.top().second;
+    pq.pop();
+
+    // Iterate over neighbors of u (from the LSDB, not just physical neighbors!)
+    for (auto& neighbor : LSDB[u].neighbors) {
+        int v = neighbor.first;
+        int weight = neighbor.second;
+        if (dist[u] + weight < dist[v]) {
+            dist[v] = dist[u] + weight;
+            pq.push({dist[v], v});
+            // Update Next Hop logic here...
+        }
+    }
+}
+```
+
+### Hint: The "Sequence Number" Trap
+
+In Link State flooding, if Router A reboots, its sequence number might reset. The network might reject its new LSPs thinking they are "old" (if the old sequence number was high).
+
+- **Hard Implementation Detail:** Implement a "Lollipop Sequence Number" or a "Max Age" flush mechanism to handle this edge case for full credit.
