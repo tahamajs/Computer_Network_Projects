@@ -1,90 +1,130 @@
 # CA_phase0 — Computer Networks Project (CA0)
 
-## Project summary
+## Overview
 
-This folder contains the deliverables for the Computer Networks course project (CA_phase0). The project implements the assignment described in `description/CN_Fall04_P1.pdf` and documents the design, experiments and results in the `repor/` subfolder. The work focuses on designing and evaluating network behavior and includes diagrams, LaTeX source for the report and final PDFs.
+This directory contains the course project deliverables for CA_phase0 (Computer Networks). The project implements the assignment described in `description/CN_Fall04_P1.pdf` and documents the design, experiments and results in `repor/`. The repository includes the original assignment, a P4 switch installation guide (Persian), LaTeX source for the report, figures, and packaged artifacts.
+
+Purpose of this README:
+- Provide a complete, self-contained explanation of the project and its contents
+- List exact prerequisites and step-by-step reproduction/build instructions
+- Point to the assignment and installation guides and explain how to proceed
 
 ## Authors
 
 - Taha Majlesi
 - Kiarash Khorasani
 
-## Repository layout
+## Project summary (short)
 
-- `description/` — Assignment statement(s) and installation guides:
-  - `CN_Fall04_P1.pdf` — original assignment description.
-  - `دستورالعمل نصب نرم افزار سوئیچ p4.pdf` — P4 switch installation instructions (Persian).
-- `repor/` — Report sources, figures and generated PDFs/archives:
-  - `CN_Proj_CA0/` — LaTeX source and figures (contains `main.tex` and images).
-  - `CN_Proj_CA0.pdf` — Final report (PDF).
-  - `CN_Proj_CA0.zip` / `CN_CA1_TahaMajlesi_KiarashKhorasani.zip` — packaged project artifacts.
-- `README.md` — (this file) introduction and reproduction instructions.
+The assignment asks to design and evaluate a network/topology and analyze behavior under specific traffic scenarios. The work in this folder includes:
+- LaTeX report source and figures used to describe the design and results
+- Final compiled report (PDF)
+- P4 switch installation instructions used when the exercise required programmable-switch experiments
 
-## Goals and deliverables
+Read `description/CN_Fall04_P1.pdf` to see the assignment statement and required deliverables.
 
-Primary goals:
-- Understand the assignment requirements from `description/CN_Fall04_P1.pdf`.
-- Implement the network experiment or topology required by the assignment.
-- Produce a written report explaining the design, methodology, results and conclusions.
+## Repository layout (what's inside)
 
-Deliverables included:
-- LaTeX report source: `repor/CN_Proj_CA0/main.tex`
-- Report PDF: `repor/CN_Proj_CA0.pdf`
-- Figures used in the report: `repor/CN_Proj_CA0/*.png`
-- Installation guide for the P4 switch: `description/دستورالعمل نصب نرم افزار سوئیچ p4.pdf`
+- `description/`
+  - `CN_Fall04_P1.pdf` — original assignment description (specifications, metrics to collect).
+  - `دستورالعمل نصب نرم افزار سوئیچ p4.pdf` — step-by-step P4 switch installation instructions (Persian). Use this to set up BMv2/P4 targets used in experiments.
+- `repor/`
+  - `CN_Proj_CA0/` — LaTeX source for the report and figures (`main.tex`, images).
+  - `CN_Proj_CA0.pdf` — compiled final report (read this first for methodology and results).
+  - `CN_Proj_CA0.zip`, `CN_CA1_TahaMajlesi_KiarashKhorasani.zip` — packaged project files (archives).
+- `README.md` — this file.
 
-## Requirements
+## Prerequisites (software & environment)
 
-- A working LaTeX toolchain (pdflatex or latexmk) to build the report.
-- Tools required by the assignment (e.g., NS-2 / ns, P4 toolchain) — see the assignment PDF and the P4 installation guide in `description/`.
-- Typical Unix-like environment (Linux/macOS). The author used macOS (Darwin).
+Minimum environment:
+- Unix-like OS (Linux recommended for P4; macOS can work for LaTeX and some tools).
+- LaTeX toolchain: `pdflatex` or `latexmk` for building the report.
+- If running programmable-switch experiments (P4/BMv2):
+  - Python 3
+  - Build tools: `gcc`, `g++`, `make`, `cmake`
+  - Libraries: `libboost-dev`, `libpcap-dev`, `libprotobuf-dev`, `protobuf-compiler`
+  - Thrift (required by BMv2 control tools)
+  - pkg-config, bison, flex, libtool, automake, autoconf
+  - `p4c` compiler and BMv2 (behavioral-model) / simple_switch or v1model targets
+  - (Optional) Mininet for topology emulation
 
-## How to build the report
+Note: Exact package names depend on your distribution. The Persian PDF in `description/` provides an installation recipe; if you want an English translation or a script, I can add one.
 
-1. (Optional) Backup the LaTeX sources before editing:
+## How to build the report (step-by-step)
+
+1. Create a backup of the LaTeX source before editing:
    cp repor/CN_Proj_CA0/main.tex repor/CN_Proj_CA0/main.tex.bak
-2. Change directory to the LaTeX folder:
+2. Change to the LaTeX source folder:
    cd repor/CN_Proj_CA0
-3. Build with pdflatex (run twice for references):
+3. Build the PDF:
    pdflatex main.tex && pdflatex main.tex
-   or with latexmk:
+   or (preferred) use latexmk:
    latexmk -pdf main.tex
-4. The produced PDF will be `CN_Proj_CA0.pdf` (or `main.pdf` depending on the texfile).
+4. Output:
+   The final PDF will be `CN_Proj_CA0.pdf` (or `main.pdf` depending on the tex configuration). Check the `repor/` root for the compiled PDF.
 
-If you modify sources, re-run the build and check the `.bak` if anything goes wrong.
+If building fails, inspect the `.log` file produced by LaTeX and restore from the `.bak` if needed.
 
-## P4 switch installation
+## P4 / BMv2 installation (summary + pointers)
 
-Follow the step-by-step Persian guide at:
-`description/دستورالعمل نصب نرم افزار سوئیچ p4.pdf`
+The repository includes a Persian installation guide for the P4 switch. High-level steps below — follow the PDF for exact commands and versions:
 
-Summary (high level):
-- Install required system packages (compiler, protobuf, thrift, pkg-config, etc.).
-- Build and install P4Runtime/behavioral-model (bmv2) or other target used in the assignment.
-- Verify the switch and control-plane tools are functional before running experiments.
+1. Install system packages required for building BMv2 and p4c (compiler toolchain, protobuf, thrift, gflags, glog, libboost, libpcap).
+2. Install or build `p4c` (P4 compiler) and dependencies.
+3. Build and install behavioral-model (BMv2) and its control-plane utilities (simple_switch, simple_switch_grpc if needed).
+4. Install Mininet if you want to emulate topologies locally.
+5. Verify by running a sample P4 program with BMv2 and a control-plane script.
 
-Always follow the PDF for exact commands and prerequisites for your OS. If you need an English translation or automated script, ask and we can add one.
+If you want, I will convert the Persian guide to an English step-by-step script and add `scripts/install_p4.sh` (dry-run by default) that automates common steps for Ubuntu 20.04/22.04.
 
-## Reproducing experiments / viewing results
+## Reproducing experiments (recommended workflow)
 
-1. Read the assignment description to understand the expected topology and traffic patterns: `description/CN_Fall04_P1.pdf`.
-2. Inspect the LaTeX source and images in `repor/CN_Proj_CA0/` to see the exact topology diagrams and parameters used.
-3. If there are runnable simulation scripts (none included here), run them according to their README or the assignment instructions. If you want, I can add runnable scripts or a `run_all.sh` wrapper.
-4. Open the final report `repor/CN_Proj_CA0.pdf` for methodology, results and discussion.
+1. Read `description/CN_Fall04_P1.pdf` to understand the required topology, parameters to vary, and metrics to collect.
+2. Open `repor/CN_Proj_CA0.pdf` to see the implementation details used by the authors (topology diagrams, parameters, traffic patterns).
+3. If the experiments require a P4 switch:
+   - Set up BMv2/P4 toolchain following the Persian PDF or request an English script.
+   - Start the switch(s) and run any control-plane scripts (not included here).
+4. If experiments used NS-2/other simulators:
+   - Look for simulation scripts (none are present by default). If you want, I can add runnable simulation scripts or wrappers.
+5. Collect the same metrics (throughput, packet loss, delay, fairness, etc.) and compare to the report figures.
 
-## Notes on editing and contribution
+If you want a reproducible pipeline, I can add:
+- `run_all.sh` to perform environment checks, build P4 artifacts (if any), run experiments in smoke mode, and collect results
+- `scripts/analyze_results.py` to parse traces and regenerate plots used in the report
 
-- Do not commit generated PDFs or large binary artifacts unless necessary. If you change LaTeX sources, keep backups (`.bak`) before automated edits.
-- If you add simulation scripts, include a `--smoke` or `--limit` mode for quick verification.
-- Follow the repository CLAUDE.md policies (root) for git workflow, formatting, and safety.
+## Files you will likely inspect first
 
-## Contact / Questions
+- `description/CN_Fall04_P1.pdf` — assignment specification
+- `description/دستورالعمل نصب نرم افزار سوئیچ p4.pdf` — P4 install instructions
+- `repor/CN_Proj_CA0/main.tex` — LaTeX source (contains methodology and parameters)
+- `repor/CN_Proj_CA0.pdf` — final report with figures and results
 
-If you need further help reproducing the experiments, translating the P4 install guide, or adding automation (build scripts, run wrappers), tell me what you want automated and I will:
-- create a runnable `run_all.sh` or Python wrapper,
-- add English step-by-step P4 install instructions,
-- or add smoke-run scripts for experiments.
+## Contribution & editing guidelines
+
+- When editing LaTeX sources, always create a `.bak` copy before mass automated edits.
+- Do not commit large generated binaries or PDFs unless necessary; prefer to commit sources and include build instructions.
+- If you add experiment code, include a `--smoke` or `--limit` flag for quick validation.
+- Follow the root CLAUDE.md for git workflow and commit conventions.
+
+## Common tasks / example commands
+
+- Build report:
+  cd repor/CN_Proj_CA0 && latexmk -pdf main.tex
+- Backup LaTeX:
+  cp repor/CN_Proj_CA0/main.tex repor/CN_Proj_CA0/main.tex.bak
+- (Ubuntu) Quick apt-get list of common dependencies (example only; adjust versions):
+  sudo apt update && sudo apt install -y build-essential cmake git python3 python3-pip libpcap-dev libboost-dev protobuf-compiler libprotobuf-dev automake libtool libffi-dev pkg-config bison flex
+
+## Next steps I can help with (tell me which you want)
+
+- Add an English translation / automated installer for the P4 guide
+- Create `run_all.sh` and smoke-run wrappers for experiments
+- Add example simulation scripts (NS-2 or Mininet) to reproduce the report figures
+- Extract key parameter values from the LaTeX source into a single `experiment_parameters.md`
 
 ---
-README generated/updated by assistant on request. If you want a more detailed step-by-step reproduction (including exact commands used to run experiments), tell me which parts you want reproduced and I will add them.
 
+This README was expanded to be self-contained and reproducible. If you want any of the "Next steps" implemented, tell me which one and I will:
+- create the files,
+- run local checks,
+- and commit the changes with a focused commit message describing why the change was made.
