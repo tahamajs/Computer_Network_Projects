@@ -859,6 +859,71 @@ Scalability insights: DV better for stable networks, LS for dynamic topologies
   \item \texttt{implementation\_diagram.png}: Component architecture diagram
 \end{itemize}
 
+\subsection{Sample Logs (selected excerpts)}
+
+Below are selected excerpts from the execution logs used in the analysis. Full logs are available in the Phase4 `results/` folder.
+
+\subsubsection*{Distance Vector (dv\_holddown.log)}
+\begin{verbatim}
+Distance Vector simulation (INF=16)
+Run with Poison Reverse = true
+Initial convergence rounds: 5
+Router 0 table: [0 cost=0 via=0] [1 cost=1 via=1] [2 cost=2 via=1] ...
+Simulating link failure between 1 and 2
+Post-failure convergence rounds: 10
+Total update messages exchanged (counted at receiver): 200
+----- 
+Run with Poison Reverse = false
+Initial convergence rounds: 5
+Simulating link failure between 1 and 2
+Post-failure convergence rounds: 12
+Total update messages exchanged (counted at receiver): 240
+Updates with poison: 200 | without poison: 240
+\end{verbatim}
+
+\subsubsection*{Link State Flooding (ls\_flooding.log)}
+\begin{verbatim}
+Reading topology from: topologies/ring_topo.txt
+Topology: 10 nodes, 10 edges
+=== Initial LSP Flooding ===
+--- Round 0 ---
+Router 1 updated LSDB for 0
+Router 1 floods LSP from 0 to 2
+... (flooding continues across all routers) ...
+=== Computing Shortest Paths ===
+Router 0 Routing Table:
+Dest	Next Hop	Cost
+0	0		1000000000
+1	1		1
+2	1		1000000000
+... (tables for other routers) ...
+\end{verbatim}
+
+\subsubsection*{Network Simulator Events (network\_fault\_simulation.log)}
+\begin{verbatim}
+Network Simulator Framework Demo
+Starting network simulation...
+[8ms] Packet 0 arrived at 0 destined for 3
+  Path: 0 -> 1 -> 2 -> 3
+[33ms] Packet 0 arrived at 3 destined for -1
+  No path found - packet dropped!
+...
+[2000ms] Link failed: 1 <-> 2
+...
+Simulation completed at 10032ms
+\end{verbatim}
+
+\subsubsection*{Hidden Terminal (hidden\_terminal\_rts\_on.log)}
+\begin{verbatim}
+Running Hidden Terminal test with RTS threshold: 0
+--- Classfier::no-slot{} default handler (tcl/lib/ns-lib.tcl) ---
+	_o13: no target for slot 4294967295
+routes not yet computed
+\end{verbatim}
+
+\vspace{0.5em}
+Note: full log files contain more detailed per-router tables, flooding records, and event traces and are included in the repository under `results/`.
+
 \section{Code Listings}
 
 \subsection{Distance Vector with Hold-Down}
