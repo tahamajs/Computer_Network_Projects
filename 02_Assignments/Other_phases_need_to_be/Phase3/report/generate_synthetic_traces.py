@@ -16,12 +16,15 @@ import argparse
 import json
 from scipy.stats import truncnorm, poisson, pareto, expon
 import warnings
-warnings.filterwarnings('ignore')
+
+warnings.filterwarnings("ignore")
+
 
 class Position(NamedTuple):
     x: float
     y: float
     z: float = 0.0
+
 
 class Node:
     def __init__(self, node_id: int, initial_pos: Position, max_speed: float):
@@ -48,12 +51,19 @@ class Node:
         energy_cost = speed * 0.01 * (time - self.last_update)
         self.energy = max(0, self.energy - energy_cost)
 
+
 class MobilityModel:
     """Base class for mobility models."""
 
-    def update_position(self, current_pos: Position, current_vel: Position,
-                       time_delta: float, bounds: Tuple[float, float]) -> Tuple[Position, Position]:
+    def update_position(
+        self,
+        current_pos: Position,
+        current_vel: Position,
+        time_delta: float,
+        bounds: Tuple[float, float],
+    ) -> Tuple[Position, Position]:
         raise NotImplementedError
+
 
 class RandomWaypointMobility(MobilityModel):
     def __init__(self, max_speed: float, pause_time: float = 1.0):
@@ -62,8 +72,13 @@ class RandomWaypointMobility(MobilityModel):
         self.destination = None
         self.pause_until = 0
 
-    def update_position(self, current_pos: Position, current_vel: Position,
-                       time_delta: float, bounds: Tuple[float, float]) -> Tuple[Position, Position]:
+    def update_position(
+        self,
+        current_pos: Position,
+        current_vel: Position,
+        time_delta: float,
+        bounds: Tuple[float, float],
+    ) -> Tuple[Position, Position]:
         current_time = 0  # Simplified time tracking
 
         if current_time < self.pause_until:
@@ -71,9 +86,7 @@ class RandomWaypointMobility(MobilityModel):
 
         if self.destination is None or self._reached_destination(current_pos):
             self.destination = Position(
-                random.uniform(0, bounds[0]),
-                random.uniform(0, bounds[1]),
-                0
+                random.uniform(0, bounds[0]), random.uniform(0, bounds[1]), 0
             )
             self.pause_until = current_time + self.pause_time
 
@@ -83,7 +96,11 @@ class RandomWaypointMobility(MobilityModel):
         distance = math.sqrt(dx**2 + dy**2)
 
         if distance > 0:
-            speed = min(self.max_speed, distance / time_delta) if time_delta > 0 else self.max_speed
+            speed = (
+                min(self.max_speed, distance / time_delta)
+                if time_delta > 0
+                else self.max_speed
+            )
             vx = (dx / distance) * speed
             vy = (dy / distance) * speed
 
@@ -101,8 +118,11 @@ class RandomWaypointMobility(MobilityModel):
     def _reached_destination(self, pos: Position) -> bool:
         if self.destination is None:
             return True
-        distance = math.sqrt((pos.x - self.destination.x)**2 + (pos.y - self.destination.y)**2)
+        distance = math.sqrt(
+            (pos.x - self.destination.x) ** 2 + (pos.y - self.destination.y) ** 2
+        )
         return distance < 5.0  # 5 meter threshold
+
 
 class GaussMarkovMobility(MobilityModel):
     def __init__(self, max_speed: float, alpha: float = 0.5, variance: float = 10.0):
@@ -110,8 +130,13 @@ class GaussMarkovMobility(MobilityModel):
         self.alpha = alpha  # Memory factor (0-1)
         self.variance = variance
 
-    def update_position(self, current_pos: Position, current_vel: Position,
-                       time_delta: float, bounds: Tuple[float, float]) -> Tuple[Position, Position]:
+    def update_position(
+        self,
+        current_pos: Position,
+        current_vel: Position,
+        time_delta: float,
+        bounds: Tuple[float, float],
+    ) -> Tuple[Position, Position]:
         # Gauss-Markov mobility: velocity has memory
         noise_x = random.gauss(0, self.variance)
         noise_y = random.gauss(0, self.variance)
@@ -138,9 +163,18 @@ class GaussMarkovMobility(MobilityModel):
 
         return Position(new_x, new_y, 0), Position(new_vx, new_vy, 0)
 
+
 class Packet:
-    def __init__(self, pkt_id: int, src: int, dst: int, size: int, flow_id: int,
-                 pkt_type: str = 'cbr', seq_num: int = 0):
+    def __init__(
+        self,
+        pkt_id: int,
+        src: int,
+        dst: int,
+        size: int,
+        flow_id: int,
+        pkt_type: str = "cbr",
+        seq_num: int = 0,
+    ):
         self.id = pkt_id
         self.src = src
         self.dst = dst
@@ -155,6 +189,7 @@ class Packet:
         self.hops = []
         self.energy_cost = 0.0
 
+
 @dataclass
 class TrafficPattern:
     src: int
@@ -166,13 +201,20 @@ class TrafficPattern:
     duration: float
     flow_id: int
 
+
 class InterferenceModel:
-    def __init__(self, interference_prob: float = 0.1, interference_strength: float = 0.3):
+    def __init__(
+        self, interference_prob: float = 0.1, interference_strength: float = 0.3
+    ):
         self.interference_prob = interference_prob
         self.interference_strength = interference_strength
 
-    def should_drop_packet(self, transmitter_pos: Position, receiver_pos: Position,
-                          interferers: List[Position]) -> bool:
+    def should_drop_packet(
+        self,
+        transmitter_pos: Position,
+        receiver_pos: Position,
+        interferers: List[Position],
+    ) -> bool:
         """Determine if packet should be dropped due to interference."""
         if random.random() > self.interference_prob:
             return False
@@ -180,22 +222,33 @@ class InterferenceModel:
         # Calculate interference based on proximity to other transmitters
         total_interference = 0
         for interferer_pos in interferers:
-            distance = math.sqrt((transmitter_pos.x - interferer_pos.x)**2 +
-                               (transmitter_pos.y - interferer_pos.y)**2)
+            distance = math.sqrt(
+                (transmitter_pos.x - interferer_pos.x) ** 2
+                + (transmitter_pos.y - interferer_pos.y) ** 2
+            )
             if distance > 0:
-                total_interference += 1.0 / (distance ** 2)
+                total_interference += 1.0 / (distance**2)
 
         # Signal strength inversely proportional to distance
-        signal_distance = math.sqrt((transmitter_pos.x - receiver_pos.x)**2 +
-                                  (transmitter_pos.y - receiver_pos.y)**2)
-        signal_strength = 1.0 / (signal_distance ** 2) if signal_distance > 0 else 1000
+        signal_distance = math.sqrt(
+            (transmitter_pos.x - receiver_pos.x) ** 2
+            + (transmitter_pos.y - receiver_pos.y) ** 2
+        )
+        signal_strength = 1.0 / (signal_distance**2) if signal_distance > 0 else 1000
 
         # Packet dropped if interference exceeds signal strength
         return total_interference * self.interference_strength > signal_strength
 
+
 class AODVSimulator:
-    def __init__(self, num_nodes: int, area_size: Tuple[float, float],
-                 mobility_model: str, max_speed: float, sim_time: float):
+    def __init__(
+        self,
+        num_nodes: int,
+        area_size: Tuple[float, float],
+        mobility_model: str,
+        max_speed: float,
+        sim_time: float,
+    ):
         self.num_nodes = num_nodes
         self.area_size = area_size
         self.sim_time = sim_time
@@ -206,17 +259,15 @@ class AODVSimulator:
         self.nodes = []
         for i in range(num_nodes):
             initial_pos = Position(
-                random.uniform(0, area_size[0]),
-                random.uniform(0, area_size[1]),
-                0
+                random.uniform(0, area_size[0]), random.uniform(0, area_size[1]), 0
             )
 
             node = Node(i, initial_pos, max_speed)
 
             # Assign mobility model
-            if mobility_model == 'random_waypoint':
+            if mobility_model == "random_waypoint":
                 node.mobility_model = RandomWaypointMobility(max_speed)
-            elif mobility_model == 'gauss_markov':
+            elif mobility_model == "gauss_markov":
                 node.mobility_model = GaussMarkovMobility(max_speed)
             else:
                 node.mobility_model = RandomWaypointMobility(max_speed)
@@ -233,12 +284,12 @@ class AODVSimulator:
 
         # Statistics
         self.stats = {
-            'packets_sent': 0,
-            'packets_recv': 0,
-            'packets_dropped': 0,
-            'route_discoveries': 0,
-            'control_overhead': 0,
-            'total_energy': 0
+            "packets_sent": 0,
+            "packets_recv": 0,
+            "packets_dropped": 0,
+            "route_discoveries": 0,
+            "control_overhead": 0,
+            "total_energy": 0,
         }
 
     def add_traffic_pattern(self, pattern: TrafficPattern):
@@ -249,7 +300,9 @@ class AODVSimulator:
         """Run the simulation and return NS-2 trace lines."""
         trace_lines = []
         trace_lines.append("# Advanced Synthetic AODV Trace")
-        trace_lines.append(f"# Simulation time: {self.sim_time}s, Nodes: {self.num_nodes}")
+        trace_lines.append(
+            f"# Simulation time: {self.sim_time}s, Nodes: {self.num_nodes}"
+        )
         trace_lines.append(f"# Area: {self.area_size[0]}x{self.area_size[1]}m")
 
         while self.current_time < self.sim_time:
@@ -277,19 +330,27 @@ class AODVSimulator:
     def _generate_packets(self):
         """Generate packets based on traffic patterns."""
         for pattern in self.traffic_patterns:
-            if pattern.start_time <= self.current_time <= pattern.start_time + pattern.duration:
+            if (
+                pattern.start_time
+                <= self.current_time
+                <= pattern.start_time + pattern.duration
+            ):
                 # Poisson arrival process
                 if random.random() < pattern.rate * self.time_step:
                     # Generate packet size
-                    if pattern.size_dist == 'constant':
-                        size = pattern.size_params.get('size', 512)
-                    elif pattern.size_dist == 'exponential':
+                    if pattern.size_dist == "constant":
+                        size = pattern.size_params.get("size", 512)
+                    elif pattern.size_dist == "exponential":
                         # exponential with mean -> scale parameter = mean
-                        mean = pattern.size_params.get('mean', 512)
+                        mean = pattern.size_params.get("mean", 512)
                         size = int(expon.rvs(scale=mean))
-                    elif pattern.size_dist == 'pareto':
-                        size = int(pareto.rvs(pattern.size_params.get('shape', 1.5),
-                                            scale=pattern.size_params.get('scale', 100)))
+                    elif pattern.size_dist == "pareto":
+                        size = int(
+                            pareto.rvs(
+                                pattern.size_params.get("shape", 1.5),
+                                scale=pattern.size_params.get("scale", 100),
+                            )
+                        )
                     else:
                         size = 512
 
@@ -299,7 +360,7 @@ class AODVSimulator:
                         dst=pattern.dst,
                         size=size,
                         flow_id=pattern.flow_id,
-                        seq_num=random.randint(1, 10000)
+                        seq_num=random.randint(1, 10000),
                     )
                     packet.send_time = self.current_time
 
@@ -308,7 +369,9 @@ class AODVSimulator:
 
     def _process_transmissions(self, trace_lines: List[str]):
         """Process packet transmissions with interference and routing."""
-        active_packets = [p for p in self.packets if p.recv_time is None and not p.dropped]
+        active_packets = [
+            p for p in self.packets if p.recv_time is None and not p.dropped
+        ]
 
         for packet in active_packets:
             src_node = self.nodes[packet.src]
@@ -318,8 +381,8 @@ class AODVSimulator:
             route = self._find_route(packet.src, packet.dst)
             if not route:
                 # Route discovery
-                self.stats['route_discoveries'] += 1
-                self.stats['control_overhead'] += 10  # RREQ/RREP overhead
+                self.stats["route_discoveries"] += 1
+                self.stats["control_overhead"] += 10  # RREQ/RREP overhead
                 packet.dropped = True
                 packet.drop_reason = "NO_ROUTE"
                 continue
@@ -333,38 +396,48 @@ class AODVSimulator:
                 to_node = self.nodes[route[i + 1]]
 
                 # Check transmission range
-                distance = math.sqrt((from_node.position.x - to_node.position.x)**2 +
-                                   (from_node.position.y - to_node.position.y)**2)
+                distance = math.sqrt(
+                    (from_node.position.x - to_node.position.x) ** 2
+                    + (from_node.position.y - to_node.position.y) ** 2
+                )
 
                 if distance > self.transmission_range:
                     success = False
                     break
 
                 # Check interference
-                interferers = [n.position for n in self.nodes
-                             if n.id != from_node.id and n.id != to_node.id]
+                interferers = [
+                    n.position
+                    for n in self.nodes
+                    if n.id != from_node.id and n.id != to_node.id
+                ]
                 if self.interference_model.should_drop_packet(
-                    from_node.position, to_node.position, interferers):
+                    from_node.position, to_node.position, interferers
+                ):
                     success = False
                     break
 
                 # Energy cost
-                energy_cost += packet.size * 0.001 * (distance / self.transmission_range)
+                energy_cost += (
+                    packet.size * 0.001 * (distance / self.transmission_range)
+                )
 
             if success:
-                packet.recv_time = self.current_time + random.uniform(0.001, 0.01)  # Transmission delay
+                packet.recv_time = self.current_time + random.uniform(
+                    0.001, 0.01
+                )  # Transmission delay
                 packet.energy_cost = energy_cost
 
                 # Generate NS-2 style trace line
                 trace_line = self._format_trace_line(packet, route)
                 trace_lines.append(trace_line)
 
-                self.stats['packets_recv'] += 1
-                self.stats['total_energy'] += energy_cost
+                self.stats["packets_recv"] += 1
+                self.stats["total_energy"] += energy_cost
             else:
                 packet.dropped = True
                 packet.drop_reason = "LINK_FAILURE"
-                self.stats['packets_dropped'] += 1
+                self.stats["packets_dropped"] += 1
 
     def _find_route(self, src: int, dst: int) -> List[int]:
         """Find route using simplified AODV-like algorithm."""
@@ -385,8 +458,10 @@ class AODVSimulator:
             # Add neighbors within transmission range
             for node in self.nodes:
                 if node.id not in visited:
-                    distance = math.sqrt((self.nodes[current].position.x - node.position.x)**2 +
-                                       (self.nodes[current].position.y - node.position.y)**2)
+                    distance = math.sqrt(
+                        (self.nodes[current].position.x - node.position.x) ** 2
+                        + (self.nodes[current].position.y - node.position.y) ** 2
+                    )
                     if distance <= self.transmission_range:
                         queue.append((node.id, path + [node.id]))
 
@@ -399,14 +474,16 @@ class AODVSimulator:
 
     def _collect_statistics(self):
         """Collect periodic statistics."""
-        self.stats['packets_sent'] = len([p for p in self.packets if p.send_time <= self.current_time])
+        self.stats["packets_sent"] = len(
+            [p for p in self.packets if p.send_time <= self.current_time]
+        )
 
     def _format_trace_line(self, packet: Packet, route: List[int]) -> str:
         """Format packet event as NS-2 trace line."""
-        event_type = 'r' if packet.recv_time else 'd'
+        event_type = "r" if packet.recv_time else "d"
 
         # NS-2 trace format: event time - - pkt_type - size - - fid - src - dst - seq - pid
-        trace_line = ("s" if event_type == 'r' else "d")
+        trace_line = "s" if event_type == "r" else "d"
         trace_line += f" {packet.send_time:.6f}"
         trace_line += f" {packet.src} {packet.src if len(route) < 2 else route[1]}"
         trace_line += f" cbr {packet.size} ------- {packet.flow_id}"
@@ -414,7 +491,10 @@ class AODVSimulator:
 
         return trace_line
 
-def create_realistic_traffic_patterns(num_nodes: int, sim_time: float) -> List[TrafficPattern]:
+
+def create_realistic_traffic_patterns(
+    num_nodes: int, sim_time: float
+) -> List[TrafficPattern]:
     """Create realistic traffic patterns for evaluation."""
     patterns = []
 
@@ -429,11 +509,11 @@ def create_realistic_traffic_patterns(num_nodes: int, sim_time: float) -> List[T
             src=src,
             dst=dst,
             rate=4.0,  # 4 packets/second
-            size_dist='constant',
-            size_params={'size': 512},
+            size_dist="constant",
+            size_params={"size": 512},
             start_time=random.uniform(0, sim_time * 0.5),
             duration=sim_time * 0.8,
-            flow_id=i
+            flow_id=i,
         )
         patterns.append(pattern)
 
@@ -448,19 +528,24 @@ def create_realistic_traffic_patterns(num_nodes: int, sim_time: float) -> List[T
             src=src,
             dst=dst,
             rate=10.0,  # Higher rate
-            size_dist='pareto',
-            size_params={'shape': 1.5, 'scale': 100},
+            size_dist="pareto",
+            size_params={"shape": 1.5, "scale": 100},
             start_time=random.uniform(0, sim_time * 0.3),
             duration=sim_time * 0.9,
-            flow_id=i + 10
+            flow_id=i + 10,
         )
         patterns.append(pattern)
 
     return patterns
 
-def generate_synthetic_trace(speed: float, seed: int, sim_time: float = 200.0,
-                           mobility_model: str = 'random_waypoint',
-                           output_file: Optional[str] = None) -> str:
+
+def generate_synthetic_trace(
+    speed: float,
+    seed: int,
+    sim_time: float = 200.0,
+    mobility_model: str = "random_waypoint",
+    output_file: Optional[str] = None,
+) -> str:
     """Generate a single synthetic trace file."""
 
     random.seed(seed)
@@ -487,27 +572,46 @@ def generate_synthetic_trace(speed: float, seed: int, sim_time: float = 200.0,
         output_file = f"phase3_aodv_{int(speed)}_{seed}.tr"
 
     output_path = Path(output_file)
-    with output_path.open('w') as f:
+    with output_path.open("w") as f:
         for line in trace_lines:
-            f.write(line + '\n')
+            f.write(line + "\n")
 
     print(f"Generated synthetic trace: {output_file}")
     print(f"Statistics: {simulator.stats}")
 
     return str(output_path)
 
+
 def main():
-    parser = argparse.ArgumentParser(description="Advanced Synthetic AODV Trace Generator")
-    parser.add_argument("--speeds", nargs='+', type=float, default=[0, 5, 10, 20],
-                       help="Mobility speeds to simulate")
-    parser.add_argument("--seeds", nargs='+', type=int, default=[1, 2, 3],
-                       help="Random seeds for reproducibility")
-    parser.add_argument("--sim-time", type=float, default=200.0,
-                       help="Simulation time in seconds")
-    parser.add_argument("--mobility-model", choices=['random_waypoint', 'gauss_markov'],
-                       default='random_waypoint', help="Mobility model")
-    parser.add_argument("--output-dir", default="synthetic_traces",
-                       help="Output directory")
+    parser = argparse.ArgumentParser(
+        description="Advanced Synthetic AODV Trace Generator"
+    )
+    parser.add_argument(
+        "--speeds",
+        nargs="+",
+        type=float,
+        default=[0, 5, 10, 20],
+        help="Mobility speeds to simulate",
+    )
+    parser.add_argument(
+        "--seeds",
+        nargs="+",
+        type=int,
+        default=[1, 2, 3],
+        help="Random seeds for reproducibility",
+    )
+    parser.add_argument(
+        "--sim-time", type=float, default=200.0, help="Simulation time in seconds"
+    )
+    parser.add_argument(
+        "--mobility-model",
+        choices=["random_waypoint", "gauss_markov"],
+        default="random_waypoint",
+        help="Mobility model",
+    )
+    parser.add_argument(
+        "--output-dir", default="synthetic_traces", help="Output directory"
+    )
     parser.add_argument("--config", help="JSON configuration file")
 
     args = parser.parse_args()
@@ -522,22 +626,22 @@ def main():
     config.update(vars(args))
 
     # Create output directory
-    output_dir = Path(config['output_dir'])
+    output_dir = Path(config["output_dir"])
     output_dir.mkdir(exist_ok=True)
 
     # Generate traces for all speed/seed combinations
     generated_files = []
 
-    for speed in config['speeds']:
-        for seed in config['seeds']:
+    for speed in config["speeds"]:
+        for seed in config["seeds"]:
             output_file = output_dir / f"phase3_aodv_{int(speed)}_{seed}.tr"
             try:
                 file_path = generate_synthetic_trace(
                     speed=speed,
                     seed=seed,
-                    sim_time=config['sim_time'],
-                    mobility_model=config['mobility_model'],
-                    output_file=str(output_file)
+                    sim_time=config["sim_time"],
+                    mobility_model=config["mobility_model"],
+                    output_file=str(output_file),
                 )
                 generated_files.append(file_path)
             except Exception as e:
@@ -549,23 +653,24 @@ def main():
 
     # Create metadata file
     metadata = {
-        'generated_files': generated_files,
-        'parameters': {
-            'speeds': config['speeds'],
-            'seeds': config['seeds'],
-            'sim_time': config['sim_time'],
-            'mobility_model': config['mobility_model'],
-            'num_nodes': 15,
-            'area_size': [1000, 1000]
+        "generated_files": generated_files,
+        "parameters": {
+            "speeds": config["speeds"],
+            "seeds": config["seeds"],
+            "sim_time": config["sim_time"],
+            "mobility_model": config["mobility_model"],
+            "num_nodes": 15,
+            "area_size": [1000, 1000],
         },
-        'timestamp': pd.Timestamp.now().isoformat()
+        "timestamp": pd.Timestamp.now().isoformat(),
     }
 
-    metadata_file = output_dir / 'generation_metadata.json'
-    with metadata_file.open('w') as f:
+    metadata_file = output_dir / "generation_metadata.json"
+    with metadata_file.open("w") as f:
         json.dump(metadata, f, indent=2)
 
     print(f"Metadata saved to: {metadata_file}")
+
 
 if __name__ == "__main__":
     main()

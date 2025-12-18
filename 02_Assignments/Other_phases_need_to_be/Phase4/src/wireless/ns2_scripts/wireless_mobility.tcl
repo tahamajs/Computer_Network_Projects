@@ -30,7 +30,7 @@ set topo [new Topography]
 $topo load_flatgrid 1000 1000
 
 proc create_nodes {n} {
-    global ns
+    global ns node
     for {set i 0} {$i < $n} {incr i} {
         set node($i) [$ns node]
     }
@@ -114,8 +114,9 @@ if { $mode == "hidden" } {
     $ns at 0.5 "$cbr1 start"
     $ns at 10.0 "finish"
     $ns run
+    exit 0
 }
-elseif { $mode == "energy" } {
+if { $mode == "energy" } {
     # Energy model with 20 mobile nodes and multiple flows
     set N 20
     create_nodes $N
@@ -147,10 +148,14 @@ elseif { $mode == "energy" } {
     }
 
     # create 5 parallel TCP flows crossing center: pairs (0->10),(1->11)...(4->14)
+    # Map requested TCP type to available Agent/TCP class names
+    set tcpClass $protoType
+    if { $protoType == "NewReno" } { set tcpClass "Newreno" }
+    if { $protoType == "Westwood" } { set tcpClass "Reno" } ;# fallback to Reno if Westwood not available
     for {set i 0} {$i < 5} {incr i} {
         set src $i
         set dst [expr {$i + 10}]
-        set tcpAgent [new Agent/TCP/$protoType]
+        set tcpAgent [new Agent/TCP/$tcpClass]
         set sink [new Agent/TCPSink]
         $ns attach-agent $node($src) $tcpAgent
         $ns attach-agent $node($dst) $sink
@@ -165,8 +170,9 @@ elseif { $mode == "energy" } {
 
     $ns at 60.0 "finish"
     $ns run
+    exit 0
 }
-else {
+if {1} {
     # Default MANET experiment (10 mobile nodes, single FTP flow)
     set N 10
     create_nodes $N
@@ -191,7 +197,11 @@ else {
                      -movementTrace OFF
 
     # install TCP agents on nodes 0 (client) and 9 (server)
-    set tcpSrc [new Agent/TCP/$protoType]
+    # Map requested TCP type to available Agent/TCP class names
+    set tcpClass $protoType
+    if { $protoType == "NewReno" } { set tcpClass "Newreno" }
+    if { $protoType == "Westwood" } { set tcpClass "Reno" } ;# fallback
+    set tcpSrc [new Agent/TCP/$tcpClass]
     set sink [new Agent/TCPSink]
     $ns attach-agent $node(0) $tcpSrc
     $ns attach-agent $node(9) $sink

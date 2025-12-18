@@ -1,9 +1,26 @@
-invalid command name "elseif"
+warning: Please use -channel as shown in tcl/ex/wireless-mitf.tcl
+invalid command name "Agent/TCP/NewReno"
     while executing
-"elseif { $mode == "energy" } {
-    # Energy model with 20 mobile nodes and multiple flows
-    set N 20
+"Agent/TCP/NewReno create _o44 "
+    invoked from within
+"catch "$className create $o $args" msg"
+    invoked from within
+"if [catch "$className create $o $args" msg] {
+if [string match "__FAILED_SHADOW_OBJECT_" $msg] {
+delete $o
+return ""
+}
+global errorInfo
+error "class $..."
+    (procedure "new" line 3)
+    invoked from within
+"new Agent/TCP/$protoType"
+    invoked from within
+"if {1} {
+    # Default MANET experiment (10 mobile nodes, single FTP flow)
+    set N 10
     create_nodes $N
-    # Node initial random p..."
-    (file "src/wireless/ns2_scripts/wireless_mobility.tcl" line 118)
+    # Random initial positions
+    for {se..."
+    (file "src/wireless/ns2_scripts/wireless_mobility.tcl" line 171)
 num_nodes is set 50
