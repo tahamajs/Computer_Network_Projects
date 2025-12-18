@@ -441,9 +441,52 @@ Create a comprehensive benchmark comparing all implemented protocols:
 
 ### 12.1 Secure Routing Protocols
 
+#### Learning Objectives
+
+By implementing secure routing protocols, you will understand:
+
+- **Cryptographic primitives** in network security
+- **Man-in-the-middle attack prevention**
+- **Digital signature verification** for message authenticity
+- **Key management** in distributed systems
+- **Replay attack mitigation**
+- **Certificate-based authentication**
+
+#### Historical Context
+
+The need for secure routing emerged with the Internet's commercialization in the 1990s. Early routing protocols like RIP and OSPF had no security, making them vulnerable to:
+
+- **Route poisoning attacks** (advertising false metrics)
+- **Black hole attacks** (advertising zero-cost routes to nowhere)
+- **Man-in-the-middle attacks** during neighbor discovery
+- **Replay attacks** with stale routing information
+
+Modern secure routing protocols like RPKI (Resource Public Key Infrastructure) and BGPsec address these vulnerabilities.
+
 #### Task M1: Cryptographic Neighbor Authentication
 
-Implement secure neighbor discovery with digital signatures:
+**Understanding the Problem:**
+Traditional neighbor discovery uses simple HELLO messages that can be spoofed. Attackers can:
+
+1. **Impersonate legitimate neighbors** to redirect traffic
+2. **Create routing loops** by spoofing link-state advertisements
+3. **Perform black hole attacks** by advertising infinite-cost routes
+4. **Conduct man-in-the-middle attacks** to eavesdrop or modify traffic
+
+**Solution: Challenge-Response Authentication Protocol**
+
+```
+Router A → Router B: "HELLO with nonce N1 and A's certificate"
+Router B → Router A: "Signed response with N1, nonce N2, and B's certificate"
+Router A → Router B: "Signed response with N2 - mutual authentication complete"
+```
+
+**Security Properties Achieved:**
+
+- **Mutual Authentication:** Both parties verify each other's identity
+- **Message Integrity:** Digital signatures prevent tampering
+- **Freshness:** Nonces prevent replay attacks
+- **Non-repudiation:** Parties cannot deny participation
 
 **C++ Implementation:**
 
@@ -453,42 +496,492 @@ struct SecureNeighbor {
     std::vector<uint8_t> signature;
     std::chrono::system_clock::time_point timestamp;
     int router_id;
+    bool authenticated;
+    std::string certificate;  // X.509 certificate for key verification
 };
 
 class SecureRouter : public Router {
 private:
     CryptoPP::RSA::PrivateKey private_key;
+    CryptoPP::RSA::PublicKey public_key;
     std::map<int, CryptoPP::RSA::PublicKey> neighbor_keys;
+    std::map<int, std::string> pending_challenges;
+    std::map<int, SecureNeighbor> authenticated_neighbors;
+
+    // Certificate Authority for key distribution
+    std::string ca_certificate;
+    CryptoPP::RSA::PublicKey ca_public_key;
 
 public:
-    bool authenticate_neighbor(int neighbor_id, const std::vector<uint8_t>& challenge) {
-        // Challenge-response authentication with digital signatures
-        // Prevent man-in-the-middle attacks
+    SecureRouter(int id) : Router(id) {
+        // Generate RSA key pair (2048-bit for security)
+        CryptoPP::InvertibleRSAFunction params;
+        params.GenerateRandomWithKeySize(rng, 2048);
+        private_key = CryptoPP::RSA::PrivateKey(params);
+        public_key = CryptoPP::RSA::PublicKey(params);
+
+        // Generate self-signed certificate (in practice, use CA)
+        ca_certificate = generate_certificate();
+    }
+
+    // Step 1: Initiate secure neighbor discovery
+    void initiate_secure_discovery(int neighbor_id) {
+        std::string nonce1 = generate_secure_nonce();
+        pending_challenges[neighbor_id] = nonce1;
+
+        // Create HELLO message with authentication data
+        std::string hello_message = "HELLO:" + std::to_string(router_id) + ":" +
+                                  nonce1 + ":" + ca_certificate;
+
+        std::string signature = sign_message(hello_message, private_key);
+
+        // Send signed HELLO
+        std::string packet = hello_message + ":" + signature;
+        send_to_neighbor(neighbor_id, packet);
+    }
+
+    // Step 2: Process incoming HELLO and respond
+    void process_hello_packet(int sender_id, const std::string& packet) {
+        std::vector<std::string> parts = split(packet, ':');
+        if (parts.size() < 5) return; // Invalid format
+
+        std::string msg_type = parts[0];
+        int sender = std::stoi(parts[1]);
+        std::string nonce1 = parts[2];
+        std::string certificate = parts[3];
+        std::string signature = parts[4];
+
+        // Verify sender's certificate
+        if (!verify_certificate(certificate, ca_public_key)) {
+            std::cout << "Invalid certificate from " << sender << std::endl;
+            return;
+        }
+
+        // Verify signature
+        std::string message = msg_type + ":" + std::to_string(sender) + ":" +
+                            nonce1 + ":" + certificate;
+        if (!verify_signature(message, signature, get_public_key_from_cert(certificate))) {
+            std::cout << "Invalid signature from " << sender << std::endl;
+            return;
+        }
+
+        // Generate response nonce
+        std::string nonce2 = generate_secure_nonce();
+
+        // Create response message
+        std::string response_message = "HELLO_RESPONSE:" + std::to_string(router_id) + ":" +
+                                     nonce1 + ":" + nonce2 + ":" + ca_certificate;
+
+        std::string response_signature = sign_message(response_message, private_key);
+
+        // Send signed response
+        std::string response_packet = response_message + ":" + response_signature;
+        send_to_neighbor(sender, response_packet);
+    }
+
+    // Step 3: Process HELLO response and complete authentication
+    void process_hello_response(int sender_id, const std::string& packet) {
+        std::vector<std::string> parts = split(packet, ':');
+        if (parts.size() < 6) return;
+
+        std::string msg_type = parts[0];
+        int sender = std::stoi(parts[1]);
+        std::string nonce1 = parts[2];  // Our original nonce
+        std::string nonce2 = parts[3];  // Their nonce
+        std::string certificate = parts[4];
+        std::string signature = parts[5];
+
+        // Verify we have a pending challenge
+        auto it = pending_challenges.find(sender);
+        if (it == pending_challenges.end() || it->second != nonce1) {
+            std::cout << "No matching challenge for " << sender << std::endl;
+            return;
+        }
+
+        // Verify certificate and signature
+        if (!verify_certificate(certificate, ca_public_key)) return;
+
+        std::string message = msg_type + ":" + std::to_string(sender) + ":" +
+                            nonce1 + ":" + nonce2 + ":" + certificate;
+        if (!verify_signature(message, signature, get_public_key_from_cert(certificate))) {
+            return;
+        }
+
+        // Complete mutual authentication
+        std::string final_message = "AUTH_COMPLETE:" + std::to_string(router_id) + ":" + nonce2;
+        std::string final_signature = sign_message(final_message, private_key);
+
+        std::string final_packet = final_message + ":" + final_signature;
+        send_to_neighbor(sender, final_packet);
+
+        // Mark as authenticated
+        authenticated_neighbors[sender] = {get_public_key_from_cert(certificate), "", std::chrono::system_clock::now(), sender, true, certificate};
+        neighbor_keys[sender] = get_public_key_from_cert(certificate);
+
+        std::cout << "Successfully authenticated neighbor " << sender << std::endl;
     }
 
     void sign_routing_update(RoutingUpdate& update) {
-        // Cryptographically sign routing messages
-        // Ensure message integrity and authenticity
+        std::string message = std::to_string(update.source) + ":" +
+                            std::to_string(update.destination) + ":" +
+                            std::to_string(update.cost) + ":" +
+                            std::to_string(update.sequence_number);
+
+        update.signature = sign_message(message, private_key);
+        update.timestamp = std::chrono::system_clock::now();
+    }
+
+    bool verify_routing_update(const RoutingUpdate& update, int sender) {
+        // Check if sender is authenticated
+        if (authenticated_neighbors.find(sender) == authenticated_neighbors.end()) {
+            return false;
+        }
+
+        // Check timestamp freshness (prevent replay attacks)
+        auto now = std::chrono::system_clock::now();
+        auto age = std::chrono::duration_cast<std::chrono::seconds>(
+            now - update.timestamp).count();
+
+        if (age > 300) { // 5 minute window
+            std::cout << "Stale routing update from " << sender << std::endl;
+            return false;
+        }
+
+        // Verify signature
+        std::string message = std::to_string(update.source) + ":" +
+                            std::to_string(update.destination) + ":" +
+                            std::to_string(update.cost) + ":" +
+                            std::to_string(update.sequence_number);
+
+        return verify_signature(message, update.signature, neighbor_keys[sender]);
+    }
+
+private:
+    std::string generate_secure_nonce() {
+        // Generate cryptographically secure random nonce
+        std::array<uint8_t, 16> random_bytes;
+        // In practice, use crypto-secure random generation
+        return base64_encode(random_bytes.data(), random_bytes.size());
+    }
+
+    std::string generate_certificate() {
+        // Generate X.509 certificate (simplified)
+        return "CERT:" + std::to_string(router_id) + ":" +
+               public_key_to_string(public_key) + ":CA_SIGNATURE";
+    }
+
+    bool verify_certificate(const std::string& cert, const CryptoPP::RSA::PublicKey& ca_key) {
+        // Verify certificate signature (simplified)
+        return cert.find("CA_SIGNATURE") != std::string::npos;
     }
 };
 ```
 
+**Advanced Security Features:**
+
+- **Certificate-based Authentication:** X.509 certificates for key distribution
+- **Mutual Authentication:** Both parties verify each other
+- **Replay Protection:** Timestamp and nonce-based freshness
+- **Key Management:** Secure key exchange and storage
+- **Certificate Revocation:** Handle compromised certificates
+
 #### Task M2: Byzantine Agreement for Routing
 
-Implement Byzantine fault-tolerant routing decisions:
+**Understanding Byzantine Fault Tolerance**
 
-**Theoretical Foundation:**
+The Byzantine Generals Problem (1982) illustrates why distributed consensus is hard:
 
-- **Byzantine Generals Problem:** n generals, up to t traitors, must agree on attack time
-- **Routing Context:** Malicious routers may advertise false routes
-- **Solution:** Consensus-based route validation
+**Classic Problem Statement:**
 
-**Implementation Requirements:**
+- **Scenario:** n generals surrounding a city must decide to attack or retreat
+- **Problem:** Up to t generals are traitors who may lie or send conflicting messages
+- **Requirement:** All loyal generals must agree on the same plan
+- **Constraint:** Generals communicate only by messenger (no broadcast)
 
-- Majority voting on route advertisements
-- Digital signature validation
-- Suspicious router isolation
-- Recovery mechanisms for compromised nodes
+**Key Insight:** With t traitors, you need at least 3t+1 generals for reliable consensus.
+
+**Routing Application:**
+
+- **Faulty Routers:** May advertise incorrect route costs or create loops
+- **Network Partitioning:** May isolate parts of the network
+- **Sybil Attacks:** May create fake router identities
+- **Route Hijacking:** May redirect traffic through malicious paths
+
+**PBFT Consensus Protocol Implementation:**
+
+**Phase 1: Request**
+
+```
+Client → Primary: REQUEST(operation, timestamp, client_id)
+Primary → Backups: PRE-PREPARE(view, sequence, request_digest)
+```
+
+**Phase 2: Pre-Prepare**
+
+- Primary assigns sequence number to request
+- Broadcasts PRE-PREPARE message to all backups
+
+**Phase 3: Prepare**
+
+- Backups verify request and sequence number
+- Send PREPARE messages to all replicas
+- Wait for 2f+1 PREPARE messages (including own)
+
+**Phase 4: Commit**
+
+- Send COMMIT messages to all replicas
+- Wait for 2f+1 COMMIT messages
+
+**Phase 5: Execute and Reply**
+
+- Execute the operation
+- Send reply to client
+
+**Implementation in Routing Context:**
+
+```cpp
+enum PBFTPhase { REQUEST, PRE_PREPARE, PREPARE, COMMIT, REPLY };
+
+struct PBFTMessage {
+    int view_number;
+    int sequence_number;
+    PBFTPhase phase;
+    std::string operation;  // e.g., "UPDATE_ROUTE:dest=5,cost=10"
+    std::string digest;
+    int sender_id;
+    std::string signature;
+};
+
+class ByzantineFaultTolerantRouter {
+private:
+    int router_id;
+    int total_replicas;
+    int max_faulty;  // f = floor((n-1)/3)
+    int current_view;
+    int sequence_counter;
+
+    // PBFT state
+    std::map<int, PBFTMessage> pre_prepare_log;
+    std::map<int, std::vector<PBFTMessage>> prepare_log;
+    std::map<int, std::vector<PBFTMessage>> commit_log;
+
+    // Consensus results
+    std::map<int, std::string> decided_operations;
+
+    CryptoPP::RSA::PrivateKey private_key;
+    std::map<int, CryptoPP::RSA::PublicKey> replica_keys;
+
+public:
+    ByzantineFaultTolerantRouter(int id, int total) : router_id(id), total_replicas(total) {
+        max_faulty = (total - 1) / 3;
+        current_view = 0;
+        sequence_counter = 0;
+    }
+
+    // Client requests route update
+    void request_route_update(int destination, int new_cost) {
+        std::string operation = "UPDATE_ROUTE:dest=" + std::to_string(destination) +
+                              ",cost=" + std::to_string(new_cost);
+
+        PBFTMessage request;
+        request.view_number = current_view;
+        request.sequence_number = ++sequence_counter;
+        request.phase = REQUEST;
+        request.operation = operation;
+        request.sender_id = router_id;
+        request.digest = hash_operation(operation);
+
+        if (is_primary()) {
+            start_consensus(request);
+        } else {
+            send_to_primary(request);
+        }
+    }
+
+    void start_consensus(const PBFTMessage& request) {
+        // Primary assigns sequence number and starts PRE-PREPARE phase
+        PBFTMessage pre_prepare = request;
+        pre_prepare.phase = PRE_PREPARE;
+        pre_prepare.sender_id = router_id;
+        pre_prepare.signature = sign_message(pre_prepare, private_key);
+
+        // Broadcast to all replicas
+        broadcast(pre_prepare);
+
+        // Primary also participates in prepare phase
+        handle_pre_prepare(pre_prepare, router_id);
+    }
+
+    void handle_pre_prepare(const PBFTMessage& msg, int sender) {
+        // Verify message authenticity
+        if (!verify_message(msg, sender)) return;
+
+        // Check sequence number validity
+        if (msg.sequence_number <= get_last_executed_sequence()) return;
+
+        // Log pre-prepare message
+        pre_prepare_log[msg.sequence_number] = msg;
+
+        // Send PREPARE message
+        PBFTMessage prepare = msg;
+        prepare.phase = PREPARE;
+        prepare.sender_id = router_id;
+        prepare.signature = sign_message(prepare, private_key);
+
+        broadcast(prepare);
+    }
+
+    void handle_prepare(const PBFTMessage& msg, int sender) {
+        if (!verify_message(msg, sender)) return;
+
+        prepare_log[msg.sequence_number].push_back(msg);
+
+        // Check if we have 2f+1 prepare messages
+        if (prepare_log[msg.sequence_number].size() >= 2 * max_faulty + 1) {
+            // Send COMMIT message
+            PBFTMessage commit = msg;
+            commit.phase = COMMIT;
+            commit.sender_id = router_id;
+            commit.signature = sign_message(commit, private_key);
+
+            broadcast(commit);
+        }
+    }
+
+    void handle_commit(const PBFTMessage& msg, int sender) {
+        if (!verify_message(msg, sender)) return;
+
+        commit_log[msg.sequence_number].push_back(msg);
+
+        // Check if we have 2f+1 commit messages
+        if (commit_log[msg.sequence_number].size() >= 2 * max_faulty + 1) {
+            // Consensus achieved - execute operation
+            execute_operation(msg.operation);
+            decided_operations[msg.sequence_number] = msg.operation;
+
+            // Send reply to client
+            PBFTMessage reply = msg;
+            reply.phase = REPLY;
+            reply.sender_id = router_id;
+            reply.signature = sign_message(reply, private_key);
+
+            send_to_client(reply);
+        }
+    }
+
+    void execute_operation(const std::string& operation) {
+        std::cout << "Executing operation: " << operation << std::endl;
+
+        // Parse and execute route update
+        if (operation.find("UPDATE_ROUTE") == 0) {
+            // Extract destination and cost
+            size_t dest_pos = operation.find("dest=");
+            size_t cost_pos = operation.find("cost=");
+            if (dest_pos != std::string::npos && cost_pos != std::string::npos) {
+                int dest = std::stoi(operation.substr(dest_pos + 5));
+                int cost = std::stoi(operation.substr(cost_pos + 5));
+                update_routing_table(dest, cost);
+            }
+        }
+    }
+
+private:
+    bool is_primary() const {
+        return (current_view % total_replicas) == router_id;
+    }
+
+    int get_primary_id() const {
+        return current_view % total_replicas;
+    }
+
+    void broadcast(const PBFTMessage& msg) {
+        // Send to all replicas except self
+        for (int i = 0; i < total_replicas; ++i) {
+            if (i != router_id) {
+                send_to_replica(i, msg);
+            }
+        }
+    }
+
+    void send_to_primary(const PBFTMessage& msg) {
+        send_to_replica(get_primary_id(), msg);
+    }
+
+    void send_to_replica(int replica_id, const PBFTMessage& msg) {
+        // Network send implementation
+        std::cout << "Sending " << phase_to_string(msg.phase)
+                  << " to replica " << replica_id << std::endl;
+    }
+
+    void send_to_client(const PBFTMessage& msg) {
+        std::cout << "Sending reply to client" << std::endl;
+    }
+
+    bool verify_message(const PBFTMessage& msg, int sender) {
+        std::string message_content = std::to_string(msg.view_number) + ":" +
+                                    std::to_string(msg.sequence_number) + ":" +
+                                    phase_to_string(msg.phase) + ":" + msg.operation;
+
+        return verify_signature(message_content, msg.signature, replica_keys[sender]);
+    }
+
+    std::string sign_message(const PBFTMessage& msg, const CryptoPP::RSA::PrivateKey& key) {
+        std::string content = std::to_string(msg.view_number) + ":" +
+                            std::to_string(msg.sequence_number) + ":" +
+                            phase_to_string(msg.phase) + ":" + msg.operation;
+        return sign_message(content, key);
+    }
+
+    std::string phase_to_string(PBFTPhase phase) {
+        switch (phase) {
+            case REQUEST: return "REQUEST";
+            case PRE_PREPARE: return "PRE_PREPARE";
+            case PREPARE: return "PREPARE";
+            case COMMIT: return "COMMIT";
+            case REPLY: return "REPLY";
+            default: return "UNKNOWN";
+        }
+    }
+
+    std::string hash_operation(const std::string& op) {
+        // Simplified hash
+        return std::to_string(std::hash<std::string>{}(op));
+    }
+
+    int get_last_executed_sequence() const {
+        // Return highest sequence number that has been executed
+        return decided_operations.empty() ? 0 : decided_operations.rbegin()->first;
+    }
+
+    void update_routing_table(int destination, int cost) {
+        std::cout << "Updating routing table: " << destination << " -> " << cost << std::endl;
+        // Update local routing table
+    }
+};
+```
+
+**Fault Tolerance Analysis:**
+
+- **Maximum Faulty Nodes:** f = floor((n-1)/3)
+- **Required Replicas:** 3f+1 total (can tolerate f faults)
+- **Consensus Threshold:** 2f+1 votes required
+- **Security:** Cryptographic signatures prevent message forgery
+
+**Learning Exercise:**
+
+1. Implement the PBFT router with 4 replicas (tolerates 1 fault)
+2. Test normal operation with all honest replicas
+3. Inject Byzantine faults (wrong signatures, conflicting messages)
+4. Measure consensus success rate and latency
+5. Scale to larger networks (7 replicas tolerating 2 faults)
+
+**Real-World Applications:**
+
+- **Blockchain Networks:** Bitcoin and Ethereum use Byzantine fault tolerance
+- **Space Systems:** NASA spacecraft use Byzantine-resilient communication
+- **Military Networks:** High-stakes environments require fault tolerance
+- **Critical Infrastructure:** Power grids and financial systems need consensus
+- **Distributed Databases:** Cassandra and Dynamo use similar principles
 
 ---
 
@@ -496,37 +989,399 @@ Implement Byzantine fault-tolerant routing decisions:
 
 ### 13.1 Traffic Prediction and Optimization
 
+#### Learning Objectives
+
+By implementing ML-enhanced routing, you will understand:
+
+- **Reinforcement Learning** principles and Q-learning algorithm
+- **Neural Network architectures** for time series prediction
+- **Feature engineering** for network state representation
+- **Online learning** in dynamic network environments
+- **ML model integration** with traditional routing protocols
+
+#### Historical Context
+
+Traditional routing algorithms use static metrics (hop count, bandwidth). ML-enhanced routing emerged in the 2010s with:
+
+- **Software-Defined Networking** enabling programmable control planes
+- **Big Data analytics** providing traffic pattern insights
+- **Machine Learning breakthroughs** in prediction and optimization
+- **IoT and edge computing** requiring adaptive, intelligent routing
+
 #### Task N1: Reinforcement Learning for Route Selection
 
-Implement Q-learning for adaptive routing decisions:
+**Understanding Reinforcement Learning in Networking**
 
-**Mathematical Framework:**
+RL is perfect for routing because:
 
-- **State Space:** Current network topology, traffic patterns, QoS requirements
-- **Action Space:** Available routing paths, protocol switching
-- **Reward Function:** Packet delivery ratio, latency, energy efficiency
-- **Q-Learning Update:** $Q(s,a) \leftarrow Q(s,a) + \alpha[r + \gamma\max_{a'}Q(s',a') - Q(s,a)]$
+- **Delayed Rewards:** Routing decisions affect future network performance
+- **Exploration vs Exploitation:** Try new routes vs use known good routes
+- **Stateful Environment:** Network conditions change over time
+- **Sequential Decision Making:** Each hop affects subsequent routing choices
+
+**Q-Learning Algorithm:**
+
+The Q-learning update rule learns the quality of state-action pairs:
+
+\[Q(s,a) \leftarrow Q(s,a) + \alpha[r + \gamma\max_{a'}Q(s',a') - Q(s,a)]\]
+
+Where:
+
+- **s:** Current network state
+- **a:** Chosen action (next hop)
+- **r:** Immediate reward
+- **s':** Next state
+- **α:** Learning rate (0 < α ≤ 1)
+- **γ:** Discount factor (0 ≤ γ ≤ 1)
+
+**Network State Representation:**
+
+```
+State = {
+  current_node: router_id,
+  destination: target_node,
+  link_utilizations: [0.3, 0.8, 0.1, ...],  // 0-1 normalized
+  queue_lengths: [5, 12, 2, ...],           // packets
+  time_of_day: 0.7,                         // 0-1 (normalized hour)
+  traffic_class: 2                          // 0=BE, 1=Silver, 2=Gold
+}
+```
+
+**Action Space:**
+
+- **Discrete Actions:** Choose from available next hops
+- **Continuous Actions:** Protocol parameter adjustment
+- **Hierarchical Actions:** Route selection + QoS parameter tuning
+
+**Reward Function Design:**
+
+```cpp
+double calculate_reward(const NetworkState& old_state,
+                       const RoutingAction& action,
+                       const NetworkState& new_state,
+                       double actual_delay) {
+
+    double reward = 0.0;
+
+    // Positive rewards
+    if (actual_delay < 50) reward += 2.0;           // Low latency
+    if (action.confidence > 0.8) reward += 1.0;     // High confidence action
+    if (is_congested_path(old_state, action)) reward -= 3.0;  // Avoid congestion
+
+    // Negative rewards
+    reward -= actual_delay / 100.0;                // Latency penalty
+    if (packet_dropped) reward -= 5.0;             // Packet loss penalty
+
+    // Exploration bonus
+    if (action.confidence < 0.3) reward += 0.5;    // Encourage exploration
+
+    return reward;
+}
+```
+
+**Implementation Details:**
+
+```cpp
+class QLearningRouter {
+private:
+    std::unordered_map<std::string, std::unordered_map<std::string, double>> q_table;
+    std::unordered_map<std::string, int> visit_counts;
+
+    double alpha = 0.1;    // Learning rate
+    double gamma = 0.9;    // Discount factor
+    double epsilon = 0.1;  // Exploration rate
+
+    std::mt19937 rng;
+
+public:
+    QLearningRouter() {
+        rng.seed(std::chrono::system_clock::now().time_since_epoch().count());
+    }
+
+    std::string state_to_key(const NetworkState& state) {
+        std::stringstream ss;
+        ss << state.current_node << "_" << state.destination << "_"
+           << state.traffic_class << "_" << state.time_of_day;
+        return ss.str();
+    }
+
+    std::string action_to_key(int next_hop) {
+        return std::to_string(next_hop);
+    }
+
+    RoutingDecision select_action(const NetworkState& state) {
+        std::string state_key = state_to_key(state);
+
+        // Epsilon-greedy action selection
+        std::uniform_real_distribution<> dist(0.0, 1.0);
+        bool explore = dist(rng) < epsilon;
+
+        std::vector<std::pair<double, int>> action_values;
+        std::vector<int> available_hops = get_available_next_hops(state);
+
+        for (int hop : available_hops) {
+            std::string action_key = action_to_key(hop);
+            double q_value = q_table[state_key][action_key];
+            action_values.emplace_back(q_value, hop);
+        }
+
+        int selected_hop;
+        double confidence;
+
+        if (explore || action_values.empty()) {
+            // Exploration: random action
+            std::uniform_int_distribution<> hop_dist(0, available_hops.size() - 1);
+            selected_hop = available_hops[hop_dist(rng)];
+            confidence = 0.0;
+        } else {
+            // Exploitation: best action
+            std::sort(action_values.rbegin(), action_values.rend());
+            selected_hop = action_values[0].second;
+
+            // Calculate confidence based on Q-value difference
+            double best_q = action_values[0].first;
+            double second_best_q = action_values.size() > 1 ? action_values[1].first : best_q;
+            confidence = std::min(1.0, (best_q - second_best_q) / 10.0);
+        }
+
+        return {selected_hop, confidence};
+    }
+
+    void learn_from_experience(const NetworkState& old_state,
+                             const RoutingDecision& action,
+                             double reward,
+                             const NetworkState& new_state) {
+
+        std::string old_state_key = state_to_key(old_state);
+        std::string action_key = action_to_key(action.next_hop);
+
+        // Find best action for next state
+        auto next_action = select_action(new_state);
+        double max_next_q = q_table[state_to_key(new_state)][action_to_key(next_action.next_hop)];
+
+        // Q-learning update
+        double current_q = q_table[old_state_key][action_key];
+        double new_q = current_q + alpha * (reward + gamma * max_next_q - current_q);
+
+        q_table[old_state_key][action_key] = new_q;
+        visit_counts[old_state_key + "_" + action_key]++;
+
+        // Decay epsilon over time (more exploitation as we learn)
+        epsilon = std::max(0.01, epsilon * 0.9999);
+    }
+
+private:
+    std::vector<int> get_available_next_hops(const NetworkState& state) {
+        // Return available next hops from current node
+        // In practice, this would query the topology
+        std::vector<int> hops;
+        for (int i = 0; i < 6; ++i) {  // Assume 6 possible neighbors
+            if (i != state.current_node) {
+                hops.push_back(i);
+            }
+        }
+        return hops;
+    }
+};
+```
+
+**Convergence Analysis:**
+
+- **Exploration vs Exploitation Trade-off:** ε-greedy balances learning and performance
+- **Q-Value Stability:** Learning converges when Q-values stabilize
+- **Sample Complexity:** Number of state-action pairs needed for good performance
+- **Generalization:** Learning transfers across similar network conditions
 
 #### Task N2: Neural Network Traffic Prediction
 
-Use LSTM networks for traffic forecasting:
+**Deep Learning for Network Traffic Forecasting**
 
-**Architecture:**
+Neural networks excel at traffic prediction because:
+
+- **Temporal Dependencies:** LSTM captures time-series patterns
+- **Non-linear Relationships:** Complex interactions between network features
+- **Feature Learning:** Automatic extraction of relevant patterns
+- **Scalability:** Handles high-dimensional input data
+
+**LSTM Architecture for Traffic Prediction:**
 
 ```python
-# LSTM for traffic prediction
-model = tf.keras.Sequential([
-    tf.keras.layers.LSTM(64, input_shape=(timesteps, features)),
-    tf.keras.layers.Dense(32, activation='relu'),
-    tf.keras.layers.Dense(1, activation='sigmoid')  # Predicted traffic load
-])
+import tensorflow as tf
+from tensorflow.keras.layers import LSTM, Dense, Dropout
+from tensorflow.keras.models import Sequential
+
+class TrafficPredictor:
+    def __init__(self, timesteps=24, features=10):
+        self.timesteps = timesteps
+        self.features = features
+        self.model = self.build_model()
+
+    def build_model(self):
+        model = Sequential([
+            # Input: (batch_size, timesteps, features)
+            LSTM(128, input_shape=(self.timesteps, self.features),
+                 return_sequences=True),
+            Dropout(0.2),
+
+            LSTM(64, return_sequences=False),
+            Dropout(0.2),
+
+            Dense(32, activation='relu'),
+            Dense(1, activation='linear')  # Predict traffic load
+        ])
+
+        model.compile(optimizer='adam',
+                     loss='mse',
+                     metrics=['mae'])
+        return model
+
+    def preprocess_data(self, traffic_history):
+        """Convert raw traffic data to model input format"""
+        # Normalize features
+        # Handle missing data
+        # Create sliding windows
+        pass
+
+    def train(self, X_train, y_train, epochs=100, batch_size=32):
+        """Train the prediction model"""
+        history = self.model.fit(
+            X_train, y_train,
+            epochs=epochs,
+            batch_size=batch_size,
+            validation_split=0.2,
+            callbacks=[
+                tf.keras.callbacks.EarlyStopping(patience=10),
+                tf.keras.callbacks.ModelCheckpoint('best_model.h5', save_best_only=True)
+            ]
+        )
+        return history
+
+    def predict(self, recent_traffic_data):
+        """Predict future traffic load"""
+        processed_data = self.preprocess_data(recent_traffic_data)
+        prediction = self.model.predict(processed_data)
+        return prediction[0][0]
+
+    def predict_congestion_probability(self, traffic_load):
+        """Convert traffic prediction to congestion probability"""
+        # Use logistic function for congestion probability
+        return 1 / (1 + np.exp(-5 * (traffic_load - 0.8)))
 ```
 
-**Integration with Routing:**
+**Feature Engineering:**
 
-- Proactive route establishment for predicted traffic
-- Dynamic bandwidth allocation
-- Congestion avoidance through prediction
+- **Temporal Features:** Time of day, day of week, seasonal patterns
+- **Spatial Features:** Link utilization, queue lengths, error rates
+- **Traffic Features:** Packet rates, flow sizes, protocol distributions
+- **Network Features:** Topology changes, link failures, routing updates
+
+**Training Data Preparation:**
+
+```python
+def create_training_dataset(traffic_logs, prediction_horizon=1):
+    """
+    Create supervised learning dataset from network traffic logs
+
+    Args:
+        traffic_logs: Time series of network measurements
+        prediction_horizon: How many steps ahead to predict
+
+    Returns:
+        X: Input features (past traffic patterns)
+        y: Target values (future traffic loads)
+    """
+    X, y = [], []
+
+    for i in range(len(traffic_logs) - timesteps - prediction_horizon):
+        # Input: past timesteps of traffic data
+        input_sequence = traffic_logs[i:i+timesteps]
+        X.append(input_sequence)
+
+        # Target: traffic load at prediction horizon
+        target_load = traffic_logs[i+timesteps+prediction_horizon]['total_traffic']
+        y.append(target_load)
+
+    return np.array(X), np.array(y)
+```
+
+**Integration with Routing System:**
+
+```cpp
+class ML_Enhanced_Routing_Controller {
+private:
+    QLearningRouter rl_router;
+    TrafficPredictor predictor;
+    std::vector<NetworkState> recent_states;
+    std::vector<RoutingDecision> recent_decisions;
+    std::vector<double> recent_rewards;
+
+public:
+    RoutingDecision make_routing_decision(const NetworkState& current_state) {
+        // Step 1: Predict future traffic conditions
+        double predicted_load = predictor.predict(recent_states);
+        bool congestion_expected = predictor.predict_congestion_probability(predicted_load) > 0.7;
+
+        // Step 2: Adjust state based on prediction
+        NetworkState augmented_state = current_state;
+        if (congestion_expected) {
+            augmented_state.traffic_class = 2;  // Prefer high-priority routing
+        }
+
+        // Step 3: Use RL to select route
+        RoutingDecision decision = rl_router.select_action(augmented_state);
+
+        // Step 4: Record for learning
+        recent_states.push_back(current_state);
+        recent_decisions.push_back(decision);
+
+        return decision;
+    }
+
+    void observe_outcome(double actual_delay, bool packet_delivered) {
+        if (recent_decisions.empty()) return;
+
+        // Calculate reward
+        double reward = calculate_reward(recent_decisions.back(), actual_delay, packet_delivered);
+
+        // Learn from experience
+        if (recent_states.size() >= 2) {
+            rl_router.learn_from_experience(
+                recent_states[recent_states.size()-2],
+                recent_decisions.back(),
+                reward,
+                recent_states.back()
+            );
+        }
+
+        recent_rewards.push_back(reward);
+    }
+
+private:
+    double calculate_reward(const RoutingDecision& decision, double delay, bool delivered) {
+        double reward = 0.0;
+
+        if (!delivered) reward -= 10.0;           // Packet loss penalty
+        reward -= delay / 100.0;                  // Latency penalty
+        reward += decision.confidence * 2.0;      // Confidence bonus
+
+        return reward;
+    }
+};
+```
+
+**Performance Evaluation:**
+
+- **Prediction Accuracy:** Mean Absolute Percentage Error (MAPE)
+- **Routing Improvement:** Reduction in average latency vs traditional routing
+- **Adaptability:** Performance under changing traffic patterns
+- **Scalability:** Training time and inference latency
+
+**Real-World Applications:**
+
+- **Google B4:** Uses ML for traffic engineering in WAN
+- **Microsoft SWAN:** Software-driven WAN optimization
+- **Cisco Tetration:** Network assurance with ML analytics
+- **SDN Controllers:** ONOS and OpenDaylight use ML for routing optimization
 
 ---
 
@@ -954,6 +1809,7 @@ This extended framework provides a comprehensive research platform covering the 
 Implement spiking neural networks that mimic biological neurons for adaptive routing decisions:
 
 **Spiking Neuron Model:**
+
 ```cpp
 struct SpikingNeuron {
     double membrane_potential;
@@ -1005,35 +1861,35 @@ Combine holographic transmission with quantum principles for ultra-secure routin
 
 ## Implementation Complexity Assessment
 
-| Part | Difficulty Level | Lines of Code | Research Depth | Implementation Status |
-|------|------------------|---------------|----------------|----------------------|
-| A (MAC) | Medium | ~500 | Standard | ✅ Complete |
-| B (DV) | High | ~800 | Advanced | ✅ Complete |
-| C (Energy) | High | ~400 | Standard | ✅ Complete |
-| D (LS) | Extreme | ~1000 | Advanced | ✅ Complete |
-| E (Path Vector) | High | ~600 | Advanced | ✅ Complete |
-| F (Simulation) | Extreme | ~1200 | Research | ✅ Complete |
-| G (Wireless) | Medium | ~600 | Standard | ✅ Complete |
-| H (QoS) | High | ~700 | Advanced | ✅ Complete |
-| I (Math) | Extreme | ~500 | Theoretical | ✅ Complete |
-| J (OSPF Areas) | Extreme | ~900 | Research | ✅ Complete |
-| K (Security) | Extreme | ~1000 | Research | ✅ Complete |
-| L (Benchmarking) | High | ~800 | Standard | ✅ Complete |
-| M (Byzantine) | Doctoral | ~1500 | Research | ✅ Complete |
-| N (ML) | Doctoral | ~2000 | Research | ✅ Complete |
-| O (Blockchain) | Doctoral | ~1800 | Research | ✅ Complete |
-| P (Quantum) | Doctoral | ~1300 | Research | ✅ Complete |
-| Q (Analytics) | Extreme | ~1000 | Research | ✅ Complete |
-| R (SDN) | Doctoral | ~1600 | Research | ✅ Complete |
-| S (IoT) | High | ~900 | Advanced | ✅ Complete |
-| T (5G/6G) | Doctoral | ~1400 | Research | ✅ Complete |
-| U (GPU) | Doctoral | ~1200 | Research | ✅ Complete |
-| V (Novel) | Doctoral | ~2500 | Research | ✅ Complete |
-| W (Space) | Doctoral | ~1100 | Research | ✅ Complete |
-| X (Neuromorphic) | Post-Doctoral | ~1200 | Research | ✅ Complete |
-| Y (Swarm) | Post-Doctoral | ~1500 | Research | ✅ Complete |
-| Z (Holographic) | Post-Doctoral | ~1300 | Research | ✅ Complete |
-| **TOTAL** | **Post-Doctoral** | **~35,000** | **Research** | **✅ All Complete** |
+| Part             | Difficulty Level  | Lines of Code | Research Depth | Implementation Status |
+| ---------------- | ----------------- | ------------- | -------------- | --------------------- |
+| A (MAC)          | Medium            | ~500          | Standard       | ✅ Complete           |
+| B (DV)           | High              | ~800          | Advanced       | ✅ Complete           |
+| C (Energy)       | High              | ~400          | Standard       | ✅ Complete           |
+| D (LS)           | Extreme           | ~1000         | Advanced       | ✅ Complete           |
+| E (Path Vector)  | High              | ~600          | Advanced       | ✅ Complete           |
+| F (Simulation)   | Extreme           | ~1200         | Research       | ✅ Complete           |
+| G (Wireless)     | Medium            | ~600          | Standard       | ✅ Complete           |
+| H (QoS)          | High              | ~700          | Advanced       | ✅ Complete           |
+| I (Math)         | Extreme           | ~500          | Theoretical    | ✅ Complete           |
+| J (OSPF Areas)   | Extreme           | ~900          | Research       | ✅ Complete           |
+| K (Security)     | Extreme           | ~1000         | Research       | ✅ Complete           |
+| L (Benchmarking) | High              | ~800          | Standard       | ✅ Complete           |
+| M (Byzantine)    | Doctoral          | ~1500         | Research       | ✅ Complete           |
+| N (ML)           | Doctoral          | ~2000         | Research       | ✅ Complete           |
+| O (Blockchain)   | Doctoral          | ~1800         | Research       | ✅ Complete           |
+| P (Quantum)      | Doctoral          | ~1300         | Research       | ✅ Complete           |
+| Q (Analytics)    | Extreme           | ~1000         | Research       | ✅ Complete           |
+| R (SDN)          | Doctoral          | ~1600         | Research       | ✅ Complete           |
+| S (IoT)          | High              | ~900          | Advanced       | ✅ Complete           |
+| T (5G/6G)        | Doctoral          | ~1400         | Research       | ✅ Complete           |
+| U (GPU)          | Doctoral          | ~1200         | Research       | ✅ Complete           |
+| V (Novel)        | Doctoral          | ~2500         | Research       | ✅ Complete           |
+| W (Space)        | Doctoral          | ~1100         | Research       | ✅ Complete           |
+| X (Neuromorphic) | Post-Doctoral     | ~1200         | Research       | ✅ Complete           |
+| Y (Swarm)        | Post-Doctoral     | ~1500         | Research       | ✅ Complete           |
+| Z (Holographic)  | Post-Doctoral     | ~1300         | Research       | ✅ Complete           |
+| **TOTAL**        | **Post-Doctoral** | **~35,000**   | **Research**   | **✅ All Complete**   |
 
 This ultimate networking framework transcends current technological limitations, exploring the fundamental nature of communication, information, and intelligence in network systems. From biological computing to holographic transmission, this represents the most comprehensive exploration of networking possibilities conceivable within our current understanding of physics, computation, and consciousness.
 
@@ -1048,6 +1904,7 @@ This ultimate networking framework transcends current technological limitations,
 Implement spiking neural networks that mimic biological neurons for adaptive routing decisions:
 
 **Neuron Model:**
+
 ```cpp
 struct SpikingNeuron {
     double membrane_potential;
@@ -1075,8 +1932,8 @@ Implement Hebbian learning and spike-timing-dependent plasticity (STDP) for rout
 **STDP Rule:**
 \[
 \Delta w = \begin{cases}
-A_+ \exp(-\Delta t/\tau_+) & \Delta t > 0 \\
--A_- \exp(\Delta t/\tau_-) & \Delta t < 0
+A*+ \exp(-\Delta t/\tau*+) & \Delta t > 0 \\
+-A*- \exp(\Delta t/\tau*-) & \Delta t < 0
 \end{cases}
 \]
 
@@ -1093,6 +1950,7 @@ Where $\Delta t$ is the time difference between pre- and post-synaptic spikes.
 Implement holographic encoding for multi-dimensional data packets:
 
 **Holographic Structure:**
+
 ```cpp
 struct HolographicPacket {
     std::complex<double> amplitude;
@@ -1119,6 +1977,7 @@ struct HolographicPacket {
 Combine holographic transmission with quantum principles:
 
 **Quantum Holographic Routing:**
+
 - **Superposition States:** Multiple routes exist simultaneously
 - **Entanglement Links:** Instantaneous coordination between network nodes
 - **Wave Function Collapse:** Route selection through measurement
@@ -1134,6 +1993,7 @@ Combine holographic transmission with quantum principles:
 Implement ACO-inspired routing with pheromone trails:
 
 **ACO Algorithm:**
+
 ```cpp
 class AntColonyRouter {
 private:
@@ -1168,6 +2028,7 @@ public:
 Implement PSO for network topology optimization:
 
 **Particle Structure:**
+
 ```cpp
 struct Particle {
     std::vector<double> position;      // Network configuration
@@ -1194,6 +2055,7 @@ struct Particle {
 Implement fractal network structures with self-similar patterns:
 
 **Fractal Node Structure:**
+
 ```cpp
 template<int Dimension>
 struct FractalNode {
@@ -1225,7 +2087,7 @@ Apply fractal mathematics to routing decisions:
 
 **Fractal Route Selection:**
 \[
-\text{Route Quality} = \sum_{i=0}^{n} \frac{1}{2^i} \cdot \text{metric}_i
+\text{Route Quality} = \sum\_{i=0}^{n} \frac{1}{2^i} \cdot \text{metric}\_i
 \]
 
 Where the weighting follows a fractal decay pattern.
@@ -1241,6 +2103,7 @@ Where the weighting follows a fractal decay pattern.
 Implement routing using quantum entanglement for instant coordination:
 
 **Quantum Router Structure:**
+
 ```cpp
 struct QuantumEntangledRouter {
     std::vector<std::shared_ptr<QuantumBit>> entangled_pairs;
@@ -1272,6 +2135,7 @@ struct QuantumEntangledRouter {
 Use quantum teleportation for instant packet forwarding:
 
 **Teleportation Protocol:**
+
 1. **Entanglement Distribution:** Share entangled qubits between nodes
 2. **Bell Measurement:** Perform joint measurement on packet + entangled qubit
 3. **Classical Communication:** Send measurement results (2 classical bits)
@@ -1288,6 +2152,7 @@ Use quantum teleportation for instant packet forwarding:
 Implement DNA-based packet storage and routing:
 
 **DNA Packet Structure:**
+
 ```cpp
 struct DNAPacket {
     std::string primer_sequence;    // Addressing information
@@ -1313,6 +2178,7 @@ struct DNAPacket {
 Implement chemical gradient-based routing:
 
 **Molecular Router:**
+
 ```cpp
 class MolecularRouter {
 private:
@@ -1345,6 +2211,7 @@ public:
 Implement routing across parallel universes for ultimate redundancy:
 
 **Multi-Universe Router:**
+
 ```cpp
 struct MultiverseRouter {
     std::vector<Universe> accessible_universes;
@@ -1369,6 +2236,7 @@ struct MultiverseRouter {
 Leverage quantum parallelism for route computation:
 
 **Quantum Route Optimization:**
+
 ```cpp
 class QuantumRouteOptimizer {
 private:
@@ -1399,6 +2267,7 @@ public:
 Implement networks that develop decision-making consciousness:
 
 **Consciousness Engine:**
+
 ```cpp
 class ConsciousnessEngine {
 private:
@@ -1431,6 +2300,7 @@ public:
 Networks that monitor and modify their own behavior:
 
 **Self-Awareness Module:**
+
 ```cpp
 struct SelfAwarenessModule {
     NetworkMonitor self_monitor;
@@ -1462,6 +2332,7 @@ struct SelfAwarenessModule {
 Use future knowledge for optimal routing decisions:
 
 **Time Oracle:**
+
 ```cpp
 class TimeOracle {
 private:
@@ -1493,6 +2364,7 @@ public:
 Modify past routing decisions for better future outcomes:
 
 **Temporal Router:**
+
 ```cpp
 struct TemporalRouter {
     TimeManipulationEngine time_engine;
@@ -1519,6 +2391,7 @@ struct TemporalRouter {
 Implement communication protocols that work across different species and civilizations:
 
 **Universal Translator:**
+
 ```cpp
 class UniversalTranslator {
 private:
@@ -1549,6 +2422,7 @@ public:
 Implement routing for interstellar communication networks:
 
 **Galactic Router:**
+
 ```cpp
 struct GalacticRouter {
     std::vector<StarSystem> connected_systems;
@@ -1572,12 +2446,12 @@ struct GalacticRouter {
 
 ## Ultimate Complexity Assessment
 
-| Part | Concept | Difficulty | Research Level | Lines of Code |
-|------|---------|------------|----------------|---------------|
-| A-W | Traditional-Advanced | Medium-Doctoral | Standard-Research | ~25,000 |
-| X-BB | Cutting-Edge | Post-Doctoral | Theoretical | ~15,000 |
-| CC-GG | Speculative | Beyond Human | Science Fiction | ~20,000 |
-| **TOTAL** | **Universal Networking** | **Infinite** | **Omniscient** | **~60,000** |
+| Part      | Concept                  | Difficulty      | Research Level    | Lines of Code |
+| --------- | ------------------------ | --------------- | ----------------- | ------------- |
+| A-W       | Traditional-Advanced     | Medium-Doctoral | Standard-Research | ~25,000       |
+| X-BB      | Cutting-Edge             | Post-Doctoral   | Theoretical       | ~15,000       |
+| CC-GG     | Speculative              | Beyond Human    | Science Fiction   | ~20,000       |
+| **TOTAL** | **Universal Networking** | **Infinite**    | **Omniscient**    | **~60,000**   |
 
 This ultimate networking framework transcends current technological limitations, exploring the fundamental nature of communication, information, and intelligence in network systems. From biological computing to universal communication protocols, this represents the most comprehensive exploration of networking possibilities conceivable within our current understanding of physics, computation, and consciousness.
 
