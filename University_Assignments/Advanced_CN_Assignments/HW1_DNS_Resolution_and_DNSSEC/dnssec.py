@@ -194,6 +194,9 @@ def resolve(name):
     query = domainHier[0] + "."
     currLevelServers, child_ds, child_algo = GetTLD(query)
 
+    if not currLevelServers:
+        return []
+
     for domain in domainHier[1:]:
         ZSK = None
         RRset = None
