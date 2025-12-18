@@ -53,3 +53,4 @@ Pre-PR Checks
 
 - `bash 02_Assignments/CA_phase1/run_all.sh && pdflatex 02_Assignments/CA_phase1/report/report_clean.tex`
 
+
