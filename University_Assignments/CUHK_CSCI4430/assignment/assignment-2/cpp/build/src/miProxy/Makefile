@@ -161,44 +161,6 @@ depend:
 	cd /Users/tahamajs/Documents/uni/CN/University_Assignments/CUHK_CSCI4430/assignment/assignment-2/cpp/build && $(CMAKE_COMMAND) -S$(CMAKE_SOURCE_DIR) -B$(CMAKE_BINARY_DIR) --check-build-system CMakeFiles/Makefile.cmake 1
 .PHONY : depend
 
-# Convenience name for target.
-src/miProxy/CMakeFiles/miProxy.dir/rule:
-	cd /Users/tahamajs/Documents/uni/CN/University_Assignments/CUHK_CSCI4430/assignment/assignment-2/cpp/build && $(MAKE) $(MAKESILENT) -f CMakeFiles/Makefile2 src/miProxy/CMakeFiles/miProxy.dir/rule
-.PHONY : src/miProxy/CMakeFiles/miProxy.dir/rule
-
-# Convenience name for target.
-miProxy: src/miProxy/CMakeFiles/miProxy.dir/rule
-.PHONY : miProxy
-
-# fast build rule for target.
-miProxy/fast:
-	cd /Users/tahamajs/Documents/uni/CN/University_Assignments/CUHK_CSCI4430/assignment/assignment-2/cpp/build && $(MAKE) $(MAKESILENT) -f src/miProxy/CMakeFiles/miProxy.dir/build.make src/miProxy/CMakeFiles/miProxy.dir/build
-.PHONY : miProxy/fast
-
-miproxy.o: miproxy.cpp.o
-.PHONY : miproxy.o
-
-# target to build an object file
-miproxy.cpp.o:
-	cd /Users/tahamajs/Documents/uni/CN/University_Assignments/CUHK_CSCI4430/assignment/assignment-2/cpp/build && $(MAKE) $(MAKESILENT) -f src/miProxy/CMakeFiles/miProxy.dir/build.make src/miProxy/CMakeFiles/miProxy.dir/miproxy.cpp.o
-.PHONY : miproxy.cpp.o
-
-miproxy.i: miproxy.cpp.i
-.PHONY : miproxy.i
-
-# target to preprocess a source file
-miproxy.cpp.i:
-	cd /Users/tahamajs/Documents/uni/CN/University_Assignments/CUHK_CSCI4430/assignment/assignment-2/cpp/build && $(MAKE) $(MAKESILENT) -f src/miProxy/CMakeFiles/miProxy.dir/build.make src/miProxy/CMakeFiles/miProxy.dir/miproxy.cpp.i
-.PHONY : miproxy.cpp.i
-
-miproxy.s: miproxy.cpp.s
-.PHONY : miproxy.s
-
-# target to generate assembly for a file
-miproxy.cpp.s:
-	cd /Users/tahamajs/Documents/uni/CN/University_Assignments/CUHK_CSCI4430/assignment/assignment-2/cpp/build && $(MAKE) $(MAKESILENT) -f src/miProxy/CMakeFiles/miProxy.dir/build.make src/miProxy/CMakeFiles/miProxy.dir/miproxy.cpp.s
-.PHONY : miproxy.cpp.s
-
 # Help Target
 help:
 	@echo "The following are some of the valid targets for this Makefile:"
@@ -211,10 +173,6 @@ help:
 	@echo "... install/strip"
 	@echo "... list_install_components"
 	@echo "... rebuild_cache"
-	@echo "... miProxy"
-	@echo "... miproxy.o"
-	@echo "... miproxy.i"
-	@echo "... miproxy.s"
 .PHONY : help
 
 

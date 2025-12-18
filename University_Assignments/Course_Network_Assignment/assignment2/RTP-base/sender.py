@@ -109,7 +109,9 @@ def sender(receiver_ip, receiver_port, window_size):
     # --- START Handshake ---
     start_seq_num = random.randint(0, 10000)  # Random sequence number for START
     start_packet = _make_packet(TYPE_START, start_seq_num)
-    start_packet_obj = PacketHeader(bytes(start_packet)[:16])  # For easier access to seq_num
+    start_packet_obj = PacketHeader(
+        bytes(start_packet)[:16]
+    )  # For easier access to seq_num
 
     with lock:
         packets.append(

@@ -29,7 +29,7 @@ def responder(listen_port):
         except Exception as e:
             print(f"Failed to parse packet header: {e}")
             continue
-        payload = pkt[16:16 + hdr.length]
+        payload = pkt[16 : 16 + hdr.length]
 
         # Verify checksum (best-effort)
         pkt_checksum = hdr.checksum
@@ -39,7 +39,9 @@ def responder(listen_port):
         except Exception:
             computed = None
         if pkt_checksum != computed:
-            print(f"Warning: checksum mismatch for pkt type {hdr.type} seq {hdr.seq_num}")
+            print(
+                f"Warning: checksum mismatch for pkt type {hdr.type} seq {hdr.seq_num}"
+            )
 
         # Decide ACK seq number
         if hdr.type == TYPE_START or hdr.type == TYPE_END:
