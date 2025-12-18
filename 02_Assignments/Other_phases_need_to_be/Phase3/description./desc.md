@@ -316,3 +316,61 @@ classRoutingController(object):
 if __name__ == "__main__":
     RoutingController()
 ```
+
+## 4. Phase 3: Wireless Networking and Distributed Routing
+
+### 4.1 Objectives
+
+- Implement and evaluate an 802.11-based MANET/Wireless scenario in NS2 using the AODV reactive routing protocol.
+- Implement a standalone Distance-Vector routing simulator in C++ to study convergence, route oscillations, and count-to-infinity behaviors.
+- Produce reproducible traces, simple analysis scripts, and a short report (LaTeX) with plots and interpretation.
+
+### 4.2 Phase 3 — NS2 Wireless (AODV) Simulation
+
+Files:
+- `code/phase3_aodv.tcl` — NS2 simulation script (802.11 MAC, AODV routing, CBR traffic).
+- Output: `phase3_aodv.tr`, `phase3_aodv.nam`
+
+High-level description:
+The NS2 script instantiates a small mobile ad-hoc topology (6 nodes) running the AODV routing agent. We generate constant-bit-rate (CBR) UDP traffic between pairs of nodes to measure packet delivery ratio, end-to-end delay, and routing control overhead. The bottleneck behaviour and route break events are induced by toggling node mobility (simple static or scripted movement).
+
+How to run:
+1. From repository root:
+   ```bash
+   ns 02_Assignments/Other_phases_need_to_be/Phase3/code/phase3_aodv.tcl
+   ```
+2. Result files `phase3_aodv.tr` and `phase3_aodv.nam` will be produced in the same directory.
+
+Analysis:
+- Use the included `awk` snippets in the report to compute packet delivery ratio and average delay from the trace.
+- For reproducibility, run with `-seed` or set node movement deterministically (the provided script uses fixed positions by default).
+
+### 4.3 Phase 3 — Distance Vector (C++)
+
+Files:
+- `code/distance_vector.cpp` — Single-file C++ simulator that reads a small topology from stdin or an adjacency file and runs asynchronous Distance Vector updates until convergence.
+
+Behavior & usage:
+- The program demonstrates iterative distance-vector exchanges, prints routing tables at each iteration, and highlights when a route changes or goes to infinity (cost = INF).
+- Build:
+  ```bash
+  g++ -std=c++17 -O2 -o distance_vector code/distance_vector.cpp
+  ```
+- Run with a small adjacency matrix file (example included in the report) or use interactive input:
+  ```bash
+  ./distance_vector < code/example_topology.txt
+  ```
+
+### 4.4 Deliverables for Phase 3
+
+1. `code/phase3_aodv.tcl` — NS2 script (wired->wireless comparison note included).
+2. `code/distance_vector.cpp` — C++ Distance Vector simulator with usage instructions.
+3. `report/rep.tex` — LaTeX document with experiment setup, commands to run, AWK helper snippets, and placeholders for plotted figures.
+
+### 4.5 Reproducibility Notes
+
+- Keep trace and nam outputs out of git (large files). Only include scripts and small example outputs.
+- When editing LaTeX files, a `.bak` copy is created automatically by the workflow.
+
+--- End of Phase 3 description.
+
