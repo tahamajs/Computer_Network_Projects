@@ -1,0 +1,16 @@
+# Generated traces and outputs
+code/traces/
+report/*.png
+report/*.pdf
+report/results.csv
+ml_analysis_summary.json
+node_modules/
+__pycache__/
+*.pyc
+*.log
+*.aux
+*.log
+*.out
+*.toc
+*.gz
+.DS_Store
