@@ -6,6 +6,8 @@ const int INF = 16;
 struct RouteEntry {
     int cost;
     int next_hop;
+    int hold_down; // number of remaining hold-down cycles
+    RouteEntry(): cost(INF), next_hop(-1), hold_down(0) {}
 };
 
 struct Update {
@@ -20,14 +22,17 @@ struct Router {
     vector<pair<int,int>> neighbors; // (neighbor_id, cost)
     int update_count = 0;
     bool poison_reverse = true;
+    int hold_down_cycles = 3;
 
-    Router(int id_, int n_, bool poison=true) : id(id_), n(n_), poison_reverse(poison) {
+    Router(int id_, int n_, bool poison=true) {
         id = id_;
         n = n_;
+        poison_reverse = poison;
         table.resize(n);
         for (int i = 0; i < n; ++i) {
             table[i].cost = (i==id?0:INF);
             table[i].next_hop = (i==id?id:-1);
+            table[i].hold_down = 0;
         }
     }
 
@@ -52,20 +57,44 @@ struct Router {
         return u;
     }
 
+    // decrease hold-down timers at the end of a round
+    void tick_hold_downs() {
+        for (int d = 0; d < n; ++d) {
+            if (table[d].hold_down > 0) table[d].hold_down--;
+        }
+    }
+
     // apply update received from neighbor
     bool apply_update(const Update &u, int link_cost) {
         bool changed = false;
         for (int d = 0; d < n; ++d) {
             if (d == id) continue;
-            int via_cost = (u.costs[d] >= INF ? INF : min(INF, u.costs[d] + link_cost));
+            int received = u.costs[d];
+            int via_cost = (received >= INF ? INF : min(INF, received + link_cost));
+
+            // If we're in hold-down for destination d, refuse worse routes
+            if (table[d].hold_down > 0) {
+                // Accept only strictly better routes (lower cost)
+                if (via_cost < table[d].cost) {
+                    table[d].cost = via_cost;
+                    table[d].next_hop = (via_cost >= INF ? -1 : u.from);
+                    changed = true;
+                }
+                continue;
+            }
+
             if (via_cost < table[d].cost) {
                 table[d].cost = via_cost;
-                table[d].next_hop = u.from;
+                table[d].next_hop = (via_cost >= INF ? -1 : u.from);
                 changed = true;
             } else if (table[d].next_hop == u.from && table[d].cost != via_cost) {
                 // update when next hop is the same neighbor but cost changed
                 table[d].cost = via_cost;
-                if (via_cost >= INF) table[d].next_hop = -1;
+                if (via_cost >= INF) {
+                    table[d].next_hop = -1;
+                    // enter hold-down to avoid accepting transient bad info
+                    table[d].hold_down = hold_down_cycles;
+                }
                 changed = true;
             }
         }
@@ -76,19 +105,21 @@ struct Router {
     void log_table() const {
         cout << "Router " << id << " table:";
         for (int i = 0; i < n; ++i) {
-            cout << " [" << i << " cost=" << table[i].cost << " via=" << table[i].next_hop << "]";
+            cout << " [" << i << " cost=" << table[i].cost << " via=" << table[i].next_hop;
+            if (table[i].hold_down>0) cout << " HD=" << table[i].hold_down;
+            cout << "]";
         }
         cout << "\n";
     }
 };
 
-// Simple event-driven DV simulator
+// Event-driven DV simulator with hold-down and poison reverse toggle
 int run_simulation(bool poison_reverse) {
-    const int N = 5;
+    const int N = 10;
     vector<Router> R;
     for (int i = 0; i < N; ++i) R.emplace_back(i, N, poison_reverse);
 
-    // create ring topology: 0-1-2-3-4-0 with cost 1
+    // create ring topology: 0-1-2-...-9-0 with cost 1
     vector<vector<int>> link_cost(N, vector<int>(N, INF));
     for (int i = 0; i < N; ++i) {
         int j = (i+1)%N;
@@ -100,10 +131,9 @@ int run_simulation(bool poison_reverse) {
     // initial convergence: flood updates until stable
     int rounds = 0;
     bool changed = true;
-    while (changed && rounds < 50) {
+    while (changed && rounds < 100) {
         changed = false;
-        // each router sends updates to neighbors
-        vector<Update> outgoing[N];
+        vector<vector<Update>> outgoing(N);
         for (int i = 0; i < N; ++i) {
             for (auto [nb,c] : R[i].neighbors) {
                 outgoing[nb].push_back(R[i].prepare_update(nb));
@@ -114,6 +144,7 @@ int run_simulation(bool poison_reverse) {
                 if (R[v].apply_update(u, link_cost[v][u.from])) changed = true;
             }
         }
+        for (int i = 0; i < N; ++i) R[i].tick_hold_downs();
         rounds++;
     }
 
@@ -123,7 +154,6 @@ int run_simulation(bool poison_reverse) {
     // simulate link failure: break link between 1 and 2
     cout << "Simulating link failure between 1 and 2\n";
     link_cost[1][2] = link_cost[2][1] = INF;
-    // remove neighbor entries (softly) by setting neighbor cost to INF
     for (auto &p : R[1].neighbors) if (p.first==2) p.second = INF;
     for (auto &p : R[2].neighbors) if (p.first==1) p.second = INF;
 
@@ -131,12 +161,11 @@ int run_simulation(bool poison_reverse) {
     rounds = 0;
     changed = true;
     int total_updates = 0;
-    while (changed && rounds < 100) {
+    while (changed && rounds < 200) {
         changed = false;
-        vector<Update> outgoing[N];
+        vector<vector<Update>> outgoing(N);
         for (int i = 0; i < N; ++i) {
             for (auto [nb,c] : R[i].neighbors) {
-                // send updates even if link cost INF (poisoning will advertise INF)
                 outgoing[nb].push_back(R[i].prepare_update(nb));
             }
         }
@@ -146,6 +175,7 @@ int run_simulation(bool poison_reverse) {
                 total_updates++;
             }
         }
+        for (int i = 0; i < N; ++i) R[i].tick_hold_downs();
         rounds++;
     }
 
