@@ -1,0 +1,68 @@
+\documentclass[a4paper,11pt]{article}
+\usepackage{graphicx}
+\usepackage{amsmath}
+\usepackage{hyperref}
+\usepackage{booktabs}
+\usepackage{caption}
+\usepackage{listings}
+
+\title{Phase 4 — Wireless Cross-Layer Dynamics \& Control Plane}
+\author{Student Name \\ CS602: Advanced Network Architecture}
+\date{\today}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+This report documents the NS-2 experiments comparing TCP NewReno and TCP Westwood over a lossy MANET, and the C++ Distance Vector control-plane implementation with and without Split Horizon + Poison Reverse.
+\end{abstract}
+
+\section{Introduction}
+Brief motivation and summary of tasks.
+
+\section{NS-2 Experiment Setup}
+\begin{itemize}
+  \item Scenario: 10 mobile nodes, Random Waypoint, 1000m x 1000m area.
+  \item Propagation: Two-Ray Ground, Error model with packet error rate 0.05.
+  \item Routing: AODV, single FTP flow Node 0 $\rightarrow$ Node 9.
+  \item Trace files: provide `trace_newreno.tr` and `trace_westwood.tr`.
+\end{itemize}
+
+\section{C++ Control Plane Implementation}
+Describe the `distance_vector.cpp` implementation, the poisoning logic and the ring topology used to test link failure convergence.
+
+\section{Results}
+\subsection{Throughput and cwnd}
+Include throughput vs time plots and cwnd overlays comparing NewReno and Westwood. Explain the observed behaviour and identify route break events.
+\subsection{Convergence Behaviour}
+Present the number of update messages and convergence rounds with and without Poison Reverse. Include a table or small plot.
+
+\section{Conclusion}
+Summary of findings and lessons learned.
+
+\appendix
+\section{Commands and Reproduction}
+\begin{verbatim}
+# build C++ control plane
+g++ -std=c++17 -O2 ../code/distance_vector.cpp -o ../bin/dv
+../bin/dv > dv.log
+
+# run NS2 (from project root)
+ns 02_Assignments/Other_phases_need_to_be/Phase4/code/wireless_mobility.tcl NewReno trace_newreno.tr
+ns 02_Assignments/Other_phases_need_to_be/Phase4/code/wireless_mobility.tcl Westwood trace_westwood.tr
+
+# parse traces (examples)
+grep "^s .*AGT" trace_newreno.tr | wc -l
+rg "cwnd" trace_newreno.tr || true
+\end{verbatim}
+
+\section{Figures}
+% Placeholders: include figures once generated, e.g.:
+\begin{figure}[h]
+  \centering
+  \includegraphics[width=0.8\textwidth]{figs/throughput_overlay.png}
+  \caption{Throughput (NewReno vs Westwood)}
+\end{figure}
+
+\end{document}
+
