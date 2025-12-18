@@ -32,3 +32,4 @@ plt.close()
 print(
     "Generated placeholder plots:", out / "pdr_vs_speed.png", out / "delay_vs_speed.png"
 )
+

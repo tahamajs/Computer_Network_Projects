@@ -24,3 +24,4 @@ python3 ../report/parse_traces.py $OUTDIR $SIMTIME
 python3 ../report/plot_results.py results.csv ../report
 
 echo "Sweep completed. Results in results.csv and report figures."
+
