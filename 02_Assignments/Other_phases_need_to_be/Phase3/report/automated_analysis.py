@@ -4,6 +4,14 @@ Automated Network Performance Analysis System
 Comprehensive pipeline for parameter sweeps, statistical validation,
 cross-validation, and automated report generation.
 
+Structured Architecture:
+├── ExperimentManager: Handles experiment execution and orchestration
+├── StatisticalValidator: Performs statistical analysis and validation
+├── CrossValidator: Conducts cross-validation studies
+├── PerformanceModeler: Builds predictive models
+├── ReportGenerator: Creates automated reports and visualizations
+├── AutomatedAnalyzer: Main orchestration class
+
 This system orchestrates the entire analysis workflow:
 1. Parameter sweep generation
 2. Simulation execution
@@ -13,6 +21,7 @@ This system orchestrates the entire analysis workflow:
 6. Performance optimization recommendations
 """
 
+import logging
 import os
 import sys
 import json
@@ -20,7 +29,7 @@ import yaml
 import argparse
 import subprocess
 from pathlib import Path
-from typing import Dict, List, Tuple, Any, Optional, NamedTuple
+from typing import Dict, List, Tuple, Any, Optional, Union
 from dataclasses import dataclass, field
 from datetime import datetime
 import numpy as np
@@ -39,6 +48,19 @@ from sklearn.metrics import r2_score, mean_squared_error
 from sklearn.preprocessing import StandardScaler
 import warnings
 
+<<<<<<< HEAD
+=======
+# Configure logging
+logging.basicConfig(
+    level=logging.INFO,
+    format='%(asctime)s - %(name)s - %(levelname)s - %(message)s',
+    handlers=[
+        logging.FileHandler('automated_analysis.log'),
+        logging.StreamHandler()
+    ]
+)
+
+>>>>>>> 72a81f5
 warnings.filterwarnings("ignore")
 
 # Set style for all plots
