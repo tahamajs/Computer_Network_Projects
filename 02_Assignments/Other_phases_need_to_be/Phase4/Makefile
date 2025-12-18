@@ -11,7 +11,7 @@ ROUTING_DIR = src/routing
 SIMULATION_DIR = src/simulation
 
 # Targets
-TARGETS = distance_vector link_state path_vector qos_routing network_simulator performance_analysis
+TARGETS = distance_vector link_state path_vector qos_routing network_simulator performance_analysis byzantine ml_routing blockchain sdn_routing
 
 .PHONY: all clean dirs $(TARGETS)
 
@@ -38,27 +38,54 @@ network_simulator: dirs $(SIMULATION_DIR)/network_simulator.cpp
 performance_analysis: dirs $(SIMULATION_DIR)/performance_analysis.cpp
 	$(CXX) $(CXXFLAGS) $(word 2,$^) -o $(BINDIR)/$@
 
+byzantine: dirs $(ROUTING_DIR)/byzantine_routing.cpp
+	$(CXX) $(CXXFLAGS) $(word 2,$^) -o $(BINDIR)/$@
+
+ml_routing: dirs $(ROUTING_DIR)/ml_routing.cpp
+	$(CXX) $(CXXFLAGS) $(word 2,$^) -o $(BINDIR)/$@
+
+blockchain: dirs $(ROUTING_DIR)/blockchain_routing.cpp
+	$(CXX) $(CXXFLAGS) $(word 2,$^) -o $(BINDIR)/$@
+
+sdn_routing: dirs $(ROUTING_DIR)/sdn_routing.cpp
+	$(CXX) $(CXXFLAGS) $(word 2,$^) -o $(BINDIR)/$@
+
 clean:
 	rm -rf $(BINDIR)
 
 help:
 	@echo "Phase4 Advanced Networking Build System"
 	@echo ""
-	@echo "Targets:"
-	@echo "  all                 - Build all components"
-	@echo "  distance_vector     - Build DV routing"
-	@echo "  link_state         - Build LS routing"
-	@echo "  path_vector        - Build PV routing"
-	@echo "  qos_routing        - Build QoS routing"
-	@echo "  network_simulator  - Build network simulator"
-	@echo "  performance_analysis - Build analysis tool"
+	@echo "Core Components:"
+	@echo "  distance_vector     - Distance Vector with hold-down timers"
+	@echo "  link_state         - Link State with LSP flooding"
+	@echo "  path_vector        - Path Vector (BGP-like)"
+	@echo "  qos_routing        - QoS-aware constraint routing"
+	@echo "  network_simulator  - Event-driven network simulation"
+	@echo "  performance_analysis - Protocol comparison tool"
+	@echo ""
+	@echo "Advanced Components:"
+	@echo "  byzantine          - Byzantine fault tolerance"
+	@echo "  ml_routing         - Machine learning enhanced routing"
+	@echo "  blockchain         - Blockchain consensus routing"
+	@echo "  sdn_routing        - SDN/NFV programmable networking"
+	@echo ""
+	@echo "Build Targets:"
+	@echo "  all                - Build all components"
 	@echo "  clean              - Remove all binaries"
-	@echo "  help               - Show this help"
+	@echo "  test               - Run basic tests"
+	@echo ""
+	@echo "Demo Targets:"
+	@echo "  demos              - Run all protocol demonstrations"
+	@echo "  ns2                - Run NS-2 wireless experiments"
+	@echo "  plots              - Generate analysis plots"
 	@echo ""
 	@echo "Usage:"
-	@echo "  make all           # Build everything"
-	@echo "  make distance_vector # Build specific component"
-	@echo "  ./bin/distance_vector # Run component"
+	@echo "  make all                    # Build everything"
+	@echo "  make distance_vector        # Build specific component"
+	@echo "  make demos                  # Run demonstrations"
+	@echo "  ./bin/distance_vector       # Run component"
+	@echo "  ./scripts/run_demos.sh      # Full demo suite"
 
 # Run demonstrations
 .PHONY: demos ns2 plots

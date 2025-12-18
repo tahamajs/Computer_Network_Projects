@@ -33,6 +33,22 @@ g++ -std=c++17 -O2 -I. src/simulation/network_simulator.cpp -o bin/network_simul
 echo "Building Performance Analysis..."
 g++ -std=c++17 -O2 -I. src/simulation/performance_analysis.cpp -o bin/performance_analysis
 
+# Build Byzantine Fault Tolerance
+echo "Building Byzantine Fault Tolerance..."
+g++ -std=c++17 -O2 -I. src/routing/byzantine_routing.cpp -o bin/byzantine
+
+# Build Machine Learning Routing
+echo "Building Machine Learning Routing..."
+g++ -std=c++17 -O2 -I. src/routing/ml_routing.cpp -o bin/ml_routing
+
+# Build Blockchain Routing
+echo "Building Blockchain Routing..."
+g++ -std=c++17 -O2 -I. src/routing/blockchain_routing.cpp -o bin/blockchain
+
+# Build SDN/NFV Routing
+echo "Building SDN/NFV Routing..."
+g++ -std=c++17 -O2 -I. src/routing/sdn_routing.cpp -o bin/sdn_routing
+
 echo "All components built successfully!"
 echo "Executables are in bin/ directory:"
 ls -la bin/
