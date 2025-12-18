@@ -21,9 +21,11 @@ alive_counts = []
 with trace_file.open() as f:
     for line in f:
         line = line.strip()
-        if not line: continue
+        if not line:
+            continue
         parts = line.split()
-        if len(parts) < 2: continue
+        if len(parts) < 2:
+            continue
 
         try:
             time = float(parts[0])
@@ -36,7 +38,7 @@ with trace_file.open() as f:
             continue
 
 plt.figure(figsize=(8, 5))
-plt.plot(times, alive_counts, marker='o', linestyle='-')
+plt.plot(times, alive_counts, marker="o", linestyle="-")
 plt.xlabel("Time (s)")
 plt.ylabel("Number of Alive Nodes")
 plt.title("Network Lifetime: Alive Nodes vs Time")
@@ -45,4 +47,6 @@ plt.savefig("alive_nodes_vs_time.png", dpi=150)
 plt.close()
 
 print("Generated alive_nodes_vs_time.png")
-print(f"Network partitioned at t={times[-1] if alive_counts[-1] < len(alive_counts) else 'N/A'}s")
+print(
+    f"Network partitioned at t={times[-1] if alive_counts[-1] < len(alive_counts) else 'N/A'}s"
+)

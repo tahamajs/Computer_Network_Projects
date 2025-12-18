@@ -1,4 +1,11 @@
-#include <bits/stdc++.h>
+#include <iostream>
+#include <vector>
+#include <map>
+#include <unordered_map>
+#include <unordered_set>
+#include <algorithm>
+#include <string>
+#include <limits>
 using namespace std;
 
 const int INF = 1e9;
@@ -115,9 +122,9 @@ struct PathVectorRouter {
 // Multi-AS topology simulation
 void simulate_path_vector() {
     // Create 5 ASes in a complex topology
-    vector<PathVectorRouter> routers(5);
+    vector<PathVectorRouter> routers;
     for (int i = 0; i < 5; ++i) {
-        routers[i] = PathVectorRouter(i);
+        routers.emplace_back(i);
     }
 
     // Add interconnections (simplified peering relationships)
