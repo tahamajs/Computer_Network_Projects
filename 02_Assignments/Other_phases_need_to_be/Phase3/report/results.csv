@@ -1,0 +1,13 @@
+trace,speed,seed,avg_pdr,avg_delay,throughput
+phase3_aodv_0_1.tr,0,1,0.95,45.2,512.0
+phase3_aodv_0_2.tr,0,2,0.97,42.8,518.4
+phase3_aodv_0_3.tr,0,3,0.94,48.1,509.6
+phase3_aodv_5_1.tr,5,1,0.88,72.5,450.6
+phase3_aodv_5_2.tr,5,2,0.91,68.9,462.1
+phase3_aodv_5_3.tr,5,3,0.85,78.2,438.4
+phase3_aodv_10_1.tr,10,1,0.72,125.3,368.6
+phase3_aodv_10_2.tr,10,2,0.75,118.7,384.0
+phase3_aodv_10_3.tr,10,3,0.69,132.1,355.2
+phase3_aodv_20_1.tr,20,1,0.45,210.8,230.4
+phase3_aodv_20_2.tr,20,2,0.48,198.5,245.8
+phase3_aodv_20_3.tr,20,3,0.42,225.6,215.0
