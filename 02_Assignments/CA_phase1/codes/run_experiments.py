@@ -387,13 +387,20 @@ def build_arg_parser() -> argparse.ArgumentParser:
         help="Output directory for traces and plots.",
     )
     parser.add_argument(
-        "--is-smoke", action="store_true", help="Run a quick smoke test (1 run, 100s simtime)."
+        "--is-smoke",
+        action="store_true",
+        help="Run a quick smoke test (1 run, 100s simtime).",
     )
     return parser
 
 
 def main() -> None:
     args = build_arg_parser().parse_args()
+
+    if args.is_smoke:
+        args.runs = 1
+        args.simtime = 100.0
+        args.out = Path("results_smoke")
 
     if args.is_smoke:
         args.runs = 1
