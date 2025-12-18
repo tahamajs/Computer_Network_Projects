@@ -1,0 +1,19 @@
+Running Hidden Terminal test with RTS threshold: 3000
+--- Classfier::no-slot{} default handler (tcl/lib/ns-lib.tcl) ---
+	_o13: no target for slot 4294967295
+	_o13 type: Classifier/Hash/Dest
+content dump:
+classifier _o13
+	0 offset
+	0 shift
+	1073741823 mask
+	1 slots
+		slot 0: _o24 (Classifier/Port)
+	-1 default
+---------- Finished standard no-slot{} default handler ----------
+routes not yet computed
+routes not yet computed
+routes not yet computed
+routes not yet computed
+routes not yet computed
+routes not yet computed

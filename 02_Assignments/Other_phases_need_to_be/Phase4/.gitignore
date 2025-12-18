@@ -37,7 +37,7 @@ __pycache__/
 *.blg
 *.fdb_latexmk
 *.fls
-*.log
+# *.log
 *.synctex.gz
 *.toc
 
@@ -48,5 +48,5 @@ __pycache__/
 *.swo
 
 # Custom topologies (keep examples, ignore generated)
-topologies/custom_*.txt
-topologies/test_*.txt
+# topologies/custom_*.txt
+# topologies/test_*.txt

@@ -1,0 +1,24 @@
+V -t * -v 1.0a5 -a 0
+W -t * -x 970 -y 896
+A -t * -n 1 -p 0 -o 0x7fffffff -c 30 -a 1
+A -t * -h 1 -m 1073741823 -s 0
+n -t * -a 17 -s 17 -S UP -v circle -c black -i black -x 970 -y 410 -Z 0.0
+n -t * -a 0 -s 0 -S UP -v circle -c black -i black -x 143 -y 819 -Z 0.0
+n -t * -a 18 -s 18 -S UP -v circle -c black -i black -x 546 -y 138 -Z 0.0
+n -t * -a 1 -s 1 -S UP -v circle -c black -i black -x 394 -y 468 -Z 0.0
+n -t * -a 19 -s 19 -S UP -v circle -c black -i black -x 454 -y 151 -Z 0.0
+n -t * -a 2 -s 2 -S UP -v circle -c black -i black -x 95 -y 93 -Z 0.0
+n -t * -a 3 -s 3 -S UP -v circle -c black -i black -x 273 -y 896 -Z 0.0
+n -t * -a 4 -s 4 -S UP -v circle -c black -i black -x 370 -y 175 -Z 0.0
+n -t * -a 5 -s 5 -S UP -v circle -c black -i black -x 721 -y 822 -Z 0.0
+n -t * -a 6 -s 6 -S UP -v circle -c black -i black -x 112 -y 500 -Z 0.0
+n -t * -a 7 -s 7 -S UP -v circle -c black -i black -x 380 -y 61 -Z 0.0
+n -t * -a 8 -s 8 -S UP -v circle -c black -i black -x 799 -y 159 -Z 0.0
+n -t * -a 9 -s 9 -S UP -v circle -c black -i black -x 220 -y 52 -Z 0.0
+n -t * -a 10 -s 10 -S UP -v circle -c black -i black -x 10 -y 861 -Z 0.0
+n -t * -a 11 -s 11 -S UP -v circle -c black -i black -x 649 -y 199 -Z 0.0
+n -t * -a 12 -s 12 -S UP -v circle -c black -i black -x 155 -y 594 -Z 0.0
+n -t * -a 13 -s 13 -S UP -v circle -c black -i black -x 65 -y 201 -Z 0.0
+n -t * -a 14 -s 14 -S UP -v circle -c black -i black -x 310 -y 59 -Z 0.0
+n -t * -a 15 -s 15 -S UP -v circle -c black -i black -x 768 -y 65 -Z 0.0
+n -t * -a 16 -s 16 -S UP -v circle -c black -i black -x 963 -y 76 -Z 0.0

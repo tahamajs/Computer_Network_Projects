@@ -1,0 +1,7 @@
+V -t * -v 1.0a5 -a 0
+W -t * -x 500.0 -y 500.0
+A -t * -n 1 -p 0 -o 0x7fffffff -c 30 -a 1
+A -t * -h 1 -m 1073741823 -s 0
+n -t * -a 0 -s 0 -S UP -v circle -c black -i black -x 0.0 -y 500.0 -Z 0.0
+n -t * -a 1 -s 1 -S UP -v circle -c black -i black -x 250.0 -y 500.0 -Z 0.0
+n -t * -a 2 -s 2 -S UP -v circle -c black -i black -x 500.0 -y 500.0 -Z 0.0

@@ -14,7 +14,7 @@ from typing import Dict, List, Tuple, Optional, Any, NamedTuple
 from dataclasses import dataclass
 import argparse
 import json
-from scipy.stats import truncnorm, poisson, exponential, pareto
+from scipy.stats import truncnorm, poisson, pareto, expon
 import warnings
 warnings.filterwarnings('ignore')
 
@@ -284,7 +284,9 @@ class AODVSimulator:
                     if pattern.size_dist == 'constant':
                         size = pattern.size_params.get('size', 512)
                     elif pattern.size_dist == 'exponential':
-                        size = int(exponential.rvs(pattern.size_params.get('mean', 512)))
+                        # exponential with mean -> scale parameter = mean
+                        mean = pattern.size_params.get('mean', 512)
+                        size = int(expon.rvs(scale=mean))
                     elif pattern.size_dist == 'pareto':
                         size = int(pareto.rvs(pattern.size_params.get('shape', 1.5),
                                             scale=pattern.size_params.get('scale', 100)))
