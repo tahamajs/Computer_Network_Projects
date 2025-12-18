@@ -1,193 +1,193 @@
+// link_state.cpp - Link State Routing Implementation
+// Build: g++ -std=c++17 link_state.cpp -o link_state
+// Usage: ./link_state ring_topo.txt
+
 #include <iostream>
+#include <fstream>
 #include <vector>
-#include <unordered_map>
 #include <map>
 #include <queue>
-#include <algorithm>
+#include <set>
+#include <string>
 #include <limits>
 #include <utility>
-#include <functional>
-#include <string>
-#include <cmath>
 using namespace std;
 
 const int INF = 1e9;
 
-struct LSP {
+struct LinkStatePacket {
     int router_id;
-    int seq;
-    unordered_map<int,int> neighbors; // neighbor -> cost
+    int sequence_number;
+    map<int, int> neighbors;  // neighbor_id -> cost
 };
 
-struct LSRouter {
-    int id;
-    int seq_counter = 1;
-    unordered_map<int, unordered_map<int,int>> LSDB; // router -> (neighbor->cost)
-    unordered_map<int,int> dist;
-    unordered_map<int,int> next_hop;
-    int n;
+class LinkStateRouter {
+private:
+    int my_id;
+    map<int, LinkStatePacket> lsdb;  // router_id -> latest LSP
+    map<int, int> routing_table;     // dest -> next_hop
+    vector<vector<pair<int, int>>> adj;  // physical topology
+    set<pair<int, int>> flooded;      // (dest, seq) pairs already flooded
 
-    LSRouter(int id_, int n_) {
-        id = id_;
-        n = n_;
-    }
-
-    LSP originate(const unordered_map<int,int>& my_neighbors) {
-        LSP p;
-        p.router_id = id;
-        p.seq = seq_counter++;
-        p.neighbors = my_neighbors;
-        // store own LSP immediately
-        LSDB[id] = my_neighbors;
-        return p;
-    }
-
-    // process an incoming LSP; return true if LSDB changed
-    bool receive_lsp(const LSP& p) {
-        auto it = LSDB.find(p.router_id);
-        if (it == LSDB.end() || it->second != p.neighbors) {
-            LSDB[p.router_id] = p.neighbors;
-            return true;
+public:
+    LinkStateRouter(int id, const vector<vector<pair<int, int>>>& topology)
+        : my_id(id), adj(topology) {
+        // Initialize LSDB with self
+        LinkStatePacket self_lsp;
+        self_lsp.router_id = my_id;
+        self_lsp.sequence_number = 1;
+        for (auto& neighbor : adj[my_id]) {
+            self_lsp.neighbors[neighbor.first] = neighbor.second;
         }
-        return false;
+        lsdb[my_id] = self_lsp;
     }
 
-    // run Dijkstra on local LSDB
-    void run_dijkstra() {
-        // build adjacency
-        unordered_map<int, vector<pair<int,int>>> G;
-        for (auto &kv : LSDB) {
-            int u = kv.first;
-            for (auto &p : kv.second) {
-                int v = p.first; int w = p.second;
-                G[u].push_back({v,w});
+    void receive_lsp(const LinkStatePacket& lsp, int from_router) {
+        // Check if this LSP is newer
+        if (lsdb.count(lsp.router_id) == 0 ||
+            lsp.sequence_number > lsdb[lsp.router_id].sequence_number) {
+
+            lsdb[lsp.router_id] = lsp;
+            cout << "Router " << my_id << " updated LSDB for " << lsp.router_id << endl;
+
+            // Flood to other neighbors
+            flood_lsp(lsp, from_router);
+        }
+    }
+
+    void flood_lsp(const LinkStatePacket& lsp, int exclude_router) {
+        pair<int, int> flood_key = {lsp.router_id, lsp.sequence_number};
+        if (flooded.count(flood_key)) return;
+        flooded.insert(flood_key);
+
+        for (auto& neighbor : adj[my_id]) {
+            int next_hop = neighbor.first;
+            if (next_hop != exclude_router) {
+                // In simulation, we'd send to neighbor router
+                cout << "Router " << my_id << " floods LSP from " << lsp.router_id
+                     << " to " << next_hop << endl;
             }
         }
-        // initialize
-        dist.clear(); next_hop.clear();
-        for (auto &kv : LSDB) {
-            dist[kv.first] = INF;
-            next_hop[kv.first] = -1;
-        }
-        if (dist.find(id)==dist.end()) dist[id]=0;
-        dist[id]=0;
+    }
 
-        using pii = pair<int,int>;
+    void run_dijkstra() {
+        vector<int> dist(lsdb.size(), INF);
+        vector<int> prev(lsdb.size(), -1);
+        dist[my_id] = 0;
+
+        using pii = pair<int, int>;  // {distance, node}
         priority_queue<pii, vector<pii>, greater<pii>> pq;
-        pq.push({0,id});
-        while(!pq.empty()){
-            auto [d,u]=pq.top(); pq.pop();
-            if (d!=dist[u]) continue;
-            for (auto &e:G[u]) {
-                int v=e.first, w=e.second;
-                if (dist.find(v)==dist.end() || dist[v] > d + w) {
-                    dist[v]=d+w;
-                    pq.push({dist[v], v});
-                    // set next hop
-                    // if u==id then v is direct neighbor
-                    if (u==id) next_hop[v]=v;
-                    else next_hop[v]=next_hop[u];
+        pq.push({0, my_id});
+
+        while (!pq.empty()) {
+            int u = pq.top().second;
+            int d = pq.top().first;
+            pq.pop();
+
+            if (d > dist[u]) continue;
+
+            // Iterate over neighbors from LSDB
+            if (lsdb.count(u)) {
+                for (auto& neighbor : lsdb[u].neighbors) {
+                    int v = neighbor.first;
+                    int weight = neighbor.second;
+
+                    if (dist[u] + weight < dist[v]) {
+                        dist[v] = dist[u] + weight;
+                        prev[v] = u;
+                        pq.push({dist[v], v});
+                    }
                 }
+            }
+        }
+
+        // Build routing table
+        routing_table.clear();
+        for (int dest = 0; dest < (int)dist.size(); ++dest) {
+            if (dist[dest] < INF) {
+                int next_hop = dest;
+                int current = dest;
+                while (prev[current] != my_id && prev[current] != -1) {
+                    next_hop = prev[current];
+                    current = prev[current];
+                }
+                routing_table[dest] = next_hop;
             }
         }
     }
 
     void print_routing_table() {
-        cout << "LS Router " << id << " routes:\n";
-        for (auto &kv : dist) {
-            cout << " dest=" << kv.first << " cost=" << kv.second << " next=" << next_hop[kv.first] << "\n";
+        cout << "Router " << my_id << " Routing Table:" << endl;
+        cout << "Dest\tNext Hop\tCost" << endl;
+        for (auto& entry : routing_table) {
+            int dest = entry.first;
+            int next_hop = entry.second;
+            // Calculate cost from LSDB
+            int cost = INF;
+            if (lsdb.count(my_id) && lsdb[my_id].neighbors.count(dest)) {
+                cost = lsdb[my_id].neighbors[dest];
+            }
+            cout << dest << "\t" << next_hop << "\t\t" << cost << endl;
         }
     }
 };
 
-// Simple simulator: create N routers, each with neighbor lists; simulate LSP flooding and compare convergence time to DV
-int run_link_state_simulation(int N) {
-    // initial ring topology
-    vector<unordered_map<int,int>> neighbors(N);
-    for (int i=0;i<N;i++){
-        int j=(i+1)%N;
-        neighbors[i][j]=1;
-        neighbors[j][i]=1;
+int main(int argc, char** argv) {
+    if (argc < 2) {
+        cerr << "Usage: " << argv[0] << " topo.txt" << endl;
+        return 1;
     }
 
-    // create routers
-    vector<LSRouter> routers;
-    for (int i=0;i<N;i++) routers.emplace_back(i,N);
-
-    // each originates its LSP
-    struct FloodMsg { LSP pkt; int from; };
-    queue<FloodMsg> q;
-    for (int i=0;i<N;i++) {
-        LSP p = routers[i].originate(neighbors[i]);
-        q.push({p, i});
+    string fname = argv[1];
+    ifstream in(fname);
+    if (!in) {
+        cerr << "Failed to open " << fname << endl;
+        return 1;
     }
 
-    // flooding loop
-    int msgs=0;
-    while(!q.empty()) {
-        auto m = q.front(); q.pop();
-        msgs++;
-        // deliver to all routers except origin
-        for (int r=0;r<N;r++) {
-            if (r==m.pkt.router_id) continue;
-            bool changed = routers[r].receive_lsp(m.pkt);
-            if (changed) {
-                // re-flood from r: originate its own updated LSP reflecting its LSDB (we'll forward the same pkt for simplicity)
-                for (int nb=0; nb<N; nb++) {
-                    if (nb==r) continue;
-                    q.push({m.pkt, r});
+    int N, M;
+    in >> N >> M;
+    vector<vector<pair<int, int>>> adj(N);
+
+    for (int i = 0; i < M; i++) {
+        int u, v, w;
+        in >> u >> v >> w;
+        adj[u].push_back({v, w});
+        adj[v].push_back({u, w});
+    }
+
+    // Create routers
+    vector<LinkStateRouter*> routers;
+    for (int i = 0; i < N; i++) {
+        routers.push_back(new LinkStateRouter(i, adj));
+    }
+
+    // Simulate LSP flooding (simplified synchronous rounds)
+    cout << "=== Initial LSP Flooding ===" << endl;
+    for (int round = 0; round < 5; round++) {
+        cout << "\n--- Round " << round << " ---" << endl;
+        for (int i = 0; i < N; i++) {
+            if (routers[i]->lsdb.count(i)) {
+                LinkStatePacket& lsp = routers[i]->lsdb[i];
+                for (int j = 0; j < N; j++) {
+                    if (i != j) {
+                        routers[j]->receive_lsp(lsp, i);
+                    }
                 }
             }
         }
     }
 
-    // run Dijkstra locally and print tables
-    for (int i=0;i<N;i++) {
-        routers[i].run_dijkstra();
-        routers[i].print_routing_table();
+    // Run Dijkstra on each router
+    cout << "\n=== Computing Shortest Paths ===" << endl;
+    for (int i = 0; i < N; i++) {
+        routers[i]->run_dijkstra();
+        routers[i]->print_routing_table();
+        cout << endl;
     }
 
-    // simulate a link failure between 1 and 2
-    cout << "Simulating link failure 1-2\n";
-    neighbors[1].erase(2);
-    neighbors[2].erase(1);
+    // Cleanup
+    for (auto r : routers) delete r;
 
-    // routers 1 and 2 originate new LSPs
-    while (!q.empty()) q.pop();
-    for (int i=0;i<N;i++) {
-        LSP p = routers[i].originate(neighbors[i]);
-        q.push({p,i});
-    }
-    int msgs2=0;
-    while(!q.empty()) {
-        auto m = q.front(); q.pop();
-        msgs2++;
-        for (int r=0;r<N;r++) {
-            if (r==m.pkt.router_id) continue;
-            bool changed = routers[r].receive_lsp(m.pkt);
-            if (changed) {
-                for (int nb=0; nb<N; nb++) {
-                    if (nb==r) continue;
-                    q.push({m.pkt, r});
-                }
-            }
-        }
-    }
-
-    // re-run Dijkstra and print
-    for (int i=0;i<N;i++) {
-        routers[i].run_dijkstra();
-        routers[i].print_routing_table();
-    }
-
-    cout << "LSP messages before failure: " << msgs << " | after failure: " << msgs2 << "\n";
-    return msgs2;
-}
-
-int main() {
-    cout << "Link State Simulator (Dijkstra + LSP Flooding)\n";
-    int msgs = run_link_state_simulation(10);
-    cout << "LSP messages after failure: " << msgs << "\n";
     return 0;
 }
-
