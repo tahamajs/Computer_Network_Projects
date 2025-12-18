@@ -11,7 +11,7 @@ ROUTING_DIR = src/routing
 SIMULATION_DIR = src/simulation
 
 # Targets
-TARGETS = distance_vector link_state path_vector qos_routing network_simulator performance_analysis byzantine ml_routing blockchain sdn_routing
+TARGETS = distance_vector link_state path_vector qos_routing network_simulator performance_analysis byzantine ml_routing blockchain sdn_routing neuromorphic swarm_routing holographic
 
 .PHONY: all clean dirs $(TARGETS)
 
@@ -50,6 +50,15 @@ blockchain: dirs $(ROUTING_DIR)/blockchain_routing.cpp
 sdn_routing: dirs $(ROUTING_DIR)/sdn_routing.cpp
 	$(CXX) $(CXXFLAGS) $(word 2,$^) -o $(BINDIR)/$@
 
+neuromorphic: dirs $(ROUTING_DIR)/neuromorphic_routing.cpp
+	$(CXX) $(CXXFLAGS) $(word 2,$^) -o $(BINDIR)/$@
+
+swarm_routing: dirs $(ROUTING_DIR)/swarm_routing.cpp
+	$(CXX) $(CXXFLAGS) $(word 2,$^) -o $(BINDIR)/$@
+
+holographic: dirs $(ROUTING_DIR)/holographic_routing.cpp
+	$(CXX) $(CXXFLAGS) $(word 2,$^) -o $(BINDIR)/$@
+
 clean:
 	rm -rf $(BINDIR)
 
@@ -69,6 +78,9 @@ help:
 	@echo "  ml_routing         - Machine learning enhanced routing"
 	@echo "  blockchain         - Blockchain consensus routing"
 	@echo "  sdn_routing        - SDN/NFV programmable networking"
+	@echo "  neuromorphic       - Brain-inspired spiking neural routing"
+	@echo "  swarm_routing      - Ant colony and particle swarm routing"
+	@echo "  holographic        - Multi-dimensional holographic routing"
 	@echo ""
 	@echo "Build Targets:"
 	@echo "  all                - Build all components"
