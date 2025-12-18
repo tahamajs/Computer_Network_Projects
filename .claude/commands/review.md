@@ -14,3 +14,4 @@ Output:
 
 - Summary of issues (severity: CRITICAL/HIGH/MEDIUM/LOW)
 - Concrete actionable items with file paths and line ranges.
+
