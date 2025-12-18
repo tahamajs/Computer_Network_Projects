@@ -24,4 +24,3 @@ Notes:
 
 - If TCP/Westwood is not available in your NS-2 build, enable or recompile NS-2 with Westwood support, or change the TCP agent type accordingly.
 - Place large trace outputs in `results/` and do not commit them.
-
