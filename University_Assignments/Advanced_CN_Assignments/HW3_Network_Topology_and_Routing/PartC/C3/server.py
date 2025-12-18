@@ -23,9 +23,10 @@ def startServer(host, listenPort):
         while 1:
                 # print "Waiting for connection"
                 conn, addr = s.accept()
-                print 'Connected by', addr
+                print('Connected by', addr)
                 data = conn.recv(4096).decode('utf8')
-                if not data: break
+                if not data:
+                        break
                 OnRecieve(data)
                 # conn.send("Recieved"+data)
                 conn.close()
@@ -104,7 +105,7 @@ def StartServerThread():
 def printRoutingTable():
         global hostname, routingTable, neighbor_dict
         for key in routingTable.keys():
-                print key , "|" , routingTable[key][0], "|" , routingTable[key][1]
+                print(key, "|", routingTable[key][0], "|", routingTable[key][1])
 
 
 def readConfig():
@@ -163,10 +164,10 @@ def OnRecieve(data):
         #if update send to all neighbors
         if updated:
                 payload = json.dumps([routingTable, hostname])
-                print "%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%Update Routing Table at " + hostname + " %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%"
+                print("%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%Update Routing Table at " + hostname + " %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%")
                 # print routingTable
                 printRoutingTable()
-                print "%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%Updated Routing Table at " + str(time.time()) + " %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%"
+                print("%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%Updated Routing Table at " + str(time.time()) + " %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%")
                 SendAllNeighbors(payload)
 
         lock.release()
@@ -211,7 +212,7 @@ if __name__ == '__main__':
         # print hostip, hostport
 
         time.sleep(10)
-        print "%%%%%%%%%%%%%%%%%%%%%%%%%%%%%% " + hostname + " is active at " + str(time.time()) + " %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%"
+        print("%%%%%%%%%%%%%%%%%%%%%%%%%%%%%% " + hostname + " is active at " + str(time.time()) + " %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%")
 
         payload = json.dumps([routingTable, hostname])
         SendAllNeighbors(payload)
