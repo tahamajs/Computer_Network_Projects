@@ -1,16 +1,17 @@
+results/
 # Binaries and executables
 bin/
 *.exe
 *.out
 
 # Results and logs
-# *.log
-# *.tr
+*.log
+*.tr
 # *.pcap
 
 # Generated figures and plots
-# *.png
-# *.pdf
+*.png
+*.pdf
 # *.svg
 
 # Temporary files
@@ -37,7 +38,7 @@ __pycache__/
 *.blg
 *.fdb_latexmk
 *.fls
-# *.log
+*.log
 *.synctex.gz
 *.toc
 
