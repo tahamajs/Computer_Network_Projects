@@ -39788,4 +39788,100 @@ HTTP request sent, awaiting response... 200 OK
 Length: 50400 (49K) [text/html]
 Saving to: ‘/Users/tahamajs/Downloads/6.829_OCW/index.html.tmp’
 
+     0K .......... .......... .......... .......... ......... 100% 2.11M=0.02s
+
+2025-12-18 06:20:05 (2.11 MB/s) - ‘/Users/tahamajs/Downloads/6.829_OCW/index.html.tmp’ saved [50400/50400]
+
+Removing /Users/tahamajs/Downloads/6.829_OCW/index.html.tmp since it should be rejected.
+
+--2025-12-18 06:20:05--  https://ocw.mit.edu/courses/7-012-introduction-to-biology-fall-2004/resources/genregq/
+Reusing existing connection to ocw.mit.edu:443.
+HTTP request sent, awaiting response... 200 OK
+Length: 50579 (49K) [text/html]
+Saving to: ‘/Users/tahamajs/Downloads/6.829_OCW/index.html.tmp’
+
+     0K .......... .......... .......... .......... ......... 100% 3.08M=0.02s
+
+2025-12-18 06:20:06 (3.08 MB/s) - ‘/Users/tahamajs/Downloads/6.829_OCW/index.html.tmp’ saved [50579/50579]
+
+Removing /Users/tahamajs/Downloads/6.829_OCW/index.html.tmp since it should be rejected.
+
+--2025-12-18 06:20:06--  https://ocw.mit.edu/courses/7-012-introduction-to-biology-fall-2004/resources/protsec/
+Reusing existing connection to ocw.mit.edu:443.
+HTTP request sent, awaiting response... 200 OK
+Length: 50579 (49K) [text/html]
+Saving to: ‘/Users/tahamajs/Downloads/6.829_OCW/index.html.tmp’
+
+     0K .......... .......... .......... .......... ......... 100% 2.24M=0.02s
+
+2025-12-18 06:20:06 (2.24 MB/s) - ‘/Users/tahamajs/Downloads/6.829_OCW/index.html.tmp’ saved [50579/50579]
+
+Removing /Users/tahamajs/Downloads/6.829_OCW/index.html.tmp since it should be rejected.
+
+--2025-12-18 06:20:06--  https://ocw.mit.edu/courses/7-012-introduction-to-biology-fall-2004/resources/genrega/
+Reusing existing connection to ocw.mit.edu:443.
+HTTP request sent, awaiting response... 200 OK
+Length: 50391 (49K) [text/html]
+Saving to: ‘/Users/tahamajs/Downloads/6.829_OCW/index.html.tmp’
+
+     0K .......... .......... .......... .......... ......... 100% 12.6M=0.004s
+
+2025-12-18 06:20:07 (12.6 MB/s) - ‘/Users/tahamajs/Downloads/6.829_OCW/index.html.tmp’ saved [50391/50391]
+
+Removing /Users/tahamajs/Downloads/6.829_OCW/index.html.tmp since it should be rejected.
+
+--2025-12-18 06:20:07--  https://ocw.mit.edu/courses/7-012-introduction-to-biology-fall-2004/resources/protseca/
+Reusing existing connection to ocw.mit.edu:443.
+HTTP request sent, awaiting response... 200 OK
+Length: 50400 (49K) [text/html]
+Saving to: ‘/Users/tahamajs/Downloads/6.829_OCW/index.html.tmp’
+
+     0K .......... .......... .......... .......... ......... 100% 18.5M=0.003s
+
+2025-12-18 06:20:08 (18.5 MB/s) - ‘/Users/tahamajs/Downloads/6.829_OCW/index.html.tmp’ saved [50400/50400]
+
+Removing /Users/tahamajs/Downloads/6.829_OCW/index.html.tmp since it should be rejected.
+
+--2025-12-18 06:20:08--  https://ocw.mit.edu/courses/7-012-introduction-to-biology-fall-2004/resources/recdna/
+Reusing existing connection to ocw.mit.edu:443.
+HTTP request sent, awaiting response... 200 OK
+Length: 50570 (49K) [text/html]
+Saving to: ‘/Users/tahamajs/Downloads/6.829_OCW/index.html.tmp’
+
+     0K .......... .......... .......... .......... ......... 100% 2.36M=0.02s
+
+2025-12-18 06:20:08 (2.36 MB/s) - ‘/Users/tahamajs/Downloads/6.829_OCW/index.html.tmp’ saved [50570/50570]
+
+Removing /Users/tahamajs/Downloads/6.829_OCW/index.html.tmp since it should be rejected.
+
+--2025-12-18 06:20:08--  https://ocw.mit.edu/courses/7-012-introduction-to-biology-fall-2004/resources/for/
+Reusing existing connection to ocw.mit.edu:443.
+HTTP request sent, awaiting response... 200 OK
+Length: 50544 (49K) [text/html]
+Saving to: ‘/Users/tahamajs/Downloads/6.829_OCW/index.html.tmp’
+
+     0K .......... .......... .......... .......... ......... 100% 31.1M=0.002s
+
+2025-12-18 06:20:09 (31.1 MB/s) - ‘/Users/tahamajs/Downloads/6.829_OCW/index.html.tmp’ saved [50544/50544]
+
+Removing /Users/tahamajs/Downloads/6.829_OCW/index.html.tmp since it should be rejected.
+
+--2025-12-18 06:20:09--  https://ocw.mit.edu/courses/7-012-introduction-to-biology-fall-2004/resources/recdnaa/
+Reusing existing connection to ocw.mit.edu:443.
+HTTP request sent, awaiting response... 200 OK
+Length: 50392 (49K) [text/html]
+Saving to: ‘/Users/tahamajs/Downloads/6.829_OCW/index.html.tmp’
+
+     0K .......... .......... .......... .......... ......... 100% 50.1M=0.001s
+
+2025-12-18 06:20:10 (50.1 MB/s) - ‘/Users/tahamajs/Downloads/6.829_OCW/index.html.tmp’ saved [50392/50392]
+
+Removing /Users/tahamajs/Downloads/6.829_OCW/index.html.tmp since it should be rejected.
+
+--2025-12-18 06:20:10--  https://ocw.mit.edu/courses/7-012-introduction-to-biology-fall-2004/resources/fora/
+Reusing existing connection to ocw.mit.edu:443.
+HTTP request sent, awaiting response... 200 OK
+Length: 50364 (49K) [text/html]
+Saving to: ‘/Users/tahamajs/Downloads/6.829_OCW/index.html.tmp’
+
      0K .......... .......... .......... .......... .........
