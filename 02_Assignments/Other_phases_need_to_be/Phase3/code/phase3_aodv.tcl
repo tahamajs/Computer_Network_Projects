@@ -21,9 +21,7 @@ set val(y) 1000
 set topo [new Topography]
 $topo load_flatgrid $val(x) $val(y)
 
-# use a deterministic RNG seed
-srand $seed
-
+# deterministic placement (avoid relying on rand() to be portable)
 set num_nodes 15
 for {set i 0} {$i < $num_nodes} {incr i} {
     set node_($i) [$ns node]
@@ -33,14 +31,18 @@ for {set i 0} {$i < $num_nodes} {incr i} {
 Phy/WirelessPhy set channel_ [new Channel/WirelessChannel]
 Mac/802_11 set dataRate_ 2Mb
 Mac/802_11 set bandwidth_ 2Mb
-PropagModel/TwoRayGround set type_ 1
 
-# Place nodes randomly and, if speed>0, schedule simple random waypoint movements using setdest externally.
+# Place nodes deterministically in a grid to ensure reproducible runs
+set cols 5
+set spacing_x [expr {$val(x) / ($cols + 1)}]
+set spacing_y [expr {$val(y) / (int(ceil($num_nodes / double($cols))) + 1)}]
 for {set i 0} {$i < $num_nodes} {incr i} {
-    set x [expr int(rand()*$val(x))]
-    set y [expr int(rand()*$val(y))]
-    $node_($i) set X_ $x
-    $node_($i) set Y_ $y
+    set row [expr {int($i / $cols) + 1}]
+    set col [expr {($i % $cols) + 1}]
+    set px [expr {int($col * $spacing_x)}]
+    set py [expr {int($row * $spacing_y)}]
+    $node_($i) set X_ $px
+    $node_($i) set Y_ $py
     $node_($i) set Z_ 0.0
 }
 
