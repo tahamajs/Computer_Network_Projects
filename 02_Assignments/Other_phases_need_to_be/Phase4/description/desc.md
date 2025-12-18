@@ -188,3 +188,242 @@ while (!pq.empty()) {
 In Link State flooding, if Router A reboots, its sequence number might reset. The network might reject its new LSPs thinking they are "old" (if the old sequence number was high).
 
 - **Hard Implementation Detail:** Implement a "Lollipop Sequence Number" or a "Max Age" flush mechanism to handle this edge case for full credit.
+
+---
+
+## Part E: Path Vector Routing (BGP-like Protocol)
+
+### 5.1 Context: Internet-Scale Routing
+
+Distance Vector and Link State work well for small networks, but the Internet uses **Path Vector** routing (BGP). Instead of just advertising costs, routers advertise the **entire path** to prevent loops in complex topologies.
+
+### 5.2 Implementation Tasks
+
+#### Task E1: The Path Vector Update Structure
+
+Implement a path vector update that includes the complete AS path.
+
+**C++**
+
+```
+struct PathVectorUpdate {
+    int origin_as;
+    std::vector<int> as_path;  // Complete path of AS numbers
+    std::vector<int> communities;  // BGP communities for policy
+    int local_pref;  // Local preference
+    int med;  // Multi-Exit Discriminator
+};
+```
+
+#### Task E2: Loop Detection and Policy-Based Routing
+
+- **Loop Prevention:** Reject updates where your AS is already in the path.
+- **Policy Engine:** Implement simple policies (e.g., prefer shorter paths, avoid certain ASes).
+- **Best Path Selection:** Implement BGP's complex best-path algorithm.
+
+#### Task E3: Inter-Domain Simulation
+
+Create a multi-AS topology and demonstrate how path vector prevents loops that DV would create.
+
+---
+
+## Part F: Network Simulation Framework
+
+### 6.1 Building a Comprehensive Simulator
+
+#### Task F1: Event-Driven Network Simulator
+
+Extend your C++ code into a full network simulator with:
+
+- **Event Queue:** Priority queue for scheduled events (link failures, packet arrivals).
+- **Packet Forwarding:** Implement actual packet routing through the network.
+- **Traffic Generation:** Poisson arrival processes for realistic traffic patterns.
+
+#### Task F2: Multi-Protocol Support
+
+- **Protocol Stack:** Support multiple routing protocols simultaneously.
+- **Hybrid Routing:** Implement scenarios where different parts of the network use different protocols.
+- **Protocol Interactions:** Study how protocols interact when they coexist.
+
+#### Task F3: Performance Metrics Collection
+
+Implement comprehensive metrics:
+- **Convergence Time:** Time to reach stable routing state.
+- **Message Overhead:** Control plane bandwidth usage.
+- **Route Stability:** How often routes change unnecessarily.
+
+---
+
+## Part G: Advanced Wireless Scenarios (NS-2)
+
+### 7.1 Beyond Basic MANETs
+
+#### Task G1: Multi-Channel Wireless Networks
+
+Implement scenarios with multiple radio channels:
+
+- **Channel Assignment:** Static and dynamic channel allocation.
+- **Interference Analysis:** Study cross-channel interference.
+- **Throughput Optimization:** Multi-channel MAC protocols.
+
+#### Task G2: Directional Antennas and Beamforming
+
+- **Directional Transmission:** Model directional antennas with beamwidth control.
+- **Beamforming Gains:** Analyze throughput improvements with directional communication.
+- **Hidden Terminal Revisited:** How directional antennas affect the hidden terminal problem.
+
+#### Task G3: Cognitive Radio Networks
+
+- **Spectrum Sensing:** Implement spectrum availability detection.
+- **Dynamic Spectrum Access:** Adaptive channel selection based on interference.
+- **Opportunistic Routing:** Route through temporarily available spectrum.
+
+---
+
+## Part H: Quality of Service and Traffic Engineering
+
+### 8.1 QoS-Aware Routing
+
+#### Task H1: Differentiated Services Routing
+
+Implement routing that considers QoS requirements:
+
+- **Traffic Classes:** Gold, Silver, Bronze service levels.
+- **Constraint-Based Routing:** Find paths that satisfy bandwidth/delay constraints.
+- **Admission Control:** Reject flows that cannot be supported.
+
+#### Task H2: MPLS Traffic Engineering
+
+- **Label Switched Paths (LSPs):** Implement MPLS forwarding.
+- **Explicit Routing:** Compute paths that avoid congested links.
+- **Load Balancing:** Distribute traffic across multiple paths.
+
+---
+
+## Part I: Mathematical Analysis and Optimization
+
+### 9.1 Theoretical Foundations
+
+#### Task I1: Convergence Analysis
+
+Prove convergence properties of your routing algorithms:
+
+- **DV Convergence Time:** Analyze worst-case counting-to-infinity scenarios.
+- **LS Flooding Efficiency:** Calculate optimal flooding intervals.
+- **Stability Analysis:** Study when protocols become unstable.
+
+#### Task I2: Complexity Analysis
+
+Analyze algorithmic complexity:
+
+- **Time Complexity:** Per-router computation time.
+- **Space Complexity:** Memory requirements for routing tables.
+- **Communication Complexity:** Control message overhead.
+
+#### Task I3: Optimization Problems
+
+Formulate routing as optimization problems:
+
+- **Minimum Cost Routing:** Standard shortest path.
+- **Load Balancing:** Minimize maximum link utilization.
+- **Energy Efficiency:** Maximize network lifetime.
+
+---
+
+## Part J: Real-World Protocol Extensions
+
+### 10.1 OSPF Areas and Hierarchical Routing
+
+#### Task J1: Area-Based Link State
+
+Implement OSPF-like area hierarchy:
+
+- **Area Border Routers:** Summarize routes between areas.
+- **Inter-Area Routing:** Route between different areas.
+- **Area Flooding:** Limit flooding scope to areas.
+
+#### Task J2: IS-IS Multi-Level Routing
+
+- **Level 1 Routing:** Intra-area routing.
+- **Level 2 Routing:** Inter-area backbone routing.
+- **Route Leaking:** Controlled information sharing between levels.
+
+---
+
+## Part K: Security and Robustness
+
+### 11.1 Secure Routing Protocols
+
+#### Task K1: Secure Neighbor Discovery
+
+Implement secure neighbor authentication:
+
+- **Cryptographic Authentication:** Digital signatures for routing updates.
+- **Replay Protection:** Sequence numbers and timestamps.
+- **Man-in-the-Middle Prevention:** Secure key exchange.
+
+#### Task K2: Byzantine Fault Tolerance
+
+- **Byzantine Agreement:** Handle malicious routers.
+- **Majority Voting:** Consensus-based routing decisions.
+- **Fault Detection:** Identify and isolate faulty nodes.
+
+---
+
+## Part L: Performance Evaluation and Benchmarking
+
+### 12.1 Comparative Protocol Analysis
+
+#### Task L1: Protocol Benchmark Suite
+
+Create a comprehensive benchmark comparing all implemented protocols:
+
+- **Convergence Metrics:** Time to convergence, number of messages.
+- **Scalability:** Performance vs. network size.
+- **Robustness:** Behavior under failures and attacks.
+
+#### Task L2: Real-World Trace Analysis
+
+- **Capture Analysis:** Analyze real routing protocol traces.
+- **Anomaly Detection:** Identify unusual routing behavior.
+- **Performance Prediction:** Model real network performance.
+
+---
+
+## Advanced Learning Resources
+
+### Mathematical Background
+
+#### Graph Theory Essentials
+- **Shortest Path Algorithms:** Dijkstra vs Bellman-Ford vs Floyd-Warshall
+- **Network Flow:** Max-flow min-cut, multicommodity flow
+- **Graph Connectivity:** Biconnectivity, articulation points
+
+#### Stochastic Processes
+- **Markov Chains:** Modeling protocol state transitions
+- **Queueing Theory:** M/M/1, M/G/1 queue analysis
+- **Random Graphs:** Erdős–Rényi model for network topology
+
+### Implementation Best Practices
+
+#### Code Organization
+- **Modular Design:** Separate protocol logic from simulation framework
+- **Event-Driven Architecture:** Proper event scheduling and handling
+- **Logging and Debugging:** Comprehensive logging for protocol analysis
+
+#### Performance Optimization
+- **Data Structures:** Efficient implementations of priority queues, hash tables
+- **Algorithm Tuning:** Optimize for memory and CPU usage
+- **Parallel Processing:** Multi-threaded simulation where applicable
+
+### Troubleshooting Guide
+
+#### Common Issues
+- **Non-Convergence:** Debugging routing loops and black holes
+- **Performance Problems:** Identifying bottlenecks in protocol implementation
+- **Correctness Issues:** Verifying algorithm implementations against specifications
+
+#### Debugging Techniques
+- **State Visualization:** Tools for visualizing routing table evolution
+- **Packet Tracing:** Following packet paths through the network
+- **Invariant Checking:** Asserting protocol correctness properties

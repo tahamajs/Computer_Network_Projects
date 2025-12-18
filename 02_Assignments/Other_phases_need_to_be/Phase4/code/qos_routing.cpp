@@ -1,4 +1,10 @@
-#include <bits/stdc++.h>
+#include <iostream>
+#include <vector>
+#include <map>
+#include <unordered_map>
+#include <algorithm>
+#include <string>
+#include <limits>
 using namespace std;
 
 const int INF = 1e9;
@@ -172,9 +178,9 @@ QoSRequirements get_requirements(TrafficClass cls) {
 
 void demonstrate_qos_routing() {
     // Create a small network with QoS-capable links
-    vector<QoSRouter> routers(5);
+    vector<QoSRouter> routers;
     for (int i = 0; i < 5; ++i) {
-        routers[i] = QoSRouter(i);
+        routers.emplace_back(i);
     }
 
     // Configure links with different QoS capabilities
