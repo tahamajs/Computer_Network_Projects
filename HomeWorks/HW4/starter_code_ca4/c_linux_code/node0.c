@@ -126,6 +126,8 @@ void printdt0(struct distance_table *dtptr)
   printf("     3|  %3d   %3d   %3d\n", dtptr->costs[3][1], dtptr->costs[3][2], dtptr->costs[3][3]);
 }
 
+
+
 /* Bonus Part: Link Handler */
 void linkhandler0(int linkid, int newcost)
 {
