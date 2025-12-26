@@ -86,29 +86,28 @@ def get_route(hostname):
         mySocket.settimeout(TIMEOUT)
 
         for tries in range(TRIES):
-            
             try:
                 d = build_packet()
                 mySocket.sendto(d, (hostname, 0))
                 t = time.time()
-                
+
                 startedSelect = time.time()
                 whatReady = select.select([mySocket], [], [], timeLeft)
                 howLongInSelect = (time.time() - startedSelect)
-                
+
                 if whatReady[0] == []:  # Timeout
                     print(" * * * Request timed out.")
-                
+
                 recvPacket, addr = mySocket.recvfrom(1024)
                 timeReceived = time.time()
                 timeLeft = timeLeft - howLongInSelect
-                
+
                 if timeLeft <= 0:
                     print(" * * * Request timed out.")
-                    
+
             except timeout:
                 continue
-            
+
             else:
                 # Fill in start
                 # Fetch the icmp type from the IP packet
@@ -143,9 +142,7 @@ def get_route(hostname):
                 else:
                     print("error")
                 break
-
-        finally:
-            mySocket.close()
+        mySocket.close()
 
 # Example run
 if __name__ == "__main__":
