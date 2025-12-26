@@ -426,19 +426,6 @@ Interpretation (RTT):
   \item Vegas aims to maintain lower RTT by reacting to increasing delay; confirm this by comparing Vegas lines to Reno/Tahoe lines in Figure~\ref{fig:rtt_avg}.
 \end{itemize}
 
-\begin{figure}[h]
-  \centering
-  \includegraphics[width=0.6\linewidth]{\rttplotavg}
-  \caption{Average (smoothed) RTT per flow and protocol across runs. Lower average RTT implies better delay performance.}
-  \label{fig:rtt_avg}
-\end{figure}
-
-\begin{figure}[h]
-  \centering
-  \includegraphics[width=0.6\linewidth]{\lossplot}
-  \caption{Packet loss (percent) per flow and protocol (averaged across runs). Loss is measured as drops / (drops + delivered packets).}
-  \label{fig:loss}
-\end{figure}
 
 Interpretation (loss):
 \begin{itemize}
@@ -547,20 +534,7 @@ Each per-run metrics file contains:
 
 The aggregate file averages these metrics across the available runs for each protocol and flow.
 
-\section{Plotting}
-For each metric, two visualizations are produced:
-\begin{itemize}[leftmargin=*]
-  \item \textbf{Per-run line plots}: show variability across the ten runs (one line per protocol-flow pair).
-  \item \textbf{Aggregate bar charts}: show the mean of ten runs for each protocol-flow pair.
-\end{itemize}
-Figures~\ref{fig:throughput}--\ref{fig:loss-avg} embed placeholders that will render automatically when the corresponding PNG files exist at \texttt{results/plots/}.
 
-\begin{figure}[h]
-\centering
-\IfFileExists{\throughputplot}{\includegraphics[width=\linewidth]{\throughputplot}}{\fbox{\parbox{0.9\linewidth}{Throughput plot missing at \throughputplot}}}
-\caption{Per-run throughput per flow (10 runs).}
-\label{fig:throughput}
-\end{figure}
 
 Analysis (Per-run Throughput):
 This plot shows individual run variability for throughput over time, with each line representing one flow from one protocol across 10 runs. The six distinct line patterns reveal run-to-run differences due to variable access delays and random startup timing. Look for convergence patterns, oscillatory behavior during loss recovery, and differences in stability between protocols. Vegas typically shows more consistent lines with fewer deep valleys, while Reno and Tahoe exhibit more pronounced throughput fluctuations during congestion episodes. Compare line clustering to assess protocol stability across different network conditions.
@@ -1642,139 +1616,4 @@ it facilitates rapid sensitivity analysis and consistent handling of experimenta
 \noindent\textit{If you prefer the full code-commentary inserted verbatim (line-by-line),
 I can embed the longer walkthrough instead—tell me and I will replace this concise appendix.}
 
-\bigskip
-\section{Image analysis}
-
-Based on the project definition and the NS-2 simulation parameters provided, here is a detailed explanation of each image. These graphs compare the performance of three TCP congestion control protocols (Reno, Tahoe, and Vegas) across two flows (Flow~1: Node~1 $\rightarrow$ 5, Flow~2: Node~2 $\rightarrow$ 6) over 10 simulation runs.
-
-\subsection{Group 1: Packet Loss Analysis}
-
-1. \textbf{Average Packet Loss (percent) (Bar Chart)}\\
-What it shows: This bar chart displays the percentage of packets lost for each flow and protocol, averaged over the 10 simulation runs. The black lines represent the 95\% Confidence Interval (error bars).
-
-Explanation:
-\begin{itemize}
-  \item \textbf{Reno \& Tahoe:} Both show significant packet loss (between 1\% and 4\%). This is expected because Reno and Tahoe are loss-based protocols. They aggressively increase their window size until the router buffer fills (queue size = 10 packets) and packets are dropped.
-  \item \textbf{Vegas:} Shows near-zero packet loss. Vegas is a delay-based protocol; it monitors RTT and reduces rate when RTT increases (queue fills) before drops occur.
-  \item \textbf{Asymmetry:} Flow~1 has higher loss than Flow~2 for Reno/Tahoe, likely due to the random delay settings (5--25\,ms) creating uneven RTTs and biasing bandwidth grabs toward shorter-RTT flows.
-\end{itemize}
-
-2. \textbf{(Duplicate Image)}\\
-This image appears to be a duplicate of the first ``Average Packet Loss'' chart. The explanation above applies here as well.
-
-3. \textbf{Packet loss (percent) vs Run (Line/Dot Plot)}\\
-What it shows: The specific packet loss percentage for each of the 10 individual simulation runs.
-
-Explanation:
-\begin{itemize}
-  \item \textbf{Vegas (Purple/Brown):} Stays flat at 0\% for every run, demonstrating high stability.
-  \item \textbf{Tahoe (Blue/Orange):} Shows relatively consistent loss across runs.
-  \item \textbf{Reno (Green):} Shows a massive spike in Run~5 (approx.\ 15\% loss), indicating a synchronization or severe contention event in that run where Reno Flow~1 collapsed — illustrating Reno's sensitivity to timing.
-\end{itemize}
-
-4. \textbf{Core queue drops over time (Line Plot)}\\
-What it shows: The cumulative number of packets dropped by the bottleneck router over the 1000-second simulation.
-
-Explanation:
-\begin{itemize}
-  \item \textbf{Tahoe \& Reno (Blue/Orange):} Lines slope upward linearly, confirming repeated fill--drop--backoff cycles.
-  \item \textbf{Vegas (Green):} Line is flat at 0; Vegas regulates rate to avoid router queue overflow.
-\end{itemize}
-
-\subsection{Group 2: Queue Behavior}
-
-5. \textbf{Core queue occupancy over time (Line Plot)}\\
-What it shows: Instantaneous number of packets in the router buffer (limit = 10 packets) over time.
-
-Explanation:
-\begin{itemize}
-  \item \textbf{Reno \& Tahoe:} Occupancy oscillates widely up to 10 packets (sawtooth behavior: fill, drop, drain).
-  \item \textbf{Vegas:} Occupancy remains stable around 4--5 packets, maintaining a small backlog without causing bufferbloat or drops.
-\end{itemize}
-
-\subsection{Group 3: Round-Trip Time (RTT) Analysis}
-
-6. \textbf{Average Smoothed RTT (ms) (Bar Chart)}\\
-What it shows: Average RTT per flow/protocol.
-
-Explanation:
-\begin{itemize}
-  \item \textbf{Reno \& Tahoe:} Higher RTTs ($\sim$450--500\,ms) because they keep the router queue fuller, increasing queuing delay.
-  \item \textbf{Vegas:} Lower RTT ($\sim$380\,ms) due to lower queue occupancy.
-\end{itemize}
-
-7. \textbf{RTT CDF (Cumulative Distribution Function)}\\
-What it shows: Probability that RTT $\le x$.
-
-Explanation:
-\begin{itemize}
-  \item \textbf{Vegas:} Nearly vertical lines $\Rightarrow$ very consistent/predictable RTT.
-  \item \textbf{Reno/Tahoe:} Spread over a wide range (400--650\,ms) $\Rightarrow$ high jitter due to queue dynamics.
-\end{itemize}
-
-8. \textbf{RTT over time (avg across runs) (Line Plot)}\\
-What it shows: How RTT evolves during the 1000\,s.
-
-Explanation:
-\begin{itemize}
-  \item \textbf{Vegas:} Flat and stable.
-  \item \textbf{Reno/Tahoe:} Noisy and fluctuating, visualizing loss-driven instability.
-\end{itemize}
-
-9. \textbf{Smoothed RTT (ms) vs Run}\\
-What it shows: Average RTT for each run.
-
-Explanation:
-\begin{itemize}
-  \item Most runs are consistent, but Run~5 shows anomalous behavior (Reno Flow~1) with a large RTT change correlating with the loss spike and near-zero throughput seen elsewhere.
-\end{itemize}
-
-\subsection{Group 4: Throughput Analysis}
-
-10. \textbf{Average Throughput (Mbps) (Bar Chart)}\\
-What it shows: Mean data transfer rate per flow/protocol.
-
-Explanation:
-\begin{itemize}
-  \item \textbf{Vegas Flow~1:} Often attains the highest throughput by avoiding losses and timeouts.
-  \item \textbf{Inequality:} Notable differences between Flow~1 and Flow~2; flows with shorter RTTs tend to capture more bandwidth. Vegas may show fairness differences depending on BaseRTT and startup ordering.
-\end{itemize}
-
-11. \textbf{Throughput CDF}\\
-What it shows: Distribution of throughput samples.
-
-Explanation:
-\begin{itemize}
-  \item \textbf{Vegas:} Curves shifted right (higher throughput) and tighter (less variance).
-  \item \textbf{Reno/Tahoe:} Wider distributions and heavier tails.
-\end{itemize}
-
-12. \textbf{Throughput over time (avg across runs)}\\
-What it shows: Instantaneous throughput averaged over runs.
-
-Explanation:
-\begin{itemize}
-  \item \textbf{Vegas:} Solid, stable line at the channel limit.
-  \item \textbf{Reno/Tahoe:} Volatile with frequent crashes (drops) and ramps.
-\end{itemize}
-
-13. \textbf{Throughput vs Run}\\
-What it shows: Average throughput for each run.
-
-Explanation:
-\begin{itemize}
-  \item \textbf{Run~5 anomaly:} Reno Flow~1 near 0\,Mbps, confirming catastrophic failure correlated with loss and RTT anomalies.
-  \item \textbf{Vegas:} Remains stable across all runs.
-\end{itemize}
-
-\subsection{Synthesis}
-Across the visualizations the pattern is consistent:
-\begin{itemize}
-  \item \textbf{Vegas} minimizes delay and loss, achieving stable throughput but may suffer fairness imbalance under static conditions.
-  \item \textbf{Reno/Tahoe} achieve comparable aggregate throughput but at the cost of higher latency, jitter, and packet loss; they are more sensitive to random timing leading to per-run anomalies.
-\end{itemize}
-
-These explanations can be inserted near each figure in the report (or included as a single ``Image analysis'' appendix as done here) to provide textual interpretation for readers.
-
 \end{document}
-

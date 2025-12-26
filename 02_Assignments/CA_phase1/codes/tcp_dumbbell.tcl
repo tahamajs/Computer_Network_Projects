@@ -1,6 +1,3 @@
-# ----------------------------
-# Default options
-# ----------------------------
 set opt(proto)                 "Reno"
 set opt(simtime)               1000.0    ;# seconds
 set opt(seed)                  1
@@ -78,9 +75,6 @@ proc get_tcp_var {tcp var fallback} {
     return $value
 }
 
-# ----------------------------
-# Simulation configuration
-# ----------------------------
 parse-args
 
 # Seed RNG; allow "rand" as a sentinel for clock-based seeding.
