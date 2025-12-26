@@ -300,8 +300,9 @@ class EntityA:
                 to_layer3(self, pkt)
             seq = (seq + 1) % self.seqnum_limit
             if seq == self.nextseqnum:
-                break self.nextseqnum:
-                break
+                break 
+            # self.nextseqnum:
+            #         break
 
         # Restart timer for the oldest unACKed
         start_timer(self, self.timeout_interval)

@@ -129,14 +129,14 @@ static void dv_copy_vector(int dest[NODES], const int src[NODES])
 static void dv_print_vector(const char *label, int nodeid, const int vec[NODES])
 {
   int i;
-  printf("%s node %d: [", label, nodeid);
+  fprintf(stderr, "dv_print_vector: %s node %d: [", label, nodeid);
   for (i = 0; i < NODES; i++)
   {
-    printf("%d", vec[i]);
+    fprintf(stderr, "%d", vec[i]); 
     if (i != NODES - 1)
-      printf(" ");
+      fprintf(stderr, "dv_print_vector: %s node %d: [", label, nodeid);
   }
-  printf("]\n");
+  fprintf(stderr, "]\n");
 }
 
 #endif /* DV_SHARED_H */
