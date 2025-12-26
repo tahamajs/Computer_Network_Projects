@@ -15,6 +15,7 @@ TRIES = 2
 # request packet, which is exactly what we had used in the ICMP ping exercise.
 # We shall use the same packet that we built in the Ping exercise
 
+
 def checksum(string):
     # In this function we make the checksum of our packet
     # hint: see icmpPing lab
@@ -35,6 +36,7 @@ def checksum(string):
     answer = answer & 0xFFFF
     answer = answer >> 8 | (answer << 8 & 0xFF00)
     return answer
+
 
 def build_packet():
     # In the sendOnePing() method of the ICMP Ping exercise, firstly the header of our
@@ -67,9 +69,13 @@ def build_packet():
     packet = header + data
     return packet
 
+
 def get_route(hostname):
     dest_ip = gethostbyname(hostname)
-    print("traceroute to %s (%s), %d hops max, %d byte packets" % (hostname, dest_ip, MAX_HOPS, 8 + struct.calcsize("d")))
+    print(
+        "traceroute to %s (%s), %d hops max, %d byte packets"
+        % (hostname, dest_ip, MAX_HOPS, 8 + struct.calcsize("d"))
+    )
     print("")
 
     timeLeft = TIMEOUT
@@ -82,7 +88,7 @@ def get_route(hostname):
         mySocket = socket(AF_INET, SOCK_RAW, icmp)
         # Fill in end
 
-        mySocket.setsockopt(IPPROTO_IP, IP_TTL, struct.pack('I', ttl))
+        mySocket.setsockopt(IPPROTO_IP, IP_TTL, struct.pack("I", ttl))
         mySocket.settimeout(TIMEOUT)
 
         for tries in range(TRIES):
@@ -93,7 +99,7 @@ def get_route(hostname):
 
                 startedSelect = time.time()
                 whatReady = select.select([mySocket], [], [], timeLeft)
-                howLongInSelect = (time.time() - startedSelect)
+                howLongInSelect = time.time() - startedSelect
 
                 if whatReady[0] == []:  # Timeout
                     print(" * * * Request timed out.")
@@ -111,12 +117,14 @@ def get_route(hostname):
             else:
                 # Fill in start
                 # Fetch the icmp type from the IP packet
-                types = recvPacket[20]  # ICMP type is at byte 20 (after 20-byte IP header)
+                types = recvPacket[
+                    20
+                ]  # ICMP type is at byte 20 (after 20-byte IP header)
                 # Fill in end
-                
-                # Note: The variable 'types' below implies you extracted the ICMP type 
+
+                # Note: The variable 'types' below implies you extracted the ICMP type
                 # into a variable named 'types' in the block above.
-                
+
                 # Try to resolve hostname
                 try:
                     hostname = gethostbyaddr(addr[0])[0]
@@ -125,24 +133,34 @@ def get_route(hostname):
 
                 if types == 11:
                     bytes = struct.calcsize("d")
-                    timeSent = struct.unpack("d", recvPacket[28:28 + bytes])[0]
-                    print(" %d  %s (%s)  %.2f ms" % (ttl, hostname, addr[0], (timeReceived - t) * 1000))
+                    timeSent = struct.unpack("d", recvPacket[28 : 28 + bytes])[0]
+                    print(
+                        " %d  %s (%s)  %.2f ms"
+                        % (ttl, hostname, addr[0], (timeReceived - t) * 1000)
+                    )
 
                 elif types == 3:
                     bytes = struct.calcsize("d")
-                    timeSent = struct.unpack("d", recvPacket[28:28 + bytes])[0]
-                    print(" %d  %s (%s)  %.2f ms" % (ttl, hostname, addr[0], (timeReceived - t) * 1000))
+                    timeSent = struct.unpack("d", recvPacket[28 : 28 + bytes])[0]
+                    print(
+                        " %d  %s (%s)  %.2f ms"
+                        % (ttl, hostname, addr[0], (timeReceived - t) * 1000)
+                    )
 
                 elif types == 0:
                     bytes = struct.calcsize("d")
-                    timeSent = struct.unpack("d", recvPacket[28:28 + bytes])[0]
-                    print(" %d  %s (%s)  %.2f ms" % (ttl, hostname, addr[0], (timeReceived - timeSent) * 1000))
+                    timeSent = struct.unpack("d", recvPacket[28 : 28 + bytes])[0]
+                    print(
+                        " %d  %s (%s)  %.2f ms"
+                        % (ttl, hostname, addr[0], (timeReceived - timeSent) * 1000)
+                    )
                     return
-                
+
                 else:
                     print("error")
                 break
         mySocket.close()
+
 
 # Example run
 if __name__ == "__main__":

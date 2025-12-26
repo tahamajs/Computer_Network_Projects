@@ -28,7 +28,7 @@ def get_icmp_error_message(icmp_type, icmp_code):
             12: "Host Unreachable for TOS",
             13: "Communication Administratively Prohibited",
             14: "Host Precedence Violation",
-            15: "Precedence Cutoff in Effect"
+            15: "Precedence Cutoff in Effect",
         }
         return error_codes.get(icmp_code, f"Destination Unreachable (Code {icmp_code})")
     elif icmp_type == 4:  # Source Quench
@@ -38,13 +38,13 @@ def get_icmp_error_message(icmp_type, icmp_code):
             0: "Redirect Datagram for the Network",
             1: "Redirect Datagram for the Host",
             2: "Redirect Datagram for the TOS & Network",
-            3: "Redirect Datagram for the TOS & Host"
+            3: "Redirect Datagram for the TOS & Host",
         }
         return redirect_codes.get(icmp_code, f"Redirect (Code {icmp_code})")
     elif icmp_type == 11:  # Time Exceeded
         time_codes = {
             0: "Time to Live Exceeded in Transit",
-            1: "Fragment Reassembly Time Exceeded"
+            1: "Fragment Reassembly Time Exceeded",
         }
         return time_codes.get(icmp_code, f"Time Exceeded (Code {icmp_code})")
     elif icmp_type == 12:  # Parameter Problem
@@ -174,15 +174,26 @@ def ping(host, timeout=1, count=4):
         packet_loss = ((sent_packets - received_packets) / sent_packets) * 100
 
         print("\nPing statistics for %s:" % dest)
-        print("    Packets: Sent = %d, Received = %d, Lost = %d (%d%% loss)" %
-              (sent_packets, received_packets, sent_packets - received_packets, packet_loss))
+        print(
+            "    Packets: Sent = %d, Received = %d, Lost = %d (%d%% loss)"
+            % (
+                sent_packets,
+                received_packets,
+                sent_packets - received_packets,
+                packet_loss,
+            )
+        )
         print("Approximate round trip times in milli-seconds:")
-        print("    Minimum = %.2fms, Maximum = %.2fms, Average = %.2fms" %
-              (min_rtt, max_rtt, avg_rtt))
+        print(
+            "    Minimum = %.2fms, Maximum = %.2fms, Average = %.2fms"
+            % (min_rtt, max_rtt, avg_rtt)
+        )
     else:
         print("\nPing statistics for %s:" % dest)
-        print("    Packets: Sent = %d, Received = %d, Lost = %d (100%% loss)" %
-              (sent_packets, received_packets, sent_packets - received_packets))
+        print(
+            "    Packets: Sent = %d, Received = %d, Lost = %d (100%% loss)"
+            % (sent_packets, received_packets, sent_packets - received_packets)
+        )
 
     return delay
 
