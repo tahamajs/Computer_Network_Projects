@@ -22,18 +22,18 @@ def checksum(string):
     countTo = (len(string) // 2) * 2
     count = 0
     while count < countTo:
-        thisVal = ord(string[count+1]) * 256 + ord(string[count])
+        thisVal = ord(string[count + 1]) * 256 + ord(string[count])
         csum = csum + thisVal
-        csum = csum & 0xffffffff
+        csum = csum & 0xFFFFFFFF
         count = count + 2
     if countTo < len(string):
         csum = csum + ord(string[len(string) - 1])
-        csum = csum & 0xffffffff
-    csum = (csum >> 16) + (csum & 0xffff)
+        csum = csum & 0xFFFFFFFF
+    csum = (csum >> 16) + (csum & 0xFFFF)
     csum = csum + (csum >> 16)
     answer = ~csum
-    answer = answer & 0xffff
-    answer = answer >> 8 | (answer << 8 & 0xff00)
+    answer = answer & 0xFFFF
+    answer = answer >> 8 | (answer << 8 & 0xFF00)
     return answer
 
 def build_packet():
@@ -58,9 +58,9 @@ def build_packet():
     # Calculate the checksum on the data and the dummy header.
     myChecksum = checksum(str(header + data))
     # Get the right checksum, and put in the header
-    if sys.platform == 'darwin':
+    if sys.platform == "darwin":
         # Convert 16-bit integers from host to network byte order
-        myChecksum = htons(myChecksum) & 0xffff
+        myChecksum = htons(myChecksum) & 0xFFFF
     else:
         myChecksum = htons(myChecksum)
     header = struct.pack("bbHHh", ICMP_ECHO_REQUEST, 0, myChecksum, myID, 1)
@@ -68,6 +68,10 @@ def build_packet():
     return packet
 
 def get_route(hostname):
+    dest_ip = gethostbyname(hostname)
+    print("traceroute to %s (%s), %d hops max, %d byte packets" % (hostname, dest_ip, MAX_HOPS, 8 + struct.calcsize("d")))
+    print("")
+
     timeLeft = TIMEOUT
     for ttl in range(1, MAX_HOPS):
         destAddr = gethostbyname(hostname)
@@ -92,7 +96,7 @@ def get_route(hostname):
                 whatReady = select.select([mySocket], [], [], timeLeft)
                 howLongInSelect = (time.time() - startedSelect)
                 
-                if whatReady[0] == []: # Timeout
+                if whatReady[0] == []:  # Timeout
                     print(" * * * Request timed out.")
                 
                 recvPacket, addr = mySocket.recvfrom(1024)
@@ -114,20 +118,26 @@ def get_route(hostname):
                 # Note: The variable 'types' below implies you extracted the ICMP type 
                 # into a variable named 'types' in the block above.
                 
+                # Try to resolve hostname
+                try:
+                    hostname = gethostbyaddr(addr[0])[0]
+                except:
+                    hostname = addr[0]  # Use IP if hostname resolution fails
+
                 if types == 11:
                     bytes = struct.calcsize("d")
                     timeSent = struct.unpack("d", recvPacket[28:28 + bytes])[0]
-                    print(" %d rtt=%.0f ms %s" % (ttl, (timeReceived - t) * 1000, addr[0]))
-                    
+                    print(" %d  %s (%s)  %.2f ms" % (ttl, hostname, addr[0], (timeReceived - t) * 1000))
+
                 elif types == 3:
                     bytes = struct.calcsize("d")
                     timeSent = struct.unpack("d", recvPacket[28:28 + bytes])[0]
-                    print(" %d rtt=%.0f ms %s" % (ttl, (timeReceived - t) * 1000, addr[0]))
-                    
+                    print(" %d  %s (%s)  %.2f ms" % (ttl, hostname, addr[0], (timeReceived - t) * 1000))
+
                 elif types == 0:
                     bytes = struct.calcsize("d")
                     timeSent = struct.unpack("d", recvPacket[28:28 + bytes])[0]
-                    print(" %d rtt=%.0f ms %s" % (ttl, (timeReceived - timeSent) * 1000, addr[0]))
+                    print(" %d  %s (%s)  %.2f ms" % (ttl, hostname, addr[0], (timeReceived - timeSent) * 1000))
                     return
                 
                 else:
@@ -138,4 +148,6 @@ def get_route(hostname):
             mySocket.close()
 
 # Example run
-# get_route("google.com")
+if __name__ == "__main__":
+    print("Traceroute to google.com:")
+    get_route("google.com")
