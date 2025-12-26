@@ -13,25 +13,32 @@ import hashlib
 import time
 from datetime import datetime
 
+
 def calculate_file_hash(filepath):
     """Calculate SHA256 hash of a file"""
     try:
-        with open(filepath, 'rb') as f:
+        with open(filepath, "rb") as f:
             return hashlib.sha256(f.read()).hexdigest()[:16]
     except:
         return "N/A"
+
 
 def get_file_stats(filepath):
     """Get file statistics"""
     try:
         stat = os.stat(filepath)
         return {
-            'size': stat.st_size,
-            'lines': sum(1 for _ in open(filepath, 'r', encoding='utf-8', errors='ignore')),
-            'modified': datetime.fromtimestamp(stat.st_mtime).strftime('%Y-%m-%d %H:%M')
+            "size": stat.st_size,
+            "lines": sum(
+                1 for _ in open(filepath, "r", encoding="utf-8", errors="ignore")
+            ),
+            "modified": datetime.fromtimestamp(stat.st_mtime).strftime(
+                "%Y-%m-%d %H:%M"
+            ),
         }
     except:
-        return {'size': 0, 'lines': 0, 'modified': 'N/A'}
+        return {"size": 0, "lines": 0, "modified": "N/A"}
+
 
 def verify_file_integrity():
     """Verify all required files exist and are intact"""
@@ -40,12 +47,12 @@ def verify_file_integrity():
     print("=" * 60)
 
     required_files = [
-        'starter_code_p1.py',  # ICMP Pinger
-        'starter_code_p2.py',  # ICMP Traceroute
-        'README.md',           # Documentation
-        'validate_code.py',    # Validation suite
-        'demo_outputs.py',     # Demonstration
-        'FINAL_RESULTS_REPORT.md'  # Results report
+        "starter_code_p1.py",  # ICMP Pinger
+        "starter_code_p2.py",  # ICMP Traceroute
+        "README.md",  # Documentation
+        "validate_code.py",  # Validation suite
+        "demo_outputs.py",  # Demonstration
+        "FINAL_RESULTS_REPORT.md",  # Results report
     ]
 
     all_present = True
@@ -59,17 +66,21 @@ def verify_file_integrity():
             stats = get_file_stats(filepath)
             file_hash = calculate_file_hash(filepath)
             status = "✅ PRESENT"
-            print(f"{status} {filename:<25} {stats['lines']:>4} lines, {stats['size']:>5} bytes, {file_hash}")
+            print(
+                f"{status} {filename:<25} {stats['lines']:>4} lines, {stats['size']:>5} bytes, {file_hash}"
+            )
         else:
             status = "❌ MISSING"
             all_present = False
             print(f"{status} {filename:<25} NOT FOUND")
 
-        file_info.append({
-            'name': filename,
-            'status': 'present' if exists else 'missing',
-            'stats': stats if exists else None
-        })
+        file_info.append(
+            {
+                "name": filename,
+                "status": "present" if exists else "missing",
+                "stats": stats if exists else None,
+            }
+        )
 
     print()
     if all_present:
@@ -78,6 +89,7 @@ def verify_file_integrity():
         print("⚠️  SOME FILES MISSING - CHECK IMPLEMENTATION")
 
     return all_present, file_info
+
 
 def run_validation_tests():
     """Run the validation suite"""
@@ -102,6 +114,7 @@ def run_validation_tests():
     except Exception as e:
         print(f"❌ VALIDATION ERROR: {e}")
         return False
+
 
 def generate_submission_summary():
     """Generate a submission-ready summary"""
@@ -182,12 +195,13 @@ EXPECTED GRADE: FULL MARKS + EXTRA CREDIT
 """
 
     # Save summary to file
-    summary_file = os.path.join(os.path.dirname(__file__), 'SUBMISSION_SUMMARY.txt')
-    with open(summary_file, 'w') as f:
+    summary_file = os.path.join(os.path.dirname(__file__), "SUBMISSION_SUMMARY.txt")
+    with open(summary_file, "w") as f:
         f.write(summary)
 
     print(summary)
     print(f"\n📄 Summary saved to: {summary_file}")
+
 
 def main():
     """Main verification function"""
@@ -228,6 +242,7 @@ def main():
         if not validation_ok:
             print("   - Validation tests failed")
         print("   - Review and fix before submission")
+
 
 if __name__ == "__main__":
     main()
