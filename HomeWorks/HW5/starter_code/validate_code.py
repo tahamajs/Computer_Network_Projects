@@ -14,6 +14,7 @@ import os
 # Import the functions from our implementations
 sys.path.append(os.path.dirname(__file__))
 
+
 def test_checksum():
     """Test the checksum function"""
     print("Testing checksum function...")
@@ -53,6 +54,7 @@ def test_checksum():
         print(f"❌ Checksum function failed: {e}")
         return False
 
+
 def test_packet_structure():
     """Test packet building logic"""
     print("\nTesting packet structure logic...")
@@ -82,6 +84,7 @@ def test_packet_structure():
         print(f"❌ Packet structure test failed: {e}")
         return False
 
+
 def test_icmp_parsing():
     """Test ICMP packet parsing logic"""
     print("\nTesting ICMP parsing logic...")
@@ -89,13 +92,21 @@ def test_icmp_parsing():
     try:
         # Create a mock ICMP echo reply packet
         # IP header (20 bytes) + ICMP header (8 bytes) + data (8 bytes)
-        mock_ip_header = b'\x45\x00\x00\x3c' + b'\x00\x00\x00\x00' + b'\x40\x01\x00\x00' + b'\x7f\x00\x00\x01' + b'\x7f\x00\x00\x01'
+        mock_ip_header = (
+            b"\x45\x00\x00\x3c"
+            + b"\x00\x00\x00\x00"
+            + b"\x40\x01\x00\x00"
+            + b"\x7f\x00\x00\x01"
+            + b"\x7f\x00\x00\x01"
+        )
         icmp_type = 0  # Echo Reply
         icmp_code = 0
         icmp_checksum = 0
         icmp_id = 12345
         icmp_seq = 1
-        mock_icmp_header = struct.pack("bbHHh", icmp_type, icmp_code, icmp_checksum, icmp_id, icmp_seq)
+        mock_icmp_header = struct.pack(
+            "bbHHh", icmp_type, icmp_code, icmp_checksum, icmp_id, icmp_seq
+        )
         mock_data = struct.pack("d", 1234567890.123)
 
         mock_packet = mock_ip_header + mock_icmp_header + mock_data
@@ -120,6 +131,7 @@ def test_icmp_parsing():
         print(f"❌ ICMP parsing test failed: {e}")
         return False
 
+
 def test_error_codes():
     """Test ICMP error code parsing"""
     print("\nTesting ICMP error code parsing...")
@@ -142,11 +154,13 @@ def test_error_codes():
                     2: "Destination Protocol Unreachable",
                     3: "Destination Port Unreachable",
                 }
-                result = error_codes.get(icmp_code, f"Destination Unreachable (Code {icmp_code})")
+                result = error_codes.get(
+                    icmp_code, f"Destination Unreachable (Code {icmp_code})"
+                )
             elif icmp_type == 11:  # Time Exceeded
                 time_codes = {
                     0: "Time to Live Exceeded in Transit",
-                    1: "Fragment Reassembly Time Exceeded"
+                    1: "Fragment Reassembly Time Exceeded",
                 }
                 result = time_codes.get(icmp_code, f"Time Exceeded (Code {icmp_code})")
             elif icmp_type == 5:  # Redirect
@@ -161,7 +175,9 @@ def test_error_codes():
             if result == expected_msg:
                 print(f"   ✅ Type {icmp_type}, Code {icmp_code}: {result}")
             else:
-                print(f"   ❌ Type {icmp_type}, Code {icmp_code}: Expected '{expected_msg}', got '{result}'")
+                print(
+                    f"   ❌ Type {icmp_type}, Code {icmp_code}: Expected '{expected_msg}', got '{result}'"
+                )
                 return False
 
         return True
@@ -169,6 +185,7 @@ def test_error_codes():
     except Exception as e:
         print(f"❌ Error code parsing test failed: {e}")
         return False
+
 
 def validate_implementations():
     """Main validation function"""
@@ -214,6 +231,7 @@ def validate_implementations():
         print("Please check the implementation")
 
     return passed == total
+
 
 if __name__ == "__main__":
     validate_implementations()
