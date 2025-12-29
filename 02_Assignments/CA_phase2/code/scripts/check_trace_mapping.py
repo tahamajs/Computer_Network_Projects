@@ -1,120 +1,149 @@
 #!/usr/bin/env python3
-\"\"\"check_trace_mapping.py
+"""
+NS-2 Trace Mapping Verification Script
 
-Minimal unit-check script to assert NS-2 trace mapping assumptions.
+This script validates the correctness of NS-2 trace file mappings after simulation.
+It ensures that receive events ('r') are properly routed to the correct destination
+nodes, which is crucial for accurate AWK analysis and OTcl debugging.
 
-After running a scenario, this script verifies that the NS-2 trace file
-(`logs/out.tr`) contains receive events ('r') where:
-  - TCP receive events (flow id 1) have node_to == 4
-  - UDP receive events (flow id 2) have node_to == 5
+Validation Rules:
+- TCP receive events must have 'to == 4' (TCP sink node)
+- UDP receive events must have 'to == 5' (UDP sink node)
 
-If the assumptions are violated the script exits non-zero and prints a
-diagnostic mapping to help fix AWK/OTcl scripts.
-\"\"\"
+Usage: python3 check_trace_mapping.py
+
+Author: Computer Networks CA Phase 2
+Dependencies: pathlib, os
+"""
+
 from pathlib import Path
-import sys
-import json
+import os
 
-# Default paths (relative to code/ directory)
-BASE = Path(__file__).resolve().parent.parent
-CONFIG = BASE / "config.json"
-DEFAULT_LOG = BASE / "logs" / "out.tr"
+def find_trace_file():
+    """
+    Locate the NS-2 trace file using the standard directory structure.
 
-def load_config():
-    if CONFIG.exists():
-        try:
-            with open(CONFIG, "r") as f:
-                return json.load(f)
-        except Exception:
-            return {}
-    return {}
-
-def find_trace_file(cfg):
-    # prefer configured path if present
-    logs_dir = cfg.get("logs_dir", "logs")
-    candidate = BASE / logs_dir / "out.tr"
-    if candidate.exists():
-        return candidate
-    if DEFAULT_LOG.exists():
-        return DEFAULT_LOG
-    # fallback: try project root out.tr
-    alt = BASE / "out.tr"
-    if alt.exists():
-        return alt
+    Returns:
+        Path: Path to the trace file if found, None otherwise
+    """
+    base = Path(__file__).resolve().parent.parent
+    candidates = [
+        base / 'logs' / 'out.tr',
+        base / 'out.tr',
+        Path('out.tr')
+    ]
+    for candidate in candidates:
+        if candidate.exists():
+            return candidate
     return None
 
-def analyze_trace(trace_path):
-    tcp_to = set()
-    udp_to = set()
-    tcp_events = 0
-    udp_events = 0
-    with open(trace_path, "r") as fh:
-        for line in fh:
-            line = line.strip()
-            if not line:
-                continue
-            parts = line.split()
-            # Minimal safety: require at least 8 tokens (ns-2 trace standard)
-            if len(parts) < 8:
-                continue
-            event = parts[0]
-            if event != "r":
-                continue
-            # tokens per AWK: $1 event, $2 time, $3 from, $4 to, $5 pkt_type, $6 pkt_size, $8 fid
-            try:
-                node_to = parts[3]
+def validate_trace_mapping(trace_file):
+    """
+    Parse the NS-2 trace file and validate receive event mappings.
+
+    Args:
+        trace_file (Path): Path to the trace file
+
+    Returns:
+        tuple: (is_valid, diagnostics) where is_valid is bool and diagnostics is str
+    """
+    tcp_recv_correct = 0
+    tcp_recv_incorrect = 0
+    udp_recv_correct = 0
+    udp_recv_incorrect = 0
+
+    diagnostics = []
+
+    try:
+        with open(trace_file, 'r') as f:
+            for line_num, line in enumerate(f, 1):
+                line = line.strip()
+                if not line or not line.startswith('r'):
+                    continue
+
+                # Parse NS-2 trace format: r time from to pkt_type pkt_size fid src dst seqno pktid
+                parts = line.split()
+                if len(parts) < 10:
+                    continue
+
+                event_type = parts[0]
+                time = parts[1]
+                from_node = parts[2]
+                to_node = parts[3]
                 pkt_type = parts[4]
-                fid = parts[7]
-            except Exception:
-                continue
-            # classify by flow id if available, else by pkt_type heuristics
-            if fid == "1" or "tcp" in pkt_type.lower():
-                tcp_to.add(node_to)
-                tcp_events += 1
-            elif fid == "2" or pkt_type.lower() in ("cbr", "udp"):
-                udp_to.add(node_to)
-                udp_events += 1
-    return {
-        "tcp_to": tcp_to,
-        "udp_to": udp_to,
-        "tcp_events": tcp_events,
-        "udp_events": udp_events,
-    }
+                fid = parts[7] if len(parts) > 7 else 'unknown'
+
+                # Validate TCP receive events (fid=1)
+                if fid == '1' and pkt_type == 'tcp':
+                    if to_node == '4':
+                        tcp_recv_correct += 1
+                    else:
+                        tcp_recv_incorrect += 1
+                        diagnostics.append(f"Line {line_num}: TCP packet to node {to_node} (expected 4)")
+
+                # Validate UDP receive events (fid=2)
+                elif fid == '2' and pkt_type == 'cbr':
+                    if to_node == '5':
+                        udp_recv_correct += 1
+                    else:
+                        udp_recv_incorrect += 1
+                        diagnostics.append(f"Line {line_num}: UDP packet to node {to_node} (expected 5)")
+
+    except Exception as e:
+        return False, f"Error reading trace file: {e}"
+
+    # Check if validation passed
+    total_tcp_recv = tcp_recv_correct + tcp_recv_incorrect
+    total_udp_recv = udp_recv_correct + udp_recv_incorrect
+
+    if tcp_recv_incorrect > 0 or udp_recv_incorrect > 0:
+        error_msg = f"Trace mapping validation FAILED!\n"
+        error_msg += f"TCP: {tcp_recv_correct}/{total_tcp_recv} correct (to node 4)\n"
+        error_msg += f"UDP: {udp_recv_correct}/{total_udp_recv} correct (to node 5)\n"
+        if diagnostics:
+            error_msg += "\nDetailed errors:\n" + "\n".join(diagnostics[:10])  # Limit to first 10 errors
+            if len(diagnostics) > 10:
+                error_msg += f"\n... and {len(diagnostics) - 10} more errors"
+        return False, error_msg
+
+    success_msg = f"Trace mapping validation PASSED!\n"
+    success_msg += f"TCP: {tcp_recv_correct} packets correctly received at node 4\n"
+    success_msg += f"UDP: {udp_recv_correct} packets correctly received at node 5\n"
+    success_msg += f"Total receive events validated: {tcp_recv_correct + udp_recv_correct}"
+
+    return True, success_msg
 
 def main():
-    cfg = load_config()
-    trace_file = find_trace_file(cfg)
+    """
+    Main execution function for trace mapping validation.
+    """
+    print("=" * 60)
+    print("NS-2 Trace Mapping Verification")
+    print("=" * 60)
+
+    # Find trace file
+    trace_file = find_trace_file()
     if not trace_file:
-        print("ERROR: Could not find trace file (logs/out.tr). Run a scenario first.")
-        sys.exit(2)
+        print("❌ ERROR: Could not find trace file (out.tr) in logs/ or current directory")
+        print("Make sure to run a simulation scenario first.")
+        return 1
 
-    result = analyze_trace(trace_file)
+    print(f"📄 Analyzing trace file: {trace_file}")
 
-    expected_tcp_to = str(cfg.get("tcp_sink_node", 4))
-    expected_udp_to = str(cfg.get("udp_sink_node", 5))
+    # Validate mappings
+    is_valid, message = validate_trace_mapping(trace_file)
 
-    ok_tcp = (len(result["tcp_to"]) > 0 and result["tcp_to"] == {expected_tcp_to})
-    ok_udp = (len(result["udp_to"]) > 0 and result["udp_to"] == {expected_udp_to})
+    if is_valid:
+        print("✅ SUCCESS: " + message)
+        return 0
+    else:
+        print("❌ FAILURE: " + message)
+        print("\n🔧 Troubleshooting:")
+        print("1. Check OTcl node connections in project2.tcl")
+        print("2. Verify TCP sink is attached to node 4")
+        print("3. Verify UDP LossMonitor is attached to node 5")
+        print("4. Update AWK script analysis.awk if node mappings changed")
+        return 1
 
-    print(f"Trace file: {trace_file}")
-    print(f"TCP receive events found: {result['tcp_events']}, node_to values: {sorted(result['tcp_to'])}")
-    print(f"UDP receive events found: {result['udp_events']}, node_to values: {sorted(result['udp_to'])}")
-
-    if ok_tcp and ok_udp:
-        print(\"OK: Trace mapping matches expected values (TCP -> node {0}, UDP -> node {1}).\".format(expected_tcp_to, expected_udp_to))
-        sys.exit(0)
-
-    print(\"\\nERROR: Trace mapping does not match expected values.\") 
-    if not ok_tcp:
-        print(f\"  - TCP receive node mismatch. Expected: {expected_tcp_to}. Observed: {sorted(result['tcp_to'])}\") 
-        print(\"    Suggestion: Update your AWK script or TCL topology so TCP sink uses the expected node id, or change config.json tcp_sink_node.\") 
-    if not ok_udp:
-        print(f\"  - UDP receive node mismatch. Expected: {expected_udp_to}. Observed: {sorted(result['udp_to'])}\") 
-        print(\"    Suggestion: Update your AWK script or TCL topology so UDP sink uses the expected node id, or change config.json udp_sink_node.\") 
-
-    # exit non-zero to indicate failure in CI/unit-check
-    sys.exit(1)
-
-if __name__ == \"__main__\":
-    main()
-
+if __name__ == '__main__':
+    exit(main())
