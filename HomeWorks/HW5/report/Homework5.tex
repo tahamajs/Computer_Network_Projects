@@ -1,4 +1,23 @@
-\section{سوال ۱: تحلیل و مقایسه‌ای الگوریتم‌های مسیریابی متمرکز و توزیع‌شده}
+% -----------------------------
+% Homework 5 — Report (cleaned)
+% Author: (students)
+% Notes: This file contains the body of Homework 5 answers. Some figures require the `tikz` package in the main document preamble.
+% -----------------------------
+
+\section*{مقدمه}
+در این گزارش، پاسخ‌های تشریحی و تحلیلی مربوط به تمرین پنجم درس شبکه‌های کامپیوتری ارائه شده است. هر بخش شامل توضیح مفهومی، مثالی عددی (در صورت نیاز)، تحلیل پیامدی و نکات پیاده‌سازی است تا هم درک نظری و هم توانایی عملی تقویت شود.
+
+\noindent\textbf{ساختار گزارش:}
+\begin{itemize}
+    \item سوالات مفهومی و تحلیلی (مسیریابی، BGP، OSPF، Bellman-Ford، Dijkstra)
+    \item تحلیل دینامیک پروتکل‌ها و سناریوهای خطا مانند Count-to-Infinity و Poisoned Reverse
+    \item بخش پیاده‌سازی: شرح پروژه Pinger/Traceroute، آزمایش‌ها و نتایج
+    \item جمع‌بندی، منابع و ضمائم (کد و سوالات تکمیلی)
+\end{itemize}
+
+\bigskip
+
+\section{سوال ۱: تحلیل و مقایسه‌ای الگوریتم‌های مسیریابی متمرکز و توزیع‌شده}\label{sec:question1}
 
 در طراحی شبکه‌های کامپیوتری، انتخاب بین یک رویکرد متمرکز یا توزیع‌شده برای مسیریابی، تأثیر مستقیمی بر مقیاس‌پذیری (\lr{Scalability})، سرعت همگرایی و میزان ترافیک کنترلی شبکه دارد.
 
@@ -964,5 +983,63 @@ for ttl in range(1, MAX_HOPS):
 }
 
 % =========================================================
-% انتهای مستند فنی
+% پایان مستند فنی - جمع‌بندی، منابع و ضمیمه
+% =========================================================
+
+\clearpage
+\section*{نتیجه‌گیری کلی}
+در این تکلیف، مفاهیم نظری و عملی مهمی از حوزهٔ مسیریابی و عیب‌یابی شبکه پوشش داده شد. مشاهده کردیم که هر الگوریتم یا پروتکل، نقاط قوت و ضعف مشخصی دارد: الگوریتم‌های \lr{Link State} برای همگرایی سریع و پایداری مناسب‌اند، در حالی که \lr{Distance Vector} ساده‌تر و سبک‌تر اما آسیب‌پذیرتر در برابر حلقه‌ها هستند. در سطح بین‌AS، \lr{BGP} بیشتر تابع سیاست‌های تجاری است تا صرفاً فاصله‌محور؛ بنابراین انتخاب سیاست مناسب و اعمال فیلتر‌ها اهمیت حیاتی دارد.
+
+\section*{پیشنهادات برای مطالعات بعدی}
+\begin{itemize}
+    \item شبیه‌سازی سناریوهای Count-to-Infinity و Poisoned Reverse در ns-3 و ثبت نتایج عددی برای تحلیل دوام خطا.
+    \item پیاده‌سازی حالت‌های تجارت پیشرفته در BGP با استفاده از \lr{route-maps} و بررسی اثر آن‌ها بر مسیرهای انتخابی و میزان تراکنش.
+    \item مطالعه و پیاده‌سازی ایده‌های کنترل مسیریابی مبتنی بر نرم‌افزار (\lr{SDN}) و مقایسه عملکرد آن‌ها با پروتکل‌های سنتی.
+\end{itemize}
+
+\section*{منابع}
+\begin{thebibliography}{9}
+\bibitem{KuroseRoss}
+James F. Kurose and Keith W. Ross,
+\textit{Computer Networking: A Top-Down Approach},
+Latest edition, Pearson.
+
+\bibitem{RFC4271}
+Y. Rekhter, T. Li, S. Hares,
+\textit{A Border Gateway Protocol 4 (BGP-4)}, RFC 4271, 2006.
+
+\bibitem{RFC2328}
+J. Moy,
+\textit{OSPF Version 2}, RFC 2328, 1998.
+
+\bibitem{RFC1071}
+J. Postel,
+\textit{Internet Protocol—DARPA Internet Program Protocol Specification}, RFC 791.
+
+\bibitem{RFC792}
+J. Postel,
+\textit{Internet Control Message Protocol}, RFC 792.
+
+\end{thebibliography}
+
+\appendix
+\section*{ضمیمه A: نمونه کد و دستورالعمل اجرا}
+کد پیاده‌سازی \lr{Pinger} و \lr{Traceroute} در شاخه‌ی پروژه موجود است. برای اجرای آزمایش‌ها از دستورات زیر استفاده کنید (مطمئن شوید که برای ارسال بسته‌های ICMP دسترسی ریشه‌ای دارید):
+\begin{verbatim}
+# اجرای پینگر
+sudo python3 scripts/pinger.py --target 8.8.8.8 --count 5
+
+# اجرای تریسروت
+sudo python3 scripts/traceroute.py --target example.com --max-hops 30
+\end{verbatim}
+
+\section*{ضمیمه B: سوالات تکمیلی و تمرین‌ها}
+\begin{enumerate}
+    \item طراحی و تحلیل یک سناریو چندمنظوره که در آن Poisoned Reverse باعث بروز مشکل می‌شود؛ سپس راه‌حل مبتنی بر زمانبندی آپدیت‌ها (Timer tuning) را پیشنهاد دهید.
+    \item پیاده‌سازی یک route reflector ساده برای iBGP و تحلیل مزایا/معایب آن در شبکه‌هایی با صدها روتر.
+    \item آزمایش و گزارش عملکرد Pinger/Traceroute در شبکه‌های با Packet Loss متغیر و بررسی اثربخشی معیارهای RTT و Jitter.
+\end{enumerate}
+
+% =========================================================
+% انتهای مستند تکمیلی
 % =========================================================
