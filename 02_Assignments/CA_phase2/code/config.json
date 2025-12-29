@@ -1,0 +1,13 @@
+{
+    "ns_path": "../ns-allinone-2.36.rc2/ns-2.36/ns",
+    "project_root": "..",
+    "code_dir": ".",
+    "scripts_dir": "scripts",
+    "logs_dir": "logs",
+    "results_dir": "results",
+    "plots_dir": "plots",
+    "tcl_script": "project2.tcl",
+    "analyze_script": "scripts/analyze.awk",
+    "generate_plots_script": "scripts/generate_all_plots.py",
+    "python_exec": "python3"
+}
