@@ -2725,15 +2725,172 @@ time queue_size_packets
 \\section{Scripts Reference and Purpose}
 \\label{appendix:scripts}
 
-All scripts are in \\texttt{02_Assignments/CA\_phase2/code/}:
+This appendix provides comprehensive documentation of all scripts used in the TCP-friendly rate control analysis. Each script includes detailed descriptions of its functionality, input requirements, output formats, and usage examples.
+
+\\subsection{Core Simulation and Analysis Scripts}
+
+\\subsubsection{project2.tcl - NS-2 Simulation Engine}
+
+\\textbf{Purpose:} Main NS-2 simulation script that implements the dumbbell topology and executes three different experimental scenarios to evaluate TCP-friendly rate control mechanisms.
+
+\\textbf{Architecture Overview:}
 \\begin{itemize}
-  \\item \\texttt{project2.tcl}: NS-2 simulation script (three scenarios).
-  \\item \\texttt{analyze.awk}: Trace analysis for throughput/loss/fairness/delay.
-  \\item \\texttt{generate_all_plots.py}: Master plot generator (calls the Python plot scripts).
-  \\item \\texttt{plot\_*.py}: Python plotting scripts that read logs and produce PNG/PDF in \\texttt{code/plots/}.
+  \\item \\textbf{Topology Setup:} Creates a dumbbell network with 6 nodes (n0-n5), where n0 sends TCP traffic to n3, and n1 sends UDP traffic to n4, with a shared bottleneck link between n1-n2.
+  \\item \\textbf{Agent Configuration:} TCP uses standard Reno congestion control with a sink at node 3; UDP uses CBR traffic with a LossMonitor at node 4 for byte counting.
+  \\item \\textbf{Scenario Control:} Uses SCENARIO variable (0=TCP-only, 1=TCP+uncontrolled UDP, 2=TCP+controlled UDP) to configure different experimental conditions.
 \\end{itemize}
 
-Each Python plot script is script-relative (uses \\texttt{Path(__file__).parent}) so you can run them from any directory.
+\\textbf{Key Functions:}
+\\begin{itemize}
+  \\item \\texttt{tcp_friendly_behavior()}: Implements AIMD rate control loop that monitors throughput, detects congestion, and adjusts UDP sending rate every 100ms.
+  \\item \\texttt{record()}: Records detailed statistics (TCP congestion window, queue occupancy, UDP rate changes) every 100ms for visualization.
+  \\item \\textbf{Logging:} Generates comprehensive trace files (out.tr, out.nam) and specialized log files for analysis.
+\\end{itemize}
+
+\\textbf{Parameters and Configuration:}
+\\begin{itemize}
+  \\item \\textbf{Link Capacities:} Access links (10Mbps, 2ms), bottleneck (2Mbps, 20ms), queue limit (20 packets).
+  \\item \\textbf{Traffic Patterns:} TCP uses FTP application; UDP starts at 1.5Mbps with variable rate control.
+  \\item \\textbf{Algorithm Tuning:} Multiplicative decrease factor (0.85), additive increase (1\\% per interval), congestion threshold (90\\% of sent rate).
+\\end{itemize}
+
+\\textbf{Output Files:} Generates out.tr (NS-2 trace), out.nam (NAM visualization), udp_rate_log.txt (rate adaptation), tcp_cwnd_log.txt (congestion window), queue_occupancy.txt (bottleneck queue).
+
+\\subsubsection{analyze.awk - Trace Analysis Engine}
+
+\\textbf{Purpose:} AWK script that processes NS-2 trace files to extract comprehensive performance metrics including throughput, packet loss, delay, and fairness calculations.
+
+\\textbf{Processing Logic:}
+\\begin{itemize}
+  \\item \\textbf{Event Parsing:} Reads NS-2 trace format (event time from to pkt_type pkt_size fid src dst seqno pktid) and categorizes events by flow and type.
+  \\item \\textbf{TCP Analysis:} Tracks TCP packets (fid=1, pkt_type=tcp) for send events (+), receive events (r at node 3), and drops (d) to calculate throughput and loss.
+  \\item \\textbf{UDP Analysis:} Tracks UDP packets (fid=2, pkt_type=cbr) for send events (+), receive events (r at node 4), and drops (d) to calculate throughput and loss.
+  \\item \\textbf{Delay Calculation:} Uses packet ID correlation between send and receive events to compute end-to-end delays for both flows.
+\\end{itemize}
+
+\\textbf{Metric Computations:}
+\\begin{itemize}
+  \\item \\textbf{Throughput:} Converts received bytes to Mbps over simulation duration (traffic starts at 1.0s, runs for 19.0s).
+  \\item \\textbf{Packet Loss:} Counts dropped packets and calculates loss rates for both flows.
+  \\item \\textbf{Average Delay:} Computes mean end-to-end delay using all successfully delivered packets.
+  \\item \\textbf{Jain's Fairness Index:} Applies the formula $JFI = \\frac{(T_{TCP} + T_{UDP})^2}{2 \\times (T_{TCP}^2 + T_{UDP}^2)}$ for two-flow fairness evaluation.
+\\end{itemize}
+
+\\textbf{Output Format:} Structured text output with clear sections for TCP metrics, UDP metrics, aggregate statistics, and fairness analysis.
+
+\\subsection{Python Plotting Scripts}
+
+\\subsubsection{plot_throughput_comparison.py - Throughput Analysis Visualization}
+
+\\textbf{Purpose:} Creates a grouped bar chart comparing throughput performance across the three experimental scenarios (TCP-only baseline, TCP+uncontrolled UDP, TCP+controlled UDP).
+
+\\textbf{Data Processing:}
+\\begin{itemize}
+  \\item \\textbf{File Discovery:} Searches for result files in logs/, parent directory, and current directory using robust path resolution.
+  \\item \\textbf{Data Parsing:} Extracts TCP and UDP throughput values from formatted analysis output using regex patterns.
+  \\item \\textbf{Fallback Logic:} If specific result files not found, attempts to parse throughput_data.txt with heuristic value extraction.
+\\end{itemize}
+
+\\textbf{Visualization Features:}
+\\begin{itemize}
+  \\item \\textbf{Plot Type:} Grouped bar chart with TCP and UDP bars for each scenario.
+  \\item \\textbf{Color Coding:} Distinct colors for TCP (blue) and UDP (red) flows.
+  \\item \\textbf{Axes:} Throughput in Mbps on y-axis, scenarios on x-axis.
+  \\item \\textbf{Styling:} Seaborn whitegrid theme with professional formatting.
+\\end{itemize}
+
+\\textbf{Key Insights:} Demonstrates TCP starvation recovery from 27\\% to 84\\% of baseline performance, and UDP cooperation reduction from 1.46Mbps to 0.33Mbps.
+
+\\subsubsection{plot_fairness_analysis.py - Jain's Fairness Index Visualization}
+
+\\textbf{Purpose:} Visualizes Jain's Fairness Index across scenarios to quantify resource allocation equity and highlight the "fairness paradox" phenomenon.
+
+\\textbf{Mathematical Foundation:}
+\\begin{itemize}
+  \\item \\textbf{Jain's Formula:} $JFI = \\frac{(x_1 + x_2)^2}{2(x_1^2 + x_2^2)}$ where $x_1$, $x_2$ are flow throughputs.
+  \\item \\textbf{Index Properties:} Ranges from 0 (worst fairness) to 1.0 (perfect fairness), with $1/n$ as minimum for n flows.
+  \\item \\textbf{Color Mapping:} Green (excellent: JFI ≥ 0.9), yellow (moderate: 0.7 ≤ JFI < 0.9), red (poor: JFI < 0.5).
+\\end{itemize}
+
+\\textbf{Data Sources:} Parses fairness values from tcp_only_results.txt, uncontrolled_udp_results.txt, and controlled_udp_results.txt files.
+
+\\textbf{Visualization:} Bar chart showing fairness index values with interpretive color coding and annotations explaining the fairness paradox.
+
+\\subsubsection{plot_rate_adaptation.py - UDP Rate Adaptation Time-Series}
+
+\\textbf{Purpose:} Creates detailed time-series plots showing UDP rate adaptation behavior during the TCP-friendly scenario, demonstrating AIMD congestion control dynamics.
+
+\\textbf{Data Processing:}
+\\begin{itemize}
+  \\item \\textbf{Log Parsing:} Reads udp_rate_log.txt to extract time, old_rate, new_rate, throughput, and action fields.
+  \\item \\textbf{Multi-Line Plot:} Upper subplot shows sending rate (blue) and received throughput (red); lower subplot shows rate change events.
+  \\item \\textbf{Event Marking:} Highlights multiplicative decrease (red triangles) and additive increase (green triangles) events.
+\\end{itemize}
+
+\\textbf{Behavioral Analysis:}
+\\begin{itemize}
+  \\item \\textbf{Phase Identification:} Probing phase (0-1.5s), congestion response (1.5-3s), recovery and stabilization (3-10s), steady-state (10-20s).
+  \\item \\textbf{AIMD Demonstration:} Shows how multiplicative decrease rapidly responds to congestion while additive increase enables gradual recovery.
+  \\item \\textbf{Parameter Effects:} Illustrates impact of 85\\% decrease factor and 1\\% increase rate on convergence behavior.
+\\end{itemize}
+
+\\subsubsection{plot_packet_loss.py - Packet Loss Analysis}
+
+\\textbf{Purpose:} Visualizes packet loss patterns using logarithmic scaling to effectively display the dramatic differences between scenarios (from 28 TCP drops to 2 TCP drops, 77 UDP drops to 4 UDP drops).
+
+\\textbf{Data Extraction:} Parses TCP and UDP packet drop counts from analysis result files using regex pattern matching.
+
+\\textbf{Visualization Features:}
+\\begin{itemize}
+  \\item \\textbf{Scale:} Symmetric logarithmic y-axis to handle wide range (0 to ~100 drops).
+  \\item \\textbf{Layout:} Grouped bars showing TCP drops (blue) and UDP drops (red) for each scenario.
+  \\item \\textbf{Annotations:} Automatic percentage reduction calculations with arrow annotations.
+\\end{itemize}
+
+\\textbf{Key Results:} Demonstrates 93\\% TCP loss reduction and 95\\% UDP loss reduction, highlighting the effectiveness of cooperative congestion control in maintaining network stability.
+
+\\subsubsection{plot_delay_analysis.py - End-to-End Delay Stability}
+
+\\textbf{Purpose:} Analyzes delay stability across scenarios to validate quality of service preservation, showing remarkably consistent delays despite significant throughput and loss improvements.
+
+\\textbf{Metrics:} Parses average delay values for both TCP and UDP flows from analysis results.
+
+\\textbf{Visualization:} Grouped bar chart comparing TCP and UDP delays across scenarios, with reference line at 150ms (VoIP threshold) to contextualize real-time application requirements.
+
+\\textbf{Findings:} Demonstrates delay stability (<0.1\\% variation) despite 3x throughput improvements, proving that TCP-friendly rate control preserves QoS while achieving fairness.
+
+\\subsubsection{generate_all_plots.py - Master Plot Orchestrator}
+
+\\textbf{Purpose:} Centralized script that executes all individual plotting functions in sequence, providing automated visualization generation with comprehensive error handling and progress reporting.
+
+\\textbf{Execution Logic:}
+\\begin{itemize}
+  \\item \\textbf{Script Registry:} Maintains ordered list of all plotting scripts with descriptive comments.
+  \\item \\textbf{Sequential Execution:} Runs each script from the code/ directory for correct path resolution.
+  \\item \\textbf{Error Handling:} Continues execution even if individual scripts fail, collecting comprehensive status information.
+  \\item \\textbf{Progress Reporting:} Provides real-time feedback with success/failure indicators for each script.
+\\end{itemize}
+
+\\textbf{Output:} Detailed summary of execution results with file locations and troubleshooting guidance for failed plots.
+
+\\subsection{Script Execution and Dependencies}
+
+All Python scripts follow a consistent design pattern:
+\\begin{itemize}
+  \\item \\textbf{Path Resolution:} Use \\texttt{Path(__file__).resolve().parent} for script-relative file discovery.
+  \\item \\textbf{Error Handling:} Robust file existence checking with fallback search locations.
+  \\item \\textbf{Output Locations:} Save PNG and PDF formats to code/plots/ directory.
+  \\item \\textbf{Dependencies:} matplotlib, numpy, pathlib (standard library), re for parsing.
+\\end{itemize}
+
+\\textbf{Usage Examples:}
+\\begin{itemize}
+  \\item Individual script: \\texttt{cd code/scripts && python3 plot_throughput_comparison.py}
+  \\item Batch execution: \\texttt{cd code && python3 scripts/generate_all_plots.py}
+  \\item Full pipeline: \\texttt{cd code && ./run_complete_analysis.sh}
+\\end{itemize}
+
+Each script includes comprehensive docstrings and error messages to facilitate debugging and maintenance.
 
 % Appendix: Troubleshooting and FAQs
 \\section{Troubleshooting and Frequently Asked Questions}
