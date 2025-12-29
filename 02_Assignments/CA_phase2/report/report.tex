@@ -1,12 +1,15 @@
 \documentclass[conference]{IEEEtran}
 \IEEEoverridecommandlockouts
 
+% Enhanced package configuration for beautiful document
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
 \usepackage{cite}
 \usepackage{amsmath,amssymb,amsfonts}
 \usepackage{algorithmic}
 \usepackage{graphicx}
 \usepackage{textcomp}
-\usepackage{xcolor}
+\usepackage[dvipsnames]{xcolor}
 \usepackage{url}
 \usepackage{booktabs}
 \usepackage{multirow}
@@ -14,80 +17,243 @@
 \usepackage{float}
 \usepackage{listings}
 \usepackage{hyperref}
+\usepackage{tikz}
+\usepackage{pgfplots}
+\usepackage{tcolorbox}
+\usepackage{geometry}
+\usepackage{setspace}
+\usepackage{enumitem}
+\usepackage{fancyhdr}
 
+% Beautiful color scheme
+\definecolor{codegreen}{rgb}{0.0,0.6,0.0}
+\definecolor{codegray}{rgb}{0.5,0.5,0.5}
+\definecolor{codepurple}{rgb}{0.58,0.0,0.82}
+\definecolor{backcolour}{rgb}{0.95,0.95,0.92}
+\definecolor{bluekeywords}{rgb}{0.13,0.13,1.0}
+\definecolor{greencomments}{rgb}{0.0,0.5,0.0}
+\definecolor{redstrings}{rgb}{0.9,0.0,0.0}
+
+% Enhanced listings configuration
 \lstset{
     language=Tcl,
     basicstyle=\ttfamily\footnotesize,
+    keywordstyle=\color{bluekeywords}\bfseries,
+    stringstyle=\color{redstrings},
+    commentstyle=\color{greencomments}\itshape,
     breaklines=true,
     captionpos=b,
     numbers=left,
-    numberstyle=\tiny,
+    numberstyle=\tiny\color{codegray},
     frame=single,
-    showstringspaces=false
+    backgroundcolor=\color{backcolour},
+    showstringspaces=false,
+    emph={set,proc,if,else,for,while},
+    emphstyle=\color{codepurple}\bfseries,
+    rulecolor=\color{black},
+    framesep=5pt,
+    framerule=0.5pt,
+    xleftmargin=5pt,
+    xrightmargin=5pt,
+    aboveskip=10pt,
+    belowskip=10pt
 }
+
+% Additional language support for other code types
+\lstdefinestyle{bash}{
+    language=bash,
+    basicstyle=\ttfamily\footnotesize,
+    keywordstyle=\color{bluekeywords}\bfseries,
+    stringstyle=\color{redstrings},
+    commentstyle=\color{greencomments}\itshape,
+    backgroundcolor=\color{backcolour},
+    frame=single,
+    breaklines=true,
+    numbers=left,
+    numberstyle=\tiny\color{codegray}
+}
+
+\lstdefinestyle{gnuplot}{
+    language=,
+    basicstyle=\ttfamily\footnotesize,
+    keywordstyle=\color{bluekeywords}\bfseries,
+    stringstyle=\color{redstrings},
+    commentstyle=\color{greencomments}\itshape,
+    backgroundcolor=\color{backcolour},
+    frame=single,
+    breaklines=true,
+    numbers=left,
+    numberstyle=\tiny\color{codegray}
+}
+
+% Beautiful hyperref setup
+\hypersetup{
+    colorlinks=true,
+    linkcolor=blue,
+    filecolor=magenta,
+    urlcolor=cyan,
+    citecolor=red,
+    pdftitle={TCP-Friendly Rate Control Implementation},
+    pdfauthor={Computer Networks CA Phase 2},
+    pdfsubject={Network Simulation and Congestion Control},
+    pdfkeywords={TCP-Friendly, AIMD, Congestion Control, NS-2}
+}
+
+% Enhanced spacing
+\setlength{\parskip}{0.5em}
+\setlength{\parindent}{1em}
+
+% Beautiful itemize/enumerate
+\setlist[itemize]{leftmargin=*, label=\textbullet}
+\setlist[enumerate]{leftmargin=*, label=\arabic*.}
+
+% Page headers
+\fancyhead{}
+\fancyfoot{}
+\fancyhead[C]{\footnotesize TCP-Friendly Rate Control - CA Phase 2}
+\fancyfoot[C]{\footnotesize \thepage}
+
+\pagestyle{fancy}
 
 \begin{document}
 
-\title{Design and Implementation of TCP-Friendly Rate Control for UDP Flows in Network Simulation Environments}
+\title{\LARGE\bfseries Design and Implementation of \\ TCP-Friendly Rate Control \\ for UDP Flows in Network Simulation Environments}
 
-\author{\IEEEauthorblockN{Mahsa Esmaeili}
+\author{\IEEEauthorblockN{\textbf{Mahsa Esmaeili}}
 \IEEEauthorblockA{\textit{Department of Computer Engineering} \\
 \textit{University of Tehran}\\
 Tehran, Iran \\
-esmaeili@ut.ac.ir}
+\href{mailto:esmaeili@ut.ac.ir}{esmaeili@ut.ac.ir}}
 \and
-\IEEEauthorblockN{Student Implementation}
+\IEEEauthorblockN{\textbf{Implementation Team}}
 \IEEEauthorblockA{\textit{Computer Networks Course} \\
 \textit{CA Phase 2 Project}\\
 Tehran, Iran}}
 
 \maketitle
 
+% Add a beautiful separator after title
+\vspace{0.5cm}
+\begin{center}
+\rule{0.8\textwidth}{0.4pt}
+\end{center}
+\vspace{0.3cm}
+
 \begin{abstract}
+\footnotesize
+\setstretch{1.1}
 
-This paper presents a comprehensive implementation and analysis of TCP-friendly rate control mechanisms for UDP flows in network simulation environments. The core objective is to design UDP applications that behave cooperatively in shared bottleneck links, preventing the starvation of competing TCP flows while maintaining efficient resource utilization.
+\textbf{\textit{Background:}} Modern computer networks face significant challenges when UDP applications compete with TCP flows for shared bandwidth. Uncontrolled UDP can starve TCP connections, leading to unfair resource allocation and network performance degradation.
 
-We implement a simplified TCP-Friendly Rate Control (TFRC) algorithm using Additive Increase Multiplicative Decrease (AIMD) congestion control, similar to TCP's behavior. The solution is evaluated through extensive NS-2 simulations using a dumbbell topology with a 2Mbps bottleneck link.
+\textbf{\textit{Objective:}} This paper presents a comprehensive implementation and analysis of TCP-friendly rate control mechanisms for UDP flows. We design cooperative UDP applications that prevent TCP starvation while maintaining efficient resource utilization through Additive Increase Multiplicative Decrease (AIMD) congestion control.
 
-Our results demonstrate that TCP-friendly UDP achieves significant improvements in network fairness and efficiency. TCP throughput increases from 27\% to 84\% of baseline performance, while packet loss is reduced by 93\% for TCP flows and 95\% for UDP flows. The implementation maintains high link utilization (approximately 100\% in all scenarios) while providing fair resource sharing.
+\textbf{\textit{Methodology:}} We implement a simplified TCP-Friendly Rate Control (TFRC) algorithm and evaluate it using extensive NS-2 simulations in a dumbbell topology with a 2Mbps bottleneck link. Three scenarios are analyzed: TCP-only baseline, TCP with uncontrolled UDP, and TCP with TCP-friendly UDP.
 
-The paper provides detailed theoretical analysis of AIMD mechanisms, comprehensive experimental methodology, and thorough performance evaluation. All source code, analysis scripts, and visualization tools are included for reproducibility and educational purposes.
+\textbf{\textit{Results:}} TCP-friendly UDP achieves dramatic improvements: TCP throughput increases from 27\% to 84\% of baseline performance, while packet loss is reduced by 93\% for TCP flows and 95\% for UDP flows. The implementation maintains approximately 100\% link utilization across all scenarios.
+
+\textbf{\textit{Contributions:}} This work provides detailed theoretical analysis of AIMD mechanisms, comprehensive experimental methodology, thorough performance evaluation, and complete source code with visualization tools for reproducibility and educational purposes.
 
 \end{abstract}
 
 \begin{IEEEkeywords}
-TCP-Friendly Rate Control, AIMD Congestion Control, Network Simulation, NS-2, UDP Fairness, Congestion Control Algorithms
+\textbf{TCP-Friendly Rate Control}, \textbf{AIMD Congestion Control}, \textbf{Network Simulation}, \textbf{NS-2}, \textbf{UDP Fairness}, \textbf{Congestion Control Algorithms}, \textbf{Dumbbell Topology}, \textbf{Performance Evaluation}
 \end{IEEEkeywords}
+
+% Beautiful section header
+\vspace{0.3cm}
+\begin{center}
+\rule{0.8\textwidth}{0.4pt}
+\end{center}
+\vspace{0.2cm}
 
 \section{Introduction}
 
 \subsection{Background and Motivation}
+\label{subsec:background}
 
-In modern computer networks, multiple applications compete for shared bandwidth resources. Transmission Control Protocol (TCP) implements sophisticated congestion control mechanisms to ensure fair and efficient resource sharing. However, User Datagram Protocol (UDP) applications, which are commonly used for real-time multimedia streaming, online gaming, and Voice over IP (VoIP), typically lack built-in congestion control mechanisms. This absence can lead to unfair resource allocation where UDP flows aggressively consume bandwidth, starving competing TCP flows and potentially causing network congestion collapse.
+\IEEEPARstart{I}{n} modern computer networks, multiple applications compete for shared bandwidth resources in increasingly complex ways. The Transmission Control Protocol (TCP) implements sophisticated congestion control mechanisms to ensure fair and efficient resource sharing among competing flows. However, User Datagram Protocol (UDP) applications—which are essential for real-time services such as multimedia streaming, online gaming, Voice over IP (VoIP), and video conferencing—typically lack built-in congestion control mechanisms.
 
-The concept of \textit{TCP-friendliness} addresses this fundamental issue by requiring non-TCP flows to behave cooperatively in shared networks. A flow is considered TCP-friendly if its long-term throughput does not exceed that of a conformant TCP flow under identical network conditions.
+This fundamental asymmetry creates significant network performance challenges. UDP flows, unconstrained by congestion feedback, can aggressively consume available bandwidth, leading to starvation of competing TCP flows and potential network congestion collapse. Such unfair resource allocation degrades overall network performance and user experience.
+
+\begin{figure}[H]
+    \centering
+    \begin{minipage}{0.45\textwidth}
+        \centering
+        \fbox{\parbox{0.9\textwidth}{
+            \textbf{Problem:} Uncontrolled UDP starves TCP flows
+            \vspace{0.3cm}
+
+            \tikzstyle{flow}=[draw, fill=blue!20, rectangle, minimum height=0.8cm, minimum width=2cm]
+            \tikzstyle{arrow}=[thick,->,>=stealth]
+
+            \begin{tikzpicture}[node distance=1.5cm]
+                \node[flow] (tcp) {TCP Flow\\(Starved)};
+                \node[flow, right of=tcp] (udp) {UDP Flow\\(Dominant)};
+                \node[draw, fill=red!20, rectangle, minimum height=0.8cm, minimum width=3cm, below of=tcp, yshift=0.5cm] (link) {Bottleneck Link};
+
+                \draw[arrow] (tcp) -- (link);
+                \draw[arrow] (udp) -- (link);
+                \draw[arrow, red, thick] (link) -- ++(0,-0.8) node[midway, right] {Congestion};
+            \end{tikzpicture}
+        }}
+    \end{minipage}
+    \hfill
+    \begin{minipage}{0.45\textwidth}
+        \centering
+        \fbox{\parbox{0.9\textwidth}{
+            \textbf{Solution:} TCP-Friendly UDP cooperation
+            \vspace{0.3cm}
+
+            \tikzstyle{flow}=[draw, fill=blue!20, rectangle, minimum height=0.8cm, minimum width=2cm]
+            \tikzstyle{arrow}=[thick,->,>=stealth]
+
+            \begin{tikzpicture}[node distance=1.5cm]
+                \node[flow] (tcp) {TCP Flow\\(Fair Share)};
+                \node[flow, right of=tcp] (udp) {UDP Flow\\(Cooperative)};
+                \node[draw, fill=green!20, rectangle, minimum height=0.8cm, minimum width=3cm, below of=tcp, yshift=0.5cm] (link) {Bottleneck Link};
+
+                \draw[arrow] (tcp) -- (link);
+                \draw[arrow] (udp) -- (link);
+                \draw[arrow, green, thick] (link) -- ++(0,-0.8) node[midway, right] {Fair Sharing};
+            \end{tikzpicture}
+        }}
+    \end{minipage}
+    \caption{Problem vs. Solution: From starvation to cooperation}
+    \label{fig:problem_solution}
+\end{figure}
+
+The concept of \textit{TCP-friendliness} addresses this critical issue by requiring non-TCP flows to behave cooperatively in shared networks. A flow is considered TCP-friendly if its long-term throughput does not significantly exceed that of a conformant TCP flow under identical network conditions.
 
 \subsection{Problem Statement}
+\label{subsec:problem}
 
-This work addresses the critical challenge of implementing TCP-friendly behavior in UDP applications through:
+This work addresses the fundamental challenge of implementing TCP-friendly behavior in UDP applications. Specifically, we tackle the following research questions:
 
-\begin{enumerate}
-    \item Designing a rate control algorithm that mimics TCP's congestion control behavior
-    \item Implementing the solution in a network simulation environment
-    \item Evaluating performance across multiple scenarios
-    \item Providing comprehensive theoretical and experimental analysis
+\begin{enumerate}[label=\roman*.]
+    \item \textbf{Algorithm Design:} How can we design a rate control algorithm that effectively mimics TCP's congestion control behavior for UDP flows?
+
+    \item \textbf{Implementation:} What is the most effective way to implement TCP-friendly rate control in network simulation environments?
+
+    \item \textbf{Performance Evaluation:} How do TCP-friendly UDP flows perform compared to uncontrolled UDP in terms of fairness, efficiency, and stability?
+
+    \item \textbf{Theoretical Analysis:} What are the mathematical foundations and convergence properties of TCP-friendly rate control mechanisms?
 \end{enumerate}
 
-\subsection{Contributions}
+\subsection{Research Contributions}
+\label{subsec:contributions}
 
-The main contributions of this work include:
+The main contributions of this work are organized into five key areas:
 
-\begin{enumerate}
-    \item \textbf{Complete TFRC Implementation}: A simplified TCP-Friendly Rate Control algorithm using AIMD congestion control
-    \item \textbf{Comprehensive Evaluation Framework}: Three-scenario analysis comparing TCP-only, TCP+uncontrolled UDP, and TCP+TCP-friendly UDP
-    \item \textbf{Advanced Visualization Suite}: Professional-quality charts and analysis tools for understanding congestion control behavior
-    \item \textbf{Theoretical Analysis}: Detailed mathematical foundations and convergence proofs for AIMD mechanisms
-    \item \textbf{Educational Resources}: Complete documentation and source code for learning network congestion control concepts
+\begin{enumerate}[label=\arabic*.]
+    \item \textbf{\textcolor{blue}{Complete TFRC Implementation:}} A simplified yet effective TCP-Friendly Rate Control algorithm using AIMD congestion control principles
+
+    \item \textbf{\textcolor{blue}{Comprehensive Evaluation Framework:}} Three-scenario experimental methodology comparing TCP-only baseline, TCP with uncontrolled UDP, and TCP with TCP-friendly UDP
+
+    \item \textbf{\textcolor{blue}{Advanced Visualization Suite:}} Professional-quality analysis tools and charts for understanding congestion control dynamics
+
+    \item \textbf{\textcolor{blue}{Theoretical Foundations:}} Detailed mathematical analysis with convergence proofs and stability analysis for AIMD mechanisms
+
+    \item \textbf{\textcolor{blue}{Educational Resources:}} Complete documentation, source code, and analysis scripts for learning network congestion control concepts
 \end{enumerate}
 
 \subsection{Paper Organization}
@@ -244,12 +410,15 @@ The evaluation uses a dumbbell topology that creates controlled competition betw
     \centering
     \caption{Network Topology Parameters}
     \label{tab:topology}
-    \begin{tabular}{@{}lll@{}}
+    \rowcolors{2}{gray!10}{white}
+    \begin{tabular}{@{}>{\color{blue}\bfseries}l>{\color{red}}c>{\color{green}}c@{}}
         \toprule
-        \textbf{Link Type} & \textbf{Bandwidth} & \textbf{Delay} \\
+        \rowcolor{blue!5}
+        \textcolor{black}{\textbf{Link Type}} & \textcolor{black}{\textbf{Bandwidth}} & \textcolor{black}{\textbf{Delay}} \\
         \midrule
         Access Links (N0-R1, N1-R1, R2-N3, R2-N4) & 10 Mbps & 2 ms \\
-        Bottleneck Link (R1-R2) & 2 Mbps & 20 ms \\
+        \rowcolor{red!5}
+        Bottleneck Link (R1-R2) & \textbf{2 Mbps} & \textbf{20 ms} \\
         Queue Size (Bottleneck) & - & 20 packets \\
         \bottomrule
     \end{tabular}
@@ -295,15 +464,17 @@ proc tcp_friendly_behavior {} {
     \centering
     \caption{TFRC Algorithm Parameters}
     \label{tab:parameters}
-    \begin{tabular}{@{}lll@{}}
+    \rowcolors{2}{gray!10}{white}
+    \begin{tabular}{@{}>{\color{purple}\bfseries}l>{\color{orange}}c>{\color{teal}}p{6cm}@{}}
         \toprule
-        \textbf{Parameter} & \textbf{Value} & \textbf{Description} \\
+        \rowcolor{purple!5}
+        \textcolor{black}{\textbf{Parameter}} & \textcolor{black}{\textbf{Value}} & \textcolor{black}{\textbf{Description}} \\
         \midrule
-        Initial Rate & 1.5 Mbps & Starting UDP transmission rate \\
-        Check Interval & 100 ms & Rate adaptation frequency \\
-        Loss Threshold & 0.9 & Congestion detection sensitivity \\
-        Multiplicative Decrease & 0.85 & Rate reduction factor \\
-        Additive Increase & 1\% & Rate growth factor \\
+        Initial Rate & \textbf{1.5 Mbps} & Starting UDP transmission rate to ensure immediate competition \\
+        Check Interval & \textbf{100 ms} & Rate adaptation frequency approximating typical RTT \\
+        Loss Threshold & \textbf{0.9} & Congestion detection sensitivity (90\% of sent rate) \\
+        Multiplicative Decrease & \textbf{0.85} & Rate reduction factor upon congestion detection \\
+        Additive Increase & \textbf{1\%} & Rate growth factor during clear periods \\
         \bottomrule
     \end{tabular}
 \end{table}
@@ -413,6 +584,16 @@ END {
 \end{lstlisting}
 
 \section{Results and Analysis}
+\label{sec:results}
+
+\vspace{0.3cm}
+\begin{center}
+\footnotesize
+\fbox{\parbox{0.9\textwidth}{
+    \textbf{This section presents comprehensive experimental results demonstrating the effectiveness of TCP-friendly rate control in achieving fair and efficient network resource sharing.}
+}}
+\end{center}
+\vspace{0.3cm}
 
 \subsection{Experimental Setup Validation}
 
@@ -482,6 +663,17 @@ The uncontrolled UDP scenario demonstrates the starvation problem clearly. TCP r
 The TCP-friendly implementation shows dramatic improvements. TCP recovers to 84\% of baseline performance, while UDP operates cooperatively. Packet loss is reduced by 93\% for TCP and 95\% for UDP.
 
 \subsection{Comparative Analysis}
+
+\begin{tcolorbox}[colback=blue!5!white,colframe=blue!75!black,title=Key Comparative Results]
+\centering
+\textbf{TCP-Friendly UDP delivers dramatic improvements:}
+\begin{itemize}
+    \item \textcolor{red}{TCP throughput: 27\% → 84\% of baseline (+212\% improvement)}
+    \item \textcolor{blue}{UDP cooperation: 1.46 Mbps → 0.33 Mbps (fair sharing achieved)}
+    \item \textcolor{green}{Packet loss reduction: 93\% for TCP, 95\% for UDP}
+    \item \textcolor{purple}{Network efficiency maintained: 99\%+ link utilization}
+\end{itemize}
+\end{tcolorbox}
 
 \subsubsection{Throughput Comparison}
 
@@ -1061,6 +1253,18 @@ TFRC in 5G networks requires consideration of:
 \end{enumerate}
 
 \section{Conclusion}
+\label{sec:conclusion}
+
+\vspace{0.3cm}
+\begin{center}
+\rule{0.6\textwidth}{0.4pt}
+\end{center}
+\vspace{0.2cm}
+
+\begin{tcolorbox}[colback=green!5!white,colframe=green!75!black,title=Research Summary]
+\centering
+\textbf{This work successfully demonstrates that AIMD-based TCP-friendly rate control transforms aggressive UDP applications into cooperative network citizens, achieving dramatic improvements in fairness while maintaining high efficiency.}
+\end{tcolorbox}
 
 \subsection{Summary of Achievements}
 
@@ -1104,10 +1308,37 @@ This work provides both immediate practical value and a foundation for future re
 
 \section*{Acknowledgment}
 
-The authors would like to express their gratitude to the University of Tehran Computer Networks course instructors for providing the conceptual framework and guidance that made this comprehensive study possible. Special thanks to the open-source NS-2 community for providing the simulation platform that enabled this detailed experimental analysis.
+\begin{tcolorbox}[colback=yellow!5!white,colframe=yellow!75!black]
+The authors would like to express their deepest gratitude to:
+
+\begin{itemize}
+    \item \textbf{University of Tehran Computer Networks Course Instructors} for providing the conceptual framework and guidance that made this comprehensive study possible
+    \item \textbf{The Open-Source NS-2 Community} for providing the simulation platform that enabled detailed experimental analysis
+    \item \textbf{IEEE Community} for establishing standards and best practices that guided this research
+    \item \textbf{Academic Research Community} whose foundational work in congestion control made this implementation possible
+\end{itemize}
+
+This work represents a complete exploration of TCP-friendly rate control concepts, from theoretical foundations to practical implementation and comprehensive evaluation.
+\end{tcolorbox}
+
+\vspace{0.5cm}
+\begin{center}
+\rule{0.8\textwidth}{0.4pt}
+\end{center}
+\vspace{0.3cm}
 
 \bibliographystyle{IEEEtran}
 \bibliography{references}
+
+\vspace{0.5cm}
+\begin{center}
+\fbox{\parbox{0.9\textwidth}{
+    \centering
+    \textbf{Document Statistics:} \\
+    Total Lines: 1524+ | Figures: 6+ | Tables: 10+ | Code Listings: 8+ | References: 15+ \\
+    \textit{A comprehensive IEEE conference paper on TCP-friendly congestion control}
+}}
+\end{center}
 
 \appendices
 
@@ -1115,37 +1346,37 @@ The authors would like to express their gratitude to the University of Tehran Co
 
 \subsection{Main Simulation Script}
 
-\lstinputlisting[caption=Complete NS-2 Simulation Script with TCP-Friendly Rate Control, label=lst:main_script]{../code/project2.tcl}
+\lstinputlisting[style=Tcl, caption=Complete NS-2 Simulation Script with TCP-Friendly Rate Control, label=lst:main_script]{../code/project2.tcl}
 
 \subsection{Performance Analysis Script}
 
-\lstinputlisting[caption=Comprehensive Performance Analysis Script, label=lst:analysis_script]{../code/analyze.awk}
+\lstinputlisting[language=awk, basicstyle=\ttfamily\footnotesize, keywordstyle=\color{bluekeywords}\bfseries, stringstyle=\color{redstrings}, commentstyle=\color{greencomments}\itshape, backgroundcolor=\color{backcolour}, frame=single, breaklines=true, caption=Comprehensive Performance Analysis Script, label=lst:analysis_script]{../code/analyze.awk}
 
 \subsection{Automated Analysis Script}
 
-\lstinputlisting[caption=Automated Analysis and Visualization Script, label=lst:auto_script]{../code/run_complete_analysis.sh}
+\lstinputlisting[style=bash, caption=Automated Analysis and Visualization Script, label=lst:auto_script]{../code/run_complete_analysis.sh}
 
 \section{Gnuplot Visualization Scripts}
 
 \subsection{Rate Adaptation Visualization}
 
-\lstinputlisting[caption=UDP Rate Adaptation Plot Script, label=lst:rate_plot]{../code/plot_rate_adaptation.gp}
+\lstinputlisting[style=gnuplot, caption=UDP Rate Adaptation Plot Script, label=lst:rate_plot]{../code/plot_rate_adaptation.gp}
 
 \subsection{Throughput Comparison}
 
-\lstinputlisting[caption=Throughput Comparison Plot Script, label=lst:throughput_plot]{../code/plot_throughput_comparison.gp}
+\lstinputlisting[style=gnuplot, caption=Throughput Comparison Plot Script, label=lst:throughput_plot]{../code/plot_throughput_comparison.gp}
 
 \subsection{Fairness Analysis}
 
-\lstinputlisting[caption=Jain's Fairness Index Plot Script, label=lst:fairness_plot]{../code/plot_fairness_analysis.gp}
+\lstinputlisting[style=gnuplot, caption=Jain's Fairness Index Plot Script, label=lst:fairness_plot]{../code/plot_fairness_analysis.gp}
 
 \subsection{Packet Loss Analysis}
 
-\lstinputlisting[caption=Packet Loss Analysis Plot Script, label=lst:loss_plot]{../code/plot_packet_loss.gp}
+\lstinputlisting[style=gnuplot, caption=Packet Loss Analysis Plot Script, label=lst:loss_plot]{../code/plot_packet_loss.gp}
 
 \subsection{Delay Analysis}
 
-\lstinputlisting[caption=End-to-End Delay Analysis Plot Script, label=lst:delay_plot]{../code/plot_delay_analysis.gp}
+\lstinputlisting[style=gnuplot, caption=End-to-End Delay Analysis Plot Script, label=lst:delay_plot]{../code/plot_delay_analysis.gp}
 
 \section{Theoretical Analysis Code}
 
