@@ -4,8 +4,9 @@
 # ======================================================================
 
 # --- CONFIGURATION ---
-# Set to 1 for "Controlled UDP" (TCP-Friendly), 0 for "Uncontrolled UDP" (Standard)
-set CONTROLLED 1 
+# Scenario selection:
+# 0 = TCP_ONLY (baseline), 1 = TCP + Uncontrolled UDP, 2 = TCP + Controlled UDP
+set SCENARIO 2 
 
 # Simulation time
 set val(stop) 20.0
@@ -153,17 +154,24 @@ proc record {} {
 
 $ns at 0.0 "record"
 $ns at 1.0 "$ftp start"
-$ns at 1.0 "$cbr start"
 
-if { $CONTROLLED == 1 } {
-    puts "Starting Simulation in CONTROLLED (TCP-Friendly) Mode..."
+if { $SCENARIO != 0 } {
+    $ns at 1.0 "$cbr start"
+}
+
+if { $SCENARIO == 0 } {
+    puts "Starting Simulation in TCP_ONLY (Baseline) Mode..."
+} elseif { $SCENARIO == 1 } {
+    puts "Starting Simulation in TCP + UNCONTROLLED UDP Mode..."
+} elseif { $SCENARIO == 2 } {
+    puts "Starting Simulation in TCP + CONTROLLED (TCP-Friendly) UDP Mode..."
     $ns at 1.1 "tcp_friendly_behavior"
-} else {
-    puts "Starting Simulation in UNCONTROLLED (Standard UDP) Mode..."
 }
 
 $ns at $val(stop) "$ftp stop"
-$ns at $val(stop) "$cbr stop"
+if { $SCENARIO != 0 } {
+    $ns at $val(stop) "$cbr stop"
+}
 $ns at $val(stop) "finish"
 
 proc finish {} {
