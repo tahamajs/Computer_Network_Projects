@@ -1,3 +1,165 @@
+# CA_phase2 — TCP-Friendly UDP (TFRC-like) Project
+
+This folder contains the full implementation, analysis, visualizations, and report for the Computer Networks course project: implementing a TCP-friendly rate control mechanism for UDP flows in NS‑2 and evaluating it in a dumbbell topology.
+
+This README is a complete guide to the project: structure, how to reproduce experiments, where outputs live, hyperparameters, troubleshooting and extension ideas.
+
+--- 
+
+## Layout (top-level)
+
+- `code/` — simulation code, canonical analysis & plotting scripts, generated outputs
+  - `project2.tcl` — main NS‑2 simulation script (three scenarios)
+  - `run_complete_analysis.sh` — runner (runs scenarios, analysis, and visualization)
+  - `scripts/` — canonical Python/AWK scripts:
+    - `analyze.awk` — trace analysis (throughput, loss, delay, Jain's index)
+    - `generate_all_plots.py` — master plot runner
+    - `plot_*.py` — individual plotting scripts (rate adaptation, throughput, fairness, loss, delay)
+  - `plots/` — generated PNG and PDF plots (created by scripts)
+  - `logs/` — simulation logs (out.tr, out.nam, udp_rate_log.txt, tcp_cwnd_log.txt, queue_occupancy.txt)
+  - `results/` — per-scenario textual summaries produced by analysis
+
+- `report/` — LaTeX IEEE-format report and bibliography
+  - `report.tex` — main paper (includes figures from `../code/plots/`)
+  - `references.bib` — BibTeX database
+
+- `description/` — project prompt and supplemental files (PDF, English description)
+- `ns-allinone-2.36.rc2/` — local NS‑2 distribution (optional, large)
+- `config.json` — top-level configuration (paths)
+- `run_all.sh` & `Makefile` — top-level convenience runners
+- `.gitignore` — ignore generated files
+
+---
+
+## Quick start (single command)
+
+Prerequisites:
+- NS‑2 (or use native binary at `ns-allinone-2.36.rc2/ns-2.36/ns`)
+- Python 3 with `matplotlib` and `numpy`
+- LaTeX (optional, to compile the report)
+
+From project root:
+
+1) Reproducible full pipeline:
+
+```bash
+cd 02_Assignments/CA_phase2
+./run_all.sh
+```
+
+This will:
+- Run the 3 NS-2 scenarios (TCP-only, TCP+uncontrolled-UDP, TCP+TCP-friendly-UDP)
+- Move logs to `code/logs/` and per-scenario summaries to `code/results/`
+- Generate plots into `code/plots/` (PNG and PDF)
+- Attempt to compile the report (if `pdflatex`/`bibtex` are available)
+
+2) Alternative using Makefile:
+
+```bash
+cd 02_Assignments/CA_phase2
+make all
+```
+
+Targets:
+- `make simulate` — run simulations and write logs/results
+- `make plots` — generate plots from logs
+- `make report` — build LaTeX report (if TeX available)
+- `make clean` — remove generated files
+
+---
+
+## Files and their purpose (detailed)
+
+### Simulation
+- `code/project2.tcl`:
+  - Builds the dumbbell topology (n0, n1, r1, r2, n3, n4)
+  - Links:
+    - Access links: `n0-r1`, `n1-r1`, `r2-n3`, `r2-n4` at 10 Mbps, 2 ms
+    - Bottleneck link: `r1-r2` at 2 Mbps, 20 ms with `queue-limit 20`
+  - Traffic:
+    - TCP agent + FTP from `n0` → `n3` (flow id/class 1)
+    - UDP (CBR) from `n1` → LossMonitor at `n4` (flow id/class 2)
+  - TFRC-like control:
+    - `current_rate` (bits/s), `check_interval` (s)
+    - Multiplicative decrease: `current_rate *= 0.85` on loss
+    - Additive increase: `current_rate += 0.01 * current_rate` when clear
+    - Logs: `udp_rate_log.txt`, `tcp_cwnd_log.txt`, `queue_occupancy.txt`, `throughput_data.txt`
+
+### Analysis
+- `code/scripts/analyze.awk` — parses `out.tr` to compute:
+  - Per-flow throughput (Mbps)
+  - Packets dropped
+  - Average end‑to‑end delay (ms)
+  - Jain's fairness index
+  - Outputs summaries to `code/results/`
+
+### Visualization
+- `code/scripts/plot_*.py` — read logs in `code/logs/` and write figures to `code/plots/`:
+  - `plot_rate_adaptation.py` → `udp_rate_adaptation.png/.pdf`
+  - `plot_throughput_comparison.py` → `throughput_comparison.png/.pdf`
+  - `plot_fairness_analysis.py` → `fairness_analysis.png/.pdf`
+  - `plot_packet_loss.py` → `packet_loss_analysis.png/.pdf`
+  - `plot_delay_analysis.py` → `delay_analysis.png/.pdf`
+  - Use `python3 scripts/generate_all_plots.py` or top-level scripts runner.
+
+### Report
+- `report/report.tex` — IEEE paper that embeds the generated figures from `../code/plots/`. The report includes appendices with code and a detailed TCL explanation.
+
+---
+
+## Hyperparameters & Defaults (where to change)
+
+Change values in `code/project2.tcl`. Defaults used in the experiments:
+
+- `SCENARIO = 2` — (0,1,2)
+- `val(stop) = 20.0` — simulation duration (s)
+- `initial_rate = 1.5Mb` — UDP start rate
+- `current_rate = 1500000.0` (bits/s)
+- `check_interval = 0.1` (s) — control loop period
+- `loss threshold = 0.90` — detection: received < 90% of sent
+- `beta = 0.85` — multiplicative decrease
+- `alpha = 0.01 * rate` — additive increase (1% per interval)
+- `packetSize = 1000` bytes
+- `queue-limit = 20` packets
+
+Recommended sweep ranges for experiments:
+- `beta`: [0.5, 0.95], `alpha`: [0.005, 0.02], `check_interval`: [0.05, 0.5], bottleneck capacity: [1.5, 3.0] Mbps.
+
+---
+
+## Reproducibility checklist
+
+1. Ensure NS‑2 path in `config.json` is correct, or install NS‑2 system-wide.
+2. Ensure Python dependencies are installed:
+   - pip3 install matplotlib numpy
+3. Run the pipeline:
+   - ./run_all.sh
+4. If building report fails due to missing TeX, install TeX Live / MacTeX or skip report compilation and include `code/plots/` in your submission.
+
+---
+
+## Troubleshooting
+
+- Missing images in LaTeX: run `./run_all.sh` to generate plots, then recompile.
+- AWK errors parsing `out.tr`: ensure the flow IDs (class_) in `project2.tcl` match what the AWK expects (TCP=1, UDP=2).
+- Python syntax errors: ensure Python 3.8+ is used and required packages installed.
+- NS‑2 command not found: edit `config.json` with correct path to local `ns` binary.
+
+---
+
+## Development & Extension ideas
+
+- Implement a proper TFRC C++/OTcl Agent for NS‑2 (more accurate than TCL approach).
+- Add multiple UDP flows, run distributed experiments, aggregate statistics.
+- Add automated parameter-sweep tools to produce CSV outputs for statistical analysis.
+- Integrate Jupyter notebooks for interactive visualization and teaching.
+
+---
+
+## Contact
+
+If you need help reproducing the experiments or want specific extensions implemented, reply here or email the course instructor listed in the report.
+
 # Computer Networks - Project Phase 2
 ## Problem 1: TCP-Friendly UDP Implementation
 
