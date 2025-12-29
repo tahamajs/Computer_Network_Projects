@@ -2329,5 +2329,150 @@ The code supports three experimental scenarios through the \texttt{SCENARIO} var
 \end{enumerate}
 
 This TCL implementation provides a complete, educational framework for understanding TCP-friendly rate control in network simulation environments.
+\section*{Additional Appendices}
+\addcontentsline{toc}{section}{Appendices}
 
-\end{document}
+% Appendix: Glossary
+\\appendix
+\\section{Glossary of Terms}
+\\label{appendix:glossary}
+
+This glossary defines key terms used throughout the report:
+\\begin{itemize}
+  \\item \\textbf{AIMD}: Additive Increase Multiplicative Decrease — congestion control strategy.
+  \\item \\textbf{TFRC}: TCP-Friendly Rate Control — a rate control approach for non-TCP flows.
+  \\item \\textbf{CBR}: Constant Bit Rate — application traffic generator used for UDP in simulations.
+  \\item \\textbf{cwnd}: Congestion window — sender-side TCP state controlling outstanding bytes.
+  \\item \\textbf{Jain's Index (JFI)}: Quantitative fairness metric used to compare flow throughputs.
+  \\item \\textbf{NAM}: Network Animator — visualization tool for NS-2 traces.
+  \\item \\textbf{LossMonitor}: NS-2 agent used to track received bytes and detect loss.
+\\end{itemize}
+
+% Appendix: Reproducibility and Run Instructions
+\\section{Reproducibility and How to Run}
+\\label{appendix:repro}
+
+This appendix provides step-by-step instructions to reproduce the experiments and regenerate all visualizations.
+
+\\textbf{Prerequisites}
+\\begin{itemize}
+  \\item NS-2.36 installed and accessible (or the repository's provided ns-allinone directory).
+  \\item Python 3 with \\texttt{matplotlib} and \\texttt{numpy}.
+  \\item A LaTeX distribution (\\texttt{pdflatex}, \\texttt{bibtex}) for compiling the report.
+\\end{itemize}
+
+\\textbf{Quick run (generate traces and plots)}
+\\begin{enumerate}
+  \\item Ensure NS-2 binary path is correct or run with the included ns-2.36 executable:
+  \\begin{verbatim}
+  cd 02_Assignments/CA_phase2/code
+  ../ns-allinone-2.36.rc2/ns-2.36/ns project2.tcl
+  \\end{verbatim}
+  \\item Generate analysis and plots:
+  \\begin{verbatim}
+  python3 generate_all_plots.py
+  \\end{verbatim}
+  All plot images will be written to \\texttt{02_Assignments/CA_phase2/code/plots/}.
+  \\item Compile the report:
+  \\begin{verbatim}
+  cd ../report
+  pdflatex report.tex
+  bibtex report
+  pdflatex report.tex
+  pdflatex report.tex
+  \\end{verbatim}
+\\end{enumerate}
+
+% Appendix: Data and Trace Formats
+\\section{Data and Trace Formats}
+\\label{appendix:data_formats}
+
+This project writes several log files; this section describes their formats for readers who want to parse them programmatically.
+
+\\subsection{NS-2 Trace File (out.tr)}
+Standard NS-2 trace lines have the form:
+\\begin{verbatim}
+event time from to pkt_type pkt_size flags fid src dst pkt_id ...
+\\end{verbatim}
+Common event codes: "+" (enqueue/send), "-" (dequeue), "r" (receive), "d" (drop).
+
+\\subsection{UDP Rate Log (udp_rate_log.txt)}
+Each line records:
+\\begin{verbatim}
+time old_rate(Mbps) new_rate(Mbps) received_bits throughput(Mbps) ACTION
+\\end{verbatim}
+Used by \\texttt{plot_rate_adaptation.py}.
+
+\\subsection{TCP cwnd Log (tcp_cwnd_log.txt)}
+Two-column format:
+\\begin{verbatim}
+time cwnd_value
+\\end{verbatim}
+
+\\subsection{Queue Occupancy Log (queue_occupancy.txt)}
+Two-column format:
+\\begin{verbatim}
+time queue_size_packets
+\\end{verbatim}
+
+% Appendix: Script Reference
+\\section{Scripts Reference and Purpose}
+\\label{appendix:scripts}
+
+All scripts are in \\texttt{02_Assignments/CA\_phase2/code/}:
+\\begin{itemize}
+  \\item \\texttt{project2.tcl}: NS-2 simulation script (three scenarios).
+  \\item \\texttt{analyze.awk}: Trace analysis for throughput/loss/fairness/delay.
+  \\item \\texttt{generate_all_plots.py}: Master plot generator (calls the Python plot scripts).
+  \\item \\texttt{plot\_*.py}: Python plotting scripts that read logs and produce PNG/PDF in \\texttt{code/plots/}.
+\\end{itemize}
+
+Each Python plot script is script-relative (uses \\texttt{Path(__file__).parent}) so you can run them from any directory.
+
+% Appendix: Troubleshooting and FAQs
+\\section{Troubleshooting and Frequently Asked Questions}
+\\label{appendix:troubleshoot}
+
+\\textbf{1) LaTeX can't find images}\\
+Ensure images exist in \\texttt{code/plots/} and that the report references \\texttt{../code/plots/<name>.png} from the report folder.
+
+\\textbf{2) NS-2 command not found}\\
+Either install NS-2 system-wide or use the included local binary at \\texttt{ns-allinone-2.36.rc2/ns-2.36/ns}.
+
+\\textbf{3) Python missing modules}\\
+Install with:
+\\begin{verbatim}
+pip3 install matplotlib numpy
+\\end{verbatim}
+
+\\textbf{4) Plot scripts fail with empty logs}\\
+Run the simulation first (project2.tcl) to produce logs (out.tr, udp_rate_log.txt, etc.).
+
+% Appendix: Parameter Sweep and Extension Ideas
+\\section{Parameter Sweep and Extension Ideas}
+\\label{appendix:extensions}
+
+Suggested experiments to deepen understanding:
+\\begin{itemize}
+  \\item Vary bottleneck bandwidth (1.5, 2.0, 3.0 Mbps) and measure fairness/throughput.
+  \\item Sweep multiplicative factor $\\beta$ over [0.5,0.95] and additive factor $\\alpha$ over [0.001,0.05] to study convergence/oscillation trade-offs.
+  \\item Introduce multiple UDP flows with TFRC to study multi-flow equilibrium.
+  \\item Test with variable RTTs and asymmetric links to analyze robustness.
+\\end{itemize}
+
+% Appendix: Useful References and Links
+\\section{Useful References and Links}
+\\label{appendix:refs}
+
+Key standards and background reading:
+\\begin{itemize}
+  \\item RFC 5348 — TCP Friendly Rate Control (TFRC)
+  \\item RFC 5681 — TCP Congestion Control
+  \\item Kurose \& Ross — Computer Networking (textbook)
+  \\item Mathis et al. — Macroscopic TCP behavior
+\\end{itemize}
+
+\\vspace{0.5cm}
+\\noindent This completes the additional appendices to help readers fully understand the concepts, reproduce the experiments, and extend the project.
+
+\\end{document}
