@@ -1029,24 +1029,21 @@ The experimental results validate the effectiveness of AIMD-based congestion con
 
 \subsubsection{Parameter Sensitivity}
 
-The chosen parameters ($\beta=0.85$, $\alpha=1\%$ of rate) provide good balance between responsiveness and stability:
+The selection of algorithm parameters represents a critical design decision that fundamentally influences the balance between congestion control responsiveness and system stability. The multiplicative decrease factor of 0.85 strikes an essential compromise between aggressive congestion relief and oscillation prevention, providing sufficient backoff to rapidly alleviate network stress while avoiding the excessive rate fluctuations that could occur with more aggressive decrease factors like TCP's standard 0.5. This parameter choice ensures that when congestion is detected, the UDP flow reduces its transmission rate substantially enough to provide immediate relief to competing flows, yet conservatively enough to prevent overshoot and subsequent oscillations that could degrade overall network performance.
 
-\begin{itemize}
-    \item \textbf{Multiplicative Decrease (0.85)}: Aggressive enough to quickly relieve congestion but not so aggressive as to cause oscillations
-    \item \textbf{Additive Increase (1\%)}: Conservative growth that allows TCP to recover while probing for additional bandwidth
-    \item \textbf{Detection Threshold (0.9)}: Sensitive enough to detect congestion early but tolerant of normal jitter
-\end{itemize}
+The additive increase parameter of 1\% of current rate implements a deliberately conservative growth strategy that enables gradual bandwidth exploration while giving competing TCP flows adequate time to stabilize their congestion windows. This small percentage-based increase prevents the UDP flow from aggressively reclaiming bandwidth that might still be needed by recovering TCP connections, creating a cooperative environment where both protocols can converge toward fair resource sharing. The percentage-based approach also provides automatic scaling, ensuring that the absolute increase amount remains proportional to the current transmission rate and network conditions.
+
+The congestion detection threshold of 0.9 represents a carefully calibrated sensitivity setting that balances early congestion detection with tolerance for normal network jitter and measurement variations. By triggering rate reduction when received throughput falls below 90\% of the transmitted rate, the algorithm can identify genuine congestion episodes before they cause significant packet loss or buffer overflow, yet remains tolerant enough to avoid false positives from transient network variations or measurement inaccuracies. This threshold setting ensures responsive congestion control without the instability that could result from overly sensitive detection mechanisms.
 
 \subsubsection{Algorithm Robustness}
 
-The implementation demonstrates robustness across different network conditions:
+The implemented TCP-friendly rate control algorithm demonstrates remarkable robustness across diverse network conditions and operational scenarios, exhibiting properties that make it suitable for deployment in real-world networking environments. The algorithm's adaptive behavior enables automatic adjustment to changes in network capacity, whether caused by varying link speeds, dynamic routing decisions, or fluctuating traffic patterns, ensuring continued effective operation without manual reconfiguration. This adaptability stems from the feedback-driven nature of the AIMD mechanism, which naturally responds to network state changes through observed throughput measurements rather than relying on explicit capacity information.
 
-\begin{enumerate}
-    \item \textbf{Adaptive Behavior}: Automatically adjusts to network capacity changes
-    \item \textbf{Distributed Operation}: Requires no coordination between flows
-    \item \textbf{Self-Regulating}: Uses network feedback for autonomous control
-    \item \textbf{Interoperable}: Works alongside standard TCP implementations
-\end{enumerate}
+The distributed operation characteristic ensures that the algorithm functions effectively without requiring coordination between competing flows or centralized control entities, making it suitable for deployment in heterogeneous network environments where different applications and protocols coexist. Each UDP flow independently monitors its own transmission success and adjusts its rate accordingly, creating emergent fair sharing behavior through local decision-making rather than global optimization. This distributed approach eliminates the need for inter-flow communication or centralized arbitration, simplifying implementation and increasing deployment flexibility.
+
+The self-regulating nature of the algorithm creates a stable control system that uses network feedback as its primary input for autonomous rate adjustments, eliminating the need for external tuning or manual intervention. By continuously monitoring the relationship between transmitted and received data, the algorithm can detect congestion episodes and adapt its transmission rate accordingly, maintaining stable operation across varying network loads and traffic patterns. This self-regulation property ensures that the system naturally converges toward fair resource allocation without requiring explicit fairness objectives or external control signals.
+
+The interoperability with standard TCP implementations represents a crucial practical advantage, enabling seamless integration with existing network infrastructure and applications. The algorithm operates at the application layer while respecting the congestion control principles established by TCP at the transport layer, allowing TCP-friendly UDP flows to coexist peacefully with conventional TCP traffic. This compatibility ensures that deploying TCP-friendly UDP applications does not require modifications to existing network equipment, TCP implementations, or infrastructure, making the solution immediately deployable in current network environments.
 
 \subsection{Network Efficiency vs. Fairness Trade-offs}
 
