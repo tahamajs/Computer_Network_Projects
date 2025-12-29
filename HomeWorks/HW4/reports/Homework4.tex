@@ -52,17 +52,27 @@
 \textbf{پرسش:} اگر روتر برای یک آدرس مقصد خاص، دو ورودی در جدول بیابد که طول پیشوند هر دو دقیقاً برابر باشد (مثلاً هر دو پیشوند با طول ۵ بیت باشند)، بر اساس چه معیارهایی تصمیم‌گیری می‌کند؟
 
 \textbf{پاسخ تشریحی:}
-وقتی دو پیشوند با طول یکسان به عنوان «طولانی‌ترین تطابق» انتخاب می‌شوند، روتر مطابق منطق انتخاب مسیر (\lr{Best Path}) بین آن‌ها تمایز می‌گذارد:
+زمانی که قانون \lr{Longest Prefix Match} به تنهایی قادر به تفکیک مسیرها نباشد (حالت \lr{Tie}), روتر از یک سلسله مراتب اولویت‌بندی شده برای انتخاب «بهترین مسیر» (\lr{Best Path Selection}) استفاده می‌کند:
 
 \begin{enumerate}
-    \item \textbf{اولویت منبع/فاصله مدیریتی (\lr{Administrative Distance - AD}):}
-    این مرحله مربوط به \textbf{انتخاب مسیر برای نصب در RIB} است. اگر دو مسیر از منابع متفاوت باشند، مسیری با $AD$ کمتر به جدول مسیریابی وارد می‌شود و مسیر با $AD$ بالاتر حذف می‌شود. مثال: اتصال مستقیم ($AD=0$) در برابر OSPF ($AD=110$) → مسیر متصل نصب می‌شود.
+    \item \textbf{فاصله مدیریتی (\lr{Administrative Distance - AD}):}
+    این معیار نشان‌دهنده «میزان اعتماد» به منبع یادگیری مسیر است. روتر به پروتکل‌های مختلف امتیازهای متفاوتی می‌دهد. هرچه مقدار $AD$ کمتر باشد، آن مسیر معتبرتر است.
+    \begin{itemize}
+        \item \textbf{مثال:} اگر یک مسیر از طریق اتصال مستقیم (\lr{Connected}, $AD=0$) و مسیر دیگر از طریق پروتکل \lr{OSPF} ($AD=110$) یاد گرفته شده باشد، مسیر مستقیم انتخاب می‌شود.
+        \item \textbf{مثال ۲:} مسیرهای دستی (\lr{Static Routes}) معمولاً $AD=1$ دارند و بر پروتکل‌های پویا ارجحیت دارند.
+    \end{itemize}
 
-    \item \textbf{متریک/هزینه (\lr{Metric}):}
-    اگر مسیرها از یک پروتکل واحد و با $AD$ برابر باشند، کمترین متریک انتخاب می‌شود (RIP: تعداد گام، OSPF: معکوس پهنای‌باند، EIGRP: ترکیبی از BW/Delay و ...).
+    \item \textbf{متریک یا هزینه مسیر (\lr{Metric/Cost}):}
+    اگر هر دو مسیر از یک پروتکل یکسان (و در نتیجه $AD$ برابر) یاد گرفته شده باشند، روتر به «هزینه» رسیدن به مقصد نگاه می‌کند. متریک بسته به پروتکل متفاوت است:
+    \begin{itemize}
+        \item در \lr{RIP}: تعداد گام‌ها (\lr{Hop Count}).
+        \item در \lr{OSPF}: پهنای باند (\lr{Bandwidth}) معکوس (معمولاً $10^8/BW$).
+        \item در \lr{EIGRP}: ترکیبی از پهنای باند، تاخیر، بار ترافیکی و قابلیت اطمینان.
+    \end{itemize}
+    مسیری که کمترین متریک را داشته باشد، انتخاب می‌شود.
 
-    \item \textbf{توزیع بار برابر (\lr{ECMP}):}
-    اگر پس از دو مرحله بالا متریک نیز برابر باشد، روترهای رایج ورودی‌ها را به صورت \lr{ECMP} نصب کرده و بسته‌ها را میان آن‌ها تقسیم می‌کنند.
+    \item \textbf{توزیع بار (\lr{Load Balancing}):}
+    اگر هم طول پیشوند، هم $AD$ و هم متریک دقیقاً برابر باشند، روترهای مدرن (مانند سیسکو) از قابلیت \lr{ECMP (Equal-Cost Multi-Path)} استفاده می‌کنند. در این حالت، روتر ترافیک را بین این مسیرهای موازی تقسیم می‌کند تا بهره‌وری شبکه افزایش یابد.
 \end{enumerate}
 
 \subsubsection{(ب) حذف مسیر پیش‌فرض (\lr{Default Route})}
@@ -227,13 +237,13 @@ $$ R_{class3} = \frac{0.2}{0.5 + 0.3 + 0.2} \times R = \frac{0.2}{1.0} \times R 
         \midrule
         \textbf{بسته} & \textbf{ورود} & \textbf{\lr{VFT}} & \textbf{بسته} & \textbf{ورود} & \textbf{\lr{VFT}} & \textbf{بسته} & \textbf{ورود} & \textbf{\lr{VFT}} \\
         \midrule
-        1 & 0.37 & \textbf{2}     & 6  & 2.21 & \textbf{3.33}  & 11 & 4.04 & \textbf{5} \\
-        2 & 0.73 & \textbf{4}     & 7  & 2.70 & \textbf{6.66}  & 12 & 4.32 & \textbf{10} \\
-        3 & 1.03 & \textbf{6}     & 8  & 2.99 & \textbf{10.0}  & 13 & 4.68 & \textbf{15} \\
-        4 & 1.38 & \textbf{8}     & 14 & 5.00 & \textbf{13.33} &    &      &    \\
-        5 & 1.77 & \textbf{10}    & 15 & 5.65 & \textbf{16.66} &    &      &    \\
-        9 & 3.29 & \textbf{12}    &    &      &                &    &      &    \\
-        10& 3.64 & \textbf{14}    &    &      &                &    &      &    \\
+        $1$ & $0.37$ & \textbf{$2$}     & $6$  & $2.21$ & \textbf{$3.33$}  & $11$ & $4.04$ & \textbf{$5$} \\
+        $2$ & $0.73$ & \textbf{$4$}     & $7$  & $2.70$ & \textbf{$6.66$}  & $12$ & $4.32$ & \textbf{$10$} \\
+        $3$ & $1.03$ & \textbf{$6$}     & $8$  & $2.99$ & \textbf{$10.0$}  & $13$ & $4.68$ & \textbf{$15$} \\
+        $4$ & $1.38$ & \textbf{$8$}     & $14$ & $5.00$ & \textbf{$13.33$} &    &      &    \\
+        $5$ & $1.77$ & \textbf{$10$}    & $15$ & $5.65$ & \textbf{$16.66$} &    &      &    \\
+        $9$ & $3.29$ & \textbf{$12$}    &    &      &                &    &      &    \\
+        $10$ & $3.64$ & \textbf{$14$}    &    &      &                &    &      &    \\
         \bottomrule
     \end{tabular}
 \end{table}
@@ -243,25 +253,26 @@ $$ R_{class3} = \frac{0.2}{0.5 + 0.3 + 0.2} \times R = \frac{0.2}{1.0} \times R 
 
 \begin{center}
 \rowcolors{2}{gray!10}{white}
-\begin{tabular}{|c|l|l|c|}
+
+\begin{tabular}{|c|p{7cm}|l|c|}
     \hline
     \textbf{زمان ($t$)} & \textbf{بسته‌های موجود در صف (\lr{VFT})} & \textbf{مقایسه مقادیر \lr{VFT}} & \textbf{خروجی} \\
     \hline
-    1 & \lr{P1(2)}, \lr{P2(4)} & $\min(2, 4)$ & \textbf{\lr{P1}} \\
-    2 & \lr{P2(4)}, \lr{P3(6)}, \lr{P4(8)}, \lr{P5(10)} & $\min(4, 6, 8, 10)$ & \textbf{\lr{P2}} \\
-    3 & \lr{P3(6)}, \lr{P4(8)}, \lr{P5(10)}, \textcolor{blue}{\lr{P6(3.33)}} & $\min(6, 8, 10, 3.33)$ & \textbf{\lr{P6}} \\
-    4 & \lr{P3(6)}, \lr{P4(8)}, \lr{P5(10)}, \lr{P7(6.66)}, \lr{P8(10)}, \lr{P9(12)} & $\min(6, 8, 10, 6.66, 10, 12)$ & \textbf{\lr{P3}} \\
-    5 & \lr{P4(8)}, \lr{P5(10)}, \lr{P7(6.66)}, \lr{P8(10)}, \lr{P9(12)}, \textcolor{red}{\lr{P11(5)}} & $\min(8, 10, 6.66, 10, 12, \mathbf{5})$ & \textbf{\lr{P11}} \\
-    6 & \lr{P4(8)}, \lr{P5(10)}, \lr{P7(6.66)}, \lr{P8(10)}, \lr{P9(12)}, \lr{P12(10)} & $\min(8, 10, \mathbf{6.66}, 10, 12, 10)$ & \textbf{\lr{P7}} \\
-    7 & \lr{P4(8)}, \lr{P5(10)}, \lr{P8(10)}, \lr{P9(12)}, \lr{P12(10)}, \lr{P13(15)} & $\min(\mathbf{8}, 10, 10, 12, 10, 15)$ & \textbf{\lr{P4}} \\
-    8 & \lr{P5(10)}, \lr{P8(10)}, \lr{P9(12)}, \lr{P12(10)}, \lr{P13(15)} & $\min(\mathbf{10}, 10, 12, 10, 15)$ \footnotesize{(\lr{P5} زودتر رسیده)} & \textbf{\lr{P5}} \\
-    9 & \lr{P8(10)}, \lr{P9(12)}, \lr{P10(14)}, \lr{P12(10)}, \lr{P13(15)} & $\min(\mathbf{10}, 12, 14, 10, 15)$ \footnotesize{(\lr{P8} زودتر رسیده)} & \textbf{\lr{P8}} \\
-    10 & \lr{P9(12)}, \lr{P10(14)}, \lr{P12(10)}, \lr{P13(15)}, \lr{P14(13.33)} & $\min(12, 14, \mathbf{10}, 15, 13.33)$ & \textbf{\lr{P12}} \\
-    11 & \lr{P9(12)}, \lr{P10(14)}, \lr{P13(15)}, \lr{P14(13.33)} & $\min(\mathbf{12}, 14, 15, 13.33)$ & \textbf{\lr{P9}} \\
-    12 & \lr{P10(14)}, \lr{P13(15)}, \lr{P14(13.33)} & $\min(14, 15, \mathbf{13.33})$ & \textbf{\lr{P14}} \\
-    13 & \lr{P10(14)}, \lr{P13(15)}, \lr{P15(16.66)} & $\min(\mathbf{14}, 15, 16.66)$ & \textbf{\lr{P10}} \\
-    14 & \lr{P13(15)}, \lr{P15(16.66)} & $\min(\mathbf{15}, 16.66)$ & \textbf{\lr{P13}} \\
-    15 & \lr{P15(16.66)} & - & \textbf{\lr{P15}} \\
+    $1$ & \lr{P1(2)}, \lr{P2(4)} & $\min(2, 4)$ & \textbf{\lr{P1}} \\
+    $2$ & \lr{P2(4)}, \lr{P3(6)}, \lr{P4(8)}, \lr{P5(10)} & $\min(4, 6, 8, 10)$ & \textbf{\lr{P2}} \\
+    $3$ & \lr{P3(6)}, \lr{P4(8)}, \lr{P5(10)}, \textcolor{blue}{\lr{P6(3.33)}} & $\min(6, 8, 10, 3.33)$ & \textbf{\lr{P6}} \\
+    $4$ & \lr{P3(6)}, \lr{P4(8)}, \lr{P5(10)}, \lr{P7(6.66)}, \lr{P8(10)}, \lr{P9(12)} & $\min(6, 8, 10, 6.66, 10, 12)$ & \textbf{\lr{P3}} \\
+    $5$ & \lr{P4(8)}, \lr{P5(10)}, \lr{P7(6.66)}, \lr{P8(10)}, \lr{P9(12)}, \textcolor{red}{\lr{P11(5)}} & $\min(8, 10, 6.66, 10, 12, \mathbf{5})$ & \textbf{\lr{P11}} \\
+    $6$ & \lr{P4(8)}, \lr{P5(10)}, \lr{P7(6.66)}, \lr{P8(10)}, \lr{P9(12)}, \lr{P12(10)} & $\min(8, 10, \mathbf{6.66}, 10, 12, 10)$ & \textbf{\lr{P7}} \\
+    $7$ & \lr{P4(8)}, \lr{P5(10)}, \lr{P8(10)}, \lr{P9(12)}, \lr{P12(10)}, \lr{P13(15)} & $\min(\mathbf{8}, 10, 10, 12, 10, 15)$ & \textbf{\lr{P4}} \\
+    $8$ & \lr{P5(10)}, \lr{P8(10)}, \lr{P9(12)}, \lr{P12(10)}, \lr{P13(15)} & $\min(\mathbf{10}, 10, 12, 10, 15)$ \footnotesize{(\lr{P5} زودتر رسیده)} & \textbf{\lr{P5}} \\
+    $9$ & \lr{P8(10)}, \lr{P9(12)}, \lr{P10(14)}, \lr{P12(10)}, \lr{P13(15)} & $\min(\mathbf{10}, 12, 14, 10, 15)$ \footnotesize{(\lr{P8} زودتر رسیده)} & \textbf{\lr{P8}} \\
+    $10$ & \lr{P9(12)}, \lr{P10(14)}, \lr{P12(10)}, \lr{P13(15)}, \lr{P14(13.33)} & $\min(12, 14, \mathbf{10}, 15, 13.33)$ & \textbf{\lr{P12}} \\
+    $11$ & \lr{P9(12)}, \lr{P10(14)}, \lr{P13(15)}, \lr{P14(13.33)} & $\min(\mathbf{12}, 14, 15, 13.33)$ & \textbf{\lr{P9}} \\
+    $12$ & \lr{P10(14)}, \lr{P13(15)}, \lr{P14(13.33)} & $\min(14, 15, \mathbf{13.33})$ & \textbf{\lr{P14}} \\
+    $13$ & \lr{P10(14)}, \lr{P13(15)}, \lr{P15(16.66)} & $\min(\mathbf{14}, 15, 16.66)$ & \textbf{\lr{P10}} \\
+    $14$ & \lr{P13(15)}, \lr{P15(16.66)} & $\min(\mathbf{15}, 16.66)$ & \textbf{\lr{P13}} \\
+    $15$ & \lr{P15(16.66)} & - & \textbf{\lr{P15}} \\
     \hline
 \end{tabular}
 
@@ -321,9 +332,9 @@ $$ R_{class3} = \frac{0.2}{0.5 + 0.3 + 0.2} \times R = \frac{0.2}{1.0} \times R 
 
 \textbf{ترتیب طراحی:}
 \begin{enumerate}
-    \item \textbf{زیرشبکه A:} ۱۲۱ میزبان
-    \item \textbf{زیرشبکه B:} ۴۹ میزبان
-    \item \textbf{زیرشبکه C:} ۲۱ میزبان
+    \item \textbf{زیرشبکه $A$:} ۱۲۱ میزبان
+    \item \textbf{زیرشبکه $B$:} ۴۹ میزبان
+    \item \textbf{زیرشبکه $C$:} ۲۱ میزبان
 \end{enumerate}
 
 \hrulefill
@@ -336,13 +347,13 @@ $$ R_{class3} = \frac{0.2}{0.5 + 0.3 + 0.2} \times R = \frac{0.2}{1.0} \times R 
 \textbf{پاسخ:} این آدرس \textbf{عمومی (\lr{Public})} است.
 \\ \textbf{دلیل:} آدرس‌های خصوصی که در اینترنت مسیریابی نمی‌شوند، طبق استاندارد \lr{RFC 1918} تنها شامل بازه‌های زیر هستند:
 \begin{itemize}
-    \item کلاس A: از $10.0.0.0$ تا $10.255.255.255$
-    \item کلاس B: از $172.16.0.0$ تا $172.31.255.255$
-    \item کلاس C: از $192.168.0.0$ تا $192.168.255.255$
+    \item کلاس $A$: از $10.0.0.0$ تا $10.255.255.255$
+    \item کلاس $B$: از $172.16.0.0$ تا $172.31.255.255$
+    \item کلاس $C$: از $192.168.0.0$ تا $192.168.255.255$
 \end{itemize}
 آدرس $216.135.46.0$ در هیچ‌یک از این بازه‌ها قرار ندارد، بنابراین یک آدرس معتبر جهانی است.
 
-\subsubsection*{(ب) حداکثر میزبان در /24 و علت کسر ۲ آدرس}
+\subsubsection*{(ب) حداکثر میزبان در $/24 $ و علت کسر ۲ آدرس}
 \textbf{محاسبه:} در یک پیشوند $/24$، تعداد بیت‌های میزبان ($Host\ Bits$) برابر است با $32 - 24 = 8$ بیت.
 $$ \text{$Total IPs$} = 2^8 = 256 $$
 $$ \text{$Usable Hosts$} = 2^8 - 2 = 254 $$
@@ -357,7 +368,7 @@ $$ \text{$Usable Hosts$} = 2^8 - 2 = 254 $$
 
 \subsection{۳.۲. طراحی گام‌به‌گام زیرشبکه‌ها}
 
-\subsubsection*{گام ۱: زیرشبکه A (نیاز: ۱۲۱ میزبان)}
+\subsubsection*{گام ۱: زیرشبکه $A$ (نیاز: ۱۲۱ میزبان)}
 \begin{itemize}
     \item \textbf{محاسبه:} کوچکترین توان ۲ که بتواند $121 + 2$ آدرس را تأمین کند، $2^7 = 128$ است.
     \item \textbf{تعداد بیت میزبان:} $h = 7$ بیت.
@@ -368,9 +379,9 @@ $$ \text{$Usable Hosts$} = 2^8 - 2 = 254 $$
     \textbf{تخصیص:} $216.135.46.0/25$
 }
 
-\subsubsection*{گام ۲: زیرشبکه B (نیاز: ۴۹ میزبان)}
+\subsubsection*{گام ۲: زیرشبکه $B$ (نیاز: ۴۹ میزبان)}
 \begin{itemize}
-    \item \textbf{نقطه شروع:} بلافاصله بعد از زیرشبکه A، یعنی از $.128$.
+    \item \textbf{نقطه شروع:} بلافاصله بعد از زیرشبکه $A$، یعنی از $.128$.
     \item \textbf{محاسبه:} نیاز به $49 + 2$ آدرس. $2^5=32$ کم است. $2^6 = 64$ کافی است.
     \item \textbf{تعداد بیت میزبان:} $h = 6$ بیت.
     \item \textbf{پیشوند جدید:} $/26$ (چون $32 - 6 = 26$).
@@ -380,9 +391,9 @@ $$ \text{$Usable Hosts$} = 2^8 - 2 = 254 $$
     \textbf{تخصیص:} $216.135.46.128/26$
 }
 
-\subsubsection*{گام ۳: زیرشبکه C (نیاز: ۲۱ میزبان)}
+\subsubsection*{گام ۳: زیرشبکه $C$ (نیاز: ۲۱ میزبان)}
 \begin{itemize}
-    \item \textbf{نقطه شروع:} بلافاصله بعد از زیرشبکه B، یعنی از $.192$.
+    \item \textbf{نقطه شروع:} بلافاصله بعد از زیرشبکه $B$، یعنی از $.192$.
     \item \textbf{محاسبه:} نیاز به $21 + 2$ آدرس. $2^5 = 32$ کافی است.
     \item \textbf{تعداد بیت میزبان:} $h = 5$ بیت.
     \item \textbf{پیشوند جدید:} $/27$ (چون $32 - 5 = 27$).
@@ -405,17 +416,17 @@ $$ \text{$Usable Hosts$} = 2^8 - 2 = 254 $$
         \hline
         \rowcolor{gray!20} \textbf{پارامتر} & \textbf{مقدار} \\
         \hline
-        \lr{CIDR Prefix} & \textbf{216.135.46.0/25} \\
+        \lr{CIDR Prefix} & \textbf{$216.135.46.0/25$} \\
         \hline
-        \lr{Subnet Mask} & 255.255.255.128 \\
+        \lr{Subnet Mask} & $255.255.255.128$ \\
         \hline
-        \lr{Network Address} & 216.135.46.0 \\
+        \lr{Network Address} & $216.135.46.0$ \\
         \hline
-        \lr{First Usable Host} & 216.135.46.1 \\
+        \lr{First Usable Host} & $216.135.46.1$ \\
         \hline
-        \lr{Last Usable Host} & 216.135.46.126 \\
+        \lr{Last Usable Host} & $216.135.46.126$ \\
         \hline
-        \lr{Broadcast Address} & 216.135.46.127 \\
+        \lr{Broadcast Address} & $216.135.46.127$ \\
         \hline
     \end{tabular}
 \end{table}
@@ -427,17 +438,17 @@ $$ \text{$Usable Hosts$} = 2^8 - 2 = 254 $$
         \hline
         \rowcolor{gray!20} \textbf{پارامتر} & \textbf{مقدار} \\
         \hline
-        \lr{CIDR Prefix} & \textbf{216.135.46.128/26} \\
+        \lr{CIDR Prefix} & \textbf{$216.135.46.128/26$} \\
         \hline
-        \lr{Subnet Mask} & 255.255.255.192 \\
+        \lr{Subnet Mask} & $255.255.255.192$ \\
         \hline
-        \lr{Network Address} & 216.135.46.128 \\
+        \lr{Network Address} & $216.135.46.128$ \\
         \hline
-        \lr{First Usable Host} & 216.135.46.129 \\
+        \lr{First Usable Host} & $216.135.46.129$ \\
         \hline
-        \lr{Last Usable Host} & 216.135.46.190 \\
+        \lr{Last Usable Host} & $216.135.46.190$ \\
         \hline
-        \lr{Broadcast Address} & 216.135.46.191 \\
+        \lr{Broadcast Address} & $216.135.46.191$ \\
         \hline
     \end{tabular}
 \end{table}
@@ -449,17 +460,17 @@ $$ \text{$Usable Hosts$} = 2^8 - 2 = 254 $$
         \hline
         \rowcolor{gray!20} \textbf{پارامتر} & \textbf{مقدار} \\
         \hline
-        \lr{CIDR Prefix} & \textbf{216.135.46.192/27} \\
+        \lr{CIDR Prefix} & \textbf{$216.135.46.192/27$} \\
         \hline
-        \lr{Subnet Mask} & 255.255.255.224 \\
+        \lr{Subnet Mask} & $255.255.255.224$ \\
         \hline
-        \lr{Network Address} & 216.135.46.192 \\
+        \lr{Network Address} & $216.135.46.192 $\\
         \hline
-        \lr{First Usable Host} & 216.135.46.193 \\
+        \lr{First Usable Host} & $216.135.46.193$ \\
         \hline
-        \lr{Last Usable Host} & 216.135.46.222 \\
+        \lr{Last Usable Host} & $216.135.46.222$ \\
         \hline
-        \lr{Broadcast Address} & 216.135.46.223 \\
+        \lr{Broadcast Address} & $216.135.46.223$ \\
         \hline
     \end{tabular}
 \end{table}
@@ -473,10 +484,10 @@ $$ \text{$Usable Hosts$} = 2^8 - 2 = 254 $$
     \toprule
     \textbf{\lr{Subnet}} & \textbf{\lr{Hosts Req}} & \textbf{\lr{Block Size}} & \textbf{\lr{Range}} & \textbf{\lr{Status}} \\
     \midrule
-    A & 121 & 128 (/25) & .0 -- .127 & \lr{Used} \\
-    B & 49  & 64 (/26)  & .128 -- .191 & \lr{Used} \\
-    C & 21  & 32 (/27)  & .192 -- .223 & \lr{Used} \\
-    \textbf{\lr{Free}} & - & 32 (/27) & .224 -- .255 & \textbf{\lr{Available}} \\
+    $A$ & $121$ & $128 (/25)$ & .$0 -- .127$ & \lr{Used} \\
+    $B$ & $49$  & $64 (/26)$  & .$128 -- .191$ & \lr{Used} \\
+    $C$ & $21$  & $32 (/27)$  & .$192 -- .223$ & \lr{Used} \\
+    \textbf{\lr{Free}} & - & $32 (/27)$ & .$224 -- .255$ & \textbf{\lr{Available}} \\
     \bottomrule
 \end{tabular}
 \end{center}
@@ -536,7 +547,7 @@ $$ \text{$Usable Hosts$} = 2^8 - 2 = 254 $$
 
 \textbf{پاسخ:}
 زمانی که روتر آدرس مبدأ یک بسته خروجی را تغییر می‌دهد، شماره پورت مبدأ آن را نیز تغییر می‌دهد (یا ثبت می‌کند) و این نگاشت را در \textbf{جدول ترجمه \lr{NAT}} ذخیره می‌کند:
-$$ \{ \text{\lr{WAN Side}: } (\text{\lr{PublicIP}}, \text{\lr{NewPort}}) \leftrightarrow \text{\lr{LAN Side}: } (\text{\lr{PrivateIP}}, \text{\lr{OriginalPort}}) \} $$
+$$  \text{\lr{WAN Side :} } (\text{\lr{PublicIP}}, \text{\lr{NewPort}}) \leftrightarrow \text{\lr{LAN Side :} } (\text{\lr{PrivateIP}}, \text{\lr{OriginalPort}})  $$
 وقتی پاسخی از سمت اینترنت می‌آید، مقصد آن $(\text{\lr{PublicIP}}, \text{\lr{NewPort}})$ است. روتر با دیدن پورت مقصد، به جدول خود مراجعه کرده، آن را پیدا می‌کند و آدرس مقصد بسته را به آدرس میزبان داخلی مربوطه تغییر می‌دهد و بسته را به شبکه داخلی هدایت می‌کند.
 
 \hrulefill
@@ -645,20 +656,20 @@ $$ D \rightarrow F \rightarrow b \rightarrow a \rightarrow C \rightarrow A $$
 
 با توجه به شکل ۳، آدرس‌های مهم به شرح زیر است:
 \begin{itemize}
-    \item آدرس عمومی \lr{IPv4} روتر \textbf{F} (ورودی تونل): $234.108.233.156$
-    \item آدرس عمومی \lr{IPv4} روتر \textbf{C} (خروجی تونل): $247.96.164.230$
+    \item آدرس عمومی \lr{IPv4} روتر \textbf{$F$} (ورودی تونل): $234.108.233.156$
+    \item آدرس عمومی \lr{IPv4} روتر \textbf{$C$} (خروجی تونل): $247.96.164.230$
 \end{itemize}
 
-\subsubsection*{(آ) گام اول: ارسال از F به b (داخل تونل)}
+\subsubsection*{(آ) گام اول: ارسال از $F$ به $b$ (داخل تونل)}
 در این مرحله، بسته وارد تونل شده و کپسوله شده است.
 \begin{itemize}
     \item \textbf{نوع دیتاگرام:} \lr{IPv4} (حامل \lr{IPv6})
-    \item \textbf{آدرس مبدأ (\lr{Source}):} $234.108.233.156$ (آدرس فیزیکی روتر F)
-    \item \textbf{آدرس مقصد (\lr{Destination}):} $247.96.164.230$ (آدرس فیزیکی روتر C - انتهای تونل)
+    \item \textbf{آدرس مبدأ (\lr{Source}):} $234.108.233.156$ (آدرس فیزیکی روتر $F$)
+    \item \textbf{آدرس مقصد (\lr{Destination}):} $247.96.164.230$ (آدرس فیزیکی روتر $C$ - انتهای تونل)
     \item \textbf{وضعیت کپسوله‌سازی:} \textbf{بله}.
 \end{itemize}
 
-\subsubsection*{(ب) گام دوم: ارسال از b به a (میانه تونل)}
+\subsubsection*{(ب) گام دوم: ارسال از $b$ به $a$ (میانه تونل)}
 بسته همچنان در شبکه \lr{IPv4} در حرکت است. روترهای میانی به محتوای داخلی ($IPv6$) کاری ندارند.
 \begin{itemize}
     \item \textbf{نوع دیتاگرام:} \lr{IPv4}
@@ -696,14 +707,14 @@ $$ D \rightarrow F \rightarrow b \rightarrow a \rightarrow C \rightarrow A $$
     \begin{tabular}{c c}
         \textbf{مکان} & \textbf{ساختار بسته} \\
         \midrule
-        \small{قبل از F (شبکه D)} &
-        \fcolorbox{black}{gray!10}{\lr{IPv6 Header} | \lr{Data}} \\
+        \small{قبل از $F$ (شبکه $D$)} &
+        \fcolorbox{black}{gray!10}{\lr{IPv6 Header} $|$ \lr{Data}} \\
         & $\downarrow$ \\
-        \small{بین F و C (داخل تونل)} &
-        \fcolorbox{black}{blue!10}{\lr{IPv4 Header (Src:F, Dst:C)}} \fcolorbox{black}{gray!10}{\lr{IPv6 Header} | \lr{Data}} \\
+        \small{بین $F$ و $C$ (داخل تونل)} &
+        \fcolorbox{black}{blue!10}{\lr{IPv4 Header (Src:F, Dst:C)}} \fcolorbox{black}{gray!10}{\lr{IPv6 Header} $|$ \lr{Data}} \\
         & $\downarrow$ \\
-        \small{بعد از C (شبکه A)} &
-        \fcolorbox{black}{gray!10}{\lr{IPv6 Header} | \lr{Data}} \\
+        \small{بعد از $C$ (شبکه $A$)} &
+        \fcolorbox{black}{gray!10}{\lr{IPv6 Header} $|$ \lr{Data}} \\
     \end{tabular}
 \end{center}
 
@@ -792,7 +803,7 @@ $$ D \rightarrow F \rightarrow b \rightarrow a \rightarrow C \rightarrow A $$
         \hline
         \textbf{\lr{In Port}} & \textbf{\lr{Src IP}} & \textbf{\lr{Dst IP}} & \textbf{\lr{IP Proto}} & \textbf{\lr{Src Port}} & \textbf{\lr{Dst Port}} & \textbf{\lr{Action}} \\
         \hline
-        2 & 128.120/16 & 128.121/16 & \textbf{$TCP (6$)} & * & * & \textbf{$Forward(3)$} \\
+        $2$ & $128.120/16$ & $128.121/16$ & \textbf{$TCP (6)$} & * & * & \textbf{$Forward(3)$} \\
         \hline
     \end{tabular}
 \end{table}
@@ -808,13 +819,13 @@ $$ D \rightarrow F \rightarrow b \rightarrow a \rightarrow C \rightarrow A $$
         \hline
         \textbf{\lr{In Port}} & \textbf{\lr{Src IP}} & \textbf{\lr{Dst IP}} & \textbf{\lr{IP Proto}} & \textbf{\lr{Src Port}} & \textbf{\lr{Dst Port}} & \textbf{\lr{Action}} \\
         \hline
-        1 & 128.120/16 & 128.121/16 & \textbf{$TCP (6)$} & * & * & \textbf{$Forward(3)$} \\
+        $1$ & $128.120/16$ & $128.121/16$ & \textbf{$TCP (6)$} & * & * & \textbf{$Forward(3)$} \\
         \hline
-        1 & 128.120/16 & 128.121/16 & \textbf{\lr{UDP} (17)} & * & * & \textbf{\lr{Forward}(2)} \\
+        $1$ & $128.120/16$ & $128.121/16$ & \textbf{\lr{UDP (17)}} & * & * & \textbf{\lr{Forward(2)}} \\
         \hline
     \end{tabular}
 \end{table}
-\footnotesize{\textit{* پورت ۱ در s2 به شبکه محلی متصل است (فرضی)، اما در جدول فلو می‌توان \lr{In Port} را * یا پورت محلی در نظر گرفت.}}
+\footnotesize{\textit{* پورت ۱ در $s2$ به شبکه محلی متصل است (فرضی)، اما در جدول فلو می‌توان \lr{In Port} را * یا پورت محلی در نظر گرفت.}}
 
 \subsubsection*{(ج) جدول فلو در روتر $s3$ (مقصد نهایی)}
 این روتر ترافیک را از دو پورت متفاوت دریافت می‌کند اما هر دو را باید به شبکه محلی خود (پورت ۱) تحویل دهد.
@@ -831,9 +842,9 @@ $$ D \rightarrow F \rightarrow b \rightarrow a \rightarrow C \rightarrow A $$
         \hline
         \textbf{\lr{In Port}} & \textbf{\lr{Src IP}} & \textbf{\lr{Dst IP}} & \textbf{\lr{IP Proto}} & \textbf{\lr{Src Port}} & \textbf{\lr{Dst Port}} & \textbf{\lr{Action}} \\
         \hline
-        3 & 128.120/16 & 128.121/16 & \textbf{$TCP$} & * & * & \textbf{Forward(1)} \\
+        3 & $128.120/16$ & $128.121/16$ & \textbf{$TCP$} & * & * & \textbf{$Forward(1)$} \\
         \hline
-        4 & 128.120/16 & 128.121/16 & \textbf{$UDP$} & * & * & \textbf{Forward(1)} \\
+        4 & $128.120/16$ & $128.121/16$ & \textbf{$UDP$} & * & * & \textbf{$Forward(1)$} \\
         \hline
     \end{tabular}
 \end{table}
@@ -869,10 +880,10 @@ $$ D \rightarrow F \rightarrow b \rightarrow a \rightarrow C \rightarrow A $$
 
 \textbf{مقادیر معمول \lr{MTU}:}
 \begin{itemize}
-    \item \lr{Ethernet}: 1500 بایت
-    \item \lr{PPP}: 1500 بایت
-    \item \lr{Token Ring}: 4464 بایت
-    \item \lr{FDDI}: 4352 بایت
+    \item \lr{Ethernet}: $1500$ بایت
+    \item \lr{PPP}: $1500$ بایت
+    \item \lr{Token Ring}: $4464$ بایت
+    \item \lr{FDDI}: $4352$ بایت
 \end{itemize}
 
 \subsubsection{فیلدهای مهم در تکه‌تکه‌سازی}
@@ -921,19 +932,19 @@ $$ \text{\lr{Number of Fragments}} = \lceil \frac{2380}{680} \rceil = \lceil 3.5
     \rowcolors{2}{gray!10}{white}
     \begin{tabular}{|c|c|c|c|c|c|}
         \hline
-        \textbf{\#} & \textbf{طول کل (\lr{Length})} & \textbf{طول داده (\lr{Data})} & \textbf{\lr{ID}} & \textbf{\lr{MF}} & \textbf{\lr{Offset}} \\
+        \textbf{$\#$} & \textbf{طول کل (\lr{Length})} & \textbf{طول داده (\lr{Data})} & \textbf{\lr{ID}} & \textbf{\lr{MF}} & \textbf{\lr{Offset}} \\
         \hline
         % Fragment 1
-        1 & 700 & 680 & 422 & 1 & $\frac{0}{8} = \mathbf{0}$ \\
+        $1$ & $700$ & $680$ & $422$ & 1 & $\frac{0}{8} = \mathbf{0}$ \\
         \hline
         % Fragment 2
-        2 & 700 & 680 & 422 & 1 & $\frac{680}{8} = \mathbf{85}$ \\
+        $2$ & $700$ & $680$ & $422$ & 1 & $\frac{680}{8} = \mathbf{85}$ \\
         \hline
         % Fragment 3
-        3 & 700 & 680 & 422 & 1 & $\frac{1360}{8} = \mathbf{170}$ \\
+        $3$ & $700$ & $680$ & $422$ & 1 & $\frac{1360}{8} = \mathbf{170}$ \\
         \hline
         % Fragment 4
-        4 & \textbf{360} & \textbf{340} & 422 & \textbf{0} & $\frac{2040}{8} = \mathbf{255}$ \\
+        $4$ & \textbf{$360$} & \textbf{$340$} & $422$ & \textbf{$0$} & $\frac{2040}{8} = \mathbf{255}$ \\
         \hline
     \end{tabular}
 \end{table}
@@ -974,7 +985,7 @@ $$ \text{\lr{Number of Fragments}} = \lceil \frac{2380}{680} \rceil = \lceil 3.5
 
 \subsection{۸.۱. روش پیشنهادی: سوراخ‌کاری \lr{TCP} (\lr{TCP Hole Punching})}
 
-برای برقراری این اتصال بدون نیاز به تنظیمات دستی (مانند \lr{Port Forwarding})، به یک **سرور واسط (\lr{Rendezvous Server})** نیاز داریم که دارای \lr{IP} عمومی باشد. فرآیند به شرح زیر است:
+برای برقراری این اتصال بدون نیاز به تنظیمات دستی (مانند \lr{Port Forwarding})، به یک سرور واسط (\lr{Rendezvous Server}) نیاز داریم که دارای \lr{IP} عمومی باشد. فرآیند به شرح زیر است:
 
 \subsubsection*{گام ۱: ثبت‌نام در سرور واسط}
 آلیس و باب هر دو ابتدا یک اتصال با سرور واسط ($S$) برقرار می‌کنند.
@@ -1005,12 +1016,12 @@ $$ \text{\lr{Number of Fragments}} = \lceil \frac{2380}{680} \rceil = \lceil 3.5
 
 \hrulefill
 
-\subsection{۸.۲. محدودیت‌ها و دلیل شکست احتمالی}
+\subsection{ محدودیت‌ها و دلیل شکست احتمالی}
 
 \textbf{سوال:} اگر در طراحی چنین روشی مشکل دارید، دلیل آن را توضیح دهید.
 
 \textbf{پاسخ:}
-این روش در اکثر سناریوها (زمانی که \lr{NAT}ها از نوع \lr{Cone NAT} هستند) کار می‌کند، اما در حضور **\lr{Symmetric NAT}** با شکست مواجه می‌شود.
+این روش در اکثر سناریوها (زمانی که \lr{NAT}ها از نوع \lr{Cone NAT} هستند) کار می‌کند، اما در حضور \lr{Symmetric NAT} با شکست مواجه می‌شود.
 
 \subsubsection*{تحلیل مشکل در \lr{Symmetric NAT}}
 \begin{itemize}
