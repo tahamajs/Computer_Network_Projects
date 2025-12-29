@@ -1939,4 +1939,391 @@ The experimental results, supported by detailed visualizations, conclusively dem
 
 The experimental results conclusively show that cooperative congestion control dramatically improves network performance and fairness, validating the importance of TCP-friendly mechanisms in modern network applications.
 
+\appendices
+
+\section{Detailed TCL Code Explanation}
+\label{appendix:tcl_explanation}
+
+This appendix provides a comprehensive, line-by-line explanation of the NS-2 TCL simulation code (\texttt{project2.tcl}). The code implements a complete TCP-friendly rate control system using AIMD congestion control. Each section is explained in detail to enable complete understanding and replication.
+
+\subsection{Configuration and Initialization}
+
+\begin{lstlisting}[caption=Configuration Section, label=lst:config]
+# --- CONFIGURATION ---
+# Scenario selection:
+# 0 = TCP_ONLY (baseline), 1 = TCP + Uncontrolled UDP, 2 = TCP + Controlled UDP
+set SCENARIO 2
+
+# Simulation time
+set val(stop) 20.0
+\end{lstlisting}
+
+\textbf{Explanation:}
+\begin{itemize}
+    \item \texttt{set SCENARIO 2}: Controls which experimental scenario to run. Value 2 enables TCP-friendly UDP with AIMD rate control
+    \item \texttt{set val(stop) 20.0}: Simulation duration of 20 seconds, sufficient for steady-state convergence
+\end{itemize}
+
+\begin{lstlisting}[caption=NS-2 Initialization, label=lst:init]
+# --- INITIALIZATION ---
+set ns [new Simulator]
+
+# Open trace files
+set f [open out.tr w]
+$ns trace-all $f
+set namf [open out.nam w]
+$ns namtrace-all $namf
+\end{lstlisting}
+
+\textbf{Explanation:}
+\begin{itemize}
+    \item \texttt{set ns [new Simulator]}: Creates the main NS-2 simulator object
+    \item \texttt{set f [open out.tr w]}: Opens trace file for recording all network events
+    \item \texttt{\$ns trace-all \$f}: Enables comprehensive event tracing
+    \item \texttt{set namf [open out.nam w]}: Opens NAM visualization file
+    \item \texttt{\$ns namtrace-all \$namf}: Enables NAM-compatible tracing
+\end{itemize}
+
+\begin{lstlisting}[caption=Data Logging Files, label=lst:logging]
+# Open files for recording detailed data (for plotting and analysis)
+set data_f [open throughput_data.txt w]
+set rate_log [open udp_rate_log.txt w]
+set tcp_cwnd_log [open tcp_cwnd_log.txt w]
+set queue_log [open queue_occupancy.txt w]
+\end{lstlisting}
+
+\textbf{Explanation:}
+\begin{itemize}
+    \item \texttt{set data_f [open throughput\_data.txt w]}: File for UDP rate evolution data
+    \item \texttt{set rate\_log [open udp\_rate\_log.txt w]}: Detailed UDP rate adaptation logging
+    \item \texttt{set tcp\_cwnd\_log [open tcp\_cwnd\_log.txt w]}: TCP congestion window tracking
+    \item \texttt{set queue\_log [open queue\_occupancy.txt w]}: Bottleneck queue monitoring
+\end{itemize}
+
+\subsection{Network Topology Setup}
+
+\begin{lstlisting}[caption=Node Creation, label=lst:nodes]
+# --- TOPOLOGY DEFINITION ---
+# Dumbbell Topology:
+# n0(TCP) --\           /-- n3(Sink)
+#            R1 ----- R2
+# n1(UDP) --/           \-- n4(Null/LossMonitor)
+
+set n0 [$ns node]
+set n1 [$ns node]
+set r1 [$ns node]
+set r2 [$ns node]
+set n3 [$ns node]
+set n4 [$ns node]
+\end{lstlisting}
+
+\textbf{Explanation:}
+\begin{itemize}
+    \item \texttt{set n0 [\$ns node]}: Creates TCP sender node (n0)
+    \item \texttt{set n1 [\$ns node]}: Creates UDP sender node (n1)
+    \item \texttt{set r1 [\$ns node]}: Creates router R1 (access side)
+    \item \texttt{set r2 [\$ns node]}: Creates router R2 (access side)
+    \item \texttt{set n3 [\$ns node]}: Creates TCP receiver/sink node (n3)
+    \item \texttt{set n4 [\$ns node]}: Creates UDP receiver/sink node (n4)
+\end{itemize}
+
+\begin{lstlisting}[caption=NAM Colors and Links, label=lst:colors_links]
+# Colors for NAM
+$ns color 1 Blue  ;# TCP
+$ns color 2 Red   ;# UDP
+
+# Links
+# Access links (10Mbps, 2ms)
+$ns duplex-link $n0 $r1 10Mb 2ms DropTail
+$ns duplex-link $n1 $r1 10Mb 2ms DropTail
+$ns duplex-link $r2 $n3 10Mb 2ms DropTail
+$ns duplex-link $r2 $n4 10Mb 2ms DropTail
+
+# SHARED BOTTLENECK LINK (2Mbps, 20ms)
+# We use a small queue to force drops earlier
+$ns duplex-link $r1 $r2 2Mb 20ms DropTail
+$ns queue-limit $r1 $r2 20
+\end{lstlisting}
+
+\textbf{Explanation:}
+\begin{itemize}
+    \item \texttt{\$ns color 1 Blue}: Assigns blue color to TCP flows in NAM visualization
+    \item \texttt{\$ns color 2 Red}: Assigns red color to UDP flows in NAM visualization
+    \item \texttt{\$ns duplex-link \$n0 \$r1 10Mb 2ms DropTail}: Creates 10Mbps access link with 2ms delay
+    \item \texttt{\$ns duplex-link \$r1 \$r2 2Mb 20ms DropTail}: Creates bottleneck link (2Mbps, 20ms delay)
+    \item \texttt{\$ns queue-limit \$r1 \$r2 20}: Sets queue limit to 20 packets to control buffer size
+\end{itemize}
+
+\subsection{Traffic Source Configuration}
+
+\begin{lstlisting}[caption=TCP Traffic Setup, label=lst:tcp_setup]
+# --- TRAFFIC FLOW 1: TCP (Baseline) ---
+set tcp [new Agent/TCP]
+$tcp set class_ 1
+$ns attach-agent $n0 $tcp
+set sink [new Agent/TCPSink]
+$ns attach-agent $n3 $sink
+$ns connect $tcp $sink
+
+set ftp [new Application/FTP]
+$ftp attach-agent $tcp
+$ftp set type_ FTP
+\end{lstlisting}
+
+\textbf{Explanation:}
+\begin{itemize}
+    \item \texttt{set tcp [new Agent/TCP]}: Creates TCP agent with congestion control
+    \item \texttt{\$tcp set class\_ 1}: Assigns flow ID 1 for TCP traffic
+    \item \texttt{\$ns attach-agent \$n0 \$tcp}: Attaches TCP agent to sender node n0
+    \item \texttt{set sink [new Agent/TCPSink]}: Creates TCP receiver agent
+    \item \texttt{\$ns attach-agent \$n3 \$sink}: Attaches sink to receiver node n3
+    \item \texttt{\$ns connect \$tcp \$sink}: Establishes TCP connection
+    \item \texttt{set ftp [new Application/FTP]}: Creates FTP application for bulk data transfer
+    \item \texttt{\$ftp attach-agent \$tcp}: Attaches FTP to TCP agent
+\end{itemize}
+
+\begin{lstlisting}[caption=UDP Traffic Setup, label=lst:udp_setup]
+# --- TRAFFIC FLOW 2: UDP (Variable Rate) ---
+set udp [new Agent/UDP]
+$udp set class_ 2
+$ns attach-agent $n1 $udp
+
+# We use LossMonitor at receiver to count bytes received (needed for feedback loop)
+set null [new Agent/LossMonitor]
+$ns attach-agent $n4 $null
+$ns connect $udp $null
+
+set cbr [new Application/Traffic/CBR]
+$cbr attach-agent $udp
+$cbr set packetSize_ 1000
+# Initial Rate: 1.5Mbps (High enough to compete with TCP immediately)
+set initial_rate 1.5Mb
+$cbr set rate_ $initial_rate
+$cbr set random_ false
+\end{lstlisting}
+
+\textbf{Explanation:}
+\begin{itemize}
+    \item \texttt{set udp [new Agent/UDP]}: Creates UDP agent (no built-in congestion control)
+    \item \texttt{\$udp set class\_ 2}: Assigns flow ID 2 for UDP traffic
+    \item \texttt{\$ns attach-agent \$n1 \$udp}: Attaches UDP to sender node n1
+    \item \texttt{set null [new Agent/LossMonitor]}: Creates LossMonitor for packet counting
+    \item \texttt{\$ns attach-agent \$n4 \$null}: Attaches monitor to receiver node n4
+    \item \texttt{\$ns connect \$udp \$null}: Connects UDP sender to monitor receiver
+    \item \texttt{set cbr [new Application/Traffic/CBR]}: Creates Constant Bit Rate application
+    \item \texttt{\$cbr set packetSize\_ 1000}: Sets packet size to 1000 bytes
+    \item \texttt{set initial\_rate 1.5Mb}: Sets initial rate to 1.5 Mbps (aggressive)
+    \item \texttt{\$cbr set random\_ false}: Disables random packet timing
+\end{itemize}
+
+\subsection{AIMD Rate Control Implementation}
+
+\begin{lstlisting}[caption=AIMD Variables and Initialization, label=lst:aimd_vars]
+# --- RATE CONTROL ALGORITHM (TFRC-LIKE) ---
+
+# Variables for control loop
+set current_rate 1500000.0 ;# stored in bits per second
+set check_interval 0.1     ;# Check every 100ms (Approx RTT)
+set last_bytes 0
+\end{lstlisting}
+
+\textbf{Explanation:}
+\begin{itemize}
+    \item \texttt{set current\_rate 1500000.0}: Initial rate in bits/second (1.5 Mbps)
+    \item \texttt{set check\_interval 0.1}: Rate adaptation frequency (100ms intervals)
+    \item \texttt{set last\_bytes 0}: Tracks bytes received for throughput calculation
+\end{itemize}
+
+\begin{lstlisting}[caption=AIMD Control Loop, label=lst:aimd_loop]
+proc tcp_friendly_behavior {} {
+    global ns cbr null current_rate check_interval last_bytes rate_log tcp udp
+
+    # Get current time
+    set now [$ns now]
+
+    # 1. Calculate Received Throughput (Feedback from Receiver)
+    set bytes_total [$null set bytes_]
+    set new_bytes [expr $bytes_total - $last_bytes]
+    set last_bytes $bytes_total
+
+    # Throughput in bits per second
+    set throughput [expr ($new_bytes * 8.0) / $check_interval]
+
+    # 2. Compare Sent Rate vs Received Throughput to detect Loss
+    # If Received < (Sent * 0.9), we assume congestion/loss occurred on the path.
+
+    set old_rate $current_rate
+    set action "INCREASE"
+
+    if { $throughput < [expr $current_rate * 0.90] && $current_rate > 100000 } {
+        # --- CONGESTION DETECTED ---
+        # Multiplicative Decrease: Rate = Rate × 0.85
+        set current_rate [expr $current_rate * 0.85]
+        set action "DECREASE"
+        puts "Time: $now | Event: LOSS DETECTED | Action: $action | New Rate: [expr $current_rate/1000000.0] Mbps"
+    } else {
+        # --- NO CONGESTION ---
+        # Additive Increase (Approx): Rate = Rate + (0.01 * Rate)
+        # This increases by 1% every RTT
+        set current_rate [expr $current_rate + (0.01 * $current_rate)]
+        set action "INCREASE"
+    }
+
+    # 3. Apply new rate to CBR agent
+    $cbr set rate_ $current_rate
+
+    # 4. Log detailed data for visualization
+    puts $rate_log "$now $old_rate [expr $current_rate/1000000.0] $throughput [expr $throughput/1000000.0] $action"
+
+    # 5. Schedule next check
+    $ns at [expr $now + $check_interval] "tcp_friendly_behavior"
+}
+\end{lstlisting}
+
+\textbf{Explanation of AIMD Algorithm:}
+\begin{enumerate}
+    \item \textbf{Throughput Calculation:} Measures received bytes over time interval to compute current throughput
+    \item \textbf{Congestion Detection:} Compares received throughput to 90\% of sent rate to detect packet loss
+    \item \textbf{Multiplicative Decrease:} Reduces rate by 15\% (×0.85) when congestion detected
+    \item \textbf{Additive Increase:} Increases rate by 1\% when no congestion detected
+    \item \textbf{Rate Application:} Updates CBR application with new rate
+    \item \textbf{Data Logging:} Records detailed metrics for analysis and visualization
+    \item \textbf{Periodic Scheduling:} Repeats control loop every 100ms
+\end{enumerate}
+
+\subsection{Monitoring and Data Collection}
+
+\begin{lstlisting}[caption=Recording Procedure, label=lst:recording]
+# --- RECORDING PROCEDURE (For plotting) ---
+proc record {} {
+    global ns tcp null data_f tcp_cwnd_log queue_log r1 r2 SCENARIO current_rate
+    set ns [Simulator instance]
+    set time 0.1  ;# Record more frequently for detailed plots
+    set now [$ns now]
+
+    # Get TCP congestion window (if available)
+    set tcp_cwnd 0
+    catch {set tcp_cwnd [$tcp set cwnd_]}
+
+    # Get queue occupancy for the bottleneck link
+    set queue_size 0
+    catch {set queue_size [[$ns link $r1 $r2] queue-size]}
+
+    # Log data
+    puts $tcp_cwnd_log "$now $tcp_cwnd"
+    puts $queue_log "$now $queue_size"
+
+    # For controlled UDP scenario, also log rate changes (already done in tcp_friendly_behavior)
+    if { $SCENARIO == 2 } {
+        global rate_log
+        # Log current rate even when no change occurs
+        puts $rate_log "$now [expr $current_rate/1000000.0] [expr $current_rate/1000000.0] 0 0 STEADY"
+    }
+
+    $ns at [expr $now + $time] "record"
+}
+\end{lstlisting}
+
+\textbf{Explanation:}
+\begin{itemize}
+    \item \texttt{set tcp\_cwnd 0; catch \{set tcp\_cwnd [\$tcp set cwnd\_]\}}: Safely retrieves TCP congestion window
+    \item \texttt{set queue\_size 0; catch \{set queue\_size [[$\$ns link \$r1 \$r2] queue-size]\}}: Monitors bottleneck queue occupancy
+    \item \texttt{puts \$tcp\_cwnd\_log "\$now \$tcp\_cwnd"}: Logs TCP cwnd for analysis
+    \item \texttt{puts \$queue\_log "\$now \$queue\_size"}: Logs queue size for bottleneck monitoring
+    \item Records data every 100ms for detailed time-series analysis
+\end{itemize}
+
+\subsection{Simulation Control and Execution}
+
+\begin{lstlisting}[caption=Event Scheduling, label=lst:scheduling]
+# --- SCHEDULE EVENTS ---
+
+$ns at 0.0 "record"
+$ns at 1.0 "$ftp start"
+
+if { $SCENARIO != 0 } {
+    $ns at 1.0 "$cbr start"
+}
+
+if { $SCENARIO == 0 } {
+    puts "Starting Simulation in TCP_ONLY (Baseline) Mode..."
+} elseif { $SCENARIO == 1 } {
+    puts "Starting Simulation in TCP + UNCONTROLLED UDP Mode..."
+} elseif { $SCENARIO == 2 } {
+    puts "Starting Simulation in TCP + CONTROLLED (TCP-Friendly) UDP Mode..."
+    $ns at 1.1 "tcp_friendly_behavior"
+}
+
+$ns at $val(stop) "$ftp stop"
+if { $SCENARIO != 0 } {
+    $ns at $val(stop) "$cbr stop"
+}
+$ns at $val(stop) "finish"
+\end{lstlisting}
+
+\textbf{Explanation:}
+\begin{itemize}
+    \item \texttt{\$ns at 0.0 "record"}: Starts monitoring at simulation begin
+    \item \texttt{\$ns at 1.0 "\$ftp start"}: Begins TCP traffic after 1 second warm-up
+    \item \texttt{\$ns at 1.0 "\$cbr start"}: Starts UDP traffic (if enabled)
+    \item \texttt{\$ns at 1.1 "tcp\_friendly\_behavior"}: Initiates rate control loop for scenario 2
+    \item \texttt{\$ns at \$val(stop) "\$ftp stop"}: Stops TCP traffic at simulation end
+    \item \texttt{\$ns at \$val(stop) "\$cbr stop"}: Stops UDP traffic (if enabled)
+    \item \texttt{\$ns at \$val(stop) "finish"}: Calls cleanup procedure
+\end{itemize}
+
+\begin{lstlisting}[caption=Cleanup and Termination, label=lst:cleanup]
+proc finish {} {
+    global ns f namf data_f rate_log tcp_cwnd_log queue_log SCENARIO
+    $ns flush-trace
+    close $f
+    close $namf
+    close $data_f
+
+    # Close additional log files
+    if { $SCENARIO == 2 } {
+        close $rate_log
+    }
+    close $tcp_cwnd_log
+    close $queue_log
+
+    puts "Simulation finished. Running NAM..."
+    # exec nam out.nam &
+    exit 0
+}
+
+$ns run
+\end{lstlisting}
+
+\textbf{Explanation:}
+\begin{itemize}
+    \item \texttt{\$ns flush-trace}: Ensures all trace data is written to files
+    \item \texttt{close \$f}: Closes main trace file
+    \item \texttt{close \$namf}: Closes NAM visualization file
+    \item Conditional closing of additional log files based on scenario
+    \item \texttt{\$ns run}: Starts the simulation execution
+\end{itemize}
+
+\subsection{Scenario Selection Logic}
+
+The code supports three experimental scenarios through the \texttt{SCENARIO} variable:
+
+\begin{enumerate}
+    \item \textbf{Scenario 0 (TCP\_ONLY)}: Baseline measurement with only TCP traffic
+    \item \textbf{Scenario 1 (TCP + Uncontrolled UDP)}: Demonstrates starvation problem
+    \item \textbf{Scenario 2 (TCP + Controlled UDP)}: Implements TCP-friendly rate control
+\end{enumerate}
+
+\subsection{Key Implementation Insights}
+
+\begin{enumerate}
+    \item \textbf{Feedback Loop}: Uses received throughput as congestion signal, avoiding explicit loss detection
+    \item \textbf{Parameter Selection}: β=0.85 and α=1\% provide balance between responsiveness and stability
+    \item \textbf{Adaptive Control}: 100ms intervals allow rapid response to changing network conditions
+    \item \textbf{Comprehensive Logging}: Multiple data streams enable detailed analysis and visualization
+    \item \textbf{Modular Design}: Scenario selection allows systematic experimental evaluation
+\end{enumerate}
+
+This TCL implementation provides a complete, educational framework for understanding TCP-friendly rate control in network simulation environments.
+
 \end{document}
