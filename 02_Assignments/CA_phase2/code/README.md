@@ -152,6 +152,25 @@ gnuplot plot_packet_loss.gp              # Packet loss analysis
 gnuplot plot_delay_analysis.gp           # Delay analysis
 ```
 
+### Visualization Outputs
+
+The analysis suite generates the following visualizations (when gnuplot is available):
+
+1. **`throughput_comparison.png`**: Bar chart showing throughput for TCP and UDP flows across all scenarios
+2. **`udp_rate_adaptation.png`**: Time-series plot of UDP sending rate and received throughput, showing AIMD behavior
+3. **`fairness_analysis.png`**: Jain's Fairness Index visualization with interpretation guide
+4. **`packet_loss_analysis.png`**: Packet drops comparison showing the dramatic reduction with TCP-friendly control
+5. **`delay_analysis.png`**: End-to-end delay comparison across scenarios
+
+### Understanding the Results
+
+**Key Insights from Visualizations:**
+
+- **Throughput Chart**: Shows how TCP-friendly UDP allows TCP to recover from near-starvation (0.53 → 1.66 Mbps)
+- **Rate Adaptation Plot**: Demonstrates AIMD behavior with multiplicative decreases and additive increases
+- **Fairness Analysis**: Lower JFI with TCP-friendly UDP indicates better sharing (both flows get reasonable bandwidth)
+- **Packet Loss**: 93% reduction in TCP drops shows how cooperative control prevents congestion collapse
+
 ### Assumptions and Notes
 
 - Initial UDP rate set to 1.5 Mbps to ensure immediate competition with TCP
