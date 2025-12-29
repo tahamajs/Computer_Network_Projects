@@ -512,6 +512,23 @@ The evaluation framework measures four key performance indicators:
 
 Comprehensive analysis tools are implemented to process simulation results:
 
+% --- Assumptions and Notes ---
+\subsubsection{Assumptions and Notes}
+
+The following assumptions were made for the simulation and analysis. They are stated explicitly to ensure reproducibility and clarify the experimental scope:
+\begin{itemize}
+    \item \textbf{Single Bottleneck Topology}: The experiments target a single shared bottleneck (dumbbell) link between R1 and R2; multi-bottleneck scenarios are not considered here.
+    \item \textbf{Deterministic Seeds}: Randomness is controlled where applicable to ensure reproducible results (fixed seeds).
+    \item \textbf{Loss as Congestion Signal}: Packet drops observed at the bottleneck are treated as congestion indicators; non-congestion loss (e.g., induced link errors) is not modeled.
+    \item \textbf{CBR Traffic Model}: UDP is modeled as a CBR source for controlled experiments; bursty or variable-bit-rate traffic is out of scope.
+    \item \textbf{Fixed Parameters}: Algorithm parameters used in all reported runs are: initial rate = 1.5 Mbps, check\_interval = 100 ms, multiplicative decrease factor $\beta = 0.85$, additive increase $\alpha = 0.01 \times \text{rate}$, queue limit = 20 packets.
+    \item \textbf{Measurement Window}: Reported metrics use the simulation steady-state window (after a 1s warm-up) and the full simulation duration of 20s to compute averages.
+    \item \textbf{Environment}: NS-2.36 is used for all simulations; Python (matplotlib, numpy) is used for plotting; LaTeX (IEEEtran) for the report.
+    \item \textbf{Simplified TFRC}: The implementation follows a simplified TFRC-like AIMD approach at TCL level (application-layer control) rather than full RFC‑compliant TFRC.
+\end{itemize}
+
+These assumptions limit the scope but make the experiments deterministic and educationally focused.
+
 \subsubsection{Trace File Analysis}
 
 AWK scripts parse NS-2 trace files to extract performance metrics:
