@@ -1,4 +1,10 @@
 #!/usr/bin/env python3
+\"\"\"plot_fairness_analysis.py
+
+Generate a bar chart of Jain's Fairness Index for the three scenarios.
+If the explicit JFI value is not present in a results file, the script
+attempts to compute it from reported TCP/UDP throughputs as a fallback.
+\"\"\"
 from pathlib import Path
 import matplotlib.pyplot as plt
 import numpy as np
@@ -17,17 +23,18 @@ def parse_fairness_index(path):
     if not p:
         return None
     text = p.read_text()
-    m = re.search(r'Jain\'s Index[: ]+([0-9.]+)', text)
+    # Try to find an explicit JFI line in the results file
+    m = re.search(r'Jain\\'s Index[: ]+([0-9.]+)', text)
     if m:
         return float(m.group(1))
-    # fallback: compute from throughputs if present
+    # Fallback: compute JFI from shown throughputs, if available
     m1 = re.search(r'TCP Throughput[: ]+([0-9.]+)', text)
     m2 = re.search(r'UDP Throughput[: ]+([0-9.]+)', text)
     if m1 and m2:
         t = float(m1.group(1)); u = float(m2.group(1))
-        num = (t+u)**2
-        den = 2*(t*t + u*u) if (t*t+u*u)>0 else 1
-        return num/den
+        num = (t + u) ** 2
+        den = 2 * (t * t + u * u) if (t * t + u * u) > 0 else 1
+        return num / den
     return None
 
 def create_plot():

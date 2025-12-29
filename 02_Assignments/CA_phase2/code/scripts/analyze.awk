@@ -1,8 +1,17 @@
+#
+# analyze.awk
+# AWK script to parse NS-2 trace files and compute per-flow metrics:
+# - throughput (bytes -> bits -> Mbps)
+# - packet drops
+# - average end-to-end delay (measured using send/receive timestamps)
+# - Jain's fairness index
+#
 BEGIN {
-    # Initialize variables
+    # Initialize counters and accumulators
     tcp_sent = 0; tcp_recv = 0; tcp_drops = 0; tcp_delay_sum = 0; tcp_delay_count = 0;
     udp_sent = 0; udp_recv = 0; udp_drops = 0; udp_delay_sum = 0; udp_delay_count = 0;
 
+    # Track simulation time window
     start_time = 0;
     end_time = 0;
 }
@@ -72,11 +81,16 @@ END {
     udp_avg_delay = (udp_delay_count > 0) ? (udp_delay_sum / udp_delay_count) : 0;
 
     # Fairness Index Calculation (Jain's Index)
-    # For TCP only scenario, fairness is 1.0 (perfect fairness with single flow)
+    # Use the mathematically-correct formula. Note: in AWK '^' is bitwise XOR,
+    # so we compute powers explicitly by multiplication to avoid errors.
+    sum_th = tcp_th + udp_th
     if (udp_recv == 0) {
-        fairness = 1.0;  # TCP only scenario
-    } else if ((tcp_th + udp_th) > 0) {
-        fairness = ((tcp_th + udp_th) ^ 2) / (2 * ((tcp_th ^ 2) + (udp_th ^ 2)));
+        # TCP-only scenario: perfect fairness by definition
+        fairness = 1.0;
+    } else if (sum_th > 0) {
+        numerator = sum_th * sum_th
+        denominator = 2 * (tcp_th * tcp_th + udp_th * udp_th)
+        fairness = (denominator > 0) ? (numerator / denominator) : 0
     } else {
         fairness = 0;
     }

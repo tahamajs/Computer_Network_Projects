@@ -1,51 +1,82 @@
 #!/bin/bash
-
-# Complete Analysis and Visualization Script for CA Phase 2
-# This script runs all scenarios and generates comprehensive visualizations
+# ======================================================================
+# Complete Analysis and Visualization Pipeline for CA Phase 2
+# ======================================================================
+#
+# This script orchestrates the complete TCP-friendly rate control analysis:
+# 1. Runs all three experimental scenarios using NS-2
+# 2. Analyzes simulation traces with AWK scripts
+# 3. Generates comprehensive visualizations using Python
+# 4. Creates detailed analysis reports and HTML presentations
+#
+# The script automates the entire research workflow, from raw simulation
+# data to publication-ready visualizations and reports.
+#
+# Prerequisites:
+# - NS-2.36 installed and accessible
+# - Python 3 with matplotlib, numpy, pathlib
+# - AWK for trace analysis
+# - Standard Unix tools (sed, cat, mkdir)
+#
+# Usage: ./run_complete_analysis.sh
+#
+# Author: Computer Networks CA Phase 2
+# ======================================================================
 
 echo "=================================================="
 echo "Computer Networks CA Phase 2 - Complete Analysis"
 echo "=================================================="
 
-# Colors for output
-RED='\033[0;31m'
-GREEN='\033[0;32m'
-YELLOW='\033[1;33m'
-BLUE='\033[0;34m'
-NC='\033[0m' # No Color
+# ANSI color codes for enhanced terminal output
+RED='\033[0;31m'     # Red for errors
+GREEN='\033[0;32m'   # Green for success
+YELLOW='\033[1;33m'  # Yellow for warnings/progress
+BLUE='\033[0;34m'    # Blue for information
+NC='\033[0m'         # No Color (reset)
 
-# NS-2 executable path
+# NS-2 executable path - adjust if installed elsewhere
 NS_PATH="../ns-allinone-2.36.rc2/ns-2.36/ns"
 
-# Directories
-LOGS_DIR="logs"
-RESULTS_DIR="results"
-SCRIPTS_DIR="scripts"
+# Directory structure for organized output
+LOGS_DIR="logs"        # Raw simulation logs and traces
+RESULTS_DIR="results"  # Analyzed results from AWK processing
+SCRIPTS_DIR="scripts"  # Analysis and plotting scripts
 
+# Ensure required directories exist
 mkdir -p "$LOGS_DIR" "$RESULTS_DIR"
 
 echo -e "${BLUE}Step 1: Running all simulation scenarios...${NC}"
 
-# Scenario 1: TCP Only
+# ======================================================================
+# SCENARIO EXECUTION: Run all three experimental scenarios
+# ======================================================================
+# Each scenario modifies the TCL script's SCENARIO variable and executes
+# the NS-2 simulation. Results are then analyzed and organized.
+
+# Scenario 1: TCP Only (Baseline)
+# This establishes the theoretical maximum performance for TCP flows
 echo -e "${YELLOW}Running TCP Only (Baseline) scenario...${NC}"
-sed -i.bak 's/set SCENARIO [0-9]/set SCENARIO 0/' project2.tcl
-$NS_PATH project2.tcl > /dev/null 2>&1
-# Move logs to logs dir
+sed -i.bak 's/set SCENARIO [0-9]/set SCENARIO 0/' project2.tcl  # Configure for TCP-only mode
+$NS_PATH project2.tcl > /dev/null 2>&1  # Run NS-2 simulation (suppress output)
+# Organize output files into logs directory
 mv out.tr out.nam udp_rate_log.txt tcp_cwnd_log.txt queue_occupancy.txt throughput_data.txt "$LOGS_DIR/" 2>/dev/null || true
+# Analyze trace file with AWK script to extract performance metrics
 awk -f "$SCRIPTS_DIR/analyze.awk" "$LOGS_DIR/out.tr" > "$RESULTS_DIR/tcp_only_results.txt"
 echo -e "${GREEN}✓ TCP Only scenario completed${NC}"
 
-# Scenario 2: TCP + Uncontrolled UDP
+# Scenario 2: TCP + Uncontrolled UDP (Starvation Problem)
+# This demonstrates the unfairness when UDP competes aggressively
 echo -e "${YELLOW}Running TCP + Uncontrolled UDP scenario...${NC}"
-sed -i.bak 's/set SCENARIO [0-9]/set SCENARIO 1/' project2.tcl
+sed -i.bak 's/set SCENARIO [0-9]/set SCENARIO 1/' project2.tcl  # Configure for uncontrolled UDP
 $NS_PATH project2.tcl > /dev/null 2>&1
 mv out.tr out.nam udp_rate_log.txt tcp_cwnd_log.txt queue_occupancy.txt throughput_data.txt "$LOGS_DIR/" 2>/dev/null || true
 awk -f "$SCRIPTS_DIR/analyze.awk" "$LOGS_DIR/out.tr" > "$RESULTS_DIR/uncontrolled_udp_results.txt"
 echo -e "${GREEN}✓ TCP + Uncontrolled UDP scenario completed${NC}"
 
-# Scenario 3: TCP + Controlled UDP
+# Scenario 3: TCP + Controlled UDP (TCP-Friendly Solution)
+# This shows how AIMD rate control achieves fair resource sharing
 echo -e "${YELLOW}Running TCP + TCP-Friendly UDP scenario...${NC}"
-sed -i.bak 's/set SCENARIO [0-9]/set SCENARIO 2/' project2.tcl
+sed -i.bak 's/set SCENARIO [0-9]/set SCENARIO 2/' project2.tcl  # Configure for TCP-friendly UDP
 $NS_PATH project2.tcl > /dev/null 2>&1
 mv out.tr out.nam udp_rate_log.txt tcp_cwnd_log.txt queue_occupancy.txt throughput_data.txt "$LOGS_DIR/" 2>/dev/null || true
 awk -f "$SCRIPTS_DIR/analyze.awk" "$LOGS_DIR/out.tr" > "$RESULTS_DIR/controlled_udp_results.txt"
@@ -53,11 +84,20 @@ echo -e "${GREEN}✓ TCP + TCP-Friendly UDP scenario completed${NC}"
 
 echo -e "${BLUE}Step 2: Generating visualizations...${NC}"
 
+# ======================================================================
+# VISUALIZATION GENERATION: Create publication-quality plots
+# ======================================================================
+# Execute the master Python script that orchestrates all plotting functions
 echo -e "${YELLOW}Generating visualizations via Python scripts...${NC}"
 python3 "$SCRIPTS_DIR/generate_all_plots.py"
 echo -e "${GREEN}✓ Visualizations generated (if data available)${NC}"
 
 echo -e "${BLUE}Step 3: Generating comprehensive analysis report...${NC}"
+
+# ======================================================================
+# COMPREHENSIVE REPORTING: Create detailed analysis outputs
+# ======================================================================
+# Generate multiple report formats for different audiences and use cases
 
 # Create comprehensive analysis report
 cat > comprehensive_analysis_report.txt << 'EOF'

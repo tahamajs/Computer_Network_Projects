@@ -1,8 +1,13 @@
 #!/usr/bin/env python3
-"""
-UDP Rate Adaptation Visualization (script-aware)
-Reads logs from ../logs/ or parent directory and writes plots to ../plots/
-"""
+\"\"\"UDP Rate Adaptation Visualization
+
+This script reads the `udp_rate_log.txt` file produced by the TCL simulation and
+visualizes the UDP sending rate, received throughput, and rate-change events.
+It writes high-resolution PNG and PDF files to the project's `code/plots/` folder.
+
+The script is intentionally defensive about file locations: it looks under
+the project `logs/` folder and a few fallback locations to find the expected log.
+\"\"\"
 from pathlib import Path
 import matplotlib.pyplot as plt
 from matplotlib import rcParams
@@ -15,6 +20,8 @@ rcParams['font.sans-serif'] = ['Arial', 'DejaVu Sans']
 rcParams['font.size'] = 12
 
 def find_file(filename):
+    # Search for a filename under common candidate directories:
+    # 1) project_root/logs/, 2) project_root/, 3) literal path given by caller
     base = Path(__file__).resolve().parent.parent
     candidates = [base / 'logs' / filename, base / filename, Path(filename)]
     for p in candidates:
@@ -43,6 +50,7 @@ def create_rate_adaptation_plot():
     time_data, old_rate, new_rate, throughput, actions = load_rate_data()
     if time_data is None:
         return
+    # Convert to Mbps for plotting (logically easier for readers)
     fig, (ax1, ax2) = plt.subplots(2, 1, figsize=(14,10), sharex=True,
                                    gridspec_kw={'height_ratios':[2,1], 'hspace':0.1})
     ax1.plot(time_data, new_rate/1e6, 'b-', linewidth=2.5, label='UDP Sending Rate')
