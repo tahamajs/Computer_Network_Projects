@@ -7,9 +7,27 @@ This implementation provides a complete solution for designing a UDP-based appli
 
 ### Files
 
-- `project2.tcl`: Main NS-2 simulation script
-- `analyze.awk`: Analysis script for calculating throughput, packet loss, and fairness metrics
+#### Core Simulation Files
+- `project2.tcl`: Main NS-2 simulation script with TCP-friendly rate control
+- `analyze.awk`: Analysis script for calculating throughput, packet loss, fairness, and delay metrics
+
+#### Visualization and Analysis Tools
+- `run_complete_analysis.sh`: Automated script to run all scenarios and generate visualizations
+- `plot_rate_adaptation.gp`: Gnuplot script for UDP rate adaptation over time
+- `plot_throughput_comparison.gp`: Throughput comparison across scenarios
+- `plot_fairness_analysis.gp`: Jain's Fairness Index visualization
+- `plot_packet_loss.gp`: Packet loss analysis chart
+- `plot_delay_analysis.gp`: End-to-end delay analysis
+
+#### Analysis and Documentation
+- `theoretical_analysis.md`: Comprehensive theoretical explanation of AIMD and TCP-friendliness
+- `comprehensive_analysis_report.txt`: Detailed text analysis report
+- `analysis_presentation.html`: Interactive HTML presentation
 - `README.md`: This documentation file
+
+#### Generated Data Files
+- `*_results.txt`: Individual scenario results
+- `*_log.txt`: Detailed logging data for visualization
 
 ### Topology
 
@@ -92,28 +110,47 @@ The simple increase-decrease algorithm causes the UDP flow to become TCP-Friendl
 - Packet loss is dramatically reduced for both flows in the controlled scenario (TCP: 2 drops vs 28, UDP: 4 drops vs 77)
 - The AIMD algorithm creates fairness by making UDP respond to congestion signals just like TCP does, enabling cooperative resource sharing
 
-### How to Run
+### Quick Start: Automated Analysis
+
+**Run the complete analysis suite:**
+```bash
+./run_complete_analysis.sh
+```
+This will automatically run all scenarios and generate visualizations and reports.
+
+### Manual Scenario Execution
 
 1. **TCP Only (Baseline) Scenario:**
    ```bash
-   # Set SCENARIO = 0 in project2.tcl
+   sed -i 's/set SCENARIO [0-9]/set SCENARIO 0/' project2.tcl
    /path/to/ns project2.tcl
    awk -f analyze.awk out.tr
    ```
 
 2. **TCP + Uncontrolled UDP Scenario:**
    ```bash
-   # Set SCENARIO = 1 in project2.tcl
+   sed -i 's/set SCENARIO [0-9]/set SCENARIO 1/' project2.tcl
    /path/to/ns project2.tcl
    awk -f analyze.awk out.tr
    ```
 
 3. **TCP + TCP-Friendly UDP Scenario:**
    ```bash
-   # Set SCENARIO = 2 in project2.tcl
+   sed -i 's/set SCENARIO [0-9]/set SCENARIO 2/' project2.tcl
    /path/to/ns project2.tcl
    awk -f analyze.awk out.tr
    ```
+
+### Visualization Generation (requires gnuplot)
+
+After running simulations, generate individual plots:
+```bash
+gnuplot plot_throughput_comparison.gp    # Throughput comparison
+gnuplot plot_rate_adaptation.gp          # UDP rate over time
+gnuplot plot_fairness_analysis.gp        # Fairness index
+gnuplot plot_packet_loss.gp              # Packet loss analysis
+gnuplot plot_delay_analysis.gp           # Delay analysis
+```
 
 ### Assumptions and Notes
 

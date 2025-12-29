@@ -20,8 +20,11 @@ $ns trace-all $f
 set namf [open out.nam w]
 $ns namtrace-all $namf
 
-# Open file for recording throughput data (for plotting)
+# Open files for recording detailed data (for plotting and analysis)
 set data_f [open throughput_data.txt w]
+set rate_log [open udp_rate_log.txt w]
+set tcp_cwnd_log [open tcp_cwnd_log.txt w]
+set queue_log [open queue_occupancy.txt w]
 
 # --- TOPOLOGY DEFINITION ---
 # Dumbbell Topology:
@@ -97,56 +100,75 @@ set check_interval 0.1     ;# Check every 100ms (Approx RTT)
 set last_bytes 0
 
 proc tcp_friendly_behavior {} {
-    global ns cbr null current_rate check_interval last_bytes CONTROLLED
+    global ns cbr null current_rate check_interval last_bytes rate_log tcp_cwnd_log queue_log tcp udp
 
     # Get current time
     set now [$ns now]
-    
-    # 1. Calculate Receieved Throughput (Feedback from Receiver)
+
+    # 1. Calculate Received Throughput (Feedback from Receiver)
     set bytes_total [$null set bytes_]
     set new_bytes [expr $bytes_total - $last_bytes]
     set last_bytes $bytes_total
-    
+
     # Throughput in bits per second
     set throughput [expr ($new_bytes * 8.0) / $check_interval]
 
     # 2. Compare Sent Rate vs Received Throughput to detect Loss
-    # If Received < (Sent * 0.95), we assume congestion/loss occurred on the path.
-    # Note: 0.95 is a tolerance factor for jitter.
-    
+    # If Received < (Sent * 0.9), we assume congestion/loss occurred on the path.
+
+    set old_rate $current_rate
+    set action "INCREASE"
+
     if { $throughput < [expr $current_rate * 0.90] && $current_rate > 100000 } {
         # --- CONGESTION DETECTED ---
         # Multiplicative Decrease: Rate = Rate * 0.85
         set current_rate [expr $current_rate * 0.85]
-        puts "Time: $now | Event: LOSS DETECTED | Action: DECREASE | New Rate: [expr $current_rate/1000000.0] Mbps"
+        set action "DECREASE"
+        puts "Time: $now | Event: LOSS DETECTED | Action: $action | New Rate: [expr $current_rate/1000000.0] Mbps"
     } else {
         # --- NO CONGESTION ---
         # Additive Increase (Approx): Rate = Rate + (0.01 * Rate)
         # This increases by 1% every RTT
         set current_rate [expr $current_rate + (0.01 * $current_rate)]
-        # puts "Time: $now | Event: CLEAR PATH   | Action: INCREASE | New Rate: [expr $current_rate/1000000.0] Mbps"
+        set action "INCREASE"
     }
 
     # 3. Apply new rate to CBR agent
     $cbr set rate_ $current_rate
 
-    # 4. Schedule next check
+    # 4. Log detailed data for visualization
+    puts $rate_log "$now $old_rate [expr $current_rate/1000000.0] $throughput [expr $throughput/1000000.0] $action"
+
+    # 5. Schedule next check
     $ns at [expr $now + $check_interval] "tcp_friendly_behavior"
 }
 
 # --- RECORDING PROCEDURE (For plotting) ---
 proc record {} {
-    global ns tcp null data_f
+    global ns tcp null data_f tcp_cwnd_log queue_log r1 r2 SCENARIO current_rate
     set ns [Simulator instance]
-    set time 0.5
+    set time 0.1  ;# Record more frequently for detailed plots
     set now [$ns now]
-    
-    # Get TCP throughput (approximate via cwnd or bytes - here using bytes via window estimation isn't direct, 
-    # so simpler to rely on trace file analysis for final numbers, but let's record UDP rate here)
-    global current_rate
-    
-    puts $data_f "$now $current_rate"
-    
+
+    # Get TCP congestion window (if available)
+    set tcp_cwnd 0
+    catch {set tcp_cwnd [$tcp set cwnd_]}
+
+    # Get queue occupancy for the bottleneck link
+    set queue_size 0
+    catch {set queue_size [[$ns link $r1 $r2] queue-size]}
+
+    # Log data
+    puts $tcp_cwnd_log "$now $tcp_cwnd"
+    puts $queue_log "$now $queue_size"
+
+    # For controlled UDP scenario, also log rate changes (already done in tcp_friendly_behavior)
+    if { $SCENARIO == 2 } {
+        global rate_log
+        # Log current rate even when no change occurs
+        puts $rate_log "$now [expr $current_rate/1000000.0] [expr $current_rate/1000000.0] 0 0 STEADY"
+    }
+
     $ns at [expr $now + $time] "record"
 }
 
@@ -175,11 +197,19 @@ if { $SCENARIO != 0 } {
 $ns at $val(stop) "finish"
 
 proc finish {} {
-    global ns f namf data_f
+    global ns f namf data_f rate_log tcp_cwnd_log queue_log SCENARIO
     $ns flush-trace
     close $f
     close $namf
     close $data_f
+
+    # Close additional log files
+    if { $SCENARIO == 2 } {
+        close $rate_log
+    }
+    close $tcp_cwnd_log
+    close $queue_log
+
     puts "Simulation finished. Running NAM..."
     # exec nam out.nam &
     exit 0
