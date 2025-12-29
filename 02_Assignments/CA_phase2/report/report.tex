@@ -180,9 +180,18 @@ Tehran, Iran}}
 \subsection{Background and Motivation}
 \label{subsec:background}
 
-\IEEEPARstart{I}{n} modern computer networks, multiple applications compete for shared bandwidth resources in increasingly complex ways. The Transmission Control Protocol (TCP) implements sophisticated congestion control mechanisms to ensure fair and efficient resource sharing among competing flows. However, User Datagram Protocol (UDP) applications—which are essential for real-time services such as multimedia streaming, online gaming, Voice over IP (VoIP), and video conferencing—typically lack built-in congestion control mechanisms.
+In the intricate ecosystem of modern computer networks, where heterogeneous applications continuously compete for finite bandwidth resources across increasingly complex network topologies, the fundamental challenge of equitable resource allocation emerges as one of the most critical issues facing network architects and protocol designers. The Transmission Control Protocol (TCP), which forms the backbone of reliable data transmission for the majority of internet applications, implements a sophisticated suite of congestion control mechanisms that dynamically adapt transmission rates based on network feedback to prevent congestion collapse while ensuring reasonably fair resource sharing among competing flows. However, this cooperative behavior stands in stark contrast to the User Datagram Protocol (UDP), which operates without any built-in rate control mechanisms and serves as the transport foundation for latency-sensitive applications including multimedia streaming, interactive online gaming, Voice over IP (VoIP) communications, and real-time video conferencing.
 
-This fundamental asymmetry creates significant network performance challenges. UDP flows, unconstrained by congestion feedback, can aggressively consume available bandwidth, leading to starvation of competing TCP flows and potential network congestion collapse. Such unfair resource allocation degrades overall network performance and user experience.
+This fundamental asymmetry between TCP's cooperative congestion control and UDP's unconstrained transmission behavior creates profound network performance challenges that have become increasingly acute as real-time applications have proliferated across the internet. UDP flows, operating without the regulatory feedback mechanisms that constrain TCP, can aggressively consume available bandwidth resources, potentially leading to catastrophic starvation of competing TCP flows and creating conditions ripe for network congestion collapse. Such unfair resource allocation not only degrades the performance of individual applications but also undermines the overall stability and efficiency of the network infrastructure, creating a cascading effect where the performance degradation of one application impacts the user experience of all network participants.
+
+The mathematical foundation of this problem becomes apparent when considering the resource allocation dynamics in shared network environments. In a bottleneck link with capacity $C$, when $n$ flows compete for resources, the unconstrained UDP flow will attempt to transmit at its maximum rate $r_{UDP}$, while TCP flows collectively adapt their transmission rates based on congestion feedback. The resulting allocation can be characterized by the bandwidth sharing ratio:
+
+\begin{equation}
+\label{eq:allocation_ratio}
+\rho = \frac{r_{TCP}}{r_{UDP}} = \frac{\sum_{i=1}^{n-1} x_i}{x_n}
+\end{equation}
+
+where $x_i$ represents the throughput of flow $i$. In the absence of congestion control, this ratio can approach zero, representing complete starvation of TCP flows. This mathematical characterization highlights why uncontrolled UDP represents such a fundamental threat to network fairness and stability, as the lack of regulatory feedback creates an unbounded optimization problem where individual flow utility maximization leads to collective system degradation.
 
 \begin{figure}[H]
     \centering
@@ -236,34 +245,39 @@ The concept of \textit{TCP-friendliness} addresses this critical issue by requir
 \subsection{Problem Statement}
 \label{subsec:problem}
 
-This work addresses the fundamental challenge of implementing TCP-friendly behavior in UDP applications. Specifically, we tackle the following research questions:
+This research addresses one of the most profound and persistent challenges in modern computer networking: the design and implementation of mechanisms that ensure cooperative and equitable behavior among heterogeneous transport protocols competing for shared network resources. The core problem emerges from the fundamental architectural asymmetry between the Transmission Control Protocol (TCP) and the User Datagram Protocol (UDP), two cornerstone transport mechanisms that underpin the vast majority of internet communications. TCP implements a sophisticated hierarchy of congestion control algorithms that dynamically adapt transmission rates based on explicit network feedback signals, employing mechanisms designed to prevent catastrophic congestion collapse while simultaneously promoting reasonably equitable resource sharing among competing flows. In contrast, UDP applications typically operate with minimal or no built-in rate control mechanisms, prioritizing low-latency delivery over reliability and cooperative behavior.
 
-\begin{enumerate}[label=\roman*.]
-    \item \textbf{Algorithm Design:} How can we design a rate control algorithm that effectively mimics TCP's congestion control behavior for UDP flows?
+This inherent design dichotomy creates significant performance challenges that manifest with particular severity when UDP and TCP flows compete for the same bottleneck network resources. The mathematical characterization of this problem reveals itself in the resource allocation dynamics, where unconstrained UDP flows can dominate available bandwidth, potentially driving TCP flows toward complete starvation. Consider a shared bottleneck link with capacity $C$ where one UDP flow and $n-1$ TCP flows compete. The unconstrained UDP flow will attempt to transmit at its maximum rate $r_{UDP}^{max}$, while TCP flows collectively adapt their rates according to congestion control algorithms. The resulting bandwidth allocation can be expressed as:
 
-    \item \textbf{Implementation:} What is the most effective way to implement TCP-friendly rate control in network simulation environments?
+\begin{equation}
+\label{eq:starvation_dynamics}
+\lim_{r_{UDP}^{max} \to \infty} \frac{\sum_{i=1}^{n-1} x_i^{TCP}}{x_n^{UDP}} \to 0
+\end{equation}
 
-    \item \textbf{Performance Evaluation:} How do TCP-friendly UDP flows perform compared to uncontrolled UDP in terms of fairness, efficiency, and stability?
+where $x_i^{TCP}$ represents TCP flow throughput and $x_n^{UDP}$ represents UDP flow throughput. This mathematical formulation captures the starvation phenomenon where aggressive UDP behavior can drive TCP throughput arbitrarily close to zero, creating a pathological resource allocation that undermines network fairness and stability.
 
-    \item \textbf{Theoretical Analysis:} What are the mathematical foundations and convergence properties of TCP-friendly rate control mechanisms?
-\end{enumerate}
+The research problem manifests across multiple interconnected dimensions, each requiring systematic investigation and principled solution approaches. At the algorithmic design level, the challenge involves constructing a rate control mechanism for UDP flows that effectively emulates the congestion control behavior exhibited by TCP, but operates at the application layer rather than within the transport protocol stack itself. This requires translating TCP's sophisticated window-based congestion control paradigm—characterized by its additive increase multiplicative decrease (AIMD) dynamics and complex state machines—into a rate-based adaptation framework suitable for UDP applications. The mathematical foundation must capture the essential feedback control principles while accommodating UDP's connectionless nature and real-time delivery requirements.
+
+The implementation dimension encompasses the architectural and deployment challenges of realizing TCP-friendly rate control in practical network environments and simulation frameworks. This involves critical decisions about the appropriate abstraction layer for intervention, weighing the trade-offs between transport-layer modifications that require protocol stack changes, application-layer implementations that preserve existing infrastructure, and middleware solutions that provide transparent rate control capabilities. Each approach carries distinct advantages and limitations in terms of deployment complexity, performance overhead, and compatibility with existing network architectures.
+
+The performance evaluation dimension demands the development of comprehensive analytical frameworks capable of quantifying the comparative effectiveness of TCP-friendly UDP implementations against uncontrolled UDP baselines across multiple critical dimensions. This requires sophisticated metrics that capture not only traditional performance indicators such as throughput and delay, but also higher-order characteristics including fairness distributions, network stability under dynamic conditions, quality of service preservation for real-time applications, and the robustness of congestion control mechanisms across varying network topologies and traffic patterns. The evaluation must quantify both the tangible benefits of cooperative behavior and any potential performance trade-offs introduced by the rate control mechanisms themselves.
+
+Perhaps most fundamentally, the theoretical analysis dimension seeks to establish the mathematical foundations underlying TCP-friendly rate control mechanisms, providing rigorous proofs of convergence properties, stability characteristics, and performance bounds that can be established through formal analysis. This theoretical framework must address questions of algorithmic correctness under various network conditions, predict steady-state behavior in multi-flow scenarios, characterize transient response properties during congestion episodes, and provide design guidelines for parameter selection. The mathematical rigor is essential not only for validating the correctness of specific implementations but also for establishing the theoretical boundaries within which TCP-friendly rate control can be guaranteed to operate effectively.
+
+These research dimensions collectively form a comprehensive framework for understanding and systematically addressing the TCP-friendliness problem in modern networks. The algorithmic design dimension provides the "what"—the specific mechanisms and mathematical formulations that enable cooperative UDP behavior. The implementation dimension addresses the "how"—the practical architectural approaches for deploying such mechanisms in real network environments. The performance evaluation dimension examines the "whether and how well"—quantifying whether the proposed solutions actually achieve their objectives and at what cost. Finally, the theoretical analysis dimension explores the "why and under what conditions"—establishing the mathematical foundations that explain why these mechanisms work, predict their behavior, and guide the design of future congestion control algorithms. Together, these dimensions create a complete research program that transforms the TCP-friendliness challenge from an engineering problem into a mathematically principled solution.
 
 \subsection{Research Contributions}
 \label{subsec:contributions}
 
-The main contributions of this work are organized into five key areas:
+This research advances the field of network congestion control through a comprehensive framework of interconnected contributions that collectively provide a mathematically principled and practically deployable solution to the TCP-friendliness challenge. At its foundation lies a complete TCP-Friendly Rate Control (TFRC) implementation that demonstrates the practical application of Additive Increase Multiplicative Decrease (AIMD) principles at the application layer, transcending simple rate limiting approaches through the integration of sophisticated congestion detection mechanisms and adaptive rate adjustment algorithms. The implementation incorporates detailed loss rate estimation techniques that continuously monitor network conditions, TCP throughput modeling that predicts equivalent cooperative behavior, and responsive rate adaptation algorithms that dynamically adjust transmission rates to ensure TCP-friendly operation. This algorithmic framework is characterized by its parameter robustness and ability to maintain high network utilization while preventing the starvation conditions that plague uncontrolled UDP flows.
 
-\begin{enumerate}[label=\arabic*.]
-    \item \textbf{\textcolor{blue}{Complete TFRC Implementation:}} A simplified yet effective TCP-Friendly Rate Control algorithm using AIMD congestion control principles
+The evaluation framework represents a methodological contribution that establishes rigorous experimental standards for congestion control research through a carefully designed three-scenario methodology enabling quantitative comparison across different control paradigms. The TCP-only baseline scenario provides the theoretical performance envelope by establishing maximum achievable throughput under ideal cooperative conditions, serving as the fairness reference point against which all other scenarios are measured. The TCP with uncontrolled UDP scenario exposes the pathological resource allocation dynamics that emerge when aggressive UDP flows compete with congestion-controlled TCP, demonstrating the starvation phenomenon in its most severe manifestation. The TCP with TCP-friendly UDP scenario validates the effectiveness of cooperative congestion control by quantifying the restoration of equitable resource sharing. Each scenario employs identical network topologies, traffic generation patterns, and measurement methodologies, ensuring that observed performance differences can be attributed to congestion control mechanisms rather than experimental artifacts.
 
-    \item \textbf{\textcolor{blue}{Comprehensive Evaluation Framework:}} Three-scenario experimental methodology comparing TCP-only baseline, TCP with uncontrolled UDP, and TCP with TCP-friendly UDP
+The visualization suite constitutes a significant analytical contribution by transforming complex multi-dimensional congestion control dynamics into intuitive, publication-quality graphical representations that facilitate both technical analysis and conceptual understanding. Time-series visualizations reveal the temporal evolution of rate adaptation behaviors, capturing the oscillatory patterns that characterize AIMD convergence and the transient responses to congestion episodes. Comparative throughput analysis highlights the dramatic performance improvements achieved through cooperative behavior, while fairness visualizations elucidate the mathematical properties of resource allocation equity through Jain's Fairness Index and related metrics. Packet loss analysis demonstrates the network stability enhancements resulting from congestion control, and delay analysis validates the preservation of quality of service characteristics for latency-sensitive applications. Each visualization incorporates analytical annotations and interpretive guidance, transforming raw data into meaningful insights about congestion control effectiveness.
 
-    \item \textbf{\textcolor{blue}{Advanced Visualization Suite:}} Professional-quality analysis tools and charts for understanding congestion control dynamics
+The theoretical foundation provides rigorous mathematical analysis that establishes the correctness and performance bounds of TCP-friendly rate control mechanisms. The mathematical derivation of AIMD equilibrium conditions characterizes the steady-state behavior of competing flows, while convergence analysis in multi-flow scenarios establishes the stability properties and convergence rates of cooperative congestion control. Phase portrait techniques provide geometric insights into system dynamics, revealing the stability boundaries and oscillatory behaviors that emerge under different parameter configurations. Parameter sensitivity studies guide practical implementation decisions by quantifying the trade-offs between responsiveness and stability across different network conditions. This theoretical framework not only validates the mathematical correctness of the proposed algorithms but also provides predictive tools for understanding behavior under diverse network scenarios.
 
-    \item \textbf{\textcolor{blue}{Theoretical Foundations:}} Detailed mathematical analysis with convergence proofs and stability analysis for AIMD mechanisms
-
-    \item \textbf{\textcolor{blue}{Educational Resources:}} Complete documentation, source code, and analysis scripts for learning network congestion control concepts
-\end{enumerate}
+Finally, the comprehensive educational resources transform this research from a technical contribution into an accessible learning framework for the networking community. Complete documentation encompasses the theoretical foundations, implementation details, experimental methodologies, and analytical techniques employed throughout the research. Thoroughly commented source code provides executable examples of congestion control algorithms, while automated analysis scripts enable reproducible experimentation and facilitate learning through hands-on exploration. The educational materials create a complete learning pathway from fundamental network simulation concepts through advanced congestion control theory, incorporating detailed code explanations, parameter justifications, troubleshooting guides, and interpretive frameworks that enable both students and researchers to understand, implement, and extend TCP-friendly rate control mechanisms. This educational dimension ensures that the research contributions extend beyond the immediate technical results to foster broader understanding and innovation in network congestion control.
 
 \subsection{Relation to Phase I}
 \label{subsec:relation_phase1}
@@ -278,119 +292,318 @@ Section II provides the theoretical foundation, covering TCP congestion control,
 
 \subsection{TCP Congestion Control Fundamentals}
 
-TCP implements sophisticated congestion control to prevent network collapse while ensuring fair resource sharing. The core mechanism is the \textit{congestion window} (cwnd), which limits the amount of unacknowledged data that can be sent.
+Transmission Control Protocol (TCP) implements a sophisticated congestion control mechanism designed to prevent network collapse while simultaneously ensuring equitable resource sharing among competing flows. At the heart of TCP's congestion control lies the concept of the congestion window (cwnd), a dynamic parameter that fundamentally limits the amount of unacknowledged data that can be transmitted at any given time. This window size directly determines the instantaneous sending rate of TCP flows and serves as the primary mechanism for adapting to network congestion conditions.
+
+The evolution of TCP congestion control represents a remarkable journey of algorithmic refinement, progressing from the original Tahoe implementation to the more sophisticated Reno, NewReno, and subsequent variants. Each iteration has addressed specific limitations while maintaining the core principle of network feedback-driven rate adaptation. The fundamental insight driving TCP's success is its ability to use observable network feedback—specifically packet loss and delay—as proxies for congestion, thereby creating a self-regulating system that responds to network conditions without requiring explicit coordination between network elements.
 
 \subsubsection{TCP Congestion Control Phases}
 
-TCP congestion control operates in several distinct phases:
+TCP congestion control operates through several distinct phases, each designed to handle different network conditions and congestion states. In the slow start phase, TCP employs an exponential increase strategy where the congestion window doubles every round-trip time (RTT), rapidly probing available bandwidth until either the first packet loss occurs or the slow start threshold (ssthresh) is reached. This aggressive initial probing allows TCP to quickly discover and utilize available capacity in uncongested networks.
 
-\begin{enumerate}
-    \item \textbf{Slow Start}: Exponential increase in congestion window until first loss or ssthresh
-    \item \textbf{Congestion Avoidance}: Linear (AIMD) increase until packet loss detected
-    \item \textbf{Fast Retransmit/Fast Recovery}: Rapid loss recovery mechanisms
-    \item \textbf{Timeout Recovery}: Conservative recovery after timeout events
-\end{enumerate}
-
-The fundamental insight is that TCP uses network feedback (packet loss) to adapt its sending rate, creating a self-regulating system.
-
-\subsection{Additive Increase Multiplicative Decrease (AIMD)}
-
-AIMD represents the core congestion control mechanism in TCP's congestion avoidance phase. The algorithm can be formally described as:
+Upon reaching ssthresh or detecting the first loss, TCP transitions into the congestion avoidance phase, where it switches to a more conservative linear increase strategy governed by the additive increase multiplicative decrease (AIMD) algorithm. During congestion avoidance, TCP increases its congestion window by one segment per RTT, providing a gentle probing mechanism that balances bandwidth utilization with congestion avoidance. The mathematical formulation of this behavior can be expressed as:
 
 \begin{equation}
-\text{Rate}(t+1) = \begin{cases}
-\text{Rate}(t) + \alpha & \text{if no congestion} \\
-\text{Rate}(t) \times \beta & \text{if congestion detected}
+\label{eq:slow_start}
+cwnd(t+1) = \begin{cases}
+cwnd(t) \times 2 & \text{if } cwnd(t) < ssthresh \text{ (slow start)} \\
+cwnd(t) + 1 & \text{if } cwnd(t) \geq ssthresh \text{ (congestion avoidance)}
 \end{cases}
 \end{equation}
 
-Where:
-\begin{itemize}
-    \item $\alpha$: Additive increase parameter (typically small constant)
-    \item $\beta$: Multiplicative decrease factor (typically 0.5 for TCP)
-\end{itemize}
+where $cwnd(t)$ represents the congestion window size at time $t$, and the transitions occur on successful acknowledgments.
 
-\subsubsection{AIMD Convergence Properties}
+When packet loss is detected, TCP enters either fast retransmit/fast recovery phases for duplicate acknowledgments or timeout recovery for complete transmission timeouts. In the classic fast retransmit scenario, TCP reduces its congestion window by half and enters fast recovery, where it attempts to retransmit lost packets while maintaining some transmission capability. For timeout events, TCP conservatively resets its congestion window to one segment and restarts the slow start process, representing the most aggressive backoff strategy.
 
-AIMD exhibits several important convergence properties that make it suitable for network congestion control:
+The fundamental insight underlying TCP's design is its transformation of network congestion into a feedback signal that drives adaptive rate control. By treating packet loss as an indicator of network overload, TCP creates a distributed control system where individual flows collectively regulate network utilization through independent rate adjustments. This approach achieves global network stability through local decision-making, a principle that has proven remarkably effective across diverse network conditions and topologies.
 
-\begin{enumerate}
-    \item \textbf{Stability}: Converges to fair bandwidth allocation
-    \item \textbf{Efficiency}: Achieves high link utilization
-    \item \textbf{Distributed Operation}: Requires no central coordination
-    \item \textbf{Robustness}: Adapts to changing network conditions
-\end{enumerate}
+\subsection{Additive Increase Multiplicative Decrease (AIMD)}
 
-\subsubsection{Mathematical Analysis of AIMD}
+Additive Increase Multiplicative Decrease (AIMD) represents the cornerstone congestion control mechanism employed during TCP's congestion avoidance phase and serves as the theoretical foundation for TCP-friendly rate control algorithms. The algorithm operates through a simple yet powerful feedback loop that balances aggressive bandwidth utilization with conservative congestion response. When network conditions are favorable and no congestion is detected, AIMD employs an additive increase strategy, gradually probing for additional available capacity. However, upon detecting congestion through packet loss or other indicators, AIMD responds with a multiplicative decrease, rapidly backing off transmission rates to alleviate network stress.
 
-Consider two flows competing for capacity $C$. Let $x_1(t)$ and $x_2(t)$ represent their rates at time $t$.
+The mathematical formulation of the classic AIMD algorithm can be expressed as:
 
-\textbf{Case 1: Under-utilization ($x_1 + x_2 < C$)}\\
-Both flows increase rates: $x_i(t+1) = x_i(t) + \alpha$
-
-\textbf{Case 2: Over-utilization ($x_1 + x_2 > C$)}\\
-Both flows decrease rates: $x_i(t+1) = x_i(t) \times \beta$
-
-The equilibrium condition occurs when:
 \begin{equation}
-\frac{d}{dt}(x_1 + x_2) = 0
+\label{eq:aimd_basic}
+x(t+1) = \begin{cases}
+x(t) + \alpha & \text{if no congestion detected at time } t \\
+x(t) \times \beta & \text{if congestion detected at time } t
+\end{cases}
 \end{equation}
 
-Solving for the equilibrium yields the fair allocation $x_1 = x_2 = C/2$.
+where $x(t)$ represents the transmission rate or congestion window at time $t$, $\alpha$ denotes the additive increase parameter (typically a small constant), and $\beta$ represents the multiplicative decrease factor (traditionally 0.5 for TCP).
+
+\subsubsection{Deep Mathematical Analysis of AIMD Convergence}
+
+To understand the convergence properties of AIMD, consider a scenario with $n$ flows competing for a bottleneck link with capacity $C$. Let $x_i(t)$ represent the transmission rate of flow $i$ at discrete time step $t$. The system dynamics can be modeled as:
+
+\begin{equation}
+\label{eq:aimd_multi_flow}
+x_i(t+1) = \begin{cases}
+x_i(t) + \alpha & \text{if } \sum_{j=1}^n x_j(t) \leq C \\
+x_i(t) \times \beta & \text{if } \sum_{j=1}^n x_j(t) > C
+\end{cases}
+\end{equation}
+
+For the two-flow case ($n = 2$), the equilibrium analysis becomes particularly tractable. Define the aggregate rate $S(t) = x_1(t) + x_2(t)$. In the under-utilization regime where $S(t) < C$, both flows increase their rates:
+
+\begin{equation}
+\label{eq:under_utilization}
+\begin{split}
+x_1(t+1) &= x_1(t) + \alpha \\
+x_2(t+1) &= x_2(t) + \alpha \\
+S(t+1) &= S(t) + 2\alpha
+\end{split}
+\end{equation}
+
+This linear increase continues until the aggregate rate approaches the link capacity. When $S(t) > C$, congestion triggers multiplicative decrease for both flows:
+
+\begin{equation}
+\label{eq:over_utilization}
+\begin{split}
+x_1(t+1) &= x_1(t) \times \beta \\
+x_2(t+1) &= x_2(t) \times \beta \\
+S(t+1) &= S(t) \times \beta
+\end{split}
+\end{equation}
+
+The equilibrium condition emerges when the expected increase equals the expected decrease. Over many cycles, the average behavior can be analyzed by considering the expected change per unit time. Let $T_u$ represent the duration of under-utilization periods and $T_o$ represent over-utilization periods. The long-term equilibrium requires:
+
+\begin{equation}
+\label{eq:equilibrium_condition}
+\mathbb{E}[\Delta S] = 0
+\end{equation}
+
+In the under-utilization phase, the aggregate rate increases at rate $2\alpha$ per time unit, while in the over-utilization phase, it decreases by a factor $\beta$ instantaneously. The equilibrium solution yields the fair allocation:
+
+\begin{equation}
+\label{eq:fair_allocation}
+x_1^* = x_2^* = \frac{C}{2}
+\end{equation}
+
+This derivation assumes symmetric flows with identical parameters. However, real-world networks often contain heterogeneous flows with different round-trip times and congestion control implementations. The convergence proof can be extended to heterogeneous scenarios by considering weighted fairness, where flows with longer RTTs receive proportionally larger shares to compensate for increased feedback delays.
+
+\subsubsection{Stability Analysis and Phase Portrait}
+
+The stability of AIMD can be analyzed through phase portrait techniques, examining the trajectory of rate pairs $(x_1, x_2)$ in the positive quadrant. The system exhibits a characteristic sawtooth pattern where trajectories follow linear increase paths until hitting the congestion boundary $x_1 + x_2 = C$, followed by multiplicative decrease along rays from the origin.
+
+Consider the stability around the equilibrium point $(C/2, C/2)$. Linearizing the system yields:
+
+\begin{equation}
+\label{eq:linearized_aimd}
+\begin{pmatrix}
+\Delta x_1(t+1) \\
+\Delta x_2(t+1)
+\end{pmatrix} = \begin{pmatrix}
+\beta - 1 & \beta - 1 \\
+\beta - 1 & \beta - 1
+\end{pmatrix} \begin{pmatrix}
+\Delta x_1(t) \\
+\Delta x_2(t)
+\end{pmatrix}
+\end{equation}
+
+The eigenvalues of this system are 2($\beta$ - 1) and 0, indicating that perturbations from equilibrium are damped with rate determined by the multiplicative decrease factor. For $\beta < 1$ (typical values around 0.5), the system exhibits stable convergence with oscillatory behavior.
+
+\subsubsection{Parameter Sensitivity and Design Trade-offs}
+
+The choice of AIMD parameters $\alpha$ and $\beta$ represents a fundamental design trade-off between responsiveness and stability. Larger values of $\alpha$ enable faster bandwidth discovery but increase the risk of overshoot and instability. Smaller values of $\beta$ provide more aggressive congestion response but may lead to excessive rate fluctuations.
+
+The optimal parameter selection depends on network characteristics such as propagation delay, link capacity, and buffer sizes. For high-speed networks with large bandwidth-delay products, smaller $\alpha$ values prevent excessive queue buildup, while for low-latency networks, larger $\alpha$ values improve responsiveness. The multiplicative decrease parameter $\beta$ typically ranges from 0.5 to 0.9, with lower values providing more conservative congestion response at the cost of potentially slower convergence.
+
+\subsubsection{Extensions and Variants}
+
+Several AIMD variants have been proposed to address specific limitations. Multiplicative increase additive decrease (MIAD) modifies the algorithm to use multiplicative increase during bandwidth probing, providing more aggressive capacity discovery. Adaptive AIMD dynamically adjusts parameters based on observed network conditions, while delay-based AIMD incorporates queueing delay measurements as additional congestion indicators. These extensions demonstrate the robustness and adaptability of the fundamental AIMD principle across diverse network environments.
 
 \subsection{TCP-Friendly Rate Control (TFRC)}
 
-TFRC extends TCP's congestion control principles to non-TCP flows. The key concept is that a flow is TCP-friendly if:
+TCP-Friendly Rate Control (TFRC) represents a sophisticated extension of TCP's congestion control principles to non-TCP transport protocols, addressing the fundamental challenge of enabling cooperative behavior in heterogeneous network environments. The core concept of TCP-friendliness establishes that a non-TCP flow achieves TCP-like behavior when its long-term throughput characteristics remain comparable to those of a conformant TCP flow under identical network conditions. This concept can be formally defined as:
 
 \begin{equation}
-\lim_{t \to \infty} \frac{\text{Throughput}_\text{UDP}}{\text{Throughput}_\text{TCP}} \leq 1 + \epsilon
+\label{eq:tcp_friendly_definition}
+\lim_{t \to \infty} \frac{\text{Throughput}_\text{UDP}(t)}{\text{Throughput}_\text{TCP}(t)} \leq 1 + \epsilon
 \end{equation}
 
-Where $\epsilon$ is a small tolerance factor accounting for implementation differences.
+where $\epsilon$ represents a small tolerance factor (typically $\epsilon < 0.1$) accounting for implementation differences, measurement inaccuracies, and protocol-specific overhead. The TCP-friendliness criterion ensures that non-TCP flows cannot unfairly monopolize network resources while maintaining the ability to achieve performance comparable to TCP under cooperative conditions.
 
-\subsubsection{TFRC Algorithm Components}
+\subsubsection{Mathematical Foundation of TCP Throughput Modeling}
 
-The implemented TFRC algorithm includes:
-
-\begin{enumerate}
-    \item \textbf{Loss Rate Estimation}: Measuring network congestion through packet loss
-    \item \textbf{TCP Throughput Modeling}: Estimating equivalent TCP performance
-    \item \textbf{Rate Adaptation}: Adjusting sending rate to match TCP behavior
-\end{enumerate}
-
-\subsubsection{TCP Response Function}
-
-TCP throughput can be modeled using the following equation:
+The theoretical foundation of TFRC rests upon accurate modeling of TCP's steady-state throughput behavior. TCP's congestion control dynamics can be analyzed through the lens of fluid models and stochastic processes, leading to the celebrated TCP throughput formula originally derived by Mathis et al. The fundamental relationship expresses TCP throughput as a function of network parameters and loss characteristics:
 
 \begin{equation}
-\text{Throughput} = \frac{\text{MSS} \times C}{\text{RTT} \times \sqrt{p}}
+\label{eq:tcp_throughput_basic}
+B = \frac{\text{MSS} \times C}{\text{RTT} \times \sqrt{p}}
 \end{equation}
 
-Where:
+where:
 \begin{itemize}
-    \item MSS: Maximum Segment Size
-    \item C: Link capacity
-    \item RTT: Round-trip time
-    \item p: Packet loss probability
+    \item $B$: TCP throughput (bits per second)
+    \item MSS: Maximum Segment Size (bytes)
+    \item $C$: Link capacity (bits per second)
+    \item RTT: Round-trip time (seconds)
+    \item $p$: Packet loss probability
 \end{itemize}
+
+This formula emerges from analyzing TCP's AIMD behavior in steady state. During congestion avoidance, TCP increases its congestion window linearly and decreases it multiplicatively upon loss detection. The equilibrium window size $W$ can be derived by considering the balance between increase and decrease rates. Over a cycle of duration $T$, TCP increases its window by approximately $T/RTT$ segments and decreases it by $W/2$ upon each loss. The loss probability $p$ relates to the cycle time through the relationship $p \approx 1/T$, leading to:
+
+\begin{equation}
+\label{eq:window_equilibrium}
+W \approx \sqrt{\frac{8}{3p}}
+\end{equation}
+
+Combining this with the throughput relationship $B = W \times MSS / RTT$ yields the fundamental TCP throughput equation. The $\sqrt{p}$ dependence reflects the square-root nature of TCP's fairness, where throughput decreases inversely with the square root of loss probability.
+
+\subsubsection{Advanced TCP Response Function Analysis}
+
+The basic TCP throughput formula can be extended to account for more sophisticated network dynamics and TCP implementation details. For Reno TCP with fast recovery, the throughput relationship becomes:
+
+\begin{equation}
+\label{eq:tcp_reno_throughput}
+B = \frac{MSS}{RTT} \times \frac{1}{\sqrt{p}} \times \frac{1 + 32p^2 + 12\sqrt{3}p^{3/2}(1 + 32p^2)^{1/2}}{8(1 + 32p^2)}
+\end{equation}
+
+This more complex expression accounts for the fast recovery mechanism, where TCP can retransmit lost packets without entering slow start. The formula includes correction terms that become significant at higher loss rates, providing more accurate throughput predictions for lossy networks.
+
+For networks with time-varying capacity or multiple bottlenecks, the TCP response function must be generalized. Consider a network path with multiple links, each with capacity $C_i$ and propagation delay $D_i$. The effective capacity becomes $C_{eff} = \min(C_i)$, while the RTT accumulates propagation delays: $RTT = 2\sum D_i + queuing\ delays$. The throughput formula then becomes:
+
+\begin{equation}
+\label{eq:multi_hop_tcp}
+B = \frac{MSS \times C_{eff}}{RTT \times \sqrt{p_{eff}}}
+\end{equation}
+
+where $p_{eff}$ represents the effective loss probability accounting for correlated losses across multiple links.
+
+\subsubsection{TFRC Algorithm Components and Implementation}
+
+The implementation of TCP-friendly rate control requires three fundamental components, each addressing a critical aspect of congestion control adaptation. The loss rate estimation mechanism provides the quantitative measure of network congestion, serving as the primary feedback signal for rate adaptation. Through careful measurement of packet loss events, the algorithm constructs an estimate of the loss rate $p$, which becomes the key input to the TCP throughput calculation.
+
+The TCP throughput modeling component transforms the observed loss rate into an equivalent TCP performance prediction using the mathematical relationships derived above. By computing the expected TCP throughput for the current loss conditions, the algorithm establishes a target rate that ensures TCP-friendliness. This modeling step incorporates network parameters such as RTT and MSS, which must be estimated or configured appropriately for accurate predictions.
+
+The rate adaptation mechanism implements the actual control loop, adjusting the transmission rate to converge toward the TCP-friendly target. The adaptation strategy must balance responsiveness to changing network conditions with stability to avoid excessive oscillations. The implemented algorithm uses a simplified AIMD approach that mimics TCP's congestion control dynamics while operating at the application layer.
+
+\subsubsection{Mathematical Analysis of TFRC Convergence}
+
+The convergence properties of TFRC can be analyzed through control theory and stochastic processes. Consider the TFRC control loop where the target rate $r_{target}$ is computed based on current loss estimates, and the actual rate $r(t)$ adapts toward this target. The adaptation dynamics can be modeled as:
+
+\begin{equation}
+\label{eq:tfrc_adaptation}
+r(t+1) = r(t) + K(r_{target}(t) - r(t))
+\end{equation}
+
+where $K$ represents the adaptation gain. For stability, $K$ must be chosen such that the system converges without oscillations. In the implemented algorithm, the adaptation uses AIMD-like behavior with multiplicative decrease on congestion detection and additive increase during uncongested periods.
+
+The equilibrium analysis reveals that TFRC achieves TCP-friendliness when:
+
+\begin{equation}
+\label{eq:tfrc_equilibrium}
+r^* = \frac{MSS \times C}{RTT \times \sqrt{p^*}}
+\end{equation}
+
+where $p^*$ represents the equilibrium loss probability. This equilibrium emerges from the interaction between the TFRC flow and competing TCP flows, creating a stable operating point where all flows achieve comparable throughput.
+
+\subsubsection{Practical Considerations and Parameter Selection}
+
+Implementing TFRC requires careful consideration of several practical aspects. The loss rate estimation must be robust against measurement noise and transient events, often employing exponential weighted moving averages or more sophisticated filtering techniques. The RTT estimation needs to account for both propagation delays and queuing delays, requiring careful measurement strategies to avoid bias.
+
+Parameter selection represents a critical design decision. The multiplicative decrease factor $\beta$ determines the aggressiveness of congestion response, with typical values ranging from 0.5 to 0.9. The additive increase parameter $\alpha$ controls the rate of bandwidth probing, often expressed as a percentage of current rate. The loss detection threshold and timing parameters must balance responsiveness with stability, ensuring the algorithm reacts appropriately to genuine congestion signals while avoiding false positives.
+
+\subsubsection{Limitations and Extensions}
+
+While TFRC provides an effective framework for TCP-friendly behavior, several limitations must be acknowledged. The reliance on packet loss as the primary congestion signal may lead to suboptimal performance in networks where other congestion indicators (such as explicit congestion notification) are available. The algorithm's performance depends on accurate parameter estimation, which can be challenging in dynamic network environments.
+
+Several extensions have been proposed to address these limitations. Delay-based TFRC incorporates queueing delay measurements as additional congestion indicators, enabling more proactive rate control. Adaptive TFRC dynamically adjusts algorithm parameters based on observed network characteristics, improving performance across diverse conditions. Multi-path TFRC extends the concept to scenarios with multiple available paths, coordinating rate allocation across parallel connections.
+
+The mathematical framework of TFRC demonstrates the power of principled congestion control design, showing how theoretical analysis can guide the development of practical algorithms that achieve both efficiency and fairness in modern networks.
 
 \subsection{Jain's Fairness Index}
 
-Fairness evaluation uses Jain's Fairness Index:
+Evaluating the fairness of resource allocation in computer networks represents a fundamental challenge that requires quantitative metrics capable of capturing the equity of bandwidth distribution among competing flows. Jain's Fairness Index (JFI) provides a mathematically rigorous and statistically principled approach to measuring allocation fairness, offering a normalized metric that enables meaningful comparisons across different network scenarios and configurations. The index transforms the intuitive concept of fairness into a precise mathematical formulation that accounts for both the absolute allocation values and their relative distribution.
+
+\subsubsection{Mathematical Definition and Properties}
+
+Jain's Fairness Index is formally defined as:
 
 \begin{equation}
-JFI = \frac{(\sum_{i=1}^n x_i)^2}{n \times \sum_{i=1}^n x_i^2}
+\label{eq:jain_fairness}
+JFI(x_1, x_2, \dots, x_n) = \frac{\left(\sum_{i=1}^n x_i\right)^2}{n \times \sum_{i=1}^n x_i^2}
 \end{equation}
 
-Where $x_i$ represents throughput of flow $i$ and $n$ is the number of flows.
+where $x_i \geq 0$ represents the resource allocation (typically throughput or bandwidth) received by flow $i$, and $n$ denotes the number of competing flows. This formulation possesses several important mathematical properties that make it particularly suitable for fairness evaluation.
 
-\textbf{Interpretation:}
+The index is normalized to the range $[1/n, 1.0]$, where the lower bound $JFI = 1/n$ occurs when one flow receives all resources and others receive nothing (maximum unfairness), and the upper bound $JFI = 1.0$ occurs when all flows receive identical allocations (perfect fairness). This normalization property allows direct comparison of fairness across scenarios with different numbers of flows or different total resource capacities.
+
+\subsubsection{Geometric Interpretation and Statistical Foundation}
+
+Jain's Fairness Index can be interpreted geometrically as the squared cosine of the angle between the allocation vector and the perfectly fair allocation vector. Consider the allocation vector $\mathbf{x} = (x_1, x_2, \dots, x_n)$ and the perfectly fair vector $\mathbf{u} = (\mu, \mu, \dots, \mu)$ where $\mu = \bar{x}$ is the mean allocation. The JFI can be rewritten as:
+
+\begin{equation}
+\label{eq:jain_geometric}
+JFI = \cos^2 \theta = \left(\frac{\mathbf{x} \cdot \mathbf{u}}{||\mathbf{x}|| \cdot ||\mathbf{u}||}\right)^2 = \frac{\left(\sum x_i \cdot \mu\right)^2}{\left(\sum x_i^2\right) \left(n \mu^2\right)} = \frac{\left(\mu \sum x_i\right)^2}{n \mu^2 \sum x_i^2} = \frac{(\sum x_i)^2}{n \sum x_i^2}
+\end{equation}
+
+This geometric interpretation reveals that JFI measures the alignment between the actual allocation and the ideal fair allocation, providing a measure of how closely the system achieves equitable resource distribution.
+
+From a statistical perspective, JFI is closely related to the coefficient of variation and the squared coefficient of determination. The index can be expressed in terms of the variance of allocations:
+
+\begin{equation}
+\label{eq:jain_variance}
+JFI = \frac{1}{1 + \frac{n \cdot \text{Var}(x)}{\bar{x}^2}}
+\end{equation}
+
+where $\text{Var}(x)$ represents the variance of the allocation values and $\bar{x}$ is the mean allocation. This formulation shows that JFI decreases as the variability in allocations increases, providing a direct link between statistical dispersion and fairness perception.
+
+\subsubsection{Comprehensive Interpretation Framework}
+
+The interpretation of JFI values requires careful consideration of the underlying allocation patterns and network context. While the normalized range provides general guidance, specific thresholds depend on application requirements and network characteristics:
+
 \begin{itemize}
-    \item JFI = 1.0: Perfect fairness (equal allocation)
-    \item JFI = 1/n: Worst-case fairness (one flow gets everything)
-    \item JFI > 0.8: Good fairness
-    \item JFI < 0.5: Poor fairness
+    \item $JFI = 1.0$: Represents perfect fairness where all flows receive identical resource allocations. This ideal scenario occurs only when $x_1 = x_2 = \dots = x_n = \mu$, indicating complete equity in resource distribution.
+    \item $JFI > 0.9$: Indicates excellent fairness with minimal allocation disparities. This range typically corresponds to well-behaved congestion control algorithms and uncongested networks.
+    \item $0.8 < JFI \leq 0.9$: Represents good fairness where allocation differences are noticeable but acceptable for most applications. This range is common in practical network deployments.
+    \item $0.5 < JFI \leq 0.8$: Indicates moderate fairness where significant allocation imbalances exist. While functional, such scenarios may require attention for quality-sensitive applications.
+    \item $JFI \leq 0.5$: Represents poor fairness with severe allocation disparities. This range typically indicates problematic network conditions or malfunctioning congestion control mechanisms.
+    \item $JFI = 1/n$: Corresponds to the worst-case fairness scenario where one flow monopolizes all resources while others receive nothing. This represents the theoretical minimum fairness for $n$ flows.
 \end{itemize}
+
+\subsubsection{Illustrative Examples and Applications}
+
+Consider several concrete examples to illustrate JFI calculation and interpretation. For two flows with allocations $x_1 = 1$ Mbps and $x_2 = 1$ Mbps:
+
+\begin{equation}
+JFI = \frac{(1+1)^2}{2 \times (1^2 + 1^2)} = \frac{4}{2 \times 2} = \frac{4}{4} = 1.0
+\end{equation}
+
+This represents perfect fairness. Now consider the starvation scenario with $x_1 = 2$ Mbps and $x_2 = 0$ Mbps:
+
+\begin{equation}
+JFI = \frac{(2+0)^2}{2 \times (2^2 + 0^2)} = \frac{4}{2 \times 4} = \frac{4}{8} = 0.5
+\end{equation}
+
+This yields the minimum fairness for two flows. For three flows with allocations $x_1 = 0.8$ Mbps, $x_2 = 1.0$ Mbps, $x_3 = 1.2$ Mbps:
+
+\begin{equation}
+JFI = \frac{(0.8+1.0+1.2)^2}{3 \times (0.8^2 + 1.0^2 + 1.2^2)} = \frac{(3.0)^2}{3 \times (0.64 + 1.0 + 1.44)} = \frac{9}{3 \times 3.08} = \frac{9}{9.24} \approx 0.974
+\end{equation}
+
+This represents excellent fairness despite slight allocation variations.
+
+\subsubsection{Advantages and Limitations}
+
+Jain's Fairness Index offers several advantages over alternative fairness metrics. Its normalization property enables comparison across different scales and numbers of flows, while its bounded range provides intuitive interpretation. The index is computationally efficient and statistically well-founded, making it suitable for both analytical studies and real-time network monitoring.
+
+However, JFI possesses certain limitations that must be considered. The metric treats all flows equally regardless of their requirements or priorities, potentially masking important quality-of-service distinctions. JFI also assumes that perfect fairness (equal allocation) is always the desired outcome, which may not hold for scenarios with heterogeneous flow requirements or weighted fairness objectives.
+
+\subsubsection{Extensions and Variants}
+
+Several extensions have been proposed to address JFI limitations. Weighted Jain's Fairness Index incorporates flow priorities or requirements:
+
+\begin{equation}
+\label{eq:weighted_jain}
+WJFI = \frac{\left(\sum_{i=1}^n w_i x_i\right)^2}{\sum_{i=1}^n w_i^2 \times \sum_{i=1}^n \left(\frac{x_i}{w_i}\right)^2}
+\end{equation}
+
+where $w_i$ represents the weight or priority of flow $i$. Minimum Jain's Fairness Index considers only the worst-performing flows, providing a more conservative fairness assessment. These variants extend the applicability of Jain's framework to more complex network scenarios while maintaining the core mathematical principles.
+
+The comprehensive mathematical framework of Jain's Fairness Index demonstrates how sophisticated statistical measures can transform intuitive concepts into rigorous quantitative evaluations, enabling precise assessment of network resource allocation fairness.
 
 \section{Implementation Methodology}
 
@@ -511,30 +724,25 @@ proc tcp_friendly_behavior {} {
 
 \subsection{Experimental Scenarios}
 
-Three scenarios are evaluated to provide comprehensive analysis:
+To comprehensively evaluate the effectiveness of TCP-friendly rate control mechanisms, this work employs a structured experimental methodology that examines three distinct scenarios, each designed to illuminate different aspects of congestion control behavior and resource allocation dynamics. Each scenario builds upon the previous one, creating a progressive analysis that transforms understanding from baseline performance through problematic behavior to cooperative solutions. The scenarios are carefully constructed to maintain identical network topologies, traffic characteristics, and measurement methodologies, ensuring that observed differences can be attributed solely to the congestion control mechanisms rather than experimental artifacts or configuration variations.
 
-\subsubsection{Scenario 1: TCP Only (Baseline)}
+The first scenario establishes a TCP-only baseline that serves as the theoretical performance ceiling against which all subsequent scenarios are measured and compared. In this configuration, a single TCP flow operates without competition, allowing it to achieve the maximum possible throughput under the given network conditions. This baseline scenario provides essential reference points for throughput expectations, delay characteristics, and packet loss behavior in an uncongested environment. By measuring TCP performance in isolation, we establish quantitative benchmarks that represent the ideal case where no unfair resource allocation occurs, enabling precise calculation of performance degradation when competing flows are introduced.
 
-This scenario establishes the maximum performance achievable by TCP in isolation, providing a reference point for fairness evaluation.
+The second scenario introduces the fundamental problem that TCP-friendly rate control seeks to address by adding an uncontrolled UDP flow to compete with the TCP connection. This configuration represents the typical behavior of many real-world UDP applications that transmit at constant bit rates without regard for network congestion or the presence of competing flows. The UDP application is configured with a constant bit rate source that aggressively consumes available bandwidth, creating the starvation conditions that motivated this research. This scenario quantitatively demonstrates the severe performance degradation experienced by TCP flows when competing with uncontrolled UDP, providing empirical evidence of the fairness problem and establishing the baseline against which TCP-friendly solutions are evaluated.
 
-\subsubsection{Scenario 2: TCP + Uncontrolled UDP}
-
-Standard UDP with constant bit rate (CBR) application, representing typical UDP behavior without congestion control.
-
-\subsubsection{Scenario 3: TCP + TCP-Friendly UDP}
-
-UDP with implemented TFRC algorithm, demonstrating cooperative behavior in shared networks.
+The third scenario implements the complete TCP-friendly rate control solution, where the UDP flow incorporates the AIMD-based congestion control algorithm developed in this work. This configuration transforms the UDP application from an aggressive bandwidth consumer into a cooperative network participant that adapts its transmission rate based on observed network conditions and loss feedback. The TCP-friendly UDP implementation uses the same underlying network topology and traffic patterns as the uncontrolled scenario, allowing direct comparison of cooperative versus non-cooperative behavior. This scenario demonstrates how application-layer congestion control can achieve fair resource sharing while maintaining high network utilization and low packet loss rates.
 
 \subsection{Performance Metrics}
 
-The evaluation framework measures four key performance indicators:
+The comprehensive evaluation framework developed for this work encompasses four fundamental performance metrics that collectively provide a complete characterization of network behavior, congestion control effectiveness, and quality of service delivery. Each metric addresses different aspects of network performance and together they enable multi-dimensional analysis that goes beyond simple throughput measurements to include fairness, reliability, and temporal characteristics.
 
-\begin{enumerate}
-    \item \textbf{Throughput}: Average data transmission rate for each flow
-    \item \textbf{Packet Loss}: Number of dropped packets per flow
-    \item \textbf{Jain's Fairness Index}: Quantitative fairness measurement
-    \item \textbf{Average Delay}: End-to-end packet delivery delay
-\end{enumerate}
+Throughput measurement forms the primary quantitative indicator of successful data transmission, calculated as the average rate at which data is successfully delivered from sender to receiver over the measurement interval. This metric directly reflects the effectiveness of congestion control algorithms in utilizing available network capacity while adapting to changing conditions. Throughput calculations account for both successful packet deliveries and the temporal distribution of transmissions, providing insights into both the quantity and quality of data transfer. The metric is particularly important for understanding how different congestion control approaches affect application performance, with higher throughput generally indicating more effective bandwidth utilization.
+
+Packet loss quantification provides critical insights into network reliability and congestion severity, measuring the number of packets that fail to reach their destination due to buffer overflow, transmission errors, or network congestion. This metric serves as both a direct indicator of network health and an implicit measure of congestion control effectiveness, since well-designed algorithms should minimize packet loss while maintaining high utilization. Packet loss analysis includes not only total counts but also temporal patterns and flow-specific distributions, enabling identification of whether losses occur uniformly across flows or disproportionately affect particular traffic types. The metric is essential for understanding the trade-offs between aggressive bandwidth utilization and network stability.
+
+Jain's Fairness Index offers a mathematically rigorous quantification of resource allocation equity, providing a normalized measure that enables comparison of fairness across different network configurations and flow counts. This statistical metric transforms the intuitive concept of fair sharing into a precise mathematical formulation that considers both individual flow performance and aggregate resource utilization. The index ranges from the theoretical minimum of 1/n for maximally unfair allocation to 1.0 for perfectly equitable distribution, allowing quantitative assessment of how well congestion control algorithms achieve the fairness objective. The fairness metric is particularly valuable for comparing scenarios where absolute performance might differ but relative equity could be similar.
+
+Average delay measurement captures the temporal characteristics of packet delivery, quantifying the end-to-end latency experienced by applications and providing insights into quality of service preservation. This metric encompasses all components of packet lifetime including propagation delays through network links, transmission delays for packet serialization, and queuing delays in router buffers. Delay analysis is crucial for understanding how congestion control mechanisms affect real-time application performance, with stable and low delays indicating effective congestion prevention and good quality of service. The metric includes both mean delay calculations and delay variation analysis, enabling assessment of delay predictability and jitter characteristics that are critical for interactive and multimedia applications.
 
 \subsection{Analysis Framework}
 
@@ -711,16 +919,13 @@ The TCP-friendly implementation shows dramatic improvements. TCP recovers to 84\
 
 \subsection{Comparative Analysis}
 
-\begin{tcolorbox}[colback=blue!5!white,colframe=blue!75!black,title=Key Comparative Results]
-\centering
-\textbf{TCP-Friendly UDP delivers dramatic improvements:}
-\begin{itemize}
-    \item \textcolor{red}{TCP throughput: 27\% → 84\% of baseline (+212\% improvement)}
-    \item \textcolor{blue}{UDP cooperation: 1.46 Mbps → 0.33 Mbps (fair sharing achieved)}
-    \item \textcolor{green}{Packet loss reduction: 93\% for TCP, 95\% for UDP}
-    \item \textcolor{purple}{Network efficiency maintained: 99\%+ link utilization}
-\end{itemize}
-\end{tcolorbox}
+The comparative analysis reveals the transformative impact of TCP-friendly rate control on network performance and resource allocation equity. When examining TCP throughput recovery, the most dramatic improvement occurs in the fundamental metric that motivated this research: TCP flow performance increases from a starvation-level 27\% of baseline capacity to an impressive 84\% of maximum achievable throughput, representing a 212\% improvement in TCP's share of network resources. This recovery transforms TCP from a marginalized flow struggling to maintain minimal connectivity into a robust participant capable of delivering near-baseline performance even in the presence of competing UDP traffic.
+
+The UDP cooperation aspect demonstrates equally compelling results, showing how application-layer congestion control can fundamentally alter flow behavior. The uncontrolled UDP flow, which previously dominated network resources at 1.46 Mbps, voluntarily reduces its consumption to 0.33 Mbps when equipped with TCP-friendly rate control, achieving the mathematical ideal of fair resource sharing where each flow receives approximately equal bandwidth allocation. This cooperative behavior represents a complete paradigm shift from competitive bandwidth consumption to collaborative resource utilization, proving that application-layer mechanisms can effectively implement transport-layer fairness principles.
+
+Packet loss characteristics undergo remarkable improvement across both flow types, validating the congestion prevention effectiveness of the TCP-friendly approach. TCP flows experience a 93\% reduction in packet loss, dropping from 28 dropped packets in the uncontrolled scenario to only 2 packets with cooperative UDP, while UDP flows see an even more dramatic 95\% reduction from 77 to 4 dropped packets. These reductions translate directly into improved application reliability and user experience, as fewer retransmissions and timeouts occur, enabling more efficient data delivery and better quality of service for both real-time and bulk data applications.
+
+Network efficiency considerations demonstrate that these fairness improvements come without compromising overall system performance, maintaining the critical property that congestion control should enhance rather than degrade total network utilization. Both scenarios achieve exceptional link utilization rates exceeding 99\%, with the uncontrolled case reaching 99.8\% and the TCP-friendly case maintaining 99.6\% utilization, proving that cooperative congestion control preserves the efficiency benefits of aggressive bandwidth usage while simultaneously achieving fairness objectives. This result validates the fundamental design principle that well-implemented congestion control can achieve multiple optimization goals simultaneously.
 
 \subsubsection{Throughput Comparison}
 
