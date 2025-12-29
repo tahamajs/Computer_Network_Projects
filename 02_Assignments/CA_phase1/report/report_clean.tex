@@ -324,6 +324,27 @@ However, the study also highlights the **robustness of Reno**. While crude, Reno
 
 For future network designs, algorithms that combine the delay-sensing properties of Vegas with the fairness robustness of loss-based controls (such as the modern TCP BBR) represent the ideal path forward.
 
+\subsection*{Follow-up Work: Phase II (TFRC-like UDP)}
+\addcontentsline{toc}{subsection}{Follow-up Work: Phase II (TFRC-like UDP)}
+
+This Phase I study focused on TCP-only congestion-control mechanisms and characterized their trade-offs in a controlled dumbbell topology. Building directly on these findings, the Phase II project implements a complementary line of inquiry: designing and evaluating a TCP-friendly rate-control mechanism for UDP applications (a simplified TFRC-like algorithm) and studying how cooperative UDP behavior affects TCP performance when both share a bottleneck.
+
+Key aspects of Phase II (contents and where to find them):
+\begin{itemize}
+  \item \textbf{Implementation (Tcl-level):} A TFRC-like AIMD controller is implemented at the application level in NS-2 (Tcl) that adjusts a CBR UDP sender's rate using multiplicative decrease (rate $\times 0.85$) and conservative additive increase (≈1\% per interval).
+  \item \textbf{Scenarios:} The Phase II evaluation runs three scenarios: (0) TCP-only baseline, (1) TCP + uncontrolled UDP, and (2) TCP + TCP-friendly UDP (controlled).
+  \item \textbf{Analysis and Visualization:} Comprehensive trace analysis (throughput, packet loss, Jain's fairness, average delay) and high-quality plots are produced to demonstrate the TFRC-like algorithm's effectiveness in recovering TCP throughput and reducing packet loss.
+  \item \textbf{Reproducibility and Code:} Full source, plotting scripts, and a reproducible runner are provided in the Phase II folder.
+\end{itemize}
+
+You can read the Phase II report and access the code here (relative path from this document):
+\begin{center}
+  \href{../../CA_phase2/report/report.pdf}{Phase II report (CA\_phase2)} \\
+  \texttt{../CA\_phase2/code/} contains the simulation script (`project2.tcl`), analysis scripts (`scripts/analyze.awk`), and plotting scripts (`scripts/plot\_*.py`).
+\end{center}
+
+This continuation emphasizes how application-layer cooperation (UDP behaving TCP-friendly) can complement transport-layer design choices studied in Phase I to achieve both fairness and QoS preservation across mixed-traffic networks.
+
 % ---------------------------------------------------------------------------
 % REFERENCES
 % ---------------------------------------------------------------------------
