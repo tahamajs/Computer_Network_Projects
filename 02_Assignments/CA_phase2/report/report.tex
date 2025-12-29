@@ -413,6 +413,22 @@ The evaluation uses a dumbbell topology that creates controlled competition betw
     \label{fig:topology}
 \end{figure}
 
+% Additional illustrative topology image provided by the user for clarity
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.9\textwidth]{\plotsDir/topology_diagram.png}
+    \caption{Illustrative diagram showing TCP and UDP senders feeding R1--R2 shared bottleneck; receiver hosts are on the right.}
+    \label{fig:topology_illustration}
+\end{figure}
+
+\noindent\textbf{Brief explanation (concise):}
+\begin{itemize}
+    \item \textbf{Left side:} Two senders — a TCP sender (bottom) and a UDP sender (top) — both originate traffic towards the right-hand receivers.
+    \item \textbf{Routers R1 and R2:} Form the dumbbell; the R1--R2 link is the shared bottleneck where contention and queueing occur.
+    \item \textbf{Right side:} Receiver hosts (TCP sink and UDP LossMonitor) collect delivered packets; LossMonitor provides byte counters used by the UDP control loop.
+    \item \textbf{Where congestion happens:} When aggregate offered load > 2Mb service rate on R1--R2 the router queue builds and packets are dropped — this is the signal the UDP TFRC-like algorithm uses to back off.
+\end{itemize}
+
 \subsubsection{Topology Parameters}
 
 \begin{table}[H]
