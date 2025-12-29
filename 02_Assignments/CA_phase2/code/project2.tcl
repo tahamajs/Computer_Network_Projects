@@ -1,21 +1,18 @@
 # ======================================================================
 # Computer Networks - Project Phase 2
-# TCP-Friendly UDP (TFRC-like) Implementation (Tcl level)
-# This script implements a simple AIMD-based rate controller for a UDP CBR
-# application to make it behave in a TCP-friendly manner when sharing a
-# bottleneck with a TCP flow. The implementation is intentionally simple
-# and educational: it runs entirely in Tcl inside NS-2 and logs data for
-# offline analysis and plotting.
+# TCP-Friendly UDP (TFRC-like) Implementation
+# Corrected Version: Uses LossMonitor 'nlost_' for packet loss detection.
 # ======================================================================
 
 # --------------------
 # Configuration
 # --------------------
-# Scenario selection:
-# 0 = TCP_ONLY (baseline), 1 = TCP + Uncontrolled UDP, 2 = TCP + Controlled UDP
+# 0 = TCP_ONLY (Baseline)
+# 1 = TCP + Uncontrolled UDP
+# 2 = TCP + Controlled UDP (TCP-Friendly)
 set SCENARIO 2
 
-# Simulation duration (seconds)
+# Simulation duration
 set val(stop) 20.0
 
 # --------------------
@@ -23,22 +20,19 @@ set val(stop) 20.0
 # --------------------
 set ns [new Simulator]
 
-# Open main trace and NAM files (for optional visualization)
+# Trace files
 set f [open out.tr w]
 $ns trace-all $f
 set namf [open out.nam w]
 $ns namtrace-all $namf
 
-# Open detailed log files used by plotting scripts (kept human-readable)
-set data_f [open throughput_data.txt w]
+# Log files for plotting
 set rate_log [open udp_rate_log.txt w]
 set tcp_cwnd_log [open tcp_cwnd_log.txt w]
 set queue_log [open queue_occupancy.txt w]
 
 # --------------------
 # Topology: Dumbbell
-# n0 (TCP sender) -- R1 -- R2 -- n3 (TCP sink)
-# n1 (UDP sender)  --/           \-- n4 (UDP sink / LossMonitor)
 # --------------------
 set n0 [$ns node]
 set n1 [$ns node]
@@ -47,29 +41,30 @@ set r2 [$ns node]
 set n3 [$ns node]
 set n4 [$ns node]
 
-# NAM color hints for readability
 $ns color 1 Blue   ;# TCP
 $ns color 2 Red    ;# UDP
 
-# Access links: higher capacity and short delay
+# Access Links (High BW, Low Delay)
 $ns duplex-link $n0 $r1 10Mb 2ms DropTail
 $ns duplex-link $n1 $r1 10Mb 2ms DropTail
 $ns duplex-link $r2 $n3 10Mb 2ms DropTail
 $ns duplex-link $r2 $n4 10Mb 2ms DropTail
 
-# Shared bottleneck (small capacity and larger propagation delay)
+# Shared Bottleneck Link (Low BW, High Delay)
+# Capacity: 2Mb, Delay: 20ms
 $ns duplex-link $r1 $r2 2Mb 20ms DropTail
 $ns queue-limit $r1 $r2 20
 
-# Layout hints for NAM
+# NAM Layout
 $ns duplex-link-op $n0 $r1 orient right-down
 $ns duplex-link-op $n1 $r1 orient right-up
 $ns duplex-link-op $r1 $r2 orient right
 $ns duplex-link-op $r2 $n3 orient right-up
 $ns duplex-link-op $r2 $n4 orient right-down
+$ns duplex-link-op $r1 $r2 queuePos 0.5
 
 # --------------------
-# Flow 1: TCP (standard TCP agent + FTP app)
+# Flow 1: TCP (Sender n0 -> Sink n3)
 # --------------------
 set tcp [new Agent/TCP]
 $tcp set class_ 1
@@ -83,13 +78,13 @@ $ftp attach-agent $tcp
 $ftp set type_ FTP
 
 # --------------------
-# Flow 2: UDP (CBR application). The UDP receiver is a LossMonitor which
-# provides byte-count statistics used by the UDP rate controller as feedback.
+# Flow 2: UDP (Sender n1 -> LossMonitor n4)
 # --------------------
 set udp [new Agent/UDP]
 $udp set class_ 2
 $ns attach-agent $n1 $udp
 
+# Use LossMonitor to detect packet loss accurately
 set null [new Agent/LossMonitor]
 $ns attach-agent $n4 $null
 $ns connect $udp $null
@@ -97,100 +92,103 @@ $ns connect $udp $null
 set cbr [new Application/Traffic/CBR]
 $cbr attach-agent $udp
 $cbr set packetSize_ 1000
-# Initial rate expressed using NS-2 rate syntax; we also store a numeric
-# copy (in bps) used by the control loop.
 set initial_rate 1.5Mb
 $cbr set rate_ $initial_rate
 $cbr set random_ false
 
 # --------------------
-# TFRC-like Rate Controller (AIMD style)
+# Control Variables
 # --------------------
-# Units and timing:
-# - current_rate stored in bits-per-second (float)
-# - check_interval in seconds (0.1 -> 100 ms)
-set current_rate 1500000.0 ;# bits per second (1.5 Mbps)
-set check_interval 0.1     ;# seconds
+set current_rate 1500000.0 ;# Initial rate in bps
+set check_interval 0.1     ;# Control loop interval (100ms)
 set last_bytes 0
+set last_lost 0            ;# <<< جدید: برای ذخیره تعداد گم شده‌های قبلی
 
+# --------------------
+# TFRC-like Rate Controller Procedure
+# --------------------
 proc tcp_friendly_behavior {} {
-    # Control iteration executed periodically via $ns at
-    global ns cbr null current_rate check_interval last_bytes rate_log tcp_cwnd_log queue_log tcp udp
+    global ns cbr null current_rate check_interval last_bytes last_lost rate_log
 
-    # Current simulation time (seconds)
     set now [$ns now]
 
-    # --- Feedback: compute received bytes since last check ---
-    # LossMonitor provides a `bytes_` counter (total bytes received at receiver).
+    # 1. Get Statistics from LossMonitor
     set bytes_total [$null set bytes_]
-    set new_bytes [expr $bytes_total - $last_bytes]
-    set last_bytes $bytes_total
+    set nlost_total [$null set nlost_] ;# Total packets lost so far
 
-    # Compute received throughput (bits per second)
+    # Calculate changes since last check
+    set new_bytes [expr $bytes_total - $last_bytes]
+    set new_lost  [expr $nlost_total - $last_lost]
+
+    # Update history
+    set last_bytes $bytes_total
+    set last_lost  $nlost_total
+
+    # Calculate Throughput (for logging only)
     set throughput [expr ($new_bytes * 8.0) / $check_interval]
 
-    # AIMD decision: compare measured throughput to current sending rate.
-    # If received throughput is significantly lower than sending rate (90% here),
-    # treat it as a congestion signal and apply multiplicative decrease.
+    # 2. Control Algorithm (Project Requirement)
     set old_rate $current_rate
-    set action "INCREASE"
+    set action "MAINTAIN"
 
-    if { $throughput < [expr $current_rate * 0.90] && $current_rate > 100000 } {
-        # Congestion detected -> multiplicative decrease (back off)
+    if { $new_lost > 0 } {
+        # --- Packet Loss Detected ---
+        # Multiplicative Decrease: Rate = Rate * 0.85
         set current_rate [expr $current_rate * 0.85]
-        set action "DECREASE"
-        puts "Time: $now | Event: LOSS DETECTED | Action: $action | New Rate: [expr $current_rate/1000000.0] Mbps"
+        set action "DECREASE_LOSS"
+
+        # Safety floor (don't go below 10kbps)
+        if { $current_rate < 10000.0 } { set current_rate 10000.0 }
+
     } else {
-        # No congestion -> additive increase (small proportional increase)
-        set current_rate [expr $current_rate + (0.01 * $current_rate)]
+        # --- No Loss Detected ---
+        # Additive Increase: Rate = Rate + (0.01 * Rate)
+        # Note: (0.01 * Rate) is technically multiplicative increase in math terms,
+        # but matches the project formula provided: "rate = rate + alpha; alpha = 0.01*rate"
+
+        set increase_step [expr 0.01 * $current_rate]
+        set current_rate [expr $current_rate + $increase_step]
         set action "INCREASE"
+
+        # Safety cap (don't exceed physical link capacity significantly)
+        # Bottleneck is 2Mb, capping at 2.5Mb allows some buffer pressure but prevents infinity.
+        if { $current_rate > 2500000.0 } { set current_rate 2500000.0 }
     }
 
-    # Apply the updated rate to the CBR source (CBR agent expects an NS-2
-    # rate string; we set numeric value directly which NS-2 accepts)
+    # 3. Apply Rate
     $cbr set rate_ $current_rate
 
-    # Log the decision and measurements for offline plotting/analysis
-    puts $rate_log "$now $old_rate [expr $current_rate/1000000.0] $throughput [expr $throughput/1000000.0] $action"
+    # 4. Log Data: Time | OldRate(Mbps) | NewRate(Mbps) | Throughput(Mbps) | Action
+    puts $rate_log "$now [expr $old_rate/1000000.0] [expr $current_rate/1000000.0] [expr $throughput/1000000.0] $action"
 
-    # Schedule next control check
+    # 5. Schedule Next Run
     $ns at [expr $now + $check_interval] "tcp_friendly_behavior"
 }
 
 # --------------------
-# Recording procedure: collect TCP cwnd and queue occupancy at fine granularity
-# This data is used to generate time-series plots of cwnd and queue size.
+# Data Recording Procedure (CWND & Queue)
 # --------------------
 proc record {} {
-    global ns tcp null data_f tcp_cwnd_log queue_log r1 r2 SCENARIO current_rate
-    set ns [Simulator instance]
-    set time 0.1  ;# recording interval (seconds)
+    global ns tcp r1 r2 tcp_cwnd_log queue_log
+    set time 0.1
     set now [$ns now]
 
-    # Read TCP congestion window if the TCP agent exposes it (use catch to avoid crashes)
+    # Get TCP CWND
     set tcp_cwnd 0
     catch {set tcp_cwnd [$tcp set cwnd_]}
 
-    # Read queue occupancy on the bottleneck (safe with catch in case object missing)
+    # Get Queue Size at Bottleneck
     set queue_size 0
     catch {set queue_size [[$ns link $r1 $r2] queue-size]}
 
-    # Write logs used by plotting scripts
     puts $tcp_cwnd_log "$now $tcp_cwnd"
     puts $queue_log "$now $queue_size"
 
-    # For the controlled scenario, also write a regular heartbeat entry to the rate log
-    if { $SCENARIO == 2 } {
-        global rate_log
-        puts $rate_log "$now [expr $current_rate/1000000.0] [expr $current_rate/1000000.0] 0 0 STEADY"
-    }
-
-    # Schedule next recording
     $ns at [expr $now + $time] "record"
 }
 
 # --------------------
-# Simulation schedule: start flows and control loop
+# Simulation Schedule
 # --------------------
 $ns at 0.0 "record"
 $ns at 1.0 "$ftp start"
@@ -200,35 +198,32 @@ if { $SCENARIO != 0 } {
 }
 
 if { $SCENARIO == 0 } {
-    puts "Starting Simulation in TCP_ONLY (Baseline) Mode..."
+    puts "--- Scenario 0: TCP Only ---"
 } elseif { $SCENARIO == 1 } {
-    puts "Starting Simulation in TCP + UNCONTROLLED UDP Mode..."
+    puts "--- Scenario 1: TCP + Uncontrolled UDP ---"
 } elseif { $SCENARIO == 2 } {
-    puts "Starting Simulation in TCP + CONTROLLED (TCP-Friendly) UDP Mode..."
-    # Start control loop shortly after CBR begins
+    puts "--- Scenario 2: TCP + Controlled TCP-Friendly UDP ---"
+    # Start the control loop slightly after traffic starts
     $ns at 1.1 "tcp_friendly_behavior"
 }
 
-$ns at $val(stop) "$ftp stop"
-if { $SCENARIO != 0 } {
-    $ns at $val(stop) "$cbr stop"
-}
 $ns at $val(stop) "finish"
 
 proc finish {} {
-    global ns f namf data_f rate_log tcp_cwnd_log queue_log SCENARIO
+    global ns f namf rate_log tcp_cwnd_log queue_log
     $ns flush-trace
     close $f
     close $namf
-    close $data_f
+    close $rate_log
+    close $tcp_cwnd_log
+    close $queue_log
 
-    # Close optional logs (use catch to be robust)
-    catch { close $rate_log }
-    catch { close $tcp_cwnd_log }
-    catch { close $queue_log }
+    puts "Done. Output files generated:"
+    puts " - out.tr (Trace file)"
+    puts " - udp_rate_log.txt (UDP Rate changes)"
+    puts " - tcp_cwnd_log.txt (TCP Congestion Window)"
+    puts " - queue_occupancy.txt (Bottleneck Queue Size)"
 
-    puts "Simulation finished."
-    # Optionally run NAM visually (disabled by default)
     # exec nam out.nam &
     exit 0
 }
