@@ -17,61 +17,45 @@ NC='\033[0m' # No Color
 # NS-2 executable path
 NS_PATH="../ns-allinone-2.36.rc2/ns-2.36/ns"
 
+# Directories
+LOGS_DIR="logs"
+RESULTS_DIR="results"
+SCRIPTS_DIR="scripts"
+
+mkdir -p "$LOGS_DIR" "$RESULTS_DIR"
+
 echo -e "${BLUE}Step 1: Running all simulation scenarios...${NC}"
 
 # Scenario 1: TCP Only
 echo -e "${YELLOW}Running TCP Only (Baseline) scenario...${NC}"
 sed -i.bak 's/set SCENARIO [0-9]/set SCENARIO 0/' project2.tcl
 $NS_PATH project2.tcl > /dev/null 2>&1
-awk -f analyze.awk out.tr > tcp_only_results.txt
+# Move logs to logs dir
+mv out.tr out.nam udp_rate_log.txt tcp_cwnd_log.txt queue_occupancy.txt throughput_data.txt "$LOGS_DIR/" 2>/dev/null || true
+awk -f "$SCRIPTS_DIR/analyze.awk" "$LOGS_DIR/out.tr" > "$RESULTS_DIR/tcp_only_results.txt"
 echo -e "${GREEN}✓ TCP Only scenario completed${NC}"
 
 # Scenario 2: TCP + Uncontrolled UDP
 echo -e "${YELLOW}Running TCP + Uncontrolled UDP scenario...${NC}"
 sed -i.bak 's/set SCENARIO [0-9]/set SCENARIO 1/' project2.tcl
 $NS_PATH project2.tcl > /dev/null 2>&1
-awk -f analyze.awk out.tr > uncontrolled_udp_results.txt
+mv out.tr out.nam udp_rate_log.txt tcp_cwnd_log.txt queue_occupancy.txt throughput_data.txt "$LOGS_DIR/" 2>/dev/null || true
+awk -f "$SCRIPTS_DIR/analyze.awk" "$LOGS_DIR/out.tr" > "$RESULTS_DIR/uncontrolled_udp_results.txt"
 echo -e "${GREEN}✓ TCP + Uncontrolled UDP scenario completed${NC}"
 
 # Scenario 3: TCP + Controlled UDP
 echo -e "${YELLOW}Running TCP + TCP-Friendly UDP scenario...${NC}"
 sed -i.bak 's/set SCENARIO [0-9]/set SCENARIO 2/' project2.tcl
 $NS_PATH project2.tcl > /dev/null 2>&1
-awk -f analyze.awk out.tr > controlled_udp_results.txt
+mv out.tr out.nam udp_rate_log.txt tcp_cwnd_log.txt queue_occupancy.txt throughput_data.txt "$LOGS_DIR/" 2>/dev/null || true
+awk -f "$SCRIPTS_DIR/analyze.awk" "$LOGS_DIR/out.tr" > "$RESULTS_DIR/controlled_udp_results.txt"
 echo -e "${GREEN}✓ TCP + TCP-Friendly UDP scenario completed${NC}"
 
 echo -e "${BLUE}Step 2: Generating visualizations...${NC}"
 
-# Check if gnuplot is available
-if ! command -v gnuplot &> /dev/null; then
-    echo -e "${RED}Warning: gnuplot not found. Installing visualizations will be skipped.${NC}"
-    echo -e "${YELLOW}To install gnuplot: sudo apt-get install gnuplot (Ubuntu/Debian)${NC}"
-    echo -e "${YELLOW}Or: brew install gnuplot (macOS)${NC}"
-else
-    # Generate visualizations
-    echo -e "${YELLOW}Generating throughput comparison chart...${NC}"
-    gnuplot plot_throughput_comparison.gp > /dev/null 2>&1
-    echo -e "${GREEN}✓ Throughput comparison chart generated${NC}"
-
-    echo -e "${YELLOW}Generating fairness analysis chart...${NC}"
-    gnuplot plot_fairness_analysis.gp > /dev/null 2>&1
-    echo -e "${GREEN}✓ Fairness analysis chart generated${NC}"
-
-    echo -e "${YELLOW}Generating packet loss analysis chart...${NC}"
-    gnuplot plot_packet_loss.gp > /dev/null 2>&1
-    echo -e "${GREEN}✓ Packet loss analysis chart generated${NC}"
-
-    echo -e "${YELLOW}Generating delay analysis chart...${NC}"
-    gnuplot plot_delay_analysis.gp > /dev/null 2>&1
-    echo -e "${GREEN}✓ Delay analysis chart generated${NC}"
-
-    # Only generate rate adaptation plot if we have the data
-    if [ -f "udp_rate_log.txt" ]; then
-        echo -e "${YELLOW}Generating UDP rate adaptation chart...${NC}"
-        gnuplot plot_rate_adaptation.gp > /dev/null 2>&1
-        echo -e "${GREEN}✓ UDP rate adaptation chart generated${NC}"
-    fi
-fi
+echo -e "${YELLOW}Generating visualizations via Python scripts...${NC}"
+python3 "$SCRIPTS_DIR/generate_all_plots.py"
+echo -e "${GREEN}✓ Visualizations generated (if data available)${NC}"
 
 echo -e "${BLUE}Step 3: Generating comprehensive analysis report...${NC}"
 
