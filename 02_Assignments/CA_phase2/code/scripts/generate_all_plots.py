@@ -15,17 +15,37 @@ Key Features:
 - Sequential processing with error handling
 - Centralized plot generation management
 - Clear success/failure reporting
+- Configurable paths via config.json
 
 Author: Computer Networks CA Phase 2
-Dependencies: pathlib, subprocess, sys
+Dependencies: pathlib, subprocess, sys, json
 """
 
 from pathlib import Path
 import subprocess
 import sys
+import json
+
+def load_config():
+    """Load configuration from config.json file."""
+    config_path = Path(__file__).resolve().parent.parent / 'config.json'
+    if config_path.exists():
+        with open(config_path, 'r') as f:
+            return json.load(f)
+    else:
+        # Fallback defaults
+        return {
+            "scripts_dir": "scripts",
+            "logs_dir": "logs",
+            "results_dir": "results",
+            "plots_dir": "plots"
+        }
+
+# Load configuration
+config = load_config()
 
 # Registry of all plotting scripts to execute
-# These scripts must be in the same directory as this orchestrator
+# These scripts are located in the scripts directory as specified in config
 SCRIPTS = [
     'plot_rate_adaptation.py',        # UDP rate adaptation time-series
     'plot_throughput_comparison.py',  # Throughput comparison across scenarios
@@ -40,7 +60,7 @@ def run_script(script_name):
 
     This function locates the specified script, verifies its existence,
     and executes it using the same Python interpreter. The script is run
-    from the parent directory to ensure correct file path resolution.
+    from the code directory to ensure correct file path resolution.
 
     Args:
         script_name (str): Name of the plotting script to execute
@@ -59,8 +79,9 @@ def run_script(script_name):
     print(f"Executing {script_name}...")
 
     # Execute the script using subprocess
-    # Run from parent directory (code/) for correct relative path resolution
-    result = subprocess.run([sys.executable, str(script)], cwd=str(base.parent))
+    # Run from code/ directory for correct relative path resolution
+    code_dir = Path(__file__).resolve().parent.parent
+    result = subprocess.run([sys.executable, str(script)], cwd=str(code_dir))
 
     # Check execution result
     success = result.returncode == 0
@@ -104,9 +125,10 @@ def main():
     print("=" * 60)
 
     # Report final outcome
+    plots_dir = config.get('plots_dir', 'plots')
     if success:
         print("🎉 SUCCESS: All plots generated successfully!")
-        print("Generated files are located in the 'plots/' directory:")
+        print(f"Generated files are located in the '{plots_dir}/' directory:")
         print("  - throughput_comparison.png/pdf")
         print("  - fairness_analysis.png/pdf")
         print("  - udp_rate_adaptation.png/pdf")

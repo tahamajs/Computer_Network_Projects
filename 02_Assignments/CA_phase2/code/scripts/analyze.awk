@@ -29,13 +29,14 @@ BEGIN {
     if (time > end_time) end_time = time;
     
     # --- TCP Analysis (Flow ID 1) ---
+    # TCP sink is attached to node n3 (node 3) in project2.tcl
     if (flow_id == 1 && pkt_type == "tcp") {
         pkt_id = $11;  # Packet ID (sequence number)
         if (event == "+") {
             tcp_sent++;
             tcp_send_time[pkt_id] = time;  # Store send time
         }
-        if (event == "r" && node_to == 4) {  # Node 4 is TCP sink (n3)
+        if (event == "r" && node_to == 3) {  # TCP sink is at node 3
             tcp_recv += pkt_size;
             if (pkt_id in tcp_send_time) {
                 delay = time - tcp_send_time[pkt_id];
@@ -48,13 +49,14 @@ BEGIN {
     }
 
     # --- UDP Analysis (Flow ID 2) ---
+    # UDP sink is attached to node n4 (node 4) in project2.tcl
     if (flow_id == 2 && pkt_type == "cbr") {
         pkt_id = $11;  # Packet ID
         if (event == "+") {
             udp_sent++;
             udp_send_time[pkt_id] = time;  # Store send time
         }
-        if (event == "r" && node_to == 5) {  # Node 5 is UDP sink (n4)
+        if (event == "r" && node_to == 4) {  # UDP sink is at node 4
             udp_recv += pkt_size;
             if (pkt_id in udp_send_time) {
                 delay = time - udp_send_time[pkt_id];

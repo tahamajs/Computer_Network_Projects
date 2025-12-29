@@ -37,13 +37,35 @@ NC='\033[0m'         # No Color (reset)
 # NS-2 executable path - adjust if installed elsewhere
 NS_PATH="../ns-allinone-2.36.rc2/ns-2.36/ns"
 
+# Load configuration from config.json if it exists
+if [ -f "config.json" ]; then
+    echo -e "${BLUE}Loading configuration from config.json...${NC}"
+    # Extract values from JSON using simple parsing (fallback to defaults)
+    LOGS_DIR=$(python3 -c "import json; print(json.load(open('config.json')).get('logs_dir', 'logs'))" 2>/dev/null || echo "logs")
+    RESULTS_DIR=$(python3 -c "import json; print(json.load(open('config.json')).get('results_dir', 'results'))" 2>/dev/null || echo "results")
+    SCRIPTS_DIR=$(python3 -c "import json; print(json.load(open('config.json')).get('scripts_dir', 'scripts'))" 2>/dev/null || echo "scripts")
+    PLOTS_DIR=$(python3 -c "import json; print(json.load(open('config.json')).get('plots_dir', 'plots'))" 2>/dev/null || echo "plots")
+    NS_PATH=$(python3 -c "import json; print(json.load(open('config.json')).get('ns_path', '../ns-allinone-2.36.rc2/ns-2.36/ns'))" 2>/dev/null || echo "../ns-allinone-2.36.rc2/ns-2.36/ns")
+    echo -e "${GREEN}✓ Configuration loaded${NC}"
+else
+    echo -e "${YELLOW}No config.json found, using defaults${NC}"
+    # Default values
+    LOGS_DIR="logs"
+    RESULTS_DIR="results"
+    SCRIPTS_DIR="scripts"
+    PLOTS_DIR="plots"
+    NS_PATH="../ns-allinone-2.36.rc2/ns-2.36/ns"
+fi
+
 # Directory structure for organized output
-LOGS_DIR="logs"        # Raw simulation logs and traces
-RESULTS_DIR="results"  # Analyzed results from AWK processing
-SCRIPTS_DIR="scripts"  # Analysis and plotting scripts
+echo -e "${BLUE}Using directories:${NC}"
+echo "  Logs: $LOGS_DIR"
+echo "  Results: $RESULTS_DIR"
+echo "  Scripts: $SCRIPTS_DIR"
+echo "  Plots: $PLOTS_DIR"
 
 # Ensure required directories exist
-mkdir -p "$LOGS_DIR" "$RESULTS_DIR"
+mkdir -p "$LOGS_DIR" "$RESULTS_DIR" "$PLOTS_DIR"
 
 echo -e "${BLUE}Step 1: Running all simulation scenarios...${NC}"
 
@@ -60,6 +82,16 @@ sed -i.bak 's/set SCENARIO [0-9]/set SCENARIO 0/' project2.tcl  # Configure for 
 $NS_PATH project2.tcl > /dev/null 2>&1  # Run NS-2 simulation (suppress output)
 # Organize output files into logs directory
 mv out.tr out.nam udp_rate_log.txt tcp_cwnd_log.txt queue_occupancy.txt throughput_data.txt "$LOGS_DIR/" 2>/dev/null || true
+
+# Validate trace file before analysis
+echo -e "${BLUE}Validating trace file...${NC}"
+python3 "$SCRIPTS_DIR/validate_trace.py" "$LOGS_DIR/out.tr"
+if [ $? -ne 0 ]; then
+    echo -e "${RED}❌ Trace validation failed! Check mappings above.${NC}"
+    exit 1
+fi
+echo -e "${GREEN}✓ Trace validation passed${NC}"
+
 # Analyze trace file with AWK script to extract performance metrics
 awk -f "$SCRIPTS_DIR/analyze.awk" "$LOGS_DIR/out.tr" > "$RESULTS_DIR/tcp_only_results.txt"
 echo -e "${GREEN}✓ TCP Only scenario completed${NC}"
@@ -70,6 +102,16 @@ echo -e "${YELLOW}Running TCP + Uncontrolled UDP scenario...${NC}"
 sed -i.bak 's/set SCENARIO [0-9]/set SCENARIO 1/' project2.tcl  # Configure for uncontrolled UDP
 $NS_PATH project2.tcl > /dev/null 2>&1
 mv out.tr out.nam udp_rate_log.txt tcp_cwnd_log.txt queue_occupancy.txt throughput_data.txt "$LOGS_DIR/" 2>/dev/null || true
+
+# Validate trace file before analysis
+echo -e "${BLUE}Validating trace file...${NC}"
+python3 "$SCRIPTS_DIR/validate_trace.py" "$LOGS_DIR/out.tr"
+if [ $? -ne 0 ]; then
+    echo -e "${RED}❌ Trace validation failed! Check mappings above.${NC}"
+    exit 1
+fi
+echo -e "${GREEN}✓ Trace validation passed${NC}"
+
 awk -f "$SCRIPTS_DIR/analyze.awk" "$LOGS_DIR/out.tr" > "$RESULTS_DIR/uncontrolled_udp_results.txt"
 echo -e "${GREEN}✓ TCP + Uncontrolled UDP scenario completed${NC}"
 
@@ -79,6 +121,16 @@ echo -e "${YELLOW}Running TCP + TCP-Friendly UDP scenario...${NC}"
 sed -i.bak 's/set SCENARIO [0-9]/set SCENARIO 2/' project2.tcl  # Configure for TCP-friendly UDP
 $NS_PATH project2.tcl > /dev/null 2>&1
 mv out.tr out.nam udp_rate_log.txt tcp_cwnd_log.txt queue_occupancy.txt throughput_data.txt "$LOGS_DIR/" 2>/dev/null || true
+
+# Validate trace file before analysis
+echo -e "${BLUE}Validating trace file...${NC}"
+python3 "$SCRIPTS_DIR/validate_trace.py" "$LOGS_DIR/out.tr"
+if [ $? -ne 0 ]; then
+    echo -e "${RED}❌ Trace validation failed! Check mappings above.${NC}"
+    exit 1
+fi
+echo -e "${GREEN}✓ Trace validation passed${NC}"
+
 awk -f "$SCRIPTS_DIR/analyze.awk" "$LOGS_DIR/out.tr" > "$RESULTS_DIR/controlled_udp_results.txt"
 echo -e "${GREEN}✓ TCP + TCP-Friendly UDP scenario completed${NC}"
 
