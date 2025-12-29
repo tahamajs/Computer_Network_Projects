@@ -204,9 +204,8 @@ proc finish {} {
     close $data_f
 
     # Close additional log files
-    if { $SCENARIO == 2 } {
-        close $rate_log
-    }
+    # Close rate log (opened always at start)
+    catch { close $rate_log }
     close $tcp_cwnd_log
     close $queue_log
 
