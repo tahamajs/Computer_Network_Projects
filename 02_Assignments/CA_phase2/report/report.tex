@@ -639,13 +639,20 @@ The evaluation uses a dumbbell topology that creates controlled competition betw
     \label{fig:topology_illustration}
 \end{figure}
 
-\noindent\textbf{Brief explanation (concise):}
-\begin{itemize}
-    \item \textbf{Left side:} Two senders — a TCP sender (bottom) and a UDP sender (top) — both originate traffic towards the right-hand receivers.
-    \item \textbf{Routers R1 and R2:} Form the dumbbell; the R1--R2 link is the shared bottleneck where contention and queueing occur.
-    \item \textbf{Right side:} Receiver hosts (TCP sink and UDP LossMonitor) collect delivered packets; LossMonitor provides byte counters used by the UDP control loop.
-    \item \textbf{Where congestion happens:} When aggregate offered load > 2Mb service rate on R1--R2 the router queue builds and packets are dropped — this is the signal the UDP TFRC-like algorithm uses to back off.
-\end{itemize}
+The dumbbell topology creates a controlled experimental environment where the fundamental dynamics of TCP-UDP interaction can be studied with precision and repeatability. On the left side of the topology, two sender hosts operate in parallel: a TCP sender positioned at the bottom generates congestion-controlled traffic, while a UDP sender at the top produces either constant-rate or adaptive-rate traffic depending on the experimental scenario. Both senders direct their traffic toward corresponding receiver hosts on the right side, establishing symmetric communication paths that ensure fair comparison conditions.
+
+Routers R1 and R2 form the characteristic dumbbell shape that gives this topology its name, with the R1-R2 link serving as the critical shared bottleneck where all congestion control dynamics unfold. This bottleneck link operates at 2 Mbps capacity with a deliberately increased propagation delay of 20 ms, creating a bandwidth-delay product that amplifies queuing effects and makes congestion phenomena more observable. The access links connecting senders to R1 and receivers to R2 maintain higher 10 Mbps capacities with minimal 2 ms delays, ensuring that the bottleneck link remains the sole point of contention and performance limitation.
+
+The right side hosts the receiver infrastructure that completes the communication paths and enables comprehensive measurement. The TCP receiver employs a standard sink agent that acknowledges received packets and maintains connection state, while the UDP receiver uses a specialized LossMonitor agent that provides detailed byte counting and loss statistics without generating acknowledgments. These measurement capabilities are essential for the UDP congestion control algorithm, which relies on observed throughput measurements to detect congestion and adapt transmission rates accordingly.
+
+Congestion manifests precisely where the aggregate offered load exceeds the 2 Mbps service rate of the R1-R2 bottleneck link, causing router queue occupancy to increase and eventually leading to packet drops when the queue reaches its 20-packet limit. This packet loss serves as the critical feedback signal that the TCP-friendly UDP algorithm interprets as congestion indication, triggering the multiplicative decrease component of the AIMD adaptation mechanism. The mathematical relationship governing this congestion threshold can be expressed as:
+
+\begin{equation}
+\label{eq:congestion_threshold}
+\text{Congestion occurs when } \sum_{i=1}^n r_i(t) > C \text{ and } q(t) \geq q_{\max}
+\end{equation}
+
+where $r_i(t)$ represents the transmission rate of flow $i$ at time $t$, $C = 2$ Mbps is the bottleneck capacity, $q(t)$ is the current queue occupancy, and $q_{\max} = 20$ packets is the queue limit. This controlled congestion environment enables precise study of how different rate control strategies respond to network overload conditions and achieve varying degrees of fairness and efficiency.
 
 \subsubsection{Topology Parameters}
 
@@ -724,25 +731,84 @@ proc tcp_friendly_behavior {} {
 
 \subsection{Experimental Scenarios}
 
-To comprehensively evaluate the effectiveness of TCP-friendly rate control mechanisms, this work employs a structured experimental methodology that examines three distinct scenarios, each designed to illuminate different aspects of congestion control behavior and resource allocation dynamics. Each scenario builds upon the previous one, creating a progressive analysis that transforms understanding from baseline performance through problematic behavior to cooperative solutions. The scenarios are carefully constructed to maintain identical network topologies, traffic characteristics, and measurement methodologies, ensuring that observed differences can be attributed solely to the congestion control mechanisms rather than experimental artifacts or configuration variations.
+The experimental evaluation framework employs a carefully structured three-scenario methodology that systematically examines the spectrum of congestion control behaviors, from theoretical optimality through pathological unfairness to principled cooperation. This progressive experimental design creates a comprehensive understanding of TCP-friendly rate control by establishing quantitative baselines, exposing fundamental problems, and demonstrating effective solutions. Each scenario maintains identical network parameters, traffic patterns, and measurement procedures, ensuring that performance differences reflect genuine algorithmic characteristics rather than experimental artifacts.
 
-The first scenario establishes a TCP-only baseline that serves as the theoretical performance ceiling against which all subsequent scenarios are measured and compared. In this configuration, a single TCP flow operates without competition, allowing it to achieve the maximum possible throughput under the given network conditions. This baseline scenario provides essential reference points for throughput expectations, delay characteristics, and packet loss behavior in an uncongested environment. By measuring TCP performance in isolation, we establish quantitative benchmarks that represent the ideal case where no unfair resource allocation occurs, enabling precise calculation of performance degradation when competing flows are introduced.
+The TCP-only baseline scenario establishes the theoretical performance envelope by allowing a single congestion-controlled TCP flow to operate without competition, achieving the maximum possible throughput under the given network constraints. This configuration serves as the fairness reference point, providing quantitative benchmarks for throughput, delay, and loss characteristics in an uncongested environment. The TCP flow, operating under standard Reno congestion control, converges to the bottleneck capacity $C = 2$ Mbps, establishing the optimal performance that represents fair resource utilization. Mathematically, this scenario demonstrates the efficiency of AIMD convergence:
 
-The second scenario introduces the fundamental problem that TCP-friendly rate control seeks to address by adding an uncontrolled UDP flow to compete with the TCP connection. This configuration represents the typical behavior of many real-world UDP applications that transmit at constant bit rates without regard for network congestion or the presence of competing flows. The UDP application is configured with a constant bit rate source that aggressively consumes available bandwidth, creating the starvation conditions that motivated this research. This scenario quantitatively demonstrates the severe performance degradation experienced by TCP flows when competing with uncontrolled UDP, providing empirical evidence of the fairness problem and establishing the baseline against which TCP-friendly solutions are evaluated.
+\begin{equation}
+\label{eq:tcp_baseline}
+\lim_{t \to \infty} x_{TCP}(t) = C = 2 \text{ Mbps}
+\end{equation}
 
-The third scenario implements the complete TCP-friendly rate control solution, where the UDP flow incorporates the AIMD-based congestion control algorithm developed in this work. This configuration transforms the UDP application from an aggressive bandwidth consumer into a cooperative network participant that adapts its transmission rate based on observed network conditions and loss feedback. The TCP-friendly UDP implementation uses the same underlying network topology and traffic patterns as the uncontrolled scenario, allowing direct comparison of cooperative versus non-cooperative behavior. This scenario demonstrates how application-layer congestion control can achieve fair resource sharing while maintaining high network utilization and low packet loss rates.
+where $x_{TCP}(t)$ represents TCP throughput at time $t$. This baseline scenario quantifies the performance degradation that occurs when competing flows disrupt this optimal convergence, providing the foundation for measuring improvement in subsequent scenarios.
+
+The uncontrolled UDP scenario introduces the fundamental resource allocation pathology that TCP-friendly rate control must address, where an aggressive UDP flow competes with TCP for the shared bottleneck capacity. The UDP application transmits at a constant rate $r_{UDP} = 1.5$ Mbps, exceeding the fair share allocation, while TCP attempts to adapt through congestion control. This creates an unstable equilibrium where the UDP flow dominates bandwidth allocation, driving TCP throughput toward starvation. The mathematical characterization of this unfair allocation reveals the pathological resource distribution:
+
+\begin{equation}
+\label{eq:unfair_allocation}
+\lim_{t \to \infty} \frac{x_{TCP}(t)}{x_{UDP}(t)} \approx \frac{\beta_{TCP}}{1 - \beta_{TCP}} \cdot \frac{r_{UDP}}{C - r_{UDP}} \to 0
+\end{equation}
+
+where $\beta_{TCP}$ represents TCP's multiplicative decrease factor. This scenario empirically demonstrates how unconstrained UDP creates network instability, with packet loss rates and queue occupancy reaching unsustainable levels, establishing the quantitative baseline against which cooperative mechanisms are evaluated.
+
+The TCP-friendly UDP scenario implements the complete AIMD-based congestion control solution, transforming the UDP flow from a network adversary into a cooperative participant through application-layer rate adaptation. The UDP flow now incorporates multiplicative decrease upon congestion detection and additive increase during clear periods, converging to equitable bandwidth sharing with TCP. This cooperative behavior can be mathematically characterized by the joint convergence of both flows to fair allocation:
+
+\begin{equation}
+\label{eq:fair_convergence}
+\lim_{t \to \infty} x_{TCP}(t) = \lim_{t \to \infty} x_{UDP}(t) = \frac{C}{2} = 1 \text{ Mbps}
+\end{equation}
+
+The rate adaptation dynamics follow the AIMD control law:
+
+\begin{equation}
+\label{eq:tfrc_dynamics}
+r_{UDP}(t+1) = \begin{cases}
+r_{UDP}(t) \times \beta & \text{if congestion detected at } t \\
+r_{UDP}(t) + \alpha \cdot r_{UDP}(t) & \text{if no congestion at } t
+\end{cases}
+\end{equation}
+
+where $\beta = 0.85$ and $\alpha = 0.01$. This scenario demonstrates how application-layer congestion control achieves the dual objectives of fairness and efficiency, maintaining high network utilization while preventing the starvation conditions observed in the uncontrolled case.
 
 \subsection{Performance Metrics}
 
-The comprehensive evaluation framework developed for this work encompasses four fundamental performance metrics that collectively provide a complete characterization of network behavior, congestion control effectiveness, and quality of service delivery. Each metric addresses different aspects of network performance and together they enable multi-dimensional analysis that goes beyond simple throughput measurements to include fairness, reliability, and temporal characteristics.
+The evaluation framework employs four fundamental performance metrics that collectively provide a comprehensive characterization of network behavior under different congestion control regimes, enabling quantitative assessment of algorithmic effectiveness across multiple dimensions. These metrics—throughput, packet loss, Jain's Fairness Index, and average delay—create a multi-dimensional analysis space that captures the complex trade-offs between efficiency, fairness, reliability, and quality of service inherent in congestion control design.
 
-Throughput measurement forms the primary quantitative indicator of successful data transmission, calculated as the average rate at which data is successfully delivered from sender to receiver over the measurement interval. This metric directly reflects the effectiveness of congestion control algorithms in utilizing available network capacity while adapting to changing conditions. Throughput calculations account for both successful packet deliveries and the temporal distribution of transmissions, providing insights into both the quantity and quality of data transfer. The metric is particularly important for understanding how different congestion control approaches affect application performance, with higher throughput generally indicating more effective bandwidth utilization.
+Throughput serves as the primary quantitative indicator of successful data transmission, representing the average rate at which payload data successfully reaches its destination over the measurement interval. Mathematically, throughput $T_i$ for flow $i$ is calculated as:
 
-Packet loss quantification provides critical insights into network reliability and congestion severity, measuring the number of packets that fail to reach their destination due to buffer overflow, transmission errors, or network congestion. This metric serves as both a direct indicator of network health and an implicit measure of congestion control effectiveness, since well-designed algorithms should minimize packet loss while maintaining high utilization. Packet loss analysis includes not only total counts but also temporal patterns and flow-specific distributions, enabling identification of whether losses occur uniformly across flows or disproportionately affect particular traffic types. The metric is essential for understanding the trade-offs between aggressive bandwidth utilization and network stability.
+\begin{equation}
+\label{eq:throughput_calculation}
+T_i = \frac{\sum_{k=1}^{N_i} s_k}{t_{\text{end}} - t_{\text{start}}}
+\end{equation}
 
-Jain's Fairness Index offers a mathematically rigorous quantification of resource allocation equity, providing a normalized measure that enables comparison of fairness across different network configurations and flow counts. This statistical metric transforms the intuitive concept of fair sharing into a precise mathematical formulation that considers both individual flow performance and aggregate resource utilization. The index ranges from the theoretical minimum of 1/n for maximally unfair allocation to 1.0 for perfectly equitable distribution, allowing quantitative assessment of how well congestion control algorithms achieve the fairness objective. The fairness metric is particularly valuable for comparing scenarios where absolute performance might differ but relative equity could be similar.
+where $s_k$ is the size of successfully received packet $k$, $N_i$ is the total number of packets received by flow $i$, and the time interval spans from $t_{\text{start}}$ to $t_{\text{end}}$. This metric directly quantifies the effectiveness of congestion control algorithms in utilizing available network capacity while adapting to dynamic conditions. Throughput analysis reveals not only the quantity of successful data transfer but also the temporal distribution of transmissions, providing insights into both bandwidth utilization efficiency and the stability of data delivery rates.
 
-Average delay measurement captures the temporal characteristics of packet delivery, quantifying the end-to-end latency experienced by applications and providing insights into quality of service preservation. This metric encompasses all components of packet lifetime including propagation delays through network links, transmission delays for packet serialization, and queuing delays in router buffers. Delay analysis is crucial for understanding how congestion control mechanisms affect real-time application performance, with stable and low delays indicating effective congestion prevention and good quality of service. The metric includes both mean delay calculations and delay variation analysis, enabling assessment of delay predictability and jitter characteristics that are critical for interactive and multimedia applications.
+Packet loss quantification provides critical insights into network reliability and congestion severity, measuring the proportion of transmitted packets that fail to reach their destination. The packet loss rate $p_i$ for flow $i$ is computed as:
+
+\begin{equation}
+\label{eq:packet_loss_rate}
+p_i = \frac{N_i^{\text{sent}} - N_i^{\text{received}}}{N_i^{\text{sent}}}
+\end{equation}
+
+where $N_i^{\text{sent}}$ and $N_i^{\text{received}}$ represent packets sent and received, respectively. This metric serves as both a direct indicator of network health and an implicit measure of congestion control effectiveness, since well-designed algorithms minimize packet loss while maintaining high utilization. Packet loss analysis encompasses temporal patterns, flow-specific distributions, and loss burst characteristics, enabling identification of whether packet drops occur uniformly across flows or disproportionately affect particular traffic types. The metric is essential for understanding the fundamental trade-offs between aggressive bandwidth utilization and network stability, with excessive packet loss indicating congestion control failure.
+
+Jain's Fairness Index provides a mathematically rigorous quantification of resource allocation equity across competing flows, transforming the intuitive concept of fair sharing into a precise statistical measure. The index is calculated as:
+
+\begin{equation}
+\label{eq:jain_detailed}
+J = \frac{\left(\sum_{i=1}^n T_i\right)^2}{n \cdot \sum_{i=1}^n T_i^2}
+\end{equation}
+
+where $T_i$ represents the throughput of flow $i$ and $n$ is the number of competing flows. This formulation possesses several important mathematical properties: normalization to the range $[1/n, 1.0]$, sensitivity to allocation variance, and independence from absolute throughput scales. The index achieves its maximum value of 1.0 when all flows receive identical throughput ($T_1 = T_2 = \dots = T_n$), representing perfect fairness, and reaches its minimum value of $1/n$ when one flow monopolizes all resources. Values between 0.8 and 1.0 indicate good fairness, while values below 0.5 suggest poor resource distribution.
+
+Average delay measurement captures the temporal characteristics of packet delivery, quantifying the end-to-end latency experienced by applications. The average delay $D_i$ for flow $i$ is computed as:
+
+\begin{equation}
+\label{eq:average_delay}
+D_i = \frac{1}{N_i^{\text{received}}} \sum_{k=1}^{N_i^{\text{received}}} (t_k^{\text{received}} - t_k^{\text{sent}})
+\end{equation}
+
+where $t_k^{\text{sent}}$ and $t_k^{\text{received}}$ represent the transmission and reception timestamps for packet $k$. This metric encompasses all components of packet lifetime, including propagation delays through network links, transmission delays for packet serialization, and queuing delays in router buffers. Delay analysis is crucial for assessing quality of service preservation, particularly for real-time applications where latency bounds are critical. The metric includes both mean delay calculations and delay variation analysis, enabling assessment of jitter characteristics that affect interactive and multimedia application performance. Stable, low delays indicate effective congestion prevention, while high or variable delays suggest network stress and potential quality of service degradation.
 
 \subsection{Analysis Framework}
 
@@ -751,19 +817,13 @@ Comprehensive analysis tools are implemented to process simulation results:
 % --- Assumptions and Notes ---
 \subsubsection{Assumptions and Notes}
 
-The following assumptions were made for the simulation and analysis. They are stated explicitly to ensure reproducibility and clarify the experimental scope:
-\begin{itemize}
-    \item \textbf{Single Bottleneck Topology}: The experiments target a single shared bottleneck (dumbbell) link between R1 and R2; multi-bottleneck scenarios are not considered here.
-    \item \textbf{Deterministic Seeds}: Randomness is controlled where applicable to ensure reproducible results (fixed seeds).
-    \item \textbf{Loss as Congestion Signal}: Packet drops observed at the bottleneck are treated as congestion indicators; non-congestion loss (e.g., induced link errors) is not modeled.
-    \item \textbf{CBR Traffic Model}: UDP is modeled as a CBR source for controlled experiments; bursty or variable-bit-rate traffic is out of scope.
-    \item \textbf{Fixed Parameters}: Algorithm parameters used in all reported runs are: initial rate = 1.5 Mbps, check\_interval = 100 ms, multiplicative decrease factor $\beta = 0.85$, additive increase $\alpha = 0.01 \times \text{rate}$, queue limit = 20 packets.
-    \item \textbf{Measurement Window}: Reported metrics use the simulation steady-state window (after a 1s warm-up) and the full simulation duration of 20s to compute averages.
-    \item \textbf{Environment}: NS-2.36 is used for all simulations; Python (matplotlib, numpy) is used for plotting; LaTeX (IEEEtran) for the report.
-    \item \textbf{Simplified TFRC}: The implementation follows a simplified TFRC-like AIMD approach at TCL level (application-layer control) rather than full RFC‑compliant TFRC.
-\end{itemize}
+The experimental framework operates within carefully defined boundaries that ensure reproducibility, analytical tractability, and educational focus while acknowledging the limitations inherent in this scope. The single bottleneck dumbbell topology concentrates all congestion control dynamics on the R1-R2 link, creating a controlled environment where the fundamental interactions between TCP and UDP flows can be studied without the complications introduced by multiple bottleneck scenarios. This design choice simplifies the analysis while capturing the essential characteristics of real-world network congestion.
 
-These assumptions limit the scope but make the experiments deterministic and educationally focused.
+Deterministic seeding controls randomness where applicable, ensuring that experimental results remain reproducible across different simulation runs and enabling precise comparison of algorithmic variations. Packet drops observed at the bottleneck queue are treated exclusively as congestion indicators, with non-congestion losses such as link errors or corruption deliberately excluded from the model to maintain focus on congestion control dynamics. The UDP traffic follows a constant bit rate (CBR) model throughout the experiments, providing controlled and predictable traffic patterns that facilitate clear analysis of rate adaptation behaviors, though this excludes the bursty or variable-bit-rate characteristics found in many real-world applications.
+
+Algorithm parameters remain fixed across all experimental scenarios with initial rate $r_0 = 1.5$ Mbps, adaptation interval $\Delta t = 100$ ms approximating typical round-trip times, multiplicative decrease factor $\beta = 0.85$, additive increase factor $\alpha = 0.01$, and bottleneck queue limit $Q_{\max} = 20$ packets. These parameter choices balance responsiveness with stability, though they represent specific points in the parameter space rather than exhaustive optimization. Performance metrics are computed over the simulation steady-state window following a 1-second warm-up period to exclude transient startup effects, with complete 20-second simulation durations providing sufficient time for convergence analysis.
+
+The experimental environment leverages NS-2.36 as the network simulation platform, Python with matplotlib and numpy for visualization and analysis, and LaTeX with IEEEtran class for technical reporting. The TCP-friendly rate control implementation follows a simplified AIMD approach at the TCL scripting level, providing application-layer congestion control that demonstrates fundamental principles without the complexity of full RFC-compliant TFRC implementations. These methodological choices create a focused, deterministic experimental framework that prioritizes educational clarity and analytical precision over exhaustive real-world coverage, establishing a solid foundation for understanding TCP-friendly congestion control principles while acknowledging the broader applicability limitations.
 
 \subsubsection{Trace File Analysis}
 
@@ -1061,46 +1121,47 @@ TCP-friendly UDP achieves much better fairness than uncontrolled UDP, approachin
 
 \subsubsection{Real-World Applications}
 
-The implemented mechanism has direct applications in:
+The TCP-friendly rate control mechanism developed in this work addresses critical needs across multiple application domains that traditionally struggle with unfair network resource allocation. Multimedia streaming applications, which form the backbone of modern entertainment and communication services, can leverage TCP-friendly UDP to ensure predictable bandwidth availability while preventing starvation of competing TCP-based services. This is particularly important for adaptive bitrate streaming systems that need to maintain quality of service guarantees without disrupting other network users, enabling seamless video delivery that cooperates rather than competes with existing traffic.
 
-\begin{enumerate}
-    \item \textbf{Multimedia Streaming}: Video and audio applications requiring predictable bandwidth
-    \item \textbf{Online Gaming}: Low-latency applications needing fair network access
-    \item \textbf{VoIP Systems}: Real-time communication requiring cooperative behavior
-    \item \textbf{Content Delivery}: Large file transfers needing congestion awareness
-\end{enumerate}
+Online gaming represents another critical application domain where TCP-friendly rate control can dramatically improve user experience and network fairness. Multiplayer games often use UDP for low-latency communication but can create significant network disruption when multiple gaming sessions compete for bandwidth. By implementing cooperative congestion control, gaming applications can maintain their latency requirements while ensuring fair access for other network users, preventing the gaming-induced congestion that can degrade performance for all network participants.
+
+Voice over IP systems and real-time communication applications benefit substantially from TCP-friendly UDP implementation, as these services require both low latency and reliable delivery but cannot tolerate the starvation effects that unconstrained UDP can cause. TCP-friendly rate control enables VoIP applications to maintain their quality of service requirements while participating cooperatively in shared network environments, ensuring that voice calls and video conferences receive appropriate bandwidth without unfairly impacting other communication services.
+
+Content delivery networks and large file transfer applications can also leverage TCP-friendly UDP to improve delivery efficiency while maintaining network fairness. These applications often need to transfer substantial amounts of data quickly but should do so in a manner that respects the congestion control needs of other network users. By implementing congestion awareness, content delivery systems can achieve high throughput when network conditions allow while gracefully backing off during congestion periods, creating a more harmonious network environment for all applications.
 
 \subsubsection{Implementation Considerations}
 
-Several factors must be considered for real-world deployment:
+Successful real-world deployment of TCP-friendly rate control requires careful attention to several critical implementation factors that influence algorithm effectiveness and practical viability. Accurate round-trip time estimation forms the foundation for proper congestion control timing, as the algorithm's adaptation intervals and rate adjustment decisions depend on realistic assessments of network propagation delays. Without precise RTT measurements, the algorithm may respond too slowly to congestion or react inappropriately to normal network variations, compromising both fairness and efficiency.
 
-\begin{enumerate}
-    \item \textbf{RTT Estimation}: Accurate round-trip time measurement is crucial
-    \item \textbf{Loss Differentiation}: Distinguishing congestion loss from other packet loss types
-    \item \textbf{Parameter Tuning}: Adjusting algorithm parameters for different network characteristics
-    \item \textbf{Computational Overhead}: Minimizing processing requirements for high-speed networks
-\end{enumerate}
+The ability to differentiate congestion-related packet loss from other loss sources represents a sophisticated implementation challenge that significantly impacts algorithm performance. Wireless networks, router buffer overflows, and transmission errors can all cause packet loss that mimics congestion signals, requiring advanced loss classification techniques to avoid false congestion responses. Effective loss differentiation ensures that the algorithm responds appropriately to genuine network congestion while remaining tolerant of other packet loss causes.
+
+Parameter tuning for diverse network characteristics demands careful consideration of the wide range of environments where TCP-friendly UDP might operate. Different network topologies, link capacities, propagation delays, and traffic patterns require parameter adjustments to maintain optimal performance, creating a need for adaptive parameter selection mechanisms or deployment guidelines that help users configure the algorithm appropriately for their specific network conditions.
+
+Computational overhead minimization becomes increasingly important as network speeds continue to increase, requiring efficient implementation that can operate at line rates without introducing significant processing delays. The algorithm must balance sophisticated congestion detection and rate adaptation with computational efficiency, ensuring that the congestion control mechanism itself does not become a bottleneck in high-speed network environments. This requires careful optimization of measurement techniques, computational algorithms, and data structure usage to maintain both effectiveness and performance.
 
 \subsection{Limitations and Future Work}
 
 \subsubsection{Current Limitations}
 
-\begin{enumerate}
-    \item \textbf{Simplified Model}: Uses basic loss detection without advanced TCP mechanisms
-    \item \textbf{Fixed Parameters}: Parameters not dynamically adjusted based on network conditions
-    \item \textbf{Single Bottleneck}: Evaluated only in dumbbell topology
-    \item \textbf{Static Traffic}: Constant bit rate sources without burstiness
-\end{enumerate}
+While the implemented TCP-friendly rate control mechanism demonstrates substantial improvements over uncontrolled UDP behavior, several limitations in the current approach provide opportunities for future enhancements and more sophisticated implementations. The simplified loss detection model relies on basic throughput measurements without incorporating advanced TCP congestion control mechanisms such as explicit congestion notification, delay-based congestion indicators, or more nuanced loss differentiation techniques. This basic approach, while effective for demonstrating the fundamental principles of TCP-friendly behavior, may not achieve the same level of sophistication as production TCP implementations that use multiple congestion signals for more accurate network state assessment.
+
+The fixed parameter configuration represents another significant limitation, as the current implementation uses static values for multiplicative decrease factors, additive increase rates, and congestion detection thresholds without dynamic adjustment based on observed network conditions. Real networks exhibit substantial variability in capacity, delay, and traffic patterns, suggesting that adaptive parameter tuning could significantly improve performance across diverse deployment scenarios. The lack of parameter adaptation means the algorithm may perform suboptimally in networks with characteristics different from the tested dumbbell topology.
+
+The evaluation in a single bottleneck topology represents a controlled but limited assessment that may not capture the complexities of real-world network environments. Modern networks often feature multiple bottlenecks, parallel paths, and complex routing topologies that can create different congestion patterns and fairness challenges. The dumbbell topology provides an excellent controlled environment for understanding fundamental congestion control behavior but may not reveal issues that emerge in more complex network architectures with multiple congestion points or asymmetric routing.
+
+The use of static constant bit rate traffic sources represents another simplification that limits the realism of the evaluation framework. Real network traffic exhibits significant burstiness, with applications generating variable rate traffic patterns that can create different congestion dynamics than constant rate sources. Bursty traffic can lead to queue overflow during traffic spikes and underutilization during quiet periods, creating congestion control challenges that constant rate sources cannot reproduce. This limitation suggests that the current evaluation may not fully capture the algorithm's performance under realistic traffic conditions.
 
 \subsubsection{Future Research Directions}
 
-\begin{enumerate}
-    \item \textbf{Advanced Loss Detection}: Implement more sophisticated congestion indicators
-    \item \textbf{Dynamic Parameter Adjustment}: Adaptive algorithm parameters based on network feedback
-    \item \textbf{Multi-Bottleneck Networks}: Evaluation in more complex network topologies
-    \item \textbf{Heterogeneous Traffic}: Analysis with mixed traffic patterns and bursty sources
-    \item \textbf{Machine Learning Approaches}: Data-driven congestion control optimization
-\end{enumerate}
+The identified limitations open several promising research directions that could substantially enhance TCP-friendly rate control mechanisms and expand their applicability to more diverse network environments. Advanced loss detection techniques represent a critical area for improvement, with opportunities to implement more sophisticated congestion indicators that go beyond simple throughput measurements. Delay-based congestion detection, explicit congestion notification processing, and multi-signal fusion approaches could provide more accurate and responsive congestion assessment, enabling better rate adaptation decisions and improved fairness characteristics.
+
+Dynamic parameter adjustment mechanisms offer significant potential for enhancing algorithm performance across heterogeneous network conditions. Machine learning approaches could enable automatic parameter tuning based on observed network behavior, while adaptive algorithms could modify congestion control parameters in response to changing traffic patterns, link characteristics, and network topology. These adaptive mechanisms could substantially improve the algorithm's robustness and performance in diverse deployment scenarios.
+
+Evaluation in multi-bottleneck networks represents an essential extension that would validate the algorithm's effectiveness in more complex and realistic network topologies. Research in this area could examine how TCP-friendly rate control performs in networks with parallel paths, multiple congestion points, and asymmetric routing, addressing questions about path selection, bottleneck coordination, and fairness across complex network architectures. Such studies would provide crucial insights into the algorithm's scalability and real-world applicability.
+
+Analysis with heterogeneous traffic patterns and bursty sources would substantially enhance the evaluation framework's realism and practical relevance. Research in this direction could examine how TCP-friendly UDP performs when competing with variable rate applications, bursty traffic sources, and mixed media streams with different quality of service requirements. Understanding the algorithm's behavior under bursty conditions would be particularly important for applications like video streaming and interactive gaming that generate highly variable traffic patterns.
+
+Machine learning approaches offer exciting possibilities for data-driven congestion control optimization, potentially enabling algorithms that learn optimal rate control strategies from network observations. Reinforcement learning techniques could discover congestion control policies that outperform traditional AIMD approaches, while supervised learning could enable more accurate congestion prediction and proactive rate adaptation. These data-driven methods could substantially improve congestion control effectiveness while reducing the need for manual parameter tuning.
 
 \section{Advanced Mathematical Analysis}
 
