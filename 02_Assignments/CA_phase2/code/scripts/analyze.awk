@@ -36,7 +36,7 @@ BEGIN {
             tcp_sent++;
             tcp_send_time[pkt_id] = time;  # Store send time
         }
-        if (event == "r" && node_to == 3) {  # TCP sink is at node 3
+        if (event == "r" && node_to == 4) {  # TCP sink is at node 4
             tcp_recv += pkt_size;
             if (pkt_id in tcp_send_time) {
                 delay = time - tcp_send_time[pkt_id];
@@ -56,7 +56,7 @@ BEGIN {
             udp_sent++;
             udp_send_time[pkt_id] = time;  # Store send time
         }
-        if (event == "r" && node_to == 4) {  # UDP sink is at node 4
+        if (event == "r" && node_to == 5) {  # UDP sink is at node 5
             udp_recv += pkt_size;
             if (pkt_id in udp_send_time) {
                 delay = time - udp_send_time[pkt_id];

@@ -96,7 +96,7 @@ def validate_trace_file(trace_file):
                         'time': float(time),
                         'from': from_node,
                         'to': to_node,
-                        'expected_to': '3'  # TCP sink should be node 3
+                        'expected_to': '4'  # TCP sink should be node 4
                     })
 
                 # Collect UDP receive events (flow_id == 2, pkt_type == cbr)
@@ -106,7 +106,7 @@ def validate_trace_file(trace_file):
                         'time': float(time),
                         'from': from_node,
                         'to': to_node,
-                        'expected_to': '4'  # UDP sink should be node 4
+                        'expected_to': '5'  # UDP sink should be node 5
                     })
 
     except Exception as e:
@@ -159,11 +159,11 @@ def validate_trace_file(trace_file):
         error_msg += "\n" + "="*60 + "\n"
         error_msg += "FIXING THE MAPPINGS:\n\n"
         error_msg += "1. Check project2.tcl node assignments:\n"
-        error_msg += "   - TCP sink should be attached to \$n3 (node 3)\n"
-        error_msg += "   - UDP sink should be attached to \$n4 (node 4)\n\n"
+        error_msg += "   - TCP sink should be attached to \$n3 (node 4)\n"
+        error_msg += "   - UDP sink should be attached to \$n4 (node 5)\n\n"
         error_msg += "2. Update analyze.awk node checks:\n"
-        error_msg += "   - TCP: change 'node_to == 4' to 'node_to == 3'\n"
-        error_msg += "   - UDP: change 'node_to == 5' to 'node_to == 4'\n\n"
+        error_msg += "   - TCP: change 'node_to == 3' to 'node_to == 4'\n"
+        error_msg += "   - UDP: change 'node_to == 4' to 'node_to == 5'\n\n"
         error_msg += "Current AWK mappings are incorrect for the TCL topology!"
 
         return False, error_msg
