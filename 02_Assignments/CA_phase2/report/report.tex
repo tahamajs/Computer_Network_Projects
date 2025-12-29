@@ -265,6 +265,11 @@ The main contributions of this work are organized into five key areas:
     \item \textbf{\textcolor{blue}{Educational Resources:}} Complete documentation, source code, and analysis scripts for learning network congestion control concepts
 \end{enumerate}
 
+\subsection{Relation to Phase I}
+\label{subsec:relation_phase1}
+
+This work builds directly on the experiments and findings of Phase I. The Phase I report (`02_Assignments/CA_phase1/report/report_clean.tex`) examined TCP variants (Tahoe, Reno, Vegas) in a dumbbell topology and highlighted trade-offs between throughput, delay, and fairness. Phase II continues that investigation by introducing a UDP-based application with TCP-friendly rate control and studying how cooperative AIMD behavior at the application layer affects TCP performance, packet loss, and quality of service under a shared bottleneck. Readers can refer to the Phase I report for the baseline TCP characterizations that motivated the TFRC-like design in this phase.
+
 \subsection{Paper Organization}
 
 Section II provides the theoretical foundation, covering TCP congestion control, AIMD algorithms, and TCP-friendliness concepts. Section III details the implementation methodology and experimental setup. Section IV presents comprehensive results and analysis. Section V discusses implications and insights. Section VI concludes the work with future directions.
