@@ -1,0 +1,188 @@
+\documentclass[10pt,a4paper]{article}
+
+% Packages
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage{amsmath}
+\usepackage{amssymb}
+\usepackage{geometry}
+\usepackage{hyperref}
+\usepackage{enumitem}
+\usepackage{fancyhdr}
+\usepackage{graphicx}
+\usepackage{listings}
+\usepackage{xcolor}
+
+% Page setup
+\geometry{margin=1in}
+\pagestyle{fancy}
+\fancyhf{}
+\fancyhead[L]{\textbf{Computer Networks - Project Phase 2}}
+\fancyhead[R]{\textbf{Fall 1404 (2025)}}
+
+% Colors for code
+\definecolor{codegreen}{rgb}{0.0,0.6,0.0}
+\definecolor{codegray}{rgb}{0.5,0.5,0.5}
+\definecolor{codepurple}{rgb}{0.58,0.0,0.82}
+\definecolor{backcolour}{rgb}{0.95,0.95,0.92}
+
+% Code listing setup
+\lstset{
+    backgroundcolor=\color{backcolour},
+    commentstyle=\color{codegreen},
+    keywordstyle=\color{codepurple},
+    numberstyle=\tiny\color{codegray},
+    stringstyle=\color{codepurple},
+    basicstyle=\ttfamily\footnotesize,
+    breakatwhitespace=false,
+    breaklines=true,
+    captionpos=b,
+    keepspaces=true,
+    numbers=left,
+    numbersep=5pt,
+    showspaces=false,
+    showstringspaces=false,
+    showtabs=false,
+    tabsize=2
+}
+
+% Title setup
+\title{\textbf{In the Name of God, the Bestower of Life} \\
+\textbf{Computer Networks -- Fall 1404 (2025)} \\
+\textbf{Project Phase 2 -- Problem 1}}
+
+\author{}
+\date{}
+
+\begin{document}
+
+\maketitle
+
+\begin{center}
+\textbf{Deadline: 30th of Dey (January 20)}
+\end{center}
+
+\vspace{1cm}
+
+\section*{Designing a UDP-based Application with Rate Control: "TCP-Friendliness"}
+
+\subsection*{Problem 1: Simple Implementation of TFRC-like Mechanism in ns-2}
+
+\subsubsection*{Description}
+
+The goal is to design a UDP implementation that adjusts its sending rate based on the presence of traffic (specifically packet loss) so that it behaves similarly to TCP. We want to observe fairness in a shared link.
+
+Specifically, we want to see:
+
+\begin{enumerate}
+\item What behavior normal UDP exhibits alongside TCP (usually \textbf{unfair}, often causing packet loss for TCP).
+\item How a rate-controlled UDP can behave more respectfully and divide resources more fairly (i.e., become \textbf{TCP-Friendly}).
+\end{enumerate}
+
+\textbf{Objectives for this phase include:}
+
+\begin{enumerate}
+\item \textbf{Implementation of a UDP sender} that simply adjusts its rate based on RTT and packet loss.
+\item \textbf{Simple Algorithm (TFRC-like - TCP Friendly Rate Control):} Gradual rate reduction upon detecting loss, and slow rate increase in the \emph{absence} of loss.
+\end{enumerate}
+
+\subsection*{1. Scenarios}
+
+Compare the following in a \textbf{Shared Bottleneck} topology:
+
+\begin{enumerate}
+\item TCP vs. \textbf{Uncontrolled UDP} (Standard UDP).
+\item TCP vs. \textbf{Controlled UDP} (The new algorithm).
+\end{enumerate}
+
+\textbf{Topology:}
+
+\begin{itemize}
+\item A "Dumbbell" topology or single bottleneck link (R1 -- R2).
+\item TCP and UDP flows compete on this shared bottleneck link.
+\end{itemize}
+
+\subsection*{2. Implementation Method: Rate Control}
+
+You need to configure an \texttt{Application/Traffic/CBR} such that its rate changes dynamically.
+
+\begin{itemize}
+\item \textbf{Simplest Way:} Implement this at the \textbf{TCL level}. The \texttt{application} sends data, and the \texttt{receiver} uses a control function to adjust the sending rate on the sender side.
+
+\item \textbf{More Precise Way:} Create a new \textbf{Agent in ns-2} (C++ + OTcl binding), for example, \texttt{Agent/UDP/TCPFriendly}. It contains a \texttt{send\_rate} variable, and every $T$ seconds (or based on ACKs/Loss), it increases or decreases the rate.
+\end{itemize}
+
+\textbf{Proposed Rate Control Algorithm (Simple TFRC-like):}
+
+\begin{itemize}
+\item \textbf{Upon detecting Packet Loss:}
+  \begin{itemize}
+  \item Decrease the rate multiplicatively.
+  \item \textbf{Formula:} $\text{rate} = \text{rate} \times 0.85$
+  \item \emph{Reasoning:} This performs \textbf{Multiplicative Decrease}, ensuring a conservative reduction to alleviate congestion.
+  \end{itemize}
+
+\item \textbf{Upon completing a full RTT without any loss:}
+  \begin{itemize}
+  \item Increase the rate slowly.
+  \item \textbf{Formula:} $\text{rate} = \text{rate} + \alpha$
+  \item \textbf{Where:} $\alpha = 0.01 \times \text{rate}$
+  \item \emph{Reasoning:} This mimics \textbf{Additive Increase} (or a very slow ramp-up) compatible with TCP.
+  \end{itemize}
+\end{itemize}
+
+\subsection*{3. Analysis and Comparison}
+
+You must run the simulation for \textbf{three states}:
+
+\begin{enumerate}
+\item \textbf{TCP Only} (Baseline).
+\item \textbf{TCP + Uncontrolled UDP}.
+\item \textbf{TCP + Controlled UDP}.
+\end{enumerate}
+
+\textbf{For each state, extract and compare the following metrics:}
+
+\begin{itemize}
+\item \textbf{Throughput} (for each flow).
+\item \textbf{Packet Loss}.
+\item \textbf{Fairness Index} (Jain's Fairness Index).
+\item \textbf{Average Delay}.
+\end{itemize}
+
+\textbf{Expected Output Behavior:}
+
+\begin{itemize}
+\item \textbf{Uncontrolled UDP:} Should likely starve the TCP flow (TCP gets very little bandwidth).
+\item \textbf{Controlled UDP:} The share between UDP and TCP should become fairer, resulting in a \textbf{Jain's Index closer to 1} (or significantly better than the uncontrolled case).
+\end{itemize}
+
+\textbf{Final Question:}
+
+In the analysis section of your charts, answer the following:
+
+\begin{quote}
+"Demonstrate how this simple increase-decrease algorithm causes the UDP flow to become 'TCP-Friendly'."
+\end{quote}
+
+\subsubsection*{Note:} If you make any assumptions during the simulation (that are not explicitly stated in the project description), they must be fully explained in your documentation.
+
+\section*{References \& Links}
+
+\begin{enumerate}
+\item \href{https://en.wikipedia.org/wiki/TCP_congestion_control}{Wikipedia: TCP Congestion Control}
+\item \href{https://en.wikipedia.org/wiki/TCP_Friendly_Rate_Control}{Wikipedia: TCP Friendly Rate Control}
+\item \href{https://www.educative.io/answers/what-is-tcp-fairness}{Educative: What is TCP Fairness}
+\item \href{https://en.wikipedia.org/wiki/Fairness_measure}{Wikipedia: Fairness Measure}
+\item \href{https://www.researchgate.net/figure/Jains-Fairness-Index-vs-bottleneck-capacity-for-TCP-New-Reno-TCP-Vegas-TCP-Cubic_fig10_225675247}{ResearchGate: Jain's Fairness Index vs Bottleneck Capacity}
+\end{enumerate}
+
+\section*{Contact}
+
+If you have any questions or ambiguities, email me.esmaeili@ut.ac.ir or follow up through the class representative.
+
+\begin{center}
+\textbf{Good Luck.}
+\end{center}
+
+\end{document}
