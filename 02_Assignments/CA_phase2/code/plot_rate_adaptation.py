@@ -9,6 +9,7 @@ import matplotlib.patches as patches
 from matplotlib import rcParams
 import numpy as np
 import os
+from pathlib import Path
 
 # Set beautiful plotting style
 plt.style.use('seaborn-v0_8-whitegrid')
@@ -23,7 +24,8 @@ rcParams['legend.fontsize'] = 12
 
 def load_rate_data():
     """Load UDP rate adaptation data from log file"""
-    data_file = 'udp_rate_log.txt'
+    base_dir = Path(__file__).resolve().parent
+    data_file = base_dir / 'udp_rate_log.txt'
 
     if not os.path.exists(data_file):
         print(f"Warning: {data_file} not found. Please run the TCP-Friendly UDP scenario first.")
@@ -56,6 +58,7 @@ def create_rate_adaptation_plot():
 
     if time_data is None:
         return
+    base_dir = Path(__file__).resolve().parent
 
     # Create figure with subplots
     fig, (ax1, ax2) = plt.subplots(2, 1, figsize=(14, 10), sharex=True,
@@ -130,16 +133,18 @@ def create_rate_adaptation_plot():
              verticalalignment='top', bbox=props, family='monospace')
 
     # Tight layout and save
+    plots_dir = base_dir / 'plots'
+    plots_dir.mkdir(exist_ok=True)
     plt.tight_layout()
-    plt.savefig('udp_rate_adaptation.png', dpi=300, bbox_inches='tight',
+    plt.savefig(plots_dir / 'udp_rate_adaptation.png', dpi=300, bbox_inches='tight',
                 facecolor='white', edgecolor='none')
-    plt.savefig('udp_rate_adaptation.pdf', dpi=300, bbox_inches='tight',
+    plt.savefig(plots_dir / 'udp_rate_adaptation.pdf', dpi=300, bbox_inches='tight',
                 facecolor='white', edgecolor='none')
     plt.close()
 
     print("✅ UDP Rate Adaptation plot saved as:")
-    print("   - udp_rate_adaptation.png (high-resolution PNG)")
-    print("   - udp_rate_adaptation.pdf (vector PDF)")
+    print("   - code/plots/udp_rate_adaptation.png (high-resolution PNG)")
+    print("   - code/plots/udp_rate_adaptation.pdf (vector PDF)")
 
 if __name__ == "__main__":
     print("🎨 Generating UDP Rate Adaptation Visualization...")

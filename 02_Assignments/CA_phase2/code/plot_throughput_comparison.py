@@ -10,6 +10,7 @@ from matplotlib import rcParams
 import numpy as np
 import os
 import re
+from pathlib import Path
 
 # Set beautiful plotting style
 plt.style.use('seaborn-v0_8-whitegrid')
@@ -50,9 +51,10 @@ def create_throughput_comparison():
     """Create beautiful throughput comparison visualization"""
 
     # Load data from result files
-    tcp_only_tcp, tcp_only_udp = parse_results_file('tcp_only_results.txt')
-    uncontrolled_tcp, uncontrolled_udp = parse_results_file('uncontrolled_udp_results.txt')
-    controlled_tcp, controlled_udp = parse_results_file('controlled_udp_results.txt')
+    base_dir = Path(__file__).resolve().parent
+    tcp_only_tcp, tcp_only_udp = parse_results_file(base_dir / 'tcp_only_results.txt')
+    uncontrolled_tcp, uncontrolled_udp = parse_results_file(base_dir / 'uncontrolled_udp_results.txt')
+    controlled_tcp, controlled_udp = parse_results_file(base_dir / 'controlled_udp_results.txt')
 
     # Data preparation
     scenarios = ['TCP Only\n(Baseline)', 'TCP +\nUncontrolled UDP', 'TCP +\nTCP-Friendly UDP']
@@ -148,16 +150,18 @@ def create_throughput_comparison():
                 fontsize=10, style='italic', alpha=0.8)
 
     # Tight layout and save
+    plots_dir = base_dir / 'plots'
+    plots_dir.mkdir(exist_ok=True)
     plt.tight_layout()
-    plt.savefig('throughput_comparison.png', dpi=300, bbox_inches='tight',
+    plt.savefig(plots_dir / 'throughput_comparison.png', dpi=300, bbox_inches='tight',
                 facecolor='white', edgecolor='none')
-    plt.savefig('throughput_comparison.pdf', dpi=300, bbox_inches='tight',
+    plt.savefig(plots_dir / 'throughput_comparison.pdf', dpi=300, bbox_inches='tight',
                 facecolor='white', edgecolor='none')
     plt.close()
 
     print("✅ Throughput Comparison plot saved as:")
-    print("   - throughput_comparison.png (high-resolution PNG)")
-    print("   - throughput_comparison.pdf (vector PDF)")
+    print("   - code/plots/throughput_comparison.png (high-resolution PNG)")
+    print("   - code/plots/throughput_comparison.pdf (vector PDF)")
     print("\n📊 Throughput Summary:")
     print(".2f")
     print(".2f")

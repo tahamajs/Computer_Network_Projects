@@ -10,6 +10,7 @@ from matplotlib import rcParams
 import numpy as np
 import os
 import re
+from pathlib import Path
 
 # Set beautiful plotting style
 plt.style.use('seaborn-v0_8-whitegrid')
@@ -42,9 +43,10 @@ def create_fairness_visualization():
     """Create beautiful Jain's fairness index visualization"""
 
     # Load fairness data
-    tcp_only_fairness = parse_fairness_index('tcp_only_results.txt')
-    uncontrolled_fairness = parse_fairness_index('uncontrolled_udp_results.txt')
-    controlled_fairness = parse_fairness_index('controlled_udp_results.txt')
+    base_dir = Path(__file__).resolve().parent
+    tcp_only_fairness = parse_fairness_index(base_dir / 'tcp_only_results.txt')
+    uncontrolled_fairness = parse_fairness_index(base_dir / 'uncontrolled_udp_results.txt')
+    controlled_fairness = parse_fairness_index(base_dir / 'controlled_udp_results.txt')
 
     # Data preparation
     scenarios = ["TCP Only\n(Baseline)", "TCP +\nUncontrolled UDP", "TCP +\nTCP-Friendly UDP"]
@@ -145,16 +147,18 @@ def create_fairness_visualization():
     plt.subplots_adjust(right=0.75)
 
     # Tight layout and save
+    plots_dir = base_dir / 'plots'
+    plots_dir.mkdir(exist_ok=True)
     plt.tight_layout()
-    plt.savefig('fairness_analysis.png', dpi=300, bbox_inches='tight',
+    plt.savefig(plots_dir / 'fairness_analysis.png', dpi=300, bbox_inches='tight',
                 facecolor='white', edgecolor='none')
-    plt.savefig('fairness_analysis.pdf', dpi=300, bbox_inches='tight',
+    plt.savefig(plots_dir / 'fairness_analysis.pdf', dpi=300, bbox_inches='tight',
                 facecolor='white', edgecolor='none')
     plt.close()
 
     print("✅ Jain's Fairness Index plot saved as:")
-    print("   - fairness_analysis.png (high-resolution PNG)")
-    print("   - fairness_analysis.pdf (vector PDF)")
+    print("   - code/plots/fairness_analysis.png (high-resolution PNG)")
+    print("   - code/plots/fairness_analysis.pdf (vector PDF)")
     print("\n📊 Fairness Summary:")
     print(".3f")
     print(".3f")

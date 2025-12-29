@@ -10,6 +10,7 @@ from matplotlib import rcParams
 import numpy as np
 import os
 import re
+from pathlib import Path
 
 # Set beautiful plotting style
 plt.style.use('seaborn-v0_8-whitegrid')
@@ -50,9 +51,10 @@ def create_delay_visualization():
     """Create beautiful delay analysis visualization"""
 
     # Load delay data
-    tcp_only_tcp_delay, tcp_only_udp_delay = parse_delay_data('tcp_only_results.txt')
-    uncontrolled_tcp_delay, uncontrolled_udp_delay = parse_delay_data('uncontrolled_udp_results.txt')
-    controlled_tcp_delay, controlled_udp_delay = parse_delay_data('controlled_udp_results.txt')
+    base_dir = Path(__file__).resolve().parent
+    tcp_only_tcp_delay, tcp_only_udp_delay = parse_delay_data(base_dir / 'tcp_only_results.txt')
+    uncontrolled_tcp_delay, uncontrolled_udp_delay = parse_delay_data(base_dir / 'uncontrolled_udp_results.txt')
+    controlled_tcp_delay, controlled_udp_delay = parse_delay_data(base_dir / 'controlled_udp_results.txt')
 
     # Data preparation
     scenarios = ['TCP Only', 'TCP +\nUncontrolled UDP', 'TCP +\nTCP-Friendly UDP']
@@ -164,16 +166,18 @@ def create_delay_visualization():
                 fontsize=10, style='italic', alpha=0.8)
 
     # Tight layout and save
+    plots_dir = base_dir / 'plots'
+    plots_dir.mkdir(exist_ok=True)
     plt.tight_layout()
-    plt.savefig('delay_analysis.png', dpi=300, bbox_inches='tight',
+    plt.savefig(plots_dir / 'delay_analysis.png', dpi=300, bbox_inches='tight',
                 facecolor='white', edgecolor='none')
-    plt.savefig('delay_analysis.pdf', dpi=300, bbox_inches='tight',
+    plt.savefig(plots_dir / 'delay_analysis.pdf', dpi=300, bbox_inches='tight',
                 facecolor='white', edgecolor='none')
     plt.close()
 
     print("✅ Delay Analysis plot saved as:")
-    print("   - delay_analysis.png (high-resolution PNG)")
-    print("   - delay_analysis.pdf (vector PDF)")
+    print("   - code/plots/delay_analysis.png (high-resolution PNG)")
+    print("   - code/plots/delay_analysis.pdf (vector PDF)")
     print("\n📊 Delay Summary:")
     print(".2f")
     print(".2f")

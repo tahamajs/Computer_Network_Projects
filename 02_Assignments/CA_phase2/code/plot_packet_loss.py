@@ -10,6 +10,7 @@ from matplotlib import rcParams
 import numpy as np
 import os
 import re
+from pathlib import Path
 
 # Set beautiful plotting style
 plt.style.use('seaborn-v0_8-whitegrid')
@@ -50,9 +51,10 @@ def create_packet_loss_visualization():
     """Create beautiful packet loss analysis visualization"""
 
     # Load packet loss data
-    tcp_only_tcp_drops, tcp_only_udp_drops = parse_packet_loss('tcp_only_results.txt')
-    uncontrolled_tcp_drops, uncontrolled_udp_drops = parse_packet_loss('uncontrolled_udp_results.txt')
-    controlled_tcp_drops, controlled_udp_drops = parse_packet_loss('controlled_udp_results.txt')
+    base_dir = Path(__file__).resolve().parent
+    tcp_only_tcp_drops, tcp_only_udp_drops = parse_packet_loss(base_dir / 'tcp_only_results.txt')
+    uncontrolled_tcp_drops, uncontrolled_udp_drops = parse_packet_loss(base_dir / 'uncontrolled_udp_results.txt')
+    controlled_tcp_drops, controlled_udp_drops = parse_packet_loss(base_dir / 'controlled_udp_results.txt')
 
     # Data preparation
     scenarios = ['TCP +\nUncontrolled UDP', 'TCP +\nTCP-Friendly UDP']
@@ -181,16 +183,18 @@ def create_packet_loss_visualization():
             bbox=dict(boxstyle='round,pad=0.3', facecolor='lightgray', alpha=0.7))
 
     # Tight layout and save
+    plots_dir = base_dir / 'plots'
+    plots_dir.mkdir(exist_ok=True)
     plt.tight_layout()
-    plt.savefig('packet_loss_analysis.png', dpi=300, bbox_inches='tight',
+    plt.savefig(plots_dir / 'packet_loss_analysis.png', dpi=300, bbox_inches='tight',
                 facecolor='white', edgecolor='none')
-    plt.savefig('packet_loss_analysis.pdf', dpi=300, bbox_inches='tight',
+    plt.savefig(plots_dir / 'packet_loss_analysis.pdf', dpi=300, bbox_inches='tight',
                 facecolor='white', edgecolor='none')
     plt.close()
 
     print("✅ Packet Loss Analysis plot saved as:")
-    print("   - packet_loss_analysis.png (high-resolution PNG)")
-    print("   - packet_loss_analysis.pdf (vector PDF)")
+    print("   - code/plots/packet_loss_analysis.png (high-resolution PNG)")
+    print("   - code/plots/packet_loss_analysis.pdf (vector PDF)")
     print("\n📊 Packet Loss Summary:")
     print(f"   TCP Uncontrolled: {uncontrolled_tcp_drops} drops")
     print(f"   TCP TCP-Friendly: {controlled_tcp_drops} drops ({tcp_reduction:.0f}% reduction)")

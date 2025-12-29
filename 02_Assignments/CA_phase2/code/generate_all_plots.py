@@ -61,13 +61,14 @@ def check_dependencies():
 
 def generate_visualization(script_name, plot_name):
     """Generate a single visualization"""
-    script_path = f"plot_{script_name}.py"
+    base_dir = Path(__file__).resolve().parent
+    script_path = base_dir / f"plot_{script_name}.py"
 
-    if not os.path.exists(script_path):
+    if not script_path.exists():
         print(f"❌ Plot script not found: {script_path}")
         return False
 
-    return run_command(f"python3 {script_path}", f"Generating {plot_name}")
+    return run_command(f"python3 \"{script_path}\"", f"Generating {plot_name}")
 
 def main():
     """Main function to generate all visualizations"""
