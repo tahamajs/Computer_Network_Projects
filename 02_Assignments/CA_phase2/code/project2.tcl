@@ -177,13 +177,23 @@ proc record {} {
     set tcp_cwnd 0
     catch {set tcp_cwnd [$tcp set cwnd_]}
 
-    # Get Queue Size at Bottleneck
+    # Get Queue Size at Bottleneck (robust retrieval)
     set queue_size 0
-    catch {set queue_size [[$ns link $r1 $r2] queue-size]}
+    catch {
+        set link [$ns link $r1 $r2]
+        # Try to fetch the queue object then its internal q_ field (DropTail uses q_)
+        if {[string length "$link"] > 0} {
+            catch {set queue_obj [$link queue]}
+            if {[info exists queue_obj]} {
+                catch {set queue_size [$queue_obj set q_]}
+            }
+        }
+    }
 
     puts $tcp_cwnd_log "$now $tcp_cwnd"
     puts $queue_log "$now $queue_size"
 
+    # Schedule next record; use same interval
     $ns at [expr $now + $time] "record"
 }
 
