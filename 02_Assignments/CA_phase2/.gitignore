@@ -14,3 +14,12 @@
 # OS files
 .DS_Store
 
+# Large generated traces, logs and binaries
+# Ignore NS-2 all-in-one installation and large trace/artifact files
+/ns-allinone-2.36.rc2/
+/code/out.tr
+/code/out.nam
+/code/*.log
+/code/*.txt
+/code/*.zip
+
