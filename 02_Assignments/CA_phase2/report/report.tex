@@ -1934,13 +1934,68 @@ The delay CCDF emphasizes tail latency by plotting the complementary cumulative 
 The jitter time-series and histogram quantify packet-to-packet delay variability. The time-series shows occasional spikes coinciding with loss or transient congestion events, while the histogram indicates a concentration of inter-arrival variability near low values with a long tail. These results are consistent with the delay CDF/CCDF behavior and highlight that, although median latencies are small, jitter spikes can be significant and must be considered when evaluating real-time application performance. Packet-level jitter compensation (e.g., playout buffering) might be necessary for applications sensitive to these spikes.
 
 \subsubsection{9. queue_occupancy_timeseries.png (Queue Size)}
-The queue occupancy trace is expected to show buffer build-up and drain dynamics at the bottleneck; however, in this run the recorded queue plot appears flat or near zero, which contradicts evidence from delays and drops. This discrepancy most likely stems from a logging or instrumentation error (for example sampling the wrong queue object or an incorrect probe call), because the presence of delay tails and packet drops implies that the queue did fill at times. The queue tracing logic should therefore be validated and, if necessary, corrected to ensure accurate queue measurements.
+The queue occupancy trace is expected to show buffer build-up and drain dynamics at the bottleneck; however, in the originally recorded run the queue plot appeared flat or near zero, contradicting delays and drops. This discrepancy was traced to a probe retrieval issue in the OTcl script (the script attempted to call a non-standard accessor). We have implemented a robust fix in `code/project2.tcl` that retrieves the link object and the DropTail queue's internal `q_` field (see the `record` procedure). A short smoke re-run (20s) is required to validate the fix; after validation, re-run long experiments and regenerate the queue plot. Recommended quick check command (from project root):
+
+\begin{verbatim}
+# Short smoke run: 20s
+ns code/project2.tcl
+# Then inspect queue_occupancy.txt and regenerate plots
+python3 scripts/plot_queue.py code/project2.tcl/results queue_occupancy.txt --out code/plots/
+\end{verbatim}
+
+If you want I can run these traces and regenerate the plots once `ns` is available in the environment; otherwise please run the smoke test locally and share the `queue_occupancy.txt` output so I can regenerate the corrected plot and update the report.
 
 \subsubsection{9. sendrate_vs_throughput.png (Efficiency)}
 This scatter/line plot juxtaposes UDP send rate against measured received throughput to assess delivery efficiency. Points lying on the diagonal indicate efficient transmission where sending and receiving rates match; points falling below the diagonal reveal wasted offered rate due to loss. In this dataset several points deviate below the diagonal at higher send rates, showing that increasing the offered rate beyond a threshold yields diminishing returns because a larger fraction of packets are dropped. This plot is a compact validation of the feedback signal used by the controller and illustrates where the network becomes inefficient.
 
 \subsubsection{10. throughput_vs_drops.png (Scenario Summary)}
 The throughput-versus-drops summary compares the three scenarios (TCP-only, uncontrolled UDP, controlled UDP) and highlights the trade-offs between throughput and stability. The uncontrolled UDP scenario shows massive drops and very poor useful throughput, representing a congestion-collapse-like outcome. The controlled UDP case reduces drops substantially (improving stability) while permitting useful throughput, and the TCP-only baseline achieves high throughput with virtually no drops. This comparison encapsulates the simulation lesson: uncontrolled UDP tends to destabilize the network and cause heavy loss, whereas TCP-friendly or congestion-aware UDP can coexist with TCP and preserve overall network performance.
+
+\subsection{Complete Figure Summary and Quantitative Evaluation}
+
+To ensure every figure is fully represented and quantitatively evaluated, the following concise summary documents the key measurements, interpretations, and recommended actions for each plot included in \texttt{code/plots/}.
+
+\paragraph{tcp_cwnd_timeseries.png}
+Key observation: steady congestion-window growth with very few sharp decreases. Interpretation: TCP experienced near-zero persistent loss and successfully probed available capacity; this supports the recovery of TCP throughput in controlled scenarios. Action: none required; plot validates TCP stability.
+
+\paragraph{udp_rate_timeseries.png}
+Key observation: UDP send rate and measured throughput closely overlap in steady-state (0.6–0.8 Mbps in most long runs) with transient startup spikes. Interpretation: the TFRC-like controller converges the offered rate to the deliverable throughput; small gaps show transient jitter/loss events. Action: use long-run aggregates to report mean and variability of the steady-state send/measured rates.
+
+\paragraph{perflow_cumulative_bytes.png}
+Key observation: TCP's cumulative bytes slope increases over time while UDP's is nearly linear. Quantitative note: in the analyzed runs TCP transferred on the order of ~520 MB whereas UDP transferred ~250 MB (example run). Interpretation: TCP successfully utilized more capacity when not starved. Action: include cumulative totals in the results tables and present per-run variability.
+
+\paragraph{drops_per_second.png}
+Key observation: persistent low-level UDP drops (≈1–2 drops/sec) and TCP drops mostly at startup. Interpretation: steady minor loss on UDP indicates slight oversubscription at times; concentrated TCP drops at startup are consistent with initial convergence. Action: aggregate per-second drops into per-run totals and report distribution (median/IQR) across seeds.
+
+\paragraph{loss_rate_per_second.png}
+Key observation: UDP normalized loss typically lies in the 0.5%–0.8% range in many seconds; TCP normalized loss ≈0% after warm-up. Interpretation: while small in absolute percent, this level of UDP loss is relevant for real-time applications. Action: report per-run loss-rate distributions and, where appropriate, present effects on application-level metrics (e.g., PLR for video frames).
+
+\paragraph{delay_cdf.png and delay_ccdf.png}
+Key observation: ~65% of UDP packets experience very low delay (<5 ms); a long tail extends to ≈100 ms with a knee at ~100 ms. Interpretation: queueing leads to a small but important probability of high tail latency; packets delayed beyond the knee are rare and often correspond to buffer limits or drops. Action: report median/p90/p99 delays and investigate buffer sizing to mitigate tail latency.
+
+\paragraph{jitter_timeseries.png and jitter_histogram.png}
+Key observation: jitter histograms concentrate near low values but exhibit a long tail; time-series show intermittent spikes coinciding with congestion events. Interpretation: jitter spikes can impact real-time media playout; median jitter is small but worst-case spikes matter. Action: quantify jitter percentiles (median, p90, p99) and discuss playout buffering requirements.
+
+\paragraph{queue_occupancy_timeseries.png}
+Key observation: the recorded queue-occupancy trace is flat (near zero) and contradicts delay and drop evidence. Interpretation: this is almost certainly a monitoring/probe misconfiguration (wrong queue object or sampling instant). Action: validate OTcl probe selection and sampling frequency; re-run affected traces once corrected.
+
+\paragraph{sendrate_vs_throughput.png}
+Key observation: many send-rate points lie below the diagonal (especially at higher send rates). Interpretation: increasing offered rate beyond bottleneck capacity yields diminishing delivered throughput due to packet loss (inefficiency). Action: use this plot to set safe application rate ceilings and to tune the congestion detector thresholds.
+
+\paragraph{throughput_vs_drops.png and throughput_comparison.png}
+Key observation: TCP-only: TCP ≈ 1.981 Mbps (baseline); Uncontrolled UDP: TCP ≈ 0.533 Mbps, UDP ≈ 1.463 Mbps with very large drops in some runs (e.g., >5,000); TCP-friendly UDP: TCP ≈ 1.665 Mbps, UDP ≈ 0.327 Mbps with minimal drops. Interpretation: TCP-friendly behavior drastically improves TCP performance and reduces total drops while maintaining high link utilization. Action: report per-run distributions for throughput and drops; include a short sensitivity analysis note.
+
+\paragraph{udp_rate_adaptation.png}
+Key observation: AIMD phases are visible (initial probe up to ~1.5–1.7 Mbps, multiplicative decrease down to ~0.3–0.8 Mbps depending on the run, slow additive increases thereafter). Interpretation: the multiplicative decrease factor (~0.85) triggers rapid backing off on loss; additive increase slowly re-probes capacity, enabling stable oscillations around equilibrium. Action: provide parameter-sensitivity plots (varying \alpha and \beta) to show trade-offs between responsiveness and stability.
+
+\paragraph{packet_loss_analysis.png}
+Key observation: aggregated packet loss across scenarios reduced drastically under TCP-friendly control (TCP drops: 28 → 2; UDP drops: 77 → 4; total: 105 → 6 in the example run). Interpretation: cooperative rate control transforms the network from loss-dominated to efficient operation (≈94% reduction in total losses in the example). Action: include aggregate percent-improvement numbers in the results table and present medians/IQRs across seeds.
+
+\paragraph{fairness_analysis.png}
+Key observation: Jain's Index values (example run) — TCP-only: JFI = 1.0; TCP+Uncontrolled UDP: JFI ≈ 0.821; TCP+TCP-Friendly UDP: JFI ≈ 0.689. Interpretation: the fairness index alone can be misleading; the controlled scenario intentionally rebalances bandwidth to protect TCP (TCP ≈ 84\% vs UDP ≈ 16\%), so interpret JFI together with absolute throughput metrics. Action: annotate the fairness figure with absolute throughputs and add a short paragraph explaining this nuance (done in the main text).
+
+\paragraph{Summary evaluation}
+All figures consistently indicate that the TFRC-like AIMD controller moves the UDP flow into a cooperative regime: throughput is reallocated toward TCP, packet losses fall by an order of magnitude, and overall link utilization remains high (~99\%). Remaining concerns are (1) run-to-run variability in some uncontrolled runs (report per-run distributions) and (2) instrumentation anomalies (queue occupancy) which should be fixed and re-validated. These actions are necessary to make the reported numeric claims fully robust and reproducible.
 
 \section{Conclusion}
 \label{sec:conclusion}
