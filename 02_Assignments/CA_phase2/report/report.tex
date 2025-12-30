@@ -1746,6 +1746,95 @@ The integrated visualization analysis conclusively demonstrates that TCP-friendl
 
 This comprehensive visualization analysis provides irrefutable evidence that TCP-friendly rate control successfully transforms UDP applications from network adversaries to cooperative citizens, enabling fair and efficient resource sharing in shared network environments.
 
+\subsection{Additional Visualizations and Detailed Descriptions}
+\label{subsec:additional_visuals}
+
+Below are additional plots generated from the detailed logs and traces that provide further diagnostic and behavioral insights. Each figure is accompanied by an interpretation that can be referenced in the English report.
+
+\subsubsection{TCP Congestion Window (time-series)}
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.9\textwidth]{\plotsDir/tcp_cwnd_timeseries.png}
+    \caption{\textbf{TCP congestion window over time.} The plot shows the evolution of the TCP congestion window (\texttt{cwnd}) sampled every 100\,ms. The exponential slow-start phase is evident early on, followed by congestion-avoidance linear growth, and multiplicative reductions when packet loss occurs. This trace validates TCP agent behaviour and helps correlate rate-adaptation events in the UDP flow with TCP window adjustments.}
+    \label{fig:tcp_cwnd_timeseries}
+\end{figure}
+
+\subsubsection{UDP Rate Time-series}
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.9\textwidth]{\plotsDir/udp_rate_timeseries.png}
+    \caption{\textbf{UDP send rate and measured throughput over time.} The blue line shows the UDP sending rate (logged from the CBR agent) while the orange dashed line shows the measured throughput at the receiver. Gaps between lines indicate packet loss; multiplicative decreases and additive increases are visible and match the AIMD logic implemented.}
+    \label{fig:udp_rate_timeseries}
+\end{figure}
+
+\subsubsection{Per-flow Cumulative Received Bytes}
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.9\textwidth]{\plotsDir/perflow_cumulative_bytes.png}
+    \caption{\textbf{Per-flow cumulative received bytes (MB).} Staircase plots for each flow show how received bytes accumulate over time. The slope of each staircase is proportional to instantaneous throughput; changes in slope correspond to control events and transient congestion. This visualization helps quantify long-term fair share and transient dominance.}
+    \label{fig:perflow_cumulative}
+\end{figure}
+
+\subsubsection{Drops per Second (per-flow)}
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.9\textwidth]{\plotsDir/drops_per_second.png}
+    \caption{\textbf{Packet drops per second by flow.} This time-series shows the instantaneous drop counts binned per second for each flow. Spikes indicate router queue overflows and correlate with multiplicative decrease events in the UDP rate trace. Used to identify exact moments of congestion.}
+    \label{fig:drops_per_second}
+\end{figure}
+
+\subsubsection{Loss Rate (drops/sent) per Second}
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.9\textwidth]{\plotsDir/loss_rate_per_second.png}
+    \caption{\textbf{Per-second loss rate (drops / sent) per flow.} Normalizing drops by the packets sent in the same second gives a more meaningful metric than raw drops for understanding relative severity. This plot highlights seconds with unusually high loss probability and helps differentiate between heavy sending and poor channel conditions.}
+    \label{fig:loss_rate}
+\end{figure}
+
+\subsubsection{Delay CDF and CCDF (per-flow)}
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.48\textwidth]{\plotsDir/delay_cdf.png}
+    \includegraphics[width=0.48\textwidth]{\plotsDir/delay_ccdf.png}
+    \caption{\textbf{Empirical delay CDF (left) and CCDF (right) per flow.} The CDF shows the fraction of packets delivered within a given delay; the CCDF (log-scale) highlights tail behaviour and rare large delays. These plots are crucial for QoS analysis (e.g., percentage of packets under a VoIP threshold).}
+    \label{fig:delay_cdfs}
+\end{figure}
+
+\subsubsection{Jitter: time-series and distribution}
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.48\textwidth]{\plotsDir/jitter_timeseries.png}
+    \includegraphics[width=0.48\textwidth]{\plotsDir/jitter_histogram.png}
+    \caption{\textbf{Jitter time-series (left) and jitter distribution (right).} Jitter is computed as absolute difference between consecutive packet delays for each flow. The time-series shows temporal variation; the histogram summarizes the distribution to quantify median/95th-percentile jitter — important for real-time applications.}
+    \label{fig:jitter}
+\end{figure}
+
+\subsubsection{Queue Occupancy Time-series}
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.9\textwidth]{\plotsDir/queue_occupancy_timeseries.png}
+    \caption{\textbf{Bottleneck queue occupancy (packets) over time.} This plot shows how queue length evolves and correlates with packet drops and control events. Sustained high occupancy indicates persistent overload; short spikes correspond to transient bursts.}
+    \label{fig:queue_occ}
+\end{figure}
+
+\subsubsection{Send rate vs Measured throughput (Efficiency)}
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.9\textwidth]{\plotsDir/sendrate_vs_throughput.png}
+    \caption{\textbf{UDP send rate vs measured throughput scatter.} Points near the diagonal indicate efficient delivery (low loss), while deviation below diagonal indicates poor efficiency (higher loss). This plot helps validate the feedback accuracy used by the controller.}
+    \label{fig:send_vs_thr}
+\end{figure}
+
+\subsubsection{Throughput vs Drops (per-scenario)}
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.9\textwidth]{\plotsDir/throughput_vs_drops.png}
+    \caption{\textbf{Aggregate throughput vs total drops (per scenario).} Each scenario is annotated; this figure emphasizes that higher throughput under uncontrolled UDP comes at the cost of dramatically higher drops, while TCP-friendly operation achieves high throughput with low drops.}
+    \label{fig:thr_vs_drops}
+\end{figure}
+
+% End of additional visualizations
+
 \section{Conclusion}
 \label{sec:conclusion}
 
