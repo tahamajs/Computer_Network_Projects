@@ -1,0 +1,11 @@
+==================================================
+Analysis Results
+==================================================
+TCP Throughput: 1665.83 kbps
+UDP Throughput: 4437.39 kbps
+TCP Drops: 1300
+UDP Drops: 3894
+TCP Avg Delay: 18.153 ms
+UDP Avg Delay: 27.457 ms
+Jain's Index: 0.8290
+==================================================

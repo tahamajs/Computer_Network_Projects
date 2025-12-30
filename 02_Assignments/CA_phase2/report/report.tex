@@ -1749,91 +1749,125 @@ This comprehensive visualization analysis provides irrefutable evidence that TCP
 \subsection{Additional Visualizations and Detailed Descriptions}
 \label{subsec:additional_visuals}
 
-Below are additional plots generated from the detailed logs and traces that provide further diagnostic and behavioral insights. Each figure is accompanied by an interpretation that can be referenced in the English report.
+Below are additional plots generated from the detailed logs and traces that provide further diagnostic and behavioral insights. Each figure is shown with a concise caption and is followed by a short descriptive paragraph that explains the content and the interpretation in complete sentences.
 
-\subsubsection{TCP Congestion Window (time-series)}
+The TCP congestion window time-series (Figure~\ref{fig:tcp_cwnd_timeseries}) illustrates how the sender's congestion window evolves during the experiment. Early in the trace the window grows exponentially during slow-start, then transitions to the linear growth of congestion-avoidance; occasional multiplicative reductions are visible at loss events. This figure is useful for correlating TCP sender behaviour with network events and with rate-adaptation actions observed in the UDP flow.
 \begin{figure}[H]
     \centering
     \includegraphics[width=0.9\textwidth]{\plotsDir/tcp_cwnd_timeseries.png}
-    \caption{\textbf{TCP congestion window over time.} The plot shows the evolution of the TCP congestion window (\texttt{cwnd}) sampled every 100\,ms. The exponential slow-start phase is evident early on, followed by congestion-avoidance linear growth, and multiplicative reductions when packet loss occurs. This trace validates TCP agent behaviour and helps correlate rate-adaptation events in the UDP flow with TCP window adjustments.}
+    \caption{\textbf{TCP congestion window over time.} Evolution of the TCP congestion window sampled every 100\,ms.}
     \label{fig:tcp_cwnd_timeseries}
 \end{figure}
 
-\subsubsection{UDP Rate Time-series}
+Figure~\ref{fig:udp_rate_timeseries} presents the UDP sending rate alongside the measured received throughput. The sending trace is recorded from the CBR agent while the measured throughput is observed at the receiver; differences between the two lines indicate packet loss or delivery inefficiency. The time-series highlights AIMD behaviour: additive increases when the path is clear and multiplicative decreases when the measured throughput falls below the configured threshold.
 \begin{figure}[H]
     \centering
     \includegraphics[width=0.9\textwidth]{\plotsDir/udp_rate_timeseries.png}
-    \caption{\textbf{UDP send rate and measured throughput over time.} The blue line shows the UDP sending rate (logged from the CBR agent) while the orange dashed line shows the measured throughput at the receiver. Gaps between lines indicate packet loss; multiplicative decreases and additive increases are visible and match the AIMD logic implemented.}
+    \caption{\textbf{UDP send rate and measured throughput over time.} Sending rate (CBR) and received throughput (receiver measurement).}
     \label{fig:udp_rate_timeseries}
 \end{figure}
 
-\subsubsection{Per-flow Cumulative Received Bytes}
+The per-flow cumulative received bytes plot (Figure~\ref{fig:perflow_cumulative}) shows staircase curves for each flow that accumulate successfully received data over time. The slope of each staircase corresponds to instantaneous throughput; sustained steep slopes indicate flow dominance while slope reductions correspond to backoff events. This visualization is valuable for quantifying long-term share and observing transient dominance periods.
 \begin{figure}[H]
     \centering
     \includegraphics[width=0.9\textwidth]{\plotsDir/perflow_cumulative_bytes.png}
-    \caption{\textbf{Per-flow cumulative received bytes (MB).} Staircase plots for each flow show how received bytes accumulate over time. The slope of each staircase is proportional to instantaneous throughput; changes in slope correspond to control events and transient congestion. This visualization helps quantify long-term fair share and transient dominance.}
+    \caption{\textbf{Per-flow cumulative received bytes (MB).} Staircase accumulation of received bytes per flow.}
     \label{fig:perflow_cumulative}
 \end{figure}
 
-\subsubsection{Drops per Second (per-flow)}
+Figure~\ref{fig:drops_per_second} plots packet drops per second for each flow, binned by second. Spikes in this trace indicate moments when the router queue overflowed and packet losses occurred; these moments typically align with multiplicative decrease events in the UDP rate trace and with reductions in TCP cwnd. The plot helps pinpoint the exact seconds when congestion was severe.
 \begin{figure}[H]
     \centering
     \includegraphics[width=0.9\textwidth]{\plotsDir/drops_per_second.png}
-    \caption{\textbf{Packet drops per second by flow.} This time-series shows the instantaneous drop counts binned per second for each flow. Spikes indicate router queue overflows and correlate with multiplicative decrease events in the UDP rate trace. Used to identify exact moments of congestion.}
+    \caption{\textbf{Packet drops per second by flow.} Instantaneous drop counts binned per second.}
     \label{fig:drops_per_second}
 \end{figure}
 
-\subsubsection{Loss Rate (drops/sent) per Second}
+Normalizing drops by the number of packets sent yields the per-second loss rate shown in Figure~\ref{fig:loss_rate}. This metric is more informative than raw drop counts because it accounts for variations in offered load; seconds with a high fraction of drops indicate periods of poor delivery probability rather than merely high traffic volume.
 \begin{figure}[H]
     \centering
     \includegraphics[width=0.9\textwidth]{\plotsDir/loss_rate_per_second.png}
-    \caption{\textbf{Per-second loss rate (drops / sent) per flow.} Normalizing drops by the packets sent in the same second gives a more meaningful metric than raw drops for understanding relative severity. This plot highlights seconds with unusually high loss probability and helps differentiate between heavy sending and poor channel conditions.}
+    \caption{\textbf{Per-second loss rate (drops / sent) per flow.} Normalized loss fraction per second.}
     \label{fig:loss_rate}
 \end{figure}
 
-\subsubsection{Delay CDF and CCDF (per-flow)}
+The delay CDF and CCDF in Figure~\ref{fig:delay_cdfs} summarize end-to-end delay behaviour. The CDF shows the fraction of packets delivered within a given delay bound, useful for QoS thresholds (e.g., VoIP), while the CCDF plotted on a log-scale emphasizes delay tail behaviour and rare, large-latency events that are important for worst-case analysis.
 \begin{figure}[H]
     \centering
     \includegraphics[width=0.48\textwidth]{\plotsDir/delay_cdf.png}
     \includegraphics[width=0.48\textwidth]{\plotsDir/delay_ccdf.png}
-    \caption{\textbf{Empirical delay CDF (left) and CCDF (right) per flow.} The CDF shows the fraction of packets delivered within a given delay; the CCDF (log-scale) highlights tail behaviour and rare large delays. These plots are crucial for QoS analysis (e.g., percentage of packets under a VoIP threshold).}
+    \caption{\textbf{Empirical delay CDF (left) and CCDF (right) per flow.} Delay distribution and tail behaviour.}
     \label{fig:delay_cdfs}
 \end{figure}
 
-\subsubsection{Jitter: time-series and distribution}
+Jitter is computed as the absolute difference between consecutive packet delays; Figure~\ref{fig:jitter} shows both the jitter time-series and its histogram. The time-series reveals temporal bursts of delay variation, while the histogram summarizes the overall distribution (median and 95th-percentile), both of which are critical for assessing suitability for real-time applications.
 \begin{figure}[H]
     \centering
     \includegraphics[width=0.48\textwidth]{\plotsDir/jitter_timeseries.png}
     \includegraphics[width=0.48\textwidth]{\plotsDir/jitter_histogram.png}
-    \caption{\textbf{Jitter time-series (left) and jitter distribution (right).} Jitter is computed as absolute difference between consecutive packet delays for each flow. The time-series shows temporal variation; the histogram summarizes the distribution to quantify median/95th-percentile jitter — important for real-time applications.}
+    \caption{\textbf{Jitter time-series (left) and jitter distribution (right).} Absolute inter-packet delay differences per flow.}
     \label{fig:jitter}
 \end{figure}
 
-\subsubsection{Queue Occupancy Time-series}
+The bottleneck queue occupancy trace in Figure~\ref{fig:queue_occ} visualizes queue length over time, enabling correlation between queue build-up, packet drops, and rate-control events. Sustained high occupancy indicates persistent overload and risk of repeated drops, while short spikes point to transient bursts.
 \begin{figure}[H]
     \centering
     \includegraphics[width=0.9\textwidth]{\plotsDir/queue_occupancy_timeseries.png}
-    \caption{\textbf{Bottleneck queue occupancy (packets) over time.} This plot shows how queue length evolves and correlates with packet drops and control events. Sustained high occupancy indicates persistent overload; short spikes correspond to transient bursts.}
+    \caption{\textbf{Bottleneck queue occupancy (packets) over time.} Queue length evolution at the shared bottleneck.}
     \label{fig:queue_occ}
 \end{figure}
 
-\subsubsection{Send rate vs Measured throughput (Efficiency)}
+Figure~\ref{fig:send_vs_thr} compares UDP send rate with the measured received throughput as a scatter/line relationship. Points on or near the diagonal indicate efficient delivery (low loss); points significantly below the diagonal indicate that a fraction of the offered rate was lost. This visualization validates how well the receiver-side throughput measurement reflects actual delivery efficiency used by the controller.
 \begin{figure}[H]
     \centering
     \includegraphics[width=0.9\textwidth]{\plotsDir/sendrate_vs_throughput.png}
-    \caption{\textbf{UDP send rate vs measured throughput scatter.} Points near the diagonal indicate efficient delivery (low loss), while deviation below diagonal indicates poor efficiency (higher loss). This plot helps validate the feedback accuracy used by the controller.}
+    \caption{\textbf{UDP send rate vs measured throughput scatter.} Delivery efficiency comparison.}
     \label{fig:send_vs_thr}
 \end{figure}
 
-\subsubsection{Throughput vs Drops (per-scenario)}
+Finally, Figure~\ref{fig:thr_vs_drops} presents an aggregate comparison of throughput versus total drops for each scenario: TCP-only, TCP + Uncontrolled UDP, and TCP + TCP-Friendly UDP. The figure highlights the trade-off that uncontrolled UDP attains high throughput at the cost of many drops, whereas the TCP-friendly algorithm attains high TCP throughput and low drops simultaneously, demonstrating improved stability.
 \begin{figure}[H]
     \centering
     \includegraphics[width=0.9\textwidth]{\plotsDir/throughput_vs_drops.png}
-    \caption{\textbf{Aggregate throughput vs total drops (per scenario).} Each scenario is annotated; this figure emphasizes that higher throughput under uncontrolled UDP comes at the cost of dramatically higher drops, while TCP-friendly operation achieves high throughput with low drops.}
+    \caption{\textbf{Aggregate throughput vs total drops (per scenario).} Scenario comparison of efficiency vs loss.}
     \label{fig:thr_vs_drops}
 \end{figure}
 
 % End of additional visualizations
+\subsection{Per-figure Analysis}
+\label{subsec:per_figure_analysis}
+
+The following paragraphs provide a concise, complete analysis of each of the ten plots included in this study. Each paragraph names the image file, summarizes what the plot shows, explains the reasoning behind the observed behavior, and highlights the key insight you can draw from the data.
+
+\subsubsection{1. tcp_cwnd_timeseries.png (TCP Congestion Window)}
+The TCP congestion window time-series documents how the sender's congestion window evolves during the simulation. Over the 1000-second trace the curve shows steady growth consistent with congestion-avoidance behavior and very few sharp reductions; this indicates the TCP flow successfully probed for bandwidth and rarely experienced packet loss severe enough to trigger hard backoffs. The absence of pronounced sawtooth drops implies that TCP did not encounter persistent congestion events during the measurement window, which in turn explains why the TCP flow was able to increase its sending capacity over time and maintain stable throughput.
+
+\subsubsection{2. udp_rate_timeseries.png (UDP Send Rate vs. Measured Throughput)}
+This figure compares the UDP application sending rate to the receiver-measured throughput. The two traces track closely for much of the experiment, centered roughly in the 0.6–0.7 Mbps region, which means the network delivered most of the offered UDP traffic. Small separations between the lines and the visible noise indicate jitter and occasions of transient loss, and any initial large spike corresponds to the startup burst when the CBR source begins transmission. Overall, the plot shows the controller's AIMD behavior: increases in offered rate during uncongested periods and multiplicative drops when measured throughput falls beneath the configured threshold.
+
+\subsubsection{3. perflow_cumulative_bytes.png (Total Data Transferred)}
+The per-flow cumulative bytes plot depicts how many bytes each flow successfully delivered over time. The slope of each staircase curve represents instantaneous throughput; the TCP flow's curve gently steepens, reflecting increasing throughput consistent with its growing congestion window, while the UDP curve is close to a straight line because it was operated as a CBR source. From the relative slopes one can see that TCP transferred considerably more total data than the fixed-rate UDP source over the experiment, which demonstrates TCP's ability to exploit available capacity in this setup.
+
+\subsubsection{4. drops_per_second.png (Packet Drops)}
+The drops-per-second time-series records how many packets the router dropped each second for each flow. The UDP flow shows a persistent low-level drop rate (on the order of one or two drops per second), revealing that UDP slightly overshot the bottleneck capacity at times and incurred steady minor loss. The TCP flow had drops concentrated at the experiment start and not thereafter, indicating that after initial transients TCP adapted its sending behavior to avoid repeated drops. This trace is useful to match the exact seconds when congestion events occurred and to correlate those events with multiplicative decreases in the UDP controller.
+
+\subsubsection{5. loss_rate_per_second.png (Normalized Loss Rate)}
+The normalized per-second loss rate divides drops by the number of packets offered in each second, producing a fraction that better represents delivery probability than raw drop counts. The UDP flow exhibits a roughly 0.5–0.8% loss rate in many seconds, which is small in absolute terms but can be significant for real-time applications sensitive to packet loss. TCP's normalized loss rate is effectively zero for most of the run, reinforcing the observation that TCP adapted to the network and avoided persistent loss after the warm-up period.
+
+\subsubsection{6. delay_cdf.png (Cumulative Distribution of Delay)}
+The delay CDF shows the fraction of packets delivered within a given delay threshold. For the UDP flow a majority of packets experience low delay (for example, 65% under 5 ms), but the slowly rising CDF tail indicates that a non-negligible portion of packets experience substantially larger delays, up to the order of tens of milliseconds. The TCP flow shows a step-like pattern consistent with batches of packets either being delivered quickly or being delayed by queued bursts; this suggests that TCP packets sometimes ride behind bursts of UDP traffic, producing the observed bimodal or stepped delay distribution.
+
+\subsubsection{7. delay_ccdf.png (Tail Latency Analysis)}
+The delay CCDF emphasizes tail latency by plotting the complementary cumulative distribution on a log scale. The CCDF shows a clear "knee" at roughly 100 ms, beyond which the probability of seeing larger delays rapidly falls. This knee suggests a practical buffer/delay bound in the network: packets delayed beyond that knee are rare and likely correspond to the queue limit or drop threshold. Observing the CCDF helps identify worst-case delay behaviour that is critical for latency-sensitive services.
+
+\subsubsection{8. queue_occupancy_timeseries.png (Queue Size)}
+The queue occupancy trace is expected to show buffer build-up and drain dynamics at the bottleneck; however, in this run the recorded queue plot appears flat or near zero, which contradicts evidence from delays and drops. This discrepancy most likely stems from a logging or instrumentation error (for example sampling the wrong queue object or an incorrect probe call), because the presence of delay tails and packet drops implies that the queue did fill at times. The queue tracing logic should therefore be validated and, if necessary, corrected to ensure accurate queue measurements.
+
+\subsubsection{9. sendrate_vs_throughput.png (Efficiency)}
+This scatter/line plot juxtaposes UDP send rate against measured received throughput to assess delivery efficiency. Points lying on the diagonal indicate efficient transmission where sending and receiving rates match; points falling below the diagonal reveal wasted offered rate due to loss. In this dataset several points deviate below the diagonal at higher send rates, showing that increasing the offered rate beyond a threshold yields diminishing returns because a larger fraction of packets are dropped. This plot is a compact validation of the feedback signal used by the controller and illustrates where the network becomes inefficient.
+
+\subsubsection{10. throughput_vs_drops.png (Scenario Summary)}
+The throughput-versus-drops summary compares the three scenarios (TCP-only, uncontrolled UDP, controlled UDP) and highlights the trade-offs between throughput and stability. The uncontrolled UDP scenario shows massive drops and very poor useful throughput, representing a congestion-collapse-like outcome. The controlled UDP case reduces drops substantially (improving stability) while permitting useful throughput, and the TCP-only baseline achieves high throughput with virtually no drops. This comparison encapsulates the simulation lesson: uncontrolled UDP tends to destabilize the network and cause heavy loss, whereas TCP-friendly or congestion-aware UDP can coexist with TCP and preserve overall network performance.
 
 \section{Conclusion}
 \label{sec:conclusion}
