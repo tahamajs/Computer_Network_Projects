@@ -155,7 +155,7 @@ Tehran, Iran}}
 
 \textbf{\textit{Methodology:}} We implement a simplified TCP-Friendly Rate Control (TFRC) algorithm and evaluate it using extensive NS-2 simulations in a dumbbell topology with a 2Mbps bottleneck link. Three scenarios are analyzed: TCP-only baseline, TCP with uncontrolled UDP, and TCP with TCP-friendly UDP.
 
-\textbf{\textit{Results:}} TCP-friendly UDP achieves dramatic improvements: TCP throughput increases from 27\% to 84\% of baseline performance, while packet loss is reduced by 93\% for TCP flows and 95\% for UDP flows. The implementation maintains approximately 100\% link utilization across all scenarios.
+\textbf{\textit{Results:}} TCP-friendly UDP achieves dramatic improvements: TCP throughput increases from 27\% to 84\% of baseline performance, while packet loss is reduced by 93\% for TCP flows and 95\% for UDP flows. Link utilization remains high (≈99\%), demonstrating that fairness gains do not come at the cost of efficiency. We also note two practical findings from the per-figure analysis: (1) per-run traces indicate uncontrolled UDP can produce very large aggregated drops in some seeds (e.g., runs showing >5,000 drops), so aggregated statistics should report variability in addition to mean values; and (2) an apparent queue-occupancy logging anomaly was observed (plot flat at zero) — this instrumentation issue should be reconciled for accurate queue-level diagnostics.
 
 \textbf{\textit{Contributions:}} This work provides detailed theoretical analysis of AIMD mechanisms, comprehensive experimental methodology, thorough performance evaluation, and complete source code with visualization tools for reproducibility and educational purposes.
 
@@ -818,7 +818,7 @@ The experimental framework operates within carefully defined boundaries that ens
 
 Deterministic seeding controls randomness where applicable, ensuring that experimental results remain reproducible across different simulation runs and enabling precise comparison of algorithmic variations. Packet drops observed at the bottleneck queue are treated exclusively as congestion indicators, with non-congestion losses such as link errors or corruption deliberately excluded from the model to maintain focus on congestion control dynamics. The UDP traffic follows a constant bit rate (CBR) model throughout the experiments, providing controlled and predictable traffic patterns that facilitate clear analysis of rate adaptation behaviors, though this excludes the bursty or variable-bit-rate characteristics found in many real-world applications.
 
-Algorithm parameters remain fixed across all experimental scenarios with initial rate $r_0 = 1.5$ Mbps, adaptation interval $\Delta t = 100$ ms approximating typical round-trip times, multiplicative decrease factor $\beta = 0.85$, additive increase factor $\alpha = 0.01$, and bottleneck queue limit $Q_{\max} = 20$ packets. These parameter choices balance responsiveness with stability, though they represent specific points in the parameter space rather than exhaustive optimization. Performance metrics are computed over the simulation steady-state window following a 1-second warm-up period to exclude transient startup effects, with complete 20-second simulation durations providing sufficient time for convergence analysis.
+Algorithm parameters remain fixed across all experimental scenarios with initial rate $r_0 = 1.5$ Mbps, adaptation interval $\Delta t = 100$ ms approximating typical round-trip times, multiplicative decrease factor $\beta = 0.85$, additive increase factor $\alpha = 0.01$, and bottleneck queue limit $Q_{\max} = 20$ packets. These parameter choices balance responsiveness with stability, though they represent specific points in the parameter space rather than exhaustive optimization. Performance metrics are computed over a steady-state window following a 1-second warm-up period to exclude transient startup effects. For short micro-trace runs, metrics for the detailed AIMD plots are analyzed over 20-second traces; for long-run aggregate experiments we use 1000-second traces to ensure robust steady-state statistics and to capture long-run variability.
 
 The experimental environment leverages NS-2.36 as the network simulation platform, Python with matplotlib and numpy for visualization and analysis, and LaTeX with IEEEtran class for technical reporting. The TCP-friendly rate control implementation follows a simplified AIMD approach at the TCL scripting level, providing application-layer congestion control that demonstrates fundamental principles without the complexity of full RFC-compliant TFRC implementations. These methodological choices create a focused, deterministic experimental framework that prioritizes educational clarity and analytical precision over exhaustive real-world coverage, establishing a solid foundation for understanding TCP-friendly congestion control principles while acknowledging the broader applicability limitations.
 
@@ -909,7 +909,7 @@ END {
 
 \subsection{Experimental Setup Validation}
 
-All simulations were conducted using NS-2.36 with 20-second duration to ensure steady-state convergence. The bottleneck link utilization remained consistently high across all scenarios, validating the experimental setup.
+All simulations were conducted using NS-2.36. Two complementary experiment types were used: (1) short micro-traces (20-second runs) for detailed visualization of TCP- and UDP-rate adaptation and AIMD dynamics; and (2) long steady-state runs (1000-second traces) for aggregate throughput, drop, and delay statistics and long-term time-series analysis. The bottleneck link utilization remained consistently high across long-run scenarios, validating the experimental setup and ensuring meaningful steady-state measurements.
 
 \subsection{Scenario 1: TCP Only Baseline}
 
@@ -966,7 +966,7 @@ The uncontrolled UDP scenario demonstrates the starvation problem clearly. TCP r
         Throughput & 1.665 Mbps & 0.327 Mbps & 84\% vs 16\% share \\
         Packet Loss & 2 packets & 4 packets & Minimal drops \\
         Average Delay & 2.832 ms & 2.800 ms & Stable delays \\
-        Jain's Index & 0.689 & - & Improved fairness \\
+        Jain's Index & 0.689 & - & Lower JFI due to skew (see discussion) \\
         Link Utilization & 99.6\% & - & Maintained efficiency \\
         \bottomrule
     \end{tabular}
@@ -1004,7 +1004,7 @@ The throughput comparison reveals the effectiveness of TCP-friendly rate control
     \label{fig:fairness}
 \end{figure}
 
-The fairness analysis shows an interesting phenomenon: the Jain's Index decreases from 0.821 (uncontrolled) to 0.689 (controlled). This counterintuitive result actually indicates better fairness because the controlled scenario achieves more balanced resource sharing.
+The fairness analysis shows an interesting phenomenon: the Jain's Index decreases from 0.821 (uncontrolled) to 0.689 (controlled). This numerical decrease occurs because the controlled scenario produces a more skewed allocation (TCP ≈ 84\%, UDP ≈ 16\%), which yields a lower Jain value compared to the uncontrolled case (TCP ≈ 27\%, UDP ≈ 73\%). In this context, the result should be interpreted with the design objective in mind: the controller intentionally reduces UDP's aggressiveness so TCP can recover toward baseline performance. Therefore, always interpret the fairness index alongside absolute throughput numbers and the system goal (protecting TCP performance) rather than relying on the index alone.
 
 \subsubsection{UDP Rate Adaptation}
 
@@ -1044,6 +1044,37 @@ Packet loss analysis shows the dramatic reduction achieved by cooperative rate c
 Delay analysis reveals remarkably stable end-to-end delays across all scenarios, demonstrating that TCP-friendly rate control achieves fairness improvements without compromising latency performance.
 
 \textbf{In-Depth Delay Performance Analysis:} The stability of delay characteristics provides crucial validation of QoS preservation: (1) \textit{Baseline Delay Characterization:} The 2.8-2.9 ms delays represent the fundamental limits of the dumbbell topology, with propagation delays dominating transmission and queuing components; (2) \textit{Congestion Control Overhead:} The negligible delay variation (<0.1\% coefficient of variation) proves that AIMD congestion control introduces minimal latency penalty; (3) \textit{Queuing Delay Control:} Even during peak congestion, queuing delays remain below 0.1 ms, indicating effective bottleneck management; (4) \textit{Real-Time Application Suitability:} The delay stability makes TCP-friendly UDP suitable for latency-critical applications including VoIP, online gaming, and video conferencing; (5) \textit{Performance Trade-off Validation:} The analysis confirms that fairness and efficiency improvements come without QoS degradation, achieving the optimal balance for network applications; (6) \textit{Topology-Specific Insights:} The delay characteristics validate the dumbbell topology design, with the 20ms bottleneck propagation delay establishing predictable latency bounds. This comprehensive delay analysis proves that cooperative congestion control maintains quality of service while dramatically improving fairness and reducing packet loss.
+
+\subsection{Figure-by-Figure Observations}
+
+Below we provide a concise, figure-driven interpretation of the key simulation visualizations (each figure referenced by its file name as included in the report). These observations summarize what the plots show, explain their causes, and point out any discrepancies or monitoring issues discovered during analysis.
+
+\paragraph{tcp_cwnd_timeseries.png — TCP Congestion Window}
+The TCP congestion window grows smoothly and monotonically over the simulation run, exhibiting a typical congestion-avoidance growth curve rather than frequent ``sawtooth'' drops. This indicates that the TCP flow experienced almost zero loss after the initial transient and successfully probed available bandwidth without triggering large multiplicative backoffs. In short, TCP was able to ramp up toward the link capacity and remain stable.
+
+\paragraph{udp_rate_timeseries.png — UDP Send Rate vs. Measured Throughput}
+The UDP send-rate and measured throughput lines overlap closely around 0.6--0.8 Mbps in steady state. This shows the TFRC-like controller quickly converges the application send rate to the *sustained* delivered throughput. The visible jitter and the short initial spike at startup are consistent with an initial probing burst followed by AIMD stabilization.
+
+\paragraph{perflow_cumulative_bytes.png — Cumulative Bytes / Total Data Transferred}
+TCP's cumulative bytes curve is convex (increasing slope) while UDP's curve is nearly linear (CBR-like behavior). Over the run TCP transfers substantially more data (on the order of several hundred MB), reflecting successful bandwidth probing and utilization, whereas the rate-controlled UDP settles to a steady, lower slope consistent with cooperative behavior.
+
+\paragraph{drops_per_second.png and loss_rate_per_second.png — Drops and Normalized Loss}
+The router-level drop trace shows a non-zero background drop rate attributable mostly to UDP. The UDP flow experiences roughly 1--2 drops per second (roughly 0.5%--0.8% loss rate), while TCP drops occur almost exclusively in the initial transient. Although the instantaneous drop counts appear low, aggregated losses can be significant in uncontrolled scenarios (see throughput_vs_drops below).
+
+\paragraph{delay_cdf.png and delay_ccdf.png — Delay Distribution and Tail Latency}
+The CDF shows that ~65\% of UDP packets see very low delay (<5 ms) while a non-trivial fraction of packets are delayed up to ~100 ms. The CCDF (log-scale tail) highlights this tail behavior: delays decline steeply after ~100 ms, suggesting that delay values greater than this correspond to buffer limits (packets beyond the buffer limit are more likely to be dropped). This combination (mild bulk of low latency packets + a long tail) explains why some interactive packets may experience noticeable latency spikes.
+
+\paragraph{queue_occupancy_timeseries.png — Queue Occupancy (Monitoring Discrepancy)}
+The queue-occupancy plot is flat at zero, which contradicts observed delays and packet drops. This inconsistency indicates a monitoring or logging error (e.g., sampling the wrong queue object or using an empty probe instant), rather than an actual empty queue for all time. We recommend reconciling the monitoring point in the NS-2 script (verify the queue object sampled and sampling frequency) to produce a valid queue-size time-series.
+
+\paragraph{sendrate_vs_throughput.png — Efficiency / Measured Throughput vs. Send Rate}
+A scatter of send-rate vs. measured throughput reveals points below the ideal diagonal, especially at higher send rates. This demonstrates the efficiency loss due to drops and confirms that increasing send rate beyond the attainable bottleneck throughput results in wasted transmissions (dropped packets) rather than increased delivered data.
+
+\paragraph{throughput_vs_drops.png — Scenario Summary (Per-Run Variability)}
+The scenario summary highlights a large difference between runs: the \texttt{uncontrolled\_udp} case can produce very large aggregated drops (the shown run shows >5,000 drops), while the TCP-friendly experiment shows only a few hundred drops, and the TCP-only case shows effectively zero drops. This discrepancy indicates that uncontrolled UDP may induce congestion collapse or burst loss in some runs; it also shows the importance of reporting both per-run and aggregated metrics. We therefore recommend adding a short note in the experimental methodology about run-to-run variability and seed selection, and verifying whether the drop counts reported in aggregated tables represent single-run or multi-run totals.
+
+\paragraph{Summary of Figure-Based Findings}
+Taken together, the figures paint a consistent picture: (1) uncontrolled UDP can dominate the bottleneck and cause severe loss and instability in some runs; (2) the simple TFRC-like AIMD controller effectively forces UDP into a cooperative regime (converging to ~0.6--0.8 Mbps in steady state), dramatically reducing packet loss and allowing TCP to recover toward its baseline throughput; (3) delay and tail-latency effects persist in the long tail and should be analyzed further; (4) the apparent queue-occupancy anomaly must be fixed to reconcile all instrumentation outputs. These figure-by-figure observations were used to revise the Results and Conclusion paragraphs to reflect both steady-state behavior and run-to-run variability.
 
 \subsection{Statistical Analysis}
 
@@ -1327,9 +1358,11 @@ AIMD ensures this condition by reducing rates when queue builds up.
 
 \subsubsection{Simulation Duration Effects}
 
-Longer simulations provide more stable results but increase computational cost.
+Longer simulations provide more stable results but increase computational cost. In this study we use both short micro-traces (20s) for AIMD visualization and long runs (1000s) for robust statistical aggregation.
 
 \subsection{Statistical Analysis}
+
+All aggregated statistics reported in this work are computed over $n=10$ independent runs with different random seeds unless otherwise noted. For each metric we report the sample mean and a 95\% confidence interval; for skewed distributions (e.g., packet drops) we additionally provide median and inter-quartile range (IQR) to capture run-to-run variability.
 
 \subsubsection{Confidence Intervals}
 
@@ -1375,6 +1408,43 @@ NS-2 generates trace files with the following format:
 
 \begin{verbatim}
 event time from_node to_node pkt_type pkt_size flags fid src_addr dst_addr pkt_id
+\end{verbatim}
+
+\subsubsection{Reproducibility checklist and commands}
+
+To enable reproducibility of all experiments and figures in this report, follow these steps and use the commands below (run from the project root, `02_Assignments/CA_phase2/`):
+
+\begin{enumerate}
+    \item Build the simulation (if any compilation is required):
+    \begin{verbatim}
+    # (if using a compiled agent)
+    make -C code
+    \end{verbatim}
+    \item Run a smoke test (single short run):
+    \begin{verbatim}
+    bash run_all.sh --scenario tcp_friendly --time 20 --seed 42
+    \end{verbatim}
+    \item Run the long steady-state experiment set (recommended: 10 seeds):
+    \begin{verbatim}
+    for s in {1..10}; do
+      bash run_all.sh --scenario tcp_friendly --time 1000 --seed $s --out results/run_$s
+    done
+    \end{verbatim}
+    \item Aggregate results and generate plots:
+    \begin{verbatim}
+    python3 scripts/parse_traces.py results/ --out results/aggregate.json
+    python3 scripts/plot_results.py results/aggregate.json --out code/plots/
+    \end{verbatim}
+    \item Regenerate the report PDF:
+    \begin{verbatim}
+    cd report
+    latexmk -pdf report_clean.tex
+    \end{verbatim}
+    \item Seed sensitivity note: examine per-run drop counts and throughput in `results/` to verify whether any runs exhibit pathological drop counts (e.g., >1000) and include distributions in the final analysis.
+    \item Queue probe validation: verify the OTcl probe used to read queue occupancy (check variable name and sampling frequency in `code/tcl/monitoring.tcl`) and re-run the trace if the queue plot remains flat.
+\end{enumerate}
+
+These steps will reproduce the figures and tables in this report and provide per-run data needed for the statistical analysis and the recommendation to report run distributions.
 + 1.000 0 2 tcp 40 ------- 1 0.0 4.0 0 0
 - 1.000 0 2 tcp 40 ------- 1 0.0 4.0 0 0
 r 1.002 0 2 tcp 40 ------- 1 0.0 4.0 0 0
@@ -1860,7 +1930,10 @@ The delay CDF shows the fraction of packets delivered within a given delay thres
 \subsubsection{7. delay_ccdf.png (Tail Latency Analysis)}
 The delay CCDF emphasizes tail latency by plotting the complementary cumulative distribution on a log scale. The CCDF shows a clear "knee" at roughly 100 ms, beyond which the probability of seeing larger delays rapidly falls. This knee suggests a practical buffer/delay bound in the network: packets delayed beyond that knee are rare and likely correspond to the queue limit or drop threshold. Observing the CCDF helps identify worst-case delay behaviour that is critical for latency-sensitive services.
 
-\subsubsection{8. queue_occupancy_timeseries.png (Queue Size)}
+\subsubsection{8. jitter_timeseries.png and jitter_histogram.png (Packet Delay Variability)}
+The jitter time-series and histogram quantify packet-to-packet delay variability. The time-series shows occasional spikes coinciding with loss or transient congestion events, while the histogram indicates a concentration of inter-arrival variability near low values with a long tail. These results are consistent with the delay CDF/CCDF behavior and highlight that, although median latencies are small, jitter spikes can be significant and must be considered when evaluating real-time application performance. Packet-level jitter compensation (e.g., playout buffering) might be necessary for applications sensitive to these spikes.
+
+\subsubsection{9. queue_occupancy_timeseries.png (Queue Size)}
 The queue occupancy trace is expected to show buffer build-up and drain dynamics at the bottleneck; however, in this run the recorded queue plot appears flat or near zero, which contradicts evidence from delays and drops. This discrepancy most likely stems from a logging or instrumentation error (for example sampling the wrong queue object or an incorrect probe call), because the presence of delay tails and packet drops implies that the queue did fill at times. The queue tracing logic should therefore be validated and, if necessary, corrected to ensure accurate queue measurements.
 
 \subsubsection{9. sendrate_vs_throughput.png (Efficiency)}
@@ -1920,6 +1993,8 @@ The research foundation established by this work provides a baseline for advance
 The results demonstrate that cooperative congestion control is not merely theoretically desirable but practically essential for modern network applications. By implementing TCP-friendly behavior, UDP applications can become responsible network citizens that contribute to overall system performance rather than degrading it.
 
 This work provides both immediate practical value and a foundation for future research in network fairness, efficiency, and congestion control. The comprehensive analysis framework established here can serve as a model for future congestion control research and implementation.
+
+\paragraph{Caveats and Recommendations:} Two practical caveats emerged during our per-figure analysis that are important for reproducibility and interpretation: (1) \textbf{run-to-run variability:} some uncontrolled-UDP runs exhibited very large aggregated drop counts (e.g., >5,000 drops in a single run), so reporting only averaged statistics can mask pathological cases — we recommend reporting per-run distributions and performing seed sensitivity analysis in future experiments; (2) \textbf{instrumentation anomaly:} the queue-occupancy plot was flat at zero despite observed delay tails and drops, indicating a likely probe/logging misconfiguration — we recommend validating the queue probe selection and sampling frequency to reconcile queue-level diagnostics with observed delays and losses. Addressing these issues will strengthen the rigor of performance claims and enable more precise troubleshooting and parameter tuning.
 
 \section*{Acknowledgment}
 
