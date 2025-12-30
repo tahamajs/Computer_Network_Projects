@@ -15,7 +15,7 @@ set SCENARIO 2
 # Simulation duration
 set val(stop) 1000.0
 # Set SHORT_RUN to 1 for fast smoke tests (20s), 0 for full runs (1000s)
-set SHORT_RUN 0
+set SHORT_RUN 1
 if { $SHORT_RUN } { set val(stop) 20.0 }
 
 # --------------------
@@ -176,7 +176,7 @@ proc tcp_friendly_behavior {} {
 # Data Recording Procedure (CWND & Queue)
 # --------------------
 proc record {} {
-    global ns tcp r1 r2 tcp_cwnd_log queue_log queue_nonzero_flag
+    global ns tcp r1 r2 tcp_cwnd_log queue_log queue_nonzero_flag max_queue
     set time 0.1
     set now [$ns now]
 
@@ -242,7 +242,7 @@ if { $SCENARIO == 0 } {
 $ns at $val(stop) "finish"
 
 proc finish {} {
-    global ns f namf rate_log tcp_cwnd_log queue_log
+    global ns f namf rate_log tcp_cwnd_log queue_log max_queue
     $ns flush-trace
     close $f
     close $namf
