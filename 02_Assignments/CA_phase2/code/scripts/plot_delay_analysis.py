@@ -26,6 +26,7 @@ import matplotlib.pyplot as plt
 import numpy as np
 import re
 
+
 def find_file(filename):
     """
     Find a file by searching in multiple possible locations.
@@ -41,11 +42,12 @@ def find_file(filename):
         Path or None: Path object to the found file, or None if not found
     """
     base = Path(__file__).resolve().parent.parent
-    candidates = [base / 'logs' / filename, base / filename, Path(filename)]
+    candidates = [base / "logs" / filename, base / filename, Path(filename)]
     for p in candidates:
         if p.exists():
             return p
     return None
+
 
 def parse_delay_data(path):
     """
@@ -71,15 +73,28 @@ def parse_delay_data(path):
 
     txt = p.read_text()
 
-    # Extract TCP average delay using regex pattern
-    m1 = re.search(r'TCP Avg Delay[: ]+([0-9.]+)', txt)
-    tcp = float(m1.group(1)) if m1 else 0.0
+    # Attempt to extract explicit TCP/UDP labeled avg delays first
+    m_tcp = re.search(r"TCP Avg Delay[: ]+([0-9.]+)", txt)
+    m_udp = re.search(r"UDP Avg Delay[: ]+([0-9.]+)", txt)
+    tcp = float(m_tcp.group(1)) if m_tcp else None
+    udp = float(m_udp.group(1)) if m_udp else None
 
-    # Extract UDP average delay using regex pattern
-    m2 = re.search(r'UDP Avg Delay[: ]+([0-9.]+)', txt)
-    udp = float(m2.group(1)) if m2 else 0.0
+    # Fallback: find generic 'Average Delay: X ms' occurrences (some AWK variants)
+    if tcp is None or udp is None:
+        delays = re.findall(r"Average Delay[: ]+([0-9.]+)\s*ms", txt)
+        if tcp is None:
+            tcp = float(delays[0]) if len(delays) >= 1 else 0.0
+        if udp is None:
+            udp = float(delays[1]) if len(delays) >= 2 else 0.0
+
+    # Final fallback to zero
+    if tcp is None:
+        tcp = 0.0
+    if udp is None:
+        udp = 0.0
 
     return tcp, udp
+
 
 def create_plot():
     """
@@ -102,12 +117,16 @@ def create_plot():
     base = Path(__file__).resolve().parent.parent
 
     # Parse delay data from all three experimental scenarios
-    t0_tcp, t0_udp = parse_delay_data('tcp_only_results.txt')      # TCP-only baseline
-    t1_tcp, t1_udp = parse_delay_data('uncontrolled_udp_results.txt')  # Starvation scenario
-    t2_tcp, t2_udp = parse_delay_data('controlled_udp_results.txt')    # TCP-friendly scenario
+    t0_tcp, t0_udp = parse_delay_data("tcp_only_results.txt")  # TCP-only baseline
+    t1_tcp, t1_udp = parse_delay_data(
+        "uncontrolled_udp_results.txt"
+    )  # Starvation scenario
+    t2_tcp, t2_udp = parse_delay_data(
+        "controlled_udp_results.txt"
+    )  # TCP-friendly scenario
 
     # Prepare data for plotting
-    labels = ['TCP-only', 'Uncontrolled', 'TCP-friendly']
+    labels = ["TCP-only", "Uncontrolled", "TCP-friendly"]
     tcp_vals = [t0_tcp, t1_tcp, t2_tcp]  # TCP average delays for each scenario
     udp_vals = [t0_udp, t1_udp, t2_udp]  # UDP average delays for each scenario
 
@@ -119,33 +138,49 @@ def create_plot():
     fig, ax = plt.subplots(figsize=(10, 6))
 
     # Plot grouped bars for TCP and UDP delays
-    ax.bar(x - width/2, tcp_vals, width, label='TCP Avg Delay (ms)', color='lightblue', alpha=0.8)
-    ax.bar(x + width/2, udp_vals, width, label='UDP Avg Delay (ms)', color='lightgreen', alpha=0.8)
+    ax.bar(
+        x - width / 2,
+        tcp_vals,
+        width,
+        label="TCP Avg Delay (ms)",
+        color="lightblue",
+        alpha=0.8,
+    )
+    ax.bar(
+        x + width / 2,
+        udp_vals,
+        width,
+        label="UDP Avg Delay (ms)",
+        color="lightgreen",
+        alpha=0.8,
+    )
 
     # Configure plot aesthetics and labels
-    ax.set_ylabel('Average Delay (ms)')
+    ax.set_ylabel("Average Delay (ms)")
     ax.set_xticks(x)
     ax.set_xticklabels(labels)
     ax.legend()
-    ax.set_title('End-to-End Delay Stability Analysis')
+    ax.set_title("End-to-End Delay Stability Analysis")
     ax.grid(True, alpha=0.3)
 
     # Add reference line showing typical delay bounds for real-time applications
-    ax.axhline(y=150, color='red', linestyle='--', alpha=0.5, label='VoIP Delay Threshold')
+    ax.axhline(
+        y=150, color="red", linestyle="--", alpha=0.5, label="VoIP Delay Threshold"
+    )
     ax.legend()
 
     # Ensure plots directory exists
-    plots_dir = base / 'plots'
+    plots_dir = base / "plots"
     plots_dir.mkdir(exist_ok=True)
 
     # Save high-resolution versions for different use cases
     plt.tight_layout()
-    plt.savefig(plots_dir / 'delay_analysis.png', dpi=300, bbox_inches='tight')
-    plt.savefig(plots_dir / 'delay_analysis.pdf', dpi=300, bbox_inches='tight')
+    plt.savefig(plots_dir / "delay_analysis.png", dpi=300, bbox_inches="tight")
+    plt.savefig(plots_dir / "delay_analysis.pdf", dpi=300, bbox_inches="tight")
     plt.close()
 
     print(f'Delay analysis plot saved to: {plots_dir / "delay_analysis.png"}')
 
-if __name__ == '__main__':
-    create_plot()
 
+if __name__ == "__main__":
+    create_plot()

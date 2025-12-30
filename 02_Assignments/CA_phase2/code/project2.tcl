@@ -13,7 +13,7 @@
 set SCENARIO 2
 
 # Simulation duration
-set val(stop) 20.0
+set val(stop) 1000.0
 
 # --------------------
 # Initialization

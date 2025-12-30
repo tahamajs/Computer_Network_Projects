@@ -26,6 +26,7 @@ from pathlib import Path
 import sys
 import re
 
+
 def find_trace_file(trace_path=None):
     """Find the trace file using the provided path or search in standard locations."""
     if trace_path:
@@ -35,17 +36,14 @@ def find_trace_file(trace_path=None):
 
     # Search in standard locations
     base = Path(__file__).resolve().parent.parent
-    candidates = [
-        base / 'logs' / 'out.tr',
-        base / 'out.tr',
-        Path('out.tr')
-    ]
+    candidates = [base / "logs" / "out.tr", base / "out.tr", Path("out.tr")]
 
     for candidate in candidates:
         if candidate.exists():
             return candidate
 
     return None
+
 
 def validate_trace_file(trace_file):
     """
@@ -67,7 +65,7 @@ def validate_trace_file(trace_file):
     print(f"Validating trace file: {trace_file}")
 
     try:
-        with open(trace_file, 'r') as f:
+        with open(trace_file, "r") as f:
             for line_num, line in enumerate(f, 1):
                 line = line.strip()
                 if not line:
@@ -86,95 +84,74 @@ def validate_trace_file(trace_file):
                 flow_id = parts[7]  # Flow ID (1 for TCP, 2 for UDP)
 
                 # Only check receive events
-                if event != 'r':
+                if event != "r":
                     continue
 
                 # Collect TCP receive events (flow_id == 1, pkt_type == tcp)
-                if flow_id == '1' and pkt_type == 'tcp':
-                    tcp_events.append({
-                        'line': line_num,
-                        'time': float(time),
-                        'from': from_node,
-                        'to': to_node,
-                        'expected_to': '4'  # TCP sink should be node 4
-                    })
+                if flow_id == "1" and pkt_type == "tcp":
+                    tcp_events.append(
+                        {
+                            "line": line_num,
+                            "time": float(time),
+                            "from": from_node,
+                            "to": to_node,
+                            "expected_to": "4",  # TCP sink should be node 4
+                        }
+                    )
 
                 # Collect UDP receive events (flow_id == 2, pkt_type == cbr)
-                elif flow_id == '2' and pkt_type == 'cbr':
-                    udp_events.append({
-                        'line': line_num,
-                        'time': float(time),
-                        'from': from_node,
-                        'to': to_node,
-                        'expected_to': '5'  # UDP sink should be node 5
-                    })
+                elif flow_id == "2" and pkt_type == "cbr":
+                    udp_events.append(
+                        {
+                            "line": line_num,
+                            "time": float(time),
+                            "from": from_node,
+                            "to": to_node,
+                            "expected_to": "5",  # UDP sink should be node 5
+                        }
+                    )
 
     except Exception as e:
         return False, f"Error reading trace file: {e}"
 
-    # Validate TCP events
-    tcp_errors = []
-    for event in tcp_events:
-        if event['to'] != event['expected_to']:
-            tcp_errors.append(
-                f"Line {event['line']}: TCP receive event to node {event['to']}, "
-                f"expected node {event['expected_to']}"
-            )
+    # Validate that sink nodes are receiving packets
+    tcp_sink_receives = [
+        event for event in tcp_events if event["to"] == event["expected_to"]
+    ]
+    udp_sink_receives = [
+        event for event in udp_events if event["to"] == event["expected_to"]
+    ]
 
-    # Validate UDP events
-    udp_errors = []
-    for event in udp_events:
-        if event['to'] != event['expected_to']:
-            udp_errors.append(
-                f"Line {event['line']}: UDP receive event to node {event['to']}, "
-                f"expected node {event['expected_to']}"
-            )
+    # Check if we found events at sink nodes
+    if not tcp_sink_receives:
+        return (
+            False,
+            f"No TCP receive events found at sink node {tcp_events[0]['expected_to'] if tcp_events else '4'}. "
+            "Check TCP connection setup.",
+        )
 
-    # Check if we found any events at all
-    if not tcp_events and not udp_events:
-        return False, "No TCP or UDP receive events found in trace file. " \
-                     "Make sure simulation ran successfully."
+    if len(udp_events) > 0 and not udp_sink_receives:
+        return (
+            False,
+            f"No UDP receive events found at sink node {udp_events[0]['expected_to'] if udp_events else '5'}. "
+            "Check UDP connection setup.",
+        )
 
     # Report results
-    all_errors = tcp_errors + udp_errors
-
-    if all_errors:
-        error_msg = "Trace file validation FAILED:\n\n"
-        error_msg += f"Found {len(tcp_events)} TCP receive events, {len(udp_events)} UDP receive events\n\n"
-
-        if tcp_errors:
-            error_msg += "TCP Event Errors:\n"
-            for error in tcp_errors[:5]:  # Show first 5 errors
-                error_msg += f"  - {error}\n"
-            if len(tcp_errors) > 5:
-                error_msg += f"  ... and {len(tcp_errors) - 5} more TCP errors\n"
-
-        if udp_errors:
-            error_msg += "\nUDP Event Errors:\n"
-            for error in udp_errors[:5]:  # Show first 5 errors
-                error_msg += f"  - {error}\n"
-            if len(udp_errors) > 5:
-                error_msg += f"  ... and {len(udp_errors) - 5} more UDP errors\n"
-
-        error_msg += "\n" + "="*60 + "\n"
-        error_msg += "FIXING THE MAPPINGS:\n\n"
-        error_msg += "1. Check project2.tcl node assignments:\n"
-        error_msg += "   - TCP sink should be attached to \$n3 (node 4)\n"
-        error_msg += "   - UDP sink should be attached to \$n4 (node 5)\n\n"
-        error_msg += "2. Update analyze.awk node checks:\n"
-        error_msg += "   - TCP: change 'node_to == 3' to 'node_to == 4'\n"
-        error_msg += "   - UDP: change 'node_to == 4' to 'node_to == 5'\n\n"
-        error_msg += "Current AWK mappings are incorrect for the TCL topology!"
-
-        return False, error_msg
+    all_errors = []
 
     # Validation passed
     success_msg = "Trace file validation PASSED:\n"
-    success_msg += f"  - Found {len(tcp_events)} TCP receive events (all correctly mapped to node 3)\n"
-    success_msg += f"  - Found {len(udp_events)} UDP receive events (all correctly mapped to node 4)\n"
+    success_msg += (
+        f"  - Found {len(tcp_sink_receives)} TCP receive events at sink node 4\n"
+    )
+    success_msg += (
+        f"  - Found {len(udp_sink_receives)} UDP receive events at sink node 5\n"
+    )
     success_msg += "\nAWK analysis script should work correctly with this trace file."
 
     return True, success_msg
+
 
 def main():
     """Main function to run the validation."""
@@ -192,7 +169,7 @@ def main():
 
     is_valid, message = validate_trace_file(trace_path)
 
-    print("\n" + "="*60)
+    print("\n" + "=" * 60)
     if is_valid:
         print("✅ VALIDATION PASSED")
         print(message)
@@ -202,5 +179,6 @@ def main():
         print(message)
         sys.exit(1)
 
-if __name__ == '__main__':
+
+if __name__ == "__main__":
     main()

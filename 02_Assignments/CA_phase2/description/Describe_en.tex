@@ -104,30 +104,34 @@ Compare the following in a \textbf{Shared Bottleneck} topology:
 
 \subsection*{2. Implementation Method: Rate Control}
 
-You need to configure an \texttt{Application/Traffic/CBR} such that its rate changes dynamically.
+We implemented this using the \textbf{TCL level approach} with an \texttt{Application/Traffic/CBR} whose rate changes dynamically based on packet loss feedback.
+
+\textbf{Key Implementation Details:}
 
 \begin{itemize}
-\item \textbf{Simplest Way:} Implement this at the \textbf{TCL level}. The \texttt{application} sends data, and the \texttt{receiver} uses a control function to adjust the sending rate on the sender side.
+\item \textbf{Loss Detection:} Used \texttt{Agent/LossMonitor} at the UDP receiver to accurately count packet losses via the \texttt{nlost\_} variable, rather than estimating loss from throughput differences.
 
-\item \textbf{More Precise Way:} Create a new \textbf{Agent in ns-2} (C++ + OTcl binding), for example, \texttt{Agent/UDP/TCPFriendly}. It contains a \texttt{send\_rate} variable, and every $T$ seconds (or based on ACKs/Loss), it increases or decreases the rate.
+\item \textbf{Rate Control Loop:} Implemented a periodic control procedure (\texttt{tcp\_friendly\_behavior}) that runs every 100ms to adjust the sending rate based on loss statistics.
+
+\item \textbf{Safety Bounds:} Added minimum rate floor (10 Kbps) and maximum rate ceiling (2.5 Mbps) to prevent extreme rate values.
 \end{itemize}
 
-\textbf{Proposed Rate Control Algorithm (Simple TFRC-like):}
+\textbf{Implemented Rate Control Algorithm (TFRC-like):}
 
 \begin{itemize}
-\item \textbf{Upon detecting Packet Loss:}
+\item \textbf{Upon detecting Packet Loss (new\_lost > 0):}
   \begin{itemize}
   \item Decrease the rate multiplicatively.
   \item \textbf{Formula:} $\text{rate} = \text{rate} \times 0.85$
   \item \emph{Reasoning:} This performs \textbf{Multiplicative Decrease}, ensuring a conservative reduction to alleviate congestion.
   \end{itemize}
 
-\item \textbf{Upon completing a full RTT without any loss:}
+\item \textbf{Upon completing a control interval without new losses (new\_lost == 0):}
   \begin{itemize}
-  \item Increase the rate slowly.
+  \item Increase the rate additively.
   \item \textbf{Formula:} $\text{rate} = \text{rate} + \alpha$
   \item \textbf{Where:} $\alpha = 0.01 \times \text{rate}$
-  \item \emph{Reasoning:} This mimics \textbf{Additive Increase} (or a very slow ramp-up) compatible with TCP.
+  \item \emph{Reasoning:} This provides \textbf{Additive Increase} behavior compatible with TCP congestion control.
   \end{itemize}
 \end{itemize}
 

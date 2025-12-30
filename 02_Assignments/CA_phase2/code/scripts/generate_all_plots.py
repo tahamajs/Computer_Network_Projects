@@ -26,11 +26,12 @@ import subprocess
 import sys
 import json
 
+
 def load_config():
     """Load configuration from config.json file."""
-    config_path = Path(__file__).resolve().parent.parent / 'config.json'
+    config_path = Path(__file__).resolve().parent.parent / "config.json"
     if config_path.exists():
-        with open(config_path, 'r') as f:
+        with open(config_path, "r") as f:
             return json.load(f)
     else:
         # Fallback defaults
@@ -38,8 +39,9 @@ def load_config():
             "scripts_dir": "scripts",
             "logs_dir": "logs",
             "results_dir": "results",
-            "plots_dir": "plots"
+            "plots_dir": "plots",
         }
+
 
 # Load configuration
 config = load_config()
@@ -47,12 +49,13 @@ config = load_config()
 # Registry of all plotting scripts to execute
 # These scripts are located in the scripts directory as specified in config
 SCRIPTS = [
-    'plot_rate_adaptation.py',        # UDP rate adaptation time-series
-    'plot_throughput_comparison.py',  # Throughput comparison across scenarios
-    'plot_fairness_analysis.py',      # Jain's Fairness Index visualization
-    'plot_packet_loss.py',           # Packet loss analysis with log scale
-    'plot_delay_analysis.py'         # End-to-end delay stability analysis
+    "plot_rate_adaptation.py",  # UDP rate adaptation time-series
+    "plot_throughput_comparison.py",  # Throughput comparison across scenarios
+    "plot_fairness_analysis.py",  # Jain's Fairness Index visualization
+    "plot_packet_loss.py",  # Packet loss analysis with log scale
+    "plot_delay_analysis.py",  # End-to-end delay stability analysis
 ]
+
 
 def run_script(script_name):
     """
@@ -81,7 +84,12 @@ def run_script(script_name):
     # Execute the script using subprocess
     # Run from code/ directory for correct relative path resolution
     code_dir = Path(__file__).resolve().parent.parent
-    result = subprocess.run([sys.executable, str(script)], cwd=str(code_dir))
+
+    # Execute either AWK scripts or Python scripts appropriately
+    if script_name.endswith(".awk"):
+        result = subprocess.run(["awk", "-f", str(script), "out.tr"], cwd=str(code_dir))
+    else:
+        result = subprocess.run([sys.executable, str(script)], cwd=str(code_dir))
 
     # Check execution result
     success = result.returncode == 0
@@ -91,6 +99,7 @@ def run_script(script_name):
         print(f"✗ {script_name} failed with return code {result.returncode}")
 
     return success
+
 
 def main():
     """
@@ -125,7 +134,7 @@ def main():
     print("=" * 60)
 
     # Report final outcome
-    plots_dir = config.get('plots_dir', 'plots')
+    plots_dir = config.get("plots_dir", "plots")
     if success:
         print("🎉 SUCCESS: All plots generated successfully!")
         print(f"Generated files are located in the '{plots_dir}/' directory:")
@@ -141,6 +150,6 @@ def main():
 
     print("=" * 60)
 
-if __name__ == '__main__':
-    main()
 
+if __name__ == "__main__":
+    main()
