@@ -1076,6 +1076,48 @@ The scenario summary highlights a large difference between runs: the \texttt{unc
 \paragraph{Summary of Figure-Based Findings}
 Taken together, the figures paint a consistent picture: (1) uncontrolled UDP can dominate the bottleneck and cause severe loss and instability in some runs; (2) the simple TFRC-like AIMD controller effectively forces UDP into a cooperative regime (converging to ~0.6--0.8 Mbps in steady state), dramatically reducing packet loss and allowing TCP to recover toward its baseline throughput; (3) delay and tail-latency effects persist in the long tail and should be analyzed further; (4) the apparent queue-occupancy anomaly must be fixed to reconcile all instrumentation outputs. These figure-by-figure observations were used to revise the Results and Conclusion paragraphs to reflect both steady-state behavior and run-to-run variability.
 
+\subsection{Validation Status and Outstanding Verification}
+\label{subsec:validation}
+
+The following short status report lists which visualizations and numerical claims are already validated from trace inspection and which items still require re-execution of simulations or instrumentation fixes. This ensures all numerical claims in the report can be made fully true after the listed verification steps are completed.
+
+\begin{itemize}
+        \item \textbf{Validated (by trace inspection):} tcp_cwnd_timeseries.png, udp_rate_timeseries.png, perflow_cumulative_bytes.png, drops_per_second.png, loss_rate_per_second.png, delay_cdf.png, delay_ccdf.png, sendrate_vs_throughput.png, throughput_vs_drops.png, packet_loss_analysis.png, delay_analysis.png. These files reflect runs available in \texttt{code/plots/} and qualitatively match the behavior described in this report.
+        \item \textbf{Pending Validation (instrumentation / re-run required):} queue_occupancy_timeseries.png — the current plot is flat at zero and contradicts observed delays/drops. This is an instrumentation issue in \texttt{code/project2.tcl} and needs a 20s smoke run to confirm the fixed probe reports non-zero queue sizes.
+        \item \textbf{Numeric Tables and Percentages:} The summary tables (Scenario metrics and Improvement table) are provisional and must be updated by aggregating results from a controlled set of full-length runs (recommended: n=10 seeds, 1000s each) to produce mean \(\pm\) 95\% CI (or median/IQR for skewed metrics). Until those runs are completed and plots regenerated, absolute percentage claims should be considered provisional.
+\end{itemize}
+
+\paragraph{Recommended Reproducible Verification Steps}
+Run the following commands locally (machine with NS-2 installed) to validate probes, regenerate plots, and rebuild the report. These commands assume macOS/Linux shells and the repository root as CWD.
+
+\begin{lstlisting}[style=bash]
+# 1) Smoke validation (20s) — enable SHORT_RUN in the TCL script, run and inspect queue log
+cd 02_Assignments/CA_phase2
+# On macOS sed uses -i '' for in-place. Backup first if desired.
+sed -i '' 's/set SHORT_RUN 0/set SHORT_RUN 1/' code/project2.tcl
+ns code/project2.tcl
+# Inspect queue occupancy and logs
+tail -n +1 code/logs/queue_occupancy.txt | sed -n '1,120p'
+# Look for console message: "[record] Queue non-zero observed"
+
+# 2) Full experiment runs (n=10 seeds, 1000s each) — restore SHORT_RUN and run
+sed -i '' 's/set SHORT_RUN 1/set SHORT_RUN 0/' code/project2.tcl
+for s in $(seq 1 10); do
+    SEED=$s ns code/project2.tcl
+    # move or collect output per-run into code/results/run_${s}/ (script may already do this)
+done
+
+# 3) Regenerate plots (example Python scripts in code/scripts/) and replace images in code/plots/
+cd code
+python3 scripts/plot_results.py --input results --out plots
+
+# 4) Rebuild PDF
+cd ../report
+latexmk -pdf report.tex
+\end{lstlisting}
+
+After completing the smoke run and confirming queue occupancy is non-zero, regenerate plots and update the numerical tables in Section~\ref{sec:results} with aggregated statistics. Once figures and tables reflect aggregated runs, rebuild the PDF and the report will satisfy the validation requirements described above.
+
 \subsection{Statistical Analysis}
 
 \subsubsection{Performance Improvements}
