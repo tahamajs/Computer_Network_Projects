@@ -854,7 +854,7 @@ $w$ مسیرش را روی $y$ نگه می‌دارد اما هزینه را ب�
 
 \subsection*{جدول اجرای الگوریتم}
 
-جدول زیر وضعیت هزینه‌ها $D(node)$ و گره قبلی $p(node)$ را در هر مرحله نشان می‌دهد. گره‌هایی که در هر مرحله انتخاب شده و به $N'$ اضافه می‌شوند، با رنگ \textbf{برجسته (Bold)} مشخص شده‌اند.
+جدول زیر وضعیت هزینه‌ها $D(node)$ و گره قبلی $p(node)$ را در هر مرحله نشان می‌دهد. گره‌هایی که در هر مرحله انتخاب شده و به $N'$ اضافه می‌شوند، با رنگ \textbf{برجسته ($Bold$)} مشخص شده‌اند.
 
 \begin{table}[H]
     \centering
@@ -1359,45 +1359,3 @@ for ttl in range(1, MAX_HOPS):
     \item مطالعه و پیاده‌سازی ایده‌های کنترل مسیریابی مبتنی بر نرم‌افزار (\lr{$SDN$}) و مقایسه عملکرد آن‌ها با پروتکل‌های سنتی.
 \end{itemize}
 
-\section*{منابع}
-\begin{thebibliography}{9}
-\bibitem{KuroseRoss}
-James F. Kurose and Keith W. Ross,
-\textit{Computer Networking: A Top-Down Approach},
-Latest edition, Pearson.
-
-\bibitem{RFC4271}
-Y. Rekhter, T. Li, S. Hares,
-\textit{A Border Gateway Protocol 4 (BGP-4)}, RFC 4271, 2006.
-
-\bibitem{RFC2328}
-J. Moy,
-\textit{OSPF Version 2}, RFC 2328, 1998.
-
-\bibitem{RFC1071}
-J. Postel,
-\textit{Internet Protocol—DARPA Internet Program Protocol Specification}, RFC 791.
-
-\bibitem{RFC792}
-J. Postel,
-\textit{Internet Control Message Protocol}, RFC 792.
-
-\end{thebibliography}
-
-\appendix
-\section*{ضمیمه A: نمونه کد و دستورالعمل اجرا}
-کد پیاده‌سازی \lr{$Pinger$} و \lr{$Traceroute$} در شاخه‌ی پروژه موجود است. برای اجرای آزمایش‌ها از دستورات زیر استفاده کنید (مطمئن شوید که برای ارسال بسته‌های $ICMP$ دسترسی ریشه‌ای دارید):
-\begin{verbatim}
-# اجرای پینگر
-sudo python3 scripts/pinger.py --target 8.8.8.8 --count 5
-
-# اجرای تریسروت
-sudo python3 scripts/traceroute.py --target example.com --max-hops 30
-\end{verbatim}
-
-\section*{ضمیمه B: سوالات تکمیلی و تمرین‌ها}
-\begin{enumerate}
-    \item طراحی و تحلیل یک سناریو چندمنظوره که در آن $Poisoned\ Reverse$ باعث بروز مشکل می‌شود؛ سپس راه‌حل مبتنی بر زمانبندی آپدیت‌ها ($Timer\ tuning$) را پیشنهاد دهید.
-    \item پیاده‌سازی یک $route\ reflector$ ساده برای $iBGP$ و تحلیل مزایا/معایب آن در شبکه‌هایی با صدها روتر.
-    \item آزمایش و گزارش عملکرد $Pinger/Traceroute$ در شبکه‌های با $Packet\ Loss$ متغیر و بررسی اثربخشی معیارهای $RTT$ و $Jitter$.
-\end{enumerate}
