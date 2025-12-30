@@ -1,15 +1,8 @@
 # Generated outputs
-/code/plots/*
 /code/logs/*
 /code/results/*
 
-# LaTeX build files
-/report/*.aux
-/report/*.log
-/report/*.bbl
-/report/*.blg
-/report/*.toc
-/report/*.out
+
 
 # OS files
 .DS_Store
@@ -22,4 +15,4 @@
 /code/*.log
 /code/*.txt
 /code/*.zip
-
+/code/*.tr
