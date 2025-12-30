@@ -89,6 +89,7 @@ def parse_out_tr(trace_path=None):
         return None
     recv_bytes = defaultdict(list)  # flow -> list of (time, cumulative_bytes)
     drops_per_sec = defaultdict(lambda: defaultdict(int))  # flow -> sec -> drops
+    sends_per_sec = defaultdict(lambda: defaultdict(int))  # flow -> sec -> sends
     send_time = {}
     delays = defaultdict(list)
     cum_bytes = defaultdict(int)
@@ -120,6 +121,8 @@ def parse_out_tr(trace_path=None):
 
             if event == "+" and pkt_id:
                 send_time[(fid, pkt_id)] = time
+                if fid is not None:
+                    sends_per_sec[fid][int(time)] += 1
             if event == "r" and pkt_id:
                 # record cumulative bytes
                 if fid is not None:
@@ -132,7 +135,7 @@ def parse_out_tr(trace_path=None):
                 sec = int(time)
                 if fid is not None:
                     drops_per_sec[fid][sec] += 1
-    return recv_bytes, drops_per_sec, delays
+    return recv_bytes, drops_per_sec, sends_per_sec, delays
 
 
 def plot_cumulative_bytes(recv_bytes):
@@ -151,6 +154,71 @@ def plot_cumulative_bytes(recv_bytes):
     plt.legend()
     plt.grid(True)
     plt.savefig(os.path.join(PLOTS_DIR, "perflow_cumulative_bytes.png"), dpi=200)
+    plt.close()
+
+
+def plot_loss_rate_time(drops_per_sec, sends_per_sec):
+    plt.figure(figsize=(10, 4))
+    flow_names = {1: "TCP", 2: "UDP"}
+    for fid, dmap in drops_per_sec.items():
+        secs = sorted(set(list(dmap.keys()) + list(sends_per_sec.get(fid, {}).keys())))
+        drops = np.array([dmap.get(s, 0) for s in secs], dtype=float)
+        sends = np.array(
+            [sends_per_sec.get(fid, {}).get(s, 0) for s in secs], dtype=float
+        )
+        # avoid divide by zero
+        loss_rate = np.where(sends > 0, drops / sends, 0.0)
+        plt.plot(
+            secs, loss_rate, marker="o", label=f"Flow {fid} ({flow_names.get(fid)})"
+        )
+    plt.xlabel("Time (s)")
+    plt.ylabel("Loss rate (drops / sent)")
+    plt.title("Per-second loss rate by flow")
+    plt.ylim(0, None)
+    plt.grid(True)
+    plt.legend()
+    plt.savefig(os.path.join(PLOTS_DIR, "loss_rate_per_second.png"), dpi=200)
+    plt.close()
+
+
+def plot_jitter_time(delays):
+    plt.figure(figsize=(10, 4))
+    flow_names = {1: "TCP", 2: "UDP"}
+    for fid, arr in delays.items():
+        if not arr:
+            continue
+        jitter = np.abs(np.diff(np.array(arr))) * 1000.0  # ms
+        plt.plot(
+            np.arange(len(jitter)),
+            jitter,
+            alpha=0.7,
+            label=f"Flow {fid} ({flow_names.get(fid)})",
+        )
+    plt.xlabel("Packet index")
+    plt.ylabel("Jitter (ms)")
+    plt.title("Jitter time-series (per flow)")
+    plt.grid(True)
+    plt.legend()
+    plt.savefig(os.path.join(PLOTS_DIR, "jitter_timeseries.png"), dpi=200)
+    plt.close()
+
+
+def plot_jitter_hist(delays):
+    plt.figure(figsize=(8, 5))
+    flow_names = {1: "TCP", 2: "UDP"}
+    for fid, arr in delays.items():
+        if not arr:
+            continue
+        jitter = np.abs(np.diff(np.array(arr))) * 1000.0
+        plt.hist(
+            jitter, bins=50, alpha=0.5, label=f"Flow {fid} ({flow_names.get(fid)})"
+        )
+    plt.xlabel("Jitter (ms)")
+    plt.ylabel("Count")
+    plt.title("Jitter distribution (histogram)")
+    plt.grid(True)
+    plt.legend()
+    plt.savefig(os.path.join(PLOTS_DIR, "jitter_histogram.png"), dpi=200)
     plt.close()
 
 
@@ -293,9 +361,10 @@ def plot_throughput_vs_drops():
 def main():
     parsed = parse_out_tr()
     if parsed:
-        recv_bytes, drops_per_sec, delays = parsed
+        recv_bytes, drops_per_sec, sends_per_sec, delays = parsed
         plot_cumulative_bytes(recv_bytes)
         plot_drops_time(drops_per_sec)
+        plot_loss_rate_time(drops_per_sec, sends_per_sec)
         plot_delay_cdf(delays)
         plot_delay_ccdf(delays)
     # Always generate time-series plots from logs

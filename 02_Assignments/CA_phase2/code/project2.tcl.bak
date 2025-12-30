@@ -10,7 +10,7 @@
 # 0 = TCP_ONLY (Baseline)
 # 1 = TCP + Uncontrolled UDP
 # 2 = TCP + Controlled UDP (TCP-Friendly)
-set SCENARIO 0
+set SCENARIO 1
 
 # Simulation duration
 set val(stop) 1000.0
