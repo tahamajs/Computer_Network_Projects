@@ -10,10 +10,13 @@
 # 0 = TCP_ONLY (Baseline)
 # 1 = TCP + Uncontrolled UDP
 # 2 = TCP + Controlled UDP (TCP-Friendly)
-set SCENARIO 1
+set SCENARIO 2
 
 # Simulation duration
 set val(stop) 1000.0
+# Set SHORT_RUN to 1 for fast smoke tests (20s), 0 for full runs (1000s)
+set SHORT_RUN 0
+if { $SHORT_RUN } { set val(stop) 20.0 }
 
 # --------------------
 # Initialization
@@ -92,7 +95,8 @@ $ns connect $udp $null
 set cbr [new Application/Traffic/CBR]
 $cbr attach-agent $udp
 $cbr set packetSize_ 1000
-set initial_rate 1.5Mb
+# Use numeric bit-rate in bps (1500000 = 1.5 Mbps)
+set initial_rate 1500000.0
 $cbr set rate_ $initial_rate
 $cbr set random_ false
 
@@ -103,6 +107,9 @@ set current_rate 1500000.0 ;# Initial rate in bps
 set check_interval 0.1     ;# Control loop interval (100ms)
 set last_bytes 0
 set last_lost 0            ;# <<< جدید: برای ذخیره تعداد گم شده‌های قبلی
+# Queue probe helpers
+set queue_nonzero_flag 0   ;# set to 1 after we first observe a non-zero queue (for debug)
+set max_queue 0            ;# track maximum observed queue size (packets)
 
 # --------------------
 # TFRC-like Rate Controller Procedure
@@ -169,7 +176,7 @@ proc tcp_friendly_behavior {} {
 # Data Recording Procedure (CWND & Queue)
 # --------------------
 proc record {} {
-    global ns tcp r1 r2 tcp_cwnd_log queue_log
+    global ns tcp r1 r2 tcp_cwnd_log queue_log queue_nonzero_flag max_queue
     set time 0.1
     set now [$ns now]
 
@@ -177,13 +184,38 @@ proc record {} {
     set tcp_cwnd 0
     catch {set tcp_cwnd [$tcp set cwnd_]}
 
-    # Get Queue Size at Bottleneck
+    # Robust Queue Size retrieval with multiple fallbacks
     set queue_size 0
-    catch {set queue_size [[$ns link $r1 $r2] queue-size]}
+    catch {
+        set link [$ns link $r1 $r2]
+        # 1) Try direct accessor (some ns versions support this)
+        if {[catch {set qs1 [$link queue-size]}]==0 && $qs1 > 0} {
+            set queue_size $qs1
+        } else {
+            # 2) Try to fetch queue object and read known internal fields
+            if {[catch {set queue_obj [$link queue]}]==0} {
+                if {[catch {set qv [$queue_obj set q_]}]==0} {
+                    set queue_size $qv
+                } elseif {[catch {set qv [$queue_obj set q]}]==0} {
+                    set queue_size $qv
+                }
+            }
+        }
+    }
 
     puts $tcp_cwnd_log "$now $tcp_cwnd"
     puts $queue_log "$now $queue_size"
 
+    # Update maximum observed queue
+    if { $queue_size > $max_queue } { set max_queue $queue_size }
+
+    # One-time console confirmation to help debugging in smoke runs
+    if { $queue_size > 0 && !$queue_nonzero_flag } {
+        puts "[record] Queue non-zero observed at time $now s: size=$queue_size pkts"
+        set queue_nonzero_flag 1
+    }
+
+    # Schedule next record; use same interval
     $ns at [expr $now + $time] "record"
 }
 
@@ -210,7 +242,7 @@ if { $SCENARIO == 0 } {
 $ns at $val(stop) "finish"
 
 proc finish {} {
-    global ns f namf rate_log tcp_cwnd_log queue_log
+    global ns f namf rate_log tcp_cwnd_log queue_log max_queue
     $ns flush-trace
     close $f
     close $namf
@@ -223,6 +255,7 @@ proc finish {} {
     puts " - udp_rate_log.txt (UDP Rate changes)"
     puts " - tcp_cwnd_log.txt (TCP Congestion Window)"
     puts " - queue_occupancy.txt (Bottleneck Queue Size)"
+    puts "Max observed queue occupancy (packets): $max_queue"
 
     # exec nam out.nam &
     exit 0

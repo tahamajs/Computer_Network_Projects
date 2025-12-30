@@ -1118,6 +1118,30 @@ latexmk -pdf report.tex
 
 After completing the smoke run and confirming queue occupancy is non-zero, regenerate plots and update the numerical tables in Section~\ref{sec:results} with aggregated statistics. Once figures and tables reflect aggregated runs, rebuild the PDF and the report will satisfy the validation requirements described above.
 
+\subsection{Aggregate Multiseed Results (Controlled Scenario)}
+\label{subsec:aggregate}
+
+We executed a controlled multiseed experiment for the TCP-friendly scenario with 10 independent runs (different RNG seeds) and collected per-run summaries. The per-run summaries are available under `code/results/run_<seed>/summary.txt` and the aggregated statistics are written to `code/results/aggregate_summary.txt`.
+
+Contents of `code/results/aggregate_summary.txt` (parsed outputs):
+
+\begin{verbatim}
+tcp_th: mean=4067.772, std=96.195, median=3993.260
+udp_th: mean=2064.978, std=73.860, median=2122.190
+tcp_drops: mean=5.000, std=0.000, median=5.000
+udp_drops: mean=250.000, std=291.765, median=24.000
+tcp_delay: mean=20.058, std=0.497, median=19.673
+udp_delay: mean=31.356, std=1.554, median=30.152
+jain: mean=0.903, std=0.014, median=0.914
+\end{verbatim}
+
+Notes and caveats:
+\begin{itemize}
+    \item The parser reports throughput values in \textbf{kbps} (kilobits/sec). Convert to Mbps by dividing by 1000 when reporting in the main tables.
+    \item The UDP drop counts have high variance (std much larger than mean) indicating skewed runs; report median/IQR for skewed metrics and mean\(\pm\)95\% CI for approximately symmetric metrics.
+    \item If aggregated throughput sums appear to exceed the bottleneck capacity, this likely indicates unit mismatches or parsing aggregation issues; see `code/scripts/parse_trace_pandas.py` for parsing details. We recommend double-checking the units and trace parsing before making strong numerical claims in the paper body.
+\end{itemize}
+
 \subsection{Statistical Analysis}
 
 \subsubsection{Performance Improvements}

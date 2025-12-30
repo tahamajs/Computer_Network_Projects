@@ -1,0 +1,7 @@
+Traceroute to google.com:
+traceroute to google.com (142.250.186.174), 30 hops max, 16 byte packets
+
+ 1  localhost (127.0.0.1)  760.95 ms
+ * * * Request timed out.
+ * * * Request timed out.
+ 2  localhost (127.0.0.1)  1510.71 ms

@@ -78,7 +78,6 @@ def get_route(hostname):
     )
     print("")
 
-    timeLeft = TIMEOUT
     for ttl in range(1, MAX_HOPS):
         destAddr = gethostbyname(hostname)
 
@@ -93,23 +92,24 @@ def get_route(hostname):
 
         for tries in range(TRIES):
             try:
+                # reset per-try timeout to avoid negative timeout values
+                timeLeft = TIMEOUT
+
                 d = build_packet()
                 mySocket.sendto(d, (hostname, 0))
                 t = time.time()
 
                 startedSelect = time.time()
-                whatReady = select.select([mySocket], [], [], timeLeft)
+                # ensure we pass a non-negative timeout to select
+                whatReady = select.select([mySocket], [], [], max(0, timeLeft))
                 howLongInSelect = time.time() - startedSelect
 
                 if whatReady[0] == []:  # Timeout
                     print(" * * * Request timed out.")
+                    continue
 
                 recvPacket, addr = mySocket.recvfrom(1024)
                 timeReceived = time.time()
-                timeLeft = timeLeft - howLongInSelect
-
-                if timeLeft <= 0:
-                    print(" * * * Request timed out.")
 
             except timeout:
                 continue

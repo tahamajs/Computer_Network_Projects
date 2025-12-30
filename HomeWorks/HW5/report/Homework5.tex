@@ -1,11 +1,16 @@
-% -----------------------------
-% Homework 5 — Report (cleaned)
-% Author: (students)
-% Notes: This file contains the body of Homework 5 answers. Some figures require the `tikz` package in the main document preamble.
-% -----------------------------
-\section{سوال ۱: تحلیل جامع و مقایسه‌ای الگوریتم‌های مسیریابی: رویکرد سراسری در برابر توزیع‌شده}
+% --- placeholder ---
 
-مسیریابی (\lr{Routing}) قلب تپنده شبکه‌های کامپیوتری است که وظیفه تعیین مسیر بهینه برای انتقال بسته‌ها از مبدأ به مقصد را بر عهده دارد. الگوریتم‌های مسیریابی را می‌توان بر اساس نحوه جمع‌آوری اطلاعات و محاسبه مسیر به دو دسته کلی تقسیم کرد:
+\subsection*{English — Complete Answer}
+Routing is the process of selecting paths in a network along which packets travel from source to destination. Two broad families of routing algorithms are commonly compared:
+\begin{itemize}
+  \item \textbf{Link-State (LS):} Each router floods link-state advertisements (LSAs) to build an identical copy of the network graph (LSDB) and computes shortest paths locally (Dijkstra).
+  \item \textbf{Distance-Vector (DV):} Each router maintains and exchanges cost vectors with neighbors and updates using the Bellman–Ford recurrence $d_x(y)=\min_{v\in N(x)}\{c(x,v)+d_v(y)\}$.
+\end{itemize}
+
+The rest of this section provides a detailed, quantitative comparison (message & compute complexity, convergence, robustness, policy considerations), followed by a translated Persian version.
+
+\subsection*{فارسی — پاسخ کامل}
+مسیریابی فرایندی است برای تعیین مسیر انتقال بسته‌ها در شبکه. در ادامه، توضیح دقیق، مقایسه و نکات عملی در هر دو رویکرد ارائه می‌شود.
 \begin{enumerate}
     \item \textbf{الگوریتم‌های سراسری یا حالت لینک (\lr{Link State - LS}):} که در آن تمام روترها تصویری کامل از گراف شبکه دارند.
     \item \textbf{الگوریتم‌های غیرمتمرکز یا بردار فاصله (\lr{Distance Vector - DV}):} که در آن مسیریابی به صورت تکرار‌شونده و توزیع‌شده با اطلاعات محدود همسایگی انجام می‌شود.

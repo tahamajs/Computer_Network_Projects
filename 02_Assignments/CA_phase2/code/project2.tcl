@@ -15,7 +15,7 @@ set SCENARIO 2
 # Simulation duration
 set val(stop) 1000.0
 # Set SHORT_RUN to 1 for fast smoke tests (20s), 0 for full runs (1000s)
-set SHORT_RUN 1
+set SHORT_RUN 0
 if { $SHORT_RUN } { set val(stop) 20.0 }
 
 # --------------------
