@@ -143,7 +143,7 @@ control MyIngress(inout headers_t hdr,
         meta.switch_id = sid;
     }
 
-    table set_switch_id {
+    table switch_id_table {
         actions = {
             set_switch_id;
             NoAction;
@@ -173,7 +173,7 @@ control MyIngress(inout headers_t hdr,
 
     apply {
         // Ensure meta.switch_id is set per switch via control-plane entry
-        set_switch_id.apply();
+        switch_id_table.apply();
 
         // Basic sanity: only for IPv4
         if (hdr.ipv4.isValid()) {
@@ -252,24 +252,17 @@ control MyComputeChecksum(inout headers_t hdr, inout metadata_t meta) {
 control MyDeparser(packet_out packet, in headers_t hdr) {
     apply {
         packet.emit(hdr.ethernet);
-        if (hdr.ipv4.isValid()) {
-            packet.emit(hdr.ipv4);
-            if (hdr.udp.isValid()) {
-                packet.emit(hdr.udp);
-                if (hdr.int_shim.isValid()) {
-                    packet.emit(hdr.int_shim);
-                    bit<8> c = hdr.int_shim.count;
-                    if (c > 0) packet.emit(hdr.int_hop[0]);
-                    if (c > 1) packet.emit(hdr.int_hop[1]);
-                    if (c > 2) packet.emit(hdr.int_hop[2]);
-                    if (c > 3) packet.emit(hdr.int_hop[3]);
-                    if (c > 4) packet.emit(hdr.int_hop[4]);
-                    if (c > 5) packet.emit(hdr.int_hop[5]);
-                    if (c > 6) packet.emit(hdr.int_hop[6]);
-                    if (c > 7) packet.emit(hdr.int_hop[7]);
-                }
-            }
-        }
+        packet.emit(hdr.ipv4);
+        packet.emit(hdr.udp);
+        packet.emit(hdr.int_shim);
+        packet.emit(hdr.int_hop[0]);
+        packet.emit(hdr.int_hop[1]);
+        packet.emit(hdr.int_hop[2]);
+        packet.emit(hdr.int_hop[3]);
+        packet.emit(hdr.int_hop[4]);
+        packet.emit(hdr.int_hop[5]);
+        packet.emit(hdr.int_hop[6]);
+        packet.emit(hdr.int_hop[7]);
     }
 }
 

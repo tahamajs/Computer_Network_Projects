@@ -59,7 +59,7 @@ INT (In-band Network Telemetry) means that switches attach measurement metadata 
   \item \textbf{Task A (P4 registers):} maintain two 32-bit registers (size 1 per switch) to track total INT packets and cumulative queue depth.
   \item \textbf{Task B (receiver average):} compute and print the average queue depth across hops in each received INT packet:
   \[
-          ext{avg\_qdepth} = \frac{\sum_{i=1}^{N} qdepth_i}{N}, \quad N = \text{number of hop records in the packet}
+    	ext{avg\_qdepth} = \frac{\sum_{i=1}^{N} qdepth_i}{N}, \quad N = \text{number of hop records in the packet}
   \]
   \item \textbf{Task C (UDP vs TCP discussion):} run experiments and explain why queue depths differ between UDP load and TCP-controlled traffic.
   \item \textbf{Deliverables:} screenshots of runs and short analysis notes.

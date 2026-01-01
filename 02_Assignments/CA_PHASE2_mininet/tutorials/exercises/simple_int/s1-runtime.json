@@ -5,7 +5,7 @@
     "context": "build/simple_int.json",
     "table_entries": [
         {
-            "table": "MyIngress.set_switch_id",
+            "table": "MyIngress.switch_id_table",
             "action_name": "MyIngress.set_switch_id",
             "action_params": {
                 "sid": 1
