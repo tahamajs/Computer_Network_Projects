@@ -14,19 +14,7 @@ RUN apt-get update && apt-get install -y \
 
 # Install Python packages
 RUN pip3 install --upgrade pip && \
-    pip3 install scapy ipaddress networkx
-
-# Clone p4-learning repository
-WORKDIR /root
-RUN git clone https://github.com/nsg-ethz/p4-learning.git
-
-# Install p4-learning requirements
-WORKDIR /root/p4-learning
-RUN if [ -f requirements.txt ]; then pip3 install -r requirements.txt; fi
-
-# Add p4-learning utils to PATH
-ENV PATH="/root/p4-learning/utils:${PATH}"
-ENV PYTHONPATH="/root/p4-learning/utils:${PYTHONPATH}"
+    pip3 install scapy ipaddress networkx protobuf grpcio p4runtime
 
 # Set working directory
 WORKDIR /workspace
