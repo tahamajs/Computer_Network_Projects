@@ -5,6 +5,13 @@
     "context": "build/simple_int.json",
     "table_entries": [
         {
+            "table": "MyIngress.set_switch_id",
+            "action_name": "MyIngress.set_switch_id",
+            "action_params": {
+                "sid": 2
+            }
+        },
+        {
             "table": "MyIngress.l2_fwd",
             "match": {
                 "hdr.ethernet.dstAddr": "00:00:00:00:02:02"

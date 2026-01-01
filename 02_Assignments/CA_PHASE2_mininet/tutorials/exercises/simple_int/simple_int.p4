@@ -52,7 +52,7 @@ header udp_t {
 }
 
 struct metadata_t {
-    /* empty for now */
+    bit<32> switch_id;
 }
 
 struct headers_t {
@@ -138,6 +138,20 @@ control MyVerifyChecksum(inout headers_t hdr, inout metadata_t meta) {
 control MyIngress(inout headers_t hdr,
                   inout metadata_t meta,
                   inout standard_metadata_t standard_metadata) {
+    // Per-switch ID is injected via a table to avoid relying on non-existent standard_metadata.switch_id
+    action set_switch_id(bit<32> sid) {
+        meta.switch_id = sid;
+    }
+
+    table set_switch_id {
+        actions = {
+            set_switch_id;
+            NoAction;
+        }
+        size = 1;
+        default_action = NoAction();
+    }
+
     // Simple L2 forwarding table
     action set_egress(bit<9> port, bit<48> dmac, bit<48> smac) {
         hdr.ethernet.dstAddr = dmac;
@@ -158,6 +172,9 @@ control MyIngress(inout headers_t hdr,
     }
 
     apply {
+        // Ensure meta.switch_id is set per switch via control-plane entry
+        set_switch_id.apply();
+
         // Basic sanity: only for IPv4
         if (hdr.ipv4.isValid()) {
             // INT handling: if UDP dst port matches
@@ -190,7 +207,7 @@ control MyIngress(inout headers_t hdr,
                 bit<8> idx = hdr.int_shim.count;
                 if (idx < MAX_INT_HOPS) {
                     hdr.int_hop[idx].setValid();
-                    hdr.int_hop[idx].switch_id = (bit<32>) standard_metadata.switch_id;
+                    hdr.int_hop[idx].switch_id = meta.switch_id;
                     hdr.int_hop[idx].qdepth    = qdepth32;
                     hdr.int_hop[idx].egress_port = (bit<16>) standard_metadata.egress_spec;
                     hdr.int_hop[idx]._pad = 0;
