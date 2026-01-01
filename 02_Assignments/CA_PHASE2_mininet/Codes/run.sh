@@ -5,13 +5,11 @@
 echo "Starting P4 topology..."
 sudo p4run
 
-# Wait for Mininet to start
-sleep 2
+# Note: After p4run starts Mininet, run these commands manually in the Mininet CLI:
+# mininet> h2 python3 receive.py &
+# mininet> h1 python3 send.py 10.0.2.2 "INT test" 5
 
-echo "Starting receiver on h2..."
-mininet> h2 python3 receive.py &
-
-echo "Sending INT packets from h1..."
-mininet> h1 python3 send.py 10.0.2.2 "INT test" 5
-
-echo "Done. Check h2 output for INT data and average queue depth."
+echo "Mininet started. Run the following in Mininet CLI:"
+echo "  h2 python3 receive.py &"
+echo "  h1 python3 send.py 10.0.2.2 \"INT test\" 5"
+echo "Then check h2 output for INT data and average queue depth."
