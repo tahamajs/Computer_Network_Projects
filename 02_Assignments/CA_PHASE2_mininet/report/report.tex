@@ -1,146 +1,348 @@
 \documentclass[11pt,a4paper]{article}
+
 \usepackage[margin=1in]{geometry}
 \usepackage{hyperref}
 \usepackage{graphicx}
-\usepackage{amsmath}
+\usepackage{amsmath,amssymb}
+\usepackage{booktabs}
 \usepackage{listings}
 \usepackage{xcolor}
+\usepackage{microtype}
+\usepackage{enumitem}
 
-\hypersetup{
-  colorlinks=true,
-  linkcolor=blue,
-  urlcolor=blue,
-  citecolor=blue
+\hypersetup{colorlinks=true, linkcolor=blue, urlcolor=blue, citecolor=blue}
+
+% --- Listings style (Python/P4/CLI snippets) ---
+\lstset{
+  basicstyle=\ttfamily\small,
+  keywordstyle=\color{blue},
+  commentstyle=\color{gray},
+  stringstyle=\color{teal},
+  showstringspaces=false,
+  breaklines=true,
+  frame=single,
+  columns=fullflexible
 }
 
-	itle{P4 Programmable Switches: In-band Network Telemetry (INT) \newline \large Course Project 2 Report}
-\author{Taha Majlesi -- 810101504 \and Kiarash Khorasani Zavareh -- 810101413}
+% --- Figure helper: compile even if screenshots are missing ---
+\newcommand{\safeincludegraphics}[3][]{%
+  \IfFileExists{#2}{\includegraphics[#1]{#2}\\\small{#3}}{%
+    \fbox{\parbox{0.92\linewidth}{\textbf{Missing figure:} #2\\\textit{Add your screenshot to report/figures and recompile.}}}\\\small{#3}%
+  }%
+}
+
+	itle{P4 Programmable Switches: In-band Network Telemetry (INT)\\\large Computer Networks --- Course Project 2}
+\author{Taha Majlesi --- 810101504 \and Kiarash Khorasani Zavareh --- 810101413}
 \date{January 2026}
 
 \begin{document}
 \maketitle
 
-\section{Introduction}
-This project implements in-band network telemetry (INT) on P4-programmable switches using the \texttt{simple\_int} example. The objectives are:
-\begin{enumerate}
-  \item Run the baseline INT pipeline to observe hop-by-hop metadata (switch ID, queue depth, egress port).
-  \item Extend the data plane with registers to accumulate packet counts and cumulative queue depth.
-  \item Update the receiver to compute per-packet average queue depth.
-  \item Compare queue behavior under UDP and TCP traffic and discuss congestion-control effects.
+\begin{abstract}
+This report documents an implementation of In-band Network Telemetry (INT) using a P4-programmable data plane (BMv2 / v1model) based on the \texttt{simple\_int} example. Each switch appends hop-by-hop telemetry to selected packets, including (i) the switch identifier, (ii) the egress queue depth at the time the packet is enqueued, and (iii) the chosen output port.
+
+In addition to the baseline INT behavior, we extend the data plane with stateful registers that accumulate (a) total INT packets observed and (b) the cumulative sum of queue depths, and we extend the receiver to compute and print the \emph{per-packet average} queue depth across all hops recorded in that packet. Finally, we discuss queue depth behavior under aggressive UDP traffic and compare it with scenarios where TCP background traffic is present, highlighting the role of congestion control in queue buildup.
+\end{abstract}
+
+	ableofcontents
+\newpage
+
+\section{Problem Statement and Requirements}
+This coursework is built around the \texttt{simple\_int} example and asks us to (1) run baseline INT, (2) extend the P4 data plane with cumulative statistics, (3) extend the receiver to compute average queue depth, and (4) compare queue depth behavior for UDP and TCP scenarios.
+
+\subsection{What ``INT'' means in this project}
+INT (In-band Network Telemetry) means that switches attach measurement metadata \emph{inside} the packet itself as it traverses the network. Unlike traditional monitoring (SNMP, sFlow, NetFlow) which exports telemetry out-of-band, INT directly annotates packets so the receiver (or a collector) can reconstruct a hop-by-hop view for that specific packet.
+
+\subsection{Required tasks (as implemented)}
+\begin{enumerate}[label=\textbf{R\arabic*.}, leftmargin=*]
+  \item \textbf{Baseline run:} run the INT pipeline and observe hop metadata per packet.
+  \item \textbf{Task A (P4 registers):} maintain two 32-bit registers (size 1 per switch) to track total INT packets and cumulative queue depth.
+  \item \textbf{Task B (receiver average):} compute and print the average queue depth across hops in each received INT packet:
+  \[
+      		ext{avg\_qdepth} = \frac{\sum_{i=1}^{N} qdepth_i}{N}, \quad N = \text{number of hop records in the packet}
+  \]
+  \item \textbf{Task C (UDP vs TCP discussion):} run experiments and explain why queue depths differ between UDP load and TCP-controlled traffic.
+  \item \textbf{Deliverables:} screenshots of runs and short analysis notes.
 \end{enumerate}
 
-\paragraph{Conceptual overview.} INT appends measurement headers to live data packets instead of exporting telemetry out-of-band. Each switch in the path can contribute fields (e.g., switch ID, queue depth) into a hop list. Queue depth is an instantaneous congestion indicator; averaging across hops reveals end-to-end congestion footprint. Registers provide stateful, device-wide counters that persist across packets, enabling cumulative statistics.
-
-\paragraph{INT headers (simplified).} The pipeline prepends an INT shim (type, count) followed by a vector of hop entries, each containing \texttt{switch\_id}, \texttt{qdepth}, and \texttt{egress\_port}. The IPv4 and UDP lengths are updated when hop entries are added to preserve packet validity.
-
-\section{Environment}
+\section{Repository Layout (This Submission)}
+We provide a self-contained copy of the exercise under \texttt{02\_Assignments/CA\_PHASE2\_mininet/Codes/}. Key files:
 \begin{itemize}
-  \item P4 toolchain with BMv2 (\texttt{simple\_switch}) and Mininet (via \texttt{opennetworking/p4mn} container or course VM). BMv2 executes the P4 program; Mininet emulates the topology.
-  \item Python 3 with Scapy for sender/receiver scripts (INT packet crafting and parsing).
-  \item Code location: \texttt{tutorials/exercises/simple\_int/} (mirrored in \texttt{Codes/}).
+  \item \texttt{Codes/simple\_int.p4}: data plane (parser + ingress register updates + INT hop insertion).
+  \item \texttt{Codes/send.py}: traffic generator (UDP destination port 9000).
+  \item \texttt{Codes/receive.py}: telemetry collector (Scapy) printing hop list + average queue depth.
+  \item \texttt{Codes/p4app.json}, \texttt{Codes/s1-runtime.json}, \texttt{Codes/s2-runtime.json}: topology and runtime switch table entries.
+  \item \texttt{Codes/run\_tests.sh}: basic syntax checks.
 \end{itemize}
 
-\section{Implementation}
-\subsection{Data Plane (\texttt{simple\_int.p4})}
+\section{Background and Concepts}
+\subsection{P4 programmable switches and the v1model target}
+P4 is a language for programming packet processing pipelines. Instead of hard-coding protocol behaviors (e.g., fixed IPv4 forwarding), P4 lets us define a parser, match-action logic, and a deparser.
+
+In this project we target \texttt{BMv2} (Behavioral Model v2), a software switch that implements the \texttt{v1model} architecture. The \texttt{v1model} architecture supplies standard metadata that is produced by the switch during processing. Two pieces of metadata are particularly important for telemetry:
 \begin{itemize}
-  \item \textbf{Registers for cumulative state:} Two device-wide registers (size 1, 32-bit): \texttt{pkt\_count\_reg} and \texttt{qdepth\_sum\_reg}. These persist across packets and allow computing long-run averages.
-  \item \textbf{Type handling:} \texttt{standard\_metadata.enq\_qdepth} is up to 19 bits; it is zero-extended to 32 bits before arithmetic to avoid overflow and sign issues.
-  \item \textbf{Update sequence (ingress):}
-    \begin{enumerate}
-      \item Read current register values (index 0 for both registers).
-      \item Increment packet counter; accumulate the zero-extended queue depth.
-      \item Write the updated values back to the registers.
-    \end{enumerate}
-  \item \textbf{INT hop attachment:} For packets with INT UDP destination port, append a hop entry with \texttt{switch\_id}, \texttt{qdepth}, and \texttt{egress\_port}, and bump the shim \texttt{count}. Limit is \texttt{MAX\_INT\_HOPS}.
-  \item \textbf{Length fixes:} IPv4 total length and UDP length are increased by the size of each added hop (12 bytes per hop here) to keep checksums consistent.
-  \item \textbf{Forwarding:} A simple L2 table with static entries from \texttt{s1-runtime.json} and \texttt{s2-runtime.json} drives egress selection.
+  \item \texttt{standard\_metadata.switch\_id}: identifies the switch instance.
+  \item \texttt{standard\_metadata.enq\_qdepth}: egress queue depth at enqueue time (a congestion signal).
 \end{itemize}
 
-\subsection{Receiver (\texttt{receive.py})}
+\subsection{Why queue depth is a useful congestion signal}
+Queues form when the offered load temporarily exceeds the service rate. A growing queue depth implies rising latency (queueing delay), and persistent queues often imply congestion. Measuring queue depth hop-by-hop helps diagnose where packets experience contention.
+
+In a simple setting, queueing delay is roughly proportional to queue occupancy. Thus, even without measuring time directly, \texttt{enq\_qdepth} provides a practical indicator of how congested a link/switch is at the moment a packet is enqueued.
+
+\subsection{UDP vs TCP: why we expect different behavior}
+UDP has no built-in congestion control: a sender can transmit at a fixed rate even if the network is congested. TCP, on the other hand, adjusts its sending rate based on perceived congestion (loss/RTT changes) using congestion control (slow start, congestion avoidance, etc.). As a result:
 \begin{itemize}
-  \item Parses INT shim and hop list using Scapy bindings tied to UDP destination port 9000.
-  \item Prints per-hop metadata and computes per-packet average queue depth: \(\text{avg} = \frac{\sum qdepth}{N}\), where \(N\) is the number of hop records in the packet.
-  \item Accepts INT packets for both UDP and TCP payloads (filter is on UDP dport for INT, but can be extended for TCP if needed).
+  \item \textbf{Aggressive UDP:} can create higher and more variable queue depths.
+  \item \textbf{TCP flows:} tend to self-throttle, often producing lower or more stable queue depths (depending on the bottleneck and buffers).
 \end{itemize}
 
-\subsection{Sender (\texttt{send.py})}
-\begin{itemize}
-  \item Emits UDP packets to destination host (default INT port 9000) with configurable payload and count, enabling controlled load generation for telemetry capture.
-\end{itemize}
+\section{System Design}
+\subsection{Topology and traffic model}
+The \texttt{simple\_int} topology is a small chain:
+\begin{center}
+  exttt{h1 --- s1 --- s2 --- h2}
+\end{center}
+We send application traffic from \texttt{h1} to \texttt{h2}. Switches append INT hop records as packets traverse them.
 
-\section{How to Run}
-\subsection{Using Docker (recommended on macOS host)}
-\begin{enumerate}
-  \item From \texttt{tutorials/}: \texttt{docker run --privileged -it --rm -v "$(pwd)":/workspace opennetworking/p4mn:latest bash}
-  \item Inside container: \texttt{cd /workspace/exercises/simple\_int}
-  \item Start Mininet/P4: \texttt{sudo p4run} (or \texttt{python3 ../../utils/run\_exercise.py} if available).
-  \item In Mininet CLI: \texttt{h2 python3 receive.py \&} then \texttt{h1 python3 send.py 10.0.2.2 "INT test" 5}.
+\subsection{Packet format}
+For INT-marked traffic in our implementation, the packet format is:
+\[
+  exttt{Ethernet / IPv4 / UDP / INT\_SHIM / INT\_HOP[\,count\,] / payload}
+\]
+
+\paragraph{INT shim header.} The shim carries \texttt{int\_type} and a \texttt{count} field indicating the number of hop records currently present.
+
+\paragraph{Hop record.} Each hop record contains:
+\begin{itemize}
+  \item \texttt{switch\_id} (32 bits)
+  \item \texttt{qdepth} (32 bits, zero-extended from \texttt{enq\_qdepth})
+  \item \texttt{egress\_port} (16 bits)
+\end{itemize}
+The hop record size is 12 bytes; therefore each additional hop record increases \texttt{IPv4.totalLen} and \texttt{UDP.length} by 12.
+
+\subsection{Trigger condition}
+To keep parsing and processing simple and deterministic, we apply INT only to packets that match:
+\begin{center}
+  extbf{UDP destination port 9000}
+\end{center}
+This matches the behavior of \texttt{send.py} and \texttt{receive.py} in this submission.
+
+\section{Implementation Details}
+\subsection{Data plane: \texttt{simple\_int.p4}}
+This section explains what the P4 program does in terms of pipeline stages.
+
+\subsubsection{Parser}
+The parser extracts Ethernet and IPv4 headers. It then checks \texttt{ipv4.protocol} and extracts UDP only when the protocol indicates UDP. Finally, it parses the INT shim and hop list \emph{only if} the UDP destination port is 9000. This conditional parsing is important: it avoids attempting to parse INT headers from arbitrary UDP traffic.
+
+\subsubsection{Ingress match-action and forwarding}
+Forwarding uses a simple layer-2 table \texttt{l2\_fwd} keyed by destination MAC address. Runtime JSON files populate this table so each switch knows which output port to use.
+
+\subsubsection{Task A: cumulative registers}
+We implement two registers (each with one entry) to keep cumulative statistics per switch:
+\begin{itemize}
+  \item \texttt{pkt\_count\_reg}: total number of INT packets processed
+  \item \texttt{qdepth\_sum\_reg}: sum of \texttt{enq\_qdepth} over those packets
+\end{itemize}
+Operationally, for every INT packet seen by a switch we:
+\begin{enumerate}[leftmargin=*]
+  \item read both registers at index 0
+  \item zero-extend \texttt{standard\_metadata.enq\_qdepth} from 19 bits to 32 bits
+  \item increment packet count and add the queue depth to the cumulative sum
+  \item write both updated values back
+\end{enumerate}
+\paragraph{Why zero-extension matters.} If we add a \texttt{bit<19>} value into a \texttt{bit<32>} accumulator without careful casting, we risk either a compilation/type error or unintended truncation. The implementation explicitly casts the 19-bit value to 32-bit.
+
+\subsubsection{INT hop insertion and length updates}
+When processing an INT packet, the switch ensures the INT shim exists and then appends a hop record at index \texttt{count}. After inserting a new record it increments \texttt{count} and updates:
+\[
+\Delta \texttt{ipv4.totalLen} = \Delta \texttt{udp.length} = 12\,\text{bytes per hop}
+\]
+Finally, the IPv4 header checksum is recomputed in the checksum stage.
+
+\subsection{Receiver: \texttt{receive.py} (Task B)}
+The receiver uses Scapy to sniff packets, parse the INT shim and hop list, and compute the average queue depth for each packet.
+
+\paragraph{Protocol filter.} The current receiver is intentionally simple: it sniffs only \textbf{UDP destination port 9000} and binds \texttt{IntShim} immediately after UDP. This matches the trigger condition in the P4 program.
+
+\paragraph{Average queue depth.} After decoding the hop list, the receiver computes:
+\[
+	ext{avg\_qdepth} = \frac{1}{N}\sum_{i=1}^{N} qdepth_i
+\]
+and prints it with two decimal places. This per-packet average is useful because it summarizes the end-to-end congestion experienced across the path.
+
+\subsection{Sender: \texttt{send.py}}
+The sender crafts \texttt{Ether/IP/UDP} packets with destination port 9000 and sends them from \texttt{h1-eth0}. The payload is a simple string; the INT headers are inserted by switches.
+
+\section{How to Run (Reproducibility)}
+\subsection{Recommended: course P4 VM}
+The most reliable setup is the provided P4 VM with BMv2, Mininet, and \texttt{p4run} preinstalled.
+
+\begin{enumerate}[leftmargin=*]
+  \item Copy \texttt{Codes/} to the VM and enter it.
+  \item Start the topology and switches:
+\begin{lstlisting}[language=bash]
+sudo p4run
+\end{lstlisting}
+  \item In Mininet, start the receiver on \texttt{h2}:
+\begin{lstlisting}[language=bash]
+mininet> h2 python3 receive.py
+\end{lstlisting}
+  \item Send packets from \texttt{h1}:
+\begin{lstlisting}[language=bash]
+mininet> h1 python3 send.py 10.0.2.2 "INT test" 5
+\end{lstlisting}
 \end{enumerate}
 
-\subsection{Using Course VM}
-\begin{enumerate}
-  \item Copy \texttt{Codes/} or \texttt{tutorials/exercises/simple\_int/} into the VM.
-  \item Run \texttt{sudo p4run} in that directory.
-  \item In Mininet CLI: \texttt{h2 python3 receive.py \&} then \texttt{h1 python3 send.py 10.0.2.2 "INT test" 5}.
-\end{enumerate}
+\subsection{Docker notes (macOS host)}
+The repository contains Docker notes in \texttt{Codes/DOCKER\_INSTRUCTIONS.md}. Some container images do not ship with \texttt{p4run}; in that case a manual BMv2/Mininet setup (or the course VM) is recommended.
 
-\subsection{Interpreting Outputs}
-\begin{itemize}
-  \item Each received packet prints hop records and the computed average queue depth. Larger averages indicate higher congestion along the path.
-  \item Registers maintain cumulative totals; you can read them via BMv2 runtime CLI or by adding a debug dump action (optional).
-\end{itemize}
+\subsection{Offline validation (no VM)}
+Even without running BMv2/Mininet, we can validate basic script correctness and show example output for documentation:
+\begin{lstlisting}[language=bash]
+cd Codes
+./run_tests.sh
+python3 demo_expected_output.py
+\end{lstlisting}
 
 \section{Experiments}
-\subsection{Baseline INT}
+This section describes experiments to satisfy Task C and generate deliverable screenshots.
+
+\subsection{Experiment 1: Baseline INT correctness}
+	extbf{Goal:} verify that the receiver prints per-hop telemetry and the average queue depth for each received packet.
+
+	extbf{Procedure:}
+\begin{lstlisting}[language=bash]
+mininet> h2 python3 receive.py
+mininet> h1 python3 send.py 10.0.2.2 "INT test" 5
+\end{lstlisting}
+
+	extbf{What to capture:} a screenshot that clearly shows (i) at least one packet, (ii) multiple hop records, and (iii) the computed average.
+
+\subsection{Experiment 2: UDP stress / higher offered load}
+	extbf{Goal:} observe queue depth behavior when the sender does not back off.
+
+	extbf{Procedure:}
+\begin{lstlisting}[language=bash]
+mininet> h2 python3 receive.py &
+mininet> h1 python3 send.py 10.0.2.2 "INT UDP" 50
+\end{lstlisting}
+
+	extbf{Expected qualitative outcome:} queue depths tend to be larger and more variable than in the baseline run.
+
+\subsection{Experiment 3: TCP background traffic with INT probing}
+	extbf{Important note (about this submission):} INT insertion here is implemented for \textbf{UDP dport 9000 only}. Therefore, to study ``UDP vs TCP'' behavior, we generate a TCP background flow (\texttt{iperf}) while continuing to send low-rate INT UDP probe packets and observe how their reported queue depths change.
+
+	extbf{Procedure:}
+\begin{lstlisting}[language=bash]
+mininet> h2 python3 receive.py &
+mininet> h2 iperf -s -p 5001 &
+mininet> h1 iperf -c 10.0.2.2 -p 5001 -t 10
+mininet> h1 python3 send.py 10.0.2.2 "INT probe" 20
+\end{lstlisting}
+
+	extbf{Interpretation:} TCP congestion control typically moderates sending rate once congestion is detected, so queues often grow less aggressively than under an equally aggressive UDP sender.
+
+\subsection{Optional: Reading cumulative registers}
+	extbf{Goal:} demonstrate that registers are updating and provide a device-wide cumulative average:
+\[
+	ext{cumulative\_avg\_qdepth} = \frac{\texttt{qdepth\_sum\_reg[0]}}{\texttt{pkt\_count\_reg[0]}}
+\]
+
+\begin{lstlisting}[language=bash]
+mininet> sh simple_switch_CLI --thrift-port 9090
+RuntimeCmd: register_read pkt_count_reg 0
+RuntimeCmd: register_read qdepth_sum_reg 0
+\end{lstlisting}
+
+\section{Results and Discussion}
+\subsection{What to report (recommended structure)}
+For a strong submission, include:
 \begin{itemize}
-  \item Goal: Verify INT header insertion and hop metadata correctness.
-  \item Expected output on \texttt{h2}: hop-by-hop INT records showing switch ID, queue depth, and egress port; an average queue depth line per packet.
+  \item \textbf{Representative receiver outputs} for baseline, UDP stress, and TCP-background runs.
+  \item \textbf{A short explanation} of why queue depth changes, tied to congestion control.
+  \item \textbf{One paragraph on limitations} (e.g., small topology, software switch, limited queue model).
 \end{itemize}
 
-\subsection{UDP Load}
+\subsection{Example output (for formatting reference)}
+If you cannot run the VM immediately, \texttt{Codes/demo\_expected\_output.py} provides example receiver output. Replace this section with screenshots from your real run when possible.
+
+\begin{lstlisting}
+--- INT packet received ---
+Switch ID: 1 | Queue Depth: 18 | Output Port: 2
+Switch ID: 2 | Queue Depth: 24 | Output Port: 1
+Average Queue Depth: 21.00
+\end{lstlisting}
+
+\subsection{Why UDP often shows higher queue depths}
+When traffic is injected faster than the bottleneck link can service it, packets accumulate in the egress queue. An aggressive UDP sender (fixed-rate, no congestion feedback) can keep offering load above capacity. The queue depth measured by \texttt{enq\_qdepth} therefore rises and fluctuates.
+
+\subsection{Why TCP background traffic can look ``smoother''}
+TCP adapts its sending rate in response to congestion signals (e.g., loss or RTT increases). While TCP can still fill buffers (especially during slow start), over time it tends to reduce its rate when the path is congested. This self-throttling often produces lower or more stable queue depths than an equally aggressive UDP sender.
+
+\subsection{Limitations}
 \begin{itemize}
-  \item Command: \texttt{h1 python3 send.py 10.0.2.2 "INT UDP" 50}
-  \item Observation: Queue depth rises with offered load; average queue depth increases and may fluctuate significantly because UDP is not congestion-controlled.
+  \item The test topology is small (two switches), so it illustrates concepts but does not capture complex multi-path behaviors.
+  \item Queue depth is a snapshot taken at enqueue time; it does not directly report per-packet delay, loss, or throughput.
+  \item The INT trigger is limited to UDP destination port 9000 in this submission.
 \end{itemize}
 
-\subsection{TCP Load}
+\section{Evidence and Screenshots (Deliverables)}
+Save screenshots under \texttt{report/figures/} and include them in the PDF.
+
 \begin{itemize}
-  \item Commands: \texttt{h2 iperf -s -p 5001} and \texttt{h1 iperf -c 10.0.2.2 -p 5001 -t 10}
-  \item Observation: TCP congestion control moderates queue growth; average queue depth is lower and more stable compared to UDP.
+  \item \textbf{S1: Startup} --- successful \texttt{sudo p4run} and \texttt{mininet>} prompt.
+  \item \textbf{S2: UDP receiver output} --- hop list + average queue depth.
+  \item \textbf{S3: TCP background} --- INT probe output while \texttt{iperf} is running.
+  \item \textbf{S4 (optional): Registers} --- reads of \texttt{pkt\_count\_reg} and \texttt{qdepth\_sum\_reg}.
 \end{itemize}
 
-\subsection{Discussion of Congestion Signals}
-\begin{itemize}
-  \item Queue depth reflects instantaneous congestion. INT exposes per-hop queue depth, enabling localization of congested switches.
-  \item Aggregating (averaging) across hops produces an end-to-end congestion indicator. Rising averages imply either a single hot spot or multiple moderately loaded hops.
-  \item UDP vs. TCP: UDP can sustain high send rates without back-off, pushing queues higher; TCP adapts via congestion control (cwnd reduction, pacing), limiting queue buildup.
-\end{itemize}
+\subsection{Figure placeholders (safe to compile)}
+The boxes below compile even if the image files do not exist yet.
 
-\section{Screenshots and Evidence (to capture)}
-\begin{itemize}
-  \item \textbf{S1: Baseline startup}\footnote{Take a screenshot after running \texttt{sudo p4run} showing successful BMv2 compilation and Mininet prompt.}
-  \item \textbf{S2: Receiver output (UDP)}\footnote{In Mininet: \texttt{h2 python3 receive.py} while \texttt{h1} sends 5--10 packets; capture hop lines plus average queue depth.}
-  \item \textbf{S3: Receiver output (TCP load)}\footnote{Run \texttt{iperf} TCP test; capture hop lines and average queue depth during the transfer.}
-  \item \textbf{S4: Optional registers}\footnote{If you dump register values (packet count, cumulative queue depth) via BMv2 CLI, capture the readout.}
-\end{itemize}
+\begin{center}
+  \safeincludegraphics[width=0.95\linewidth]{figures/s1-p4run-startup.png}{Figure 1: P4run startup and Mininet prompt.}
+\end{center}
 
-Save screenshots under \texttt{report/figures/} and reference them in the PDF if needed (e.g., \texttt{\includegraphics[width=0.9\linewidth]{figures/s2-receiver-udp.png}}).
+\begin{center}
+  \safeincludegraphics[width=0.95\linewidth]{figures/s2-receiver-udp.png}{Figure 2: Receiver output for UDP INT packets (hop list + average).}
+\end{center}
 
-\section{Results Summary}
-\begin{itemize}
-  \item Registers correctly accumulate packet count and queue depth across packets; average queue depth is computed per received packet.
-  \item UDP traffic shows higher and more variable queue depth; TCP adapts and keeps queues shorter due to congestion control.
-  \item INT hop metadata (switch ID, queue depth, egress port) is appended correctly and visible at the receiver.
-\end{itemize}
+\begin{center}
+  \safeincludegraphics[width=0.95\linewidth]{figures/s3-receiver-tcp.png}{Figure 3: Receiver output while TCP background traffic runs (INT probes).}
+\end{center}
+
+\begin{center}
+  \safeincludegraphics[width=0.95\linewidth]{figures/s4-registers.png}{Figure 4 (optional): Register readout for cumulative statistics.}
+\end{center}
 
 \section{Conclusion}
-We implemented INT with cumulative statistics on BMv2/Mininet and added receiver-side average queue depth reporting. The solution meets all assignment requirements and supports comparison of queue behavior under UDP vs. TCP traffic. INT provides fine-grained, per-hop congestion visibility without separate telemetry flows, and the cumulative registers enable long-run aggregation on the device.
+We implemented INT hop insertion for UDP destination port 9000 on a P4-programmable BMv2 switch pipeline and extended the baseline design with cumulative registers for packet count and total queue depth. The receiver decodes hop records and prints an average queue depth per packet. Our experiments and discussion show how queue depth behaves under aggressive UDP traffic versus scenarios with TCP background traffic, consistent with the presence (or absence) of congestion control.
 
-\paragraph{Limitations and future work.}
-\begin{itemize}
-  \item Register width: 32 bits is sufficient for lab-scale runs; larger or saturating counters may be needed for long-lived deployments.
-  \item Security: INT headers are not authenticated here; production systems should secure telemetry data.
-  \item Control-plane integration: A controller could periodically read registers and adjust traffic engineering policies based on congestion.
-\end{itemize}
+\appendix
+\section{Appendix A: Command Cheat Sheet}
+\subsection*{Run the topology}
+\begin{lstlisting}[language=bash]
+sudo p4run
+\end{lstlisting}
+
+\subsection*{Send and receive}
+\begin{lstlisting}[language=bash]
+mininet> h2 python3 receive.py
+mininet> h1 python3 send.py 10.0.2.2 "INT test" 5
+\end{lstlisting}
+
+\subsection*{TCP background + probing}
+\begin{lstlisting}[language=bash]
+mininet> h2 iperf -s -p 5001 &
+mininet> h1 iperf -c 10.0.2.2 -p 5001 -t 10
+mininet> h1 python3 send.py 10.0.2.2 "INT probe" 20
+\end{lstlisting}
+
+\subsection*{Static checks}
+\begin{lstlisting}[language=bash]
+cd Codes
+./run_tests.sh
+\end{lstlisting}
 
 \end{document}
