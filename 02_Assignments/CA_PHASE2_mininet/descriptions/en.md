@@ -9,7 +9,7 @@ This guide describes how to run and extend the **Computer Networks Course Projec
 ### 1. Prerequisites and Tools
 
 Work inside the provided P4 VM with:
-
+zqd
 - **P4 VM**, **Mininet**, **BMv2** (simple_switch target)
 - **Python 3** with **Scapy**
 
