@@ -27,7 +27,7 @@
 \begin{itemize}
 	\item \textbf{پایه:} ارسال ۵ بسته؛ هر بسته دو رکورد INT (سوییچ ۱ و ۲) و میانگین صف ۰.۰۰.
 	\item \textbf{UDP burst (۵۰ + ۱۰۰ بسته):} هشدار \lr{no default route} بی‌اثر؛ همه بسته‌ها رسیدند؛ عمق صف در محیط نرم‌افزاری صفر ماند.
-	\item \textbf{پس‌زمینه TCP:} راه‌اندازی \lr{iperf} روی \lr{h2}، پیکربندی \lr{route/ARP}، \lr{ping \approx 20 ms}. اتصال \lr{iperf} در کانتینر ناپایدار بود؛ INT همچنان صفر صف را نشان داد. تحلیل تئوریک تفاوت UDP (بدون کنترل ازدحام) و TCP (خودتنظیم).
+	\item \textbf{پس‌زمینه TCP:} راه‌اندازی \lr{iperf} روی \lr{h2}، پیکربندی \lr{route/ARP}، \lr{ping ~20 ms}. اتصال \lr{iperf} در کانتینر ناپایدار بود؛ INT همچنان صفر صف را نشان داد. تحلیل تئوریک تفاوت UDP (بدون کنترل ازدحام) و TCP (خودتنظیم).
 	\item \textbf{ثبات‌ها:} \lr{pkt\_count\_reg} از ۵ \lr{$\rightarrow$} ۵۵ \lr{$\rightarrow$} ۶۵ \lr{$\rightarrow$} ۱۶۵ افزایش یافت؛ \lr{qdepth\_sum\_reg} صفر ماند، بنابراین میانگین تجمعی صف نیز ۰ است.
 \end{itemize}
 

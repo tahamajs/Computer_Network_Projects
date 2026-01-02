@@ -1,18 +1,18 @@
 # Fdb version 4
-["bibtex Template"] 0 "Template.aux" "Template.bbl" "Template" 0 -1
+["bibtex Template"] 1767317784.74335 "Template.aux" "Template.bbl" "Template" 1767317786.77861 0
   "./MyReferences.bib" 1767282816.55694 197 6a26994d0b61655fc467876059b57821 ""
   "./ieeetr-fa.bst" 1767282816.56084 21675 e821bb87ebaedec73b756536a5a0f4ea ""
-  "Template.aux" 1767317693.82518 207 50e8628117e8985418defa421b979c55 "xelatex"
+  "Template.aux" 1767317785.80069 207 50e8628117e8985418defa421b979c55 "xelatex"
   (generated)
   "Template.bbl"
   "Template.blg"
   (rewritten before read)
-["xdvipdfmx"] 0 "Template.xdv" "Template.pdf" "Template" 0 -1
-  "Template.xdv" 1767317693.82603 29620 c94213ff749a85da9b54945ab293a0be "xelatex"
+["xdvipdfmx"] 1767317785.90178 "Template.xdv" "Template.pdf" "Template" 1767317786.78046 0
+  "Template.xdv" 1767317785.80149 35384 70908a853004d329881763cfe50ab601 "xelatex"
   (generated)
   "Template.pdf"
   (rewritten before read)
-["xelatex"] 1767317692.61986 "Template.tex" "Template.xdv" "Template" 1767317693.99256 2
+["xelatex"] 1767317784.76639 "Template.tex" "Template.xdv" "Template" 1767317786.77868 0
   "../LaTeX_Common/cover/fanni.jpg" 1767282816.54752 42465 956e7402de89e692e2baaa73c55e6ff3 ""
   "../LaTeX_Common/cover/hwcover.tex" 1767282816.5481 570 27483d359aa970dea128114b8de2cf33 ""
   "../LaTeX_Common/cover/ut.png" 1767282816.55059 85048 fe0e6dcaad9d4a6309343fdb12526ff4 ""
@@ -32,9 +32,13 @@
   "/Users/tahamajs/Library/texmf/tex/latex/bidi/hyperref-xetex-bidi.def" 1766089111 16988 51078e24f75766781d659b3959db056b ""
   "/Users/tahamajs/Library/texmf/tex/latex/bidi/latex-xetex-bidi.def" 1766089111 30374 8b573c9d49201da08acfc19594834cb3 ""
   "/Users/tahamajs/Library/texmf/tex/latex/bidi/mathtools-xetex-bidi.def" 1766089111 2066 4c4f65350c1fde9df84d41a1f651d300 ""
+  "/Users/tahamajs/Library/texmf/tex/latex/bidi/mdframed-xetex-bidi.def" 1766089111 4259 514e910a88b75e3e71a1def64cf56e2a ""
   "/Users/tahamajs/Library/texmf/tex/latex/bidi/pgfcorescopes.code-xetex-bidi.def" 1766089111 4067 000a7a0eb38385102dd2455c37dc157c ""
   "/Users/tahamajs/Library/texmf/tex/latex/bidi/pgfsys-xetex-bidi.def" 1766089111 1829 7178a85449e863c0ca6eae0c0b6f9168 ""
   "/Users/tahamajs/Library/texmf/tex/latex/bidi/xcolor-xetex-bidi.def" 1766089111 5894 ac7aa8e8ffaa71729defe8ce727b1359 ""
+  "/Users/tahamajs/Library/texmf/tex/latex/mdframed/md-frame-0.mdf" 1372030994 24831 326d9f019009ed0c076106fa6cb860fb ""
+  "/Users/tahamajs/Library/texmf/tex/latex/mdframed/mdframed.sty" 1372805434 53487 3e997243f47cb3ba8b4c7b8df9c82989 ""
+  "/Users/tahamajs/Library/texmf/tex/latex/needspace/needspace.sty" 1742067607 1297 95e05b694b6d7375c39c5145fe24b731 ""
   "/Users/tahamajs/Library/texmf/tex/latex/xepersian/article-xetex-xepersian.def" 1765486484 1974 19d90b203c7b0282661383ef90bda0e0 ""
   "/Users/tahamajs/Library/texmf/tex/latex/xepersian/enumitem-xetex-xepersian.def" 1765486484 2215 f3c7f3f734d61429d26b6d742032dd99 ""
   "/Users/tahamajs/Library/texmf/tex/latex/xepersian/footnote-xetex-bidi-xetex-xepersian.def" 1765486484 2090 e04494b89cf9c3dd557f792ed35368fb ""
@@ -199,11 +203,11 @@
   "/usr/local/texlive/2025basic/texmf-dist/web2c/texmf.cnf" 1739380943 42148 61becc7c670cd061bb319c643c27fdd4 ""
   "/usr/local/texlive/2025basic/texmf-var/web2c/xetex/xelatex.fmt" 1767276794 5092510 b61e82b644d51b098cd7d3e8fbea40a4 ""
   "/usr/local/texlive/2025basic/texmf.cnf" 1741448314 628 81d1ada0f601fb1ffa62f1323192d946 ""
-  "Content/1.tex" 1767317533.01644 5320 5aac93d588edb87094560b001fcad845 ""
-  "Template.aux" 1767317693.82518 207 50e8628117e8985418defa421b979c55 "xelatex"
-  "Template.bbl" 0 -1 0 "bibtex Template"
-  "Template.out" 1767317693.71495 0 d41d8cd98f00b204e9800998ecf8427e "xelatex"
-  "Template.tex" 1767317624.95725 2138 e4e3cd439c8ef1c961f8019f4f9ef385 ""
+  "Content/1.tex" 1767317717.02665 5313 db72e3e74d76138efea16bb4a690cef5 ""
+  "Template.aux" 1767317785.80069 207 50e8628117e8985418defa421b979c55 "xelatex"
+  "Template.bbl" 1767317784.76355 197 2fb1adf1fd81c035926c402bb994db94 "bibtex Template"
+  "Template.out" 1767317785.69324 0 d41d8cd98f00b204e9800998ecf8427e "xelatex"
+  "Template.tex" 1767317755.77111 2074 f0976c69c0bca4008c3bbbd413d4c887 ""
   (generated)
   "Template.aux"
   "Template.log"
