@@ -1,22 +1,40 @@
-% --- placeholder ---
+% ---------------------------------------------------------
+% Overview: Routing families (LS vs DV)
+% ---------------------------------------------------------
 
-\subsection*{English — Complete Answer}
-Routing is the process of selecting paths in a network along which packets travel from source to destination. Two broad families of routing algorithms are commonly compared:
+\subsection*{English — Complete Answer (clean + extended)}
+Routing is the art of choosing paths so packets can travel from a source to a destination. Two big families dominate the design space: \textbf{Link-State (LS)} and \textbf{Distance-Vector (DV)}.
+
+\paragraph{What each family really does.}
 \begin{itemize}
-  \item \textbf{Link-State (LS):} Each router floods link-state advertisements (LSAs) to build an identical copy of the network graph (LSDB) and computes shortest paths locally (Dijkstra).
-  \item \textbf{Distance-Vector (DV):} Each router maintains and exchanges cost vectors with neighbors and updates using the Bellman–Ford recurrence $d_x(y)=\min_{v\in N(x)}\{c(x,v)+d_v(y)\}$.
+    \item \textbf{Link-State (LS):} Every router floods compact link-state advertisements (LSAs) so that all routers reconstruct the same weighted graph (the LSDB). Each router then runs Dijkstra locally to derive its own forwarding table. Classical examples: OSPF, IS-IS.
+    \item \textbf{Distance-Vector (DV):} Routers only talk to direct neighbors, sharing their best-known costs to every destination. Updates follow Bellman–Ford: $d_x(y)=\min_{v\in N(x)}\{c(x,v)+d_v(y)\}$. Classical examples: RIP; BGP is a policy-rich path-vector cousin.
 \end{itemize}
 
-The rest of this section provides a detailed, quantitative comparison (message & compute complexity, convergence, robustness, policy considerations), followed by a translated Persian version.
+\paragraph{Complexity and scaling.} LS floods cost more messages ($O(N\times E)$) but converge fast and deterministically; DV is lighter per round (neighbor-only exchanges) but can need multiple rounds to settle. In very large domains, LS often wins on predictability, while DV wins on simplicity.
 
-\subsection*{فارسی — پاسخ کامل}
-مسیریابی فرایندی است برای تعیین مسیر انتقال بسته‌ها در شبکه. در ادامه، توضیح دقیق، مقایسه و نکات عملی در هر دو رویکرد ارائه می‌شود.
-\begin{enumerate}
-    \item \textbf{الگوریتم‌های سراسری یا حالت لینک (\lr{Link State - LS}):} که در آن تمام روترها تصویری کامل از گراف شبکه دارند.
-    \item \textbf{الگوریتم‌های غیرمتمرکز یا بردار فاصله (\lr{Distance Vector - DV}):} که در آن مسیریابی به صورت تکرار‌شونده و توزیع‌شده با اطلاعات محدود همسایگی انجام می‌شود.
-\end{enumerate}
+\paragraph{Convergence and failure modes.} LS reacts quickly after one flood + one Dijkstra run. DV can suffer from slow bad-news propagation (\emph{count-to-infinity}); mitigations include split horizon, poisoned reverse, hold-down timers, and capped metrics (e.g., 16 in RIP).
 
-در ادامه به تشریح دقیق، تحلیل ریاضی و مقایسه این دو رویکرد می‌پردازیم.
+\paragraph{Policy and control.} LS is mostly about shortest paths on fixed metrics; policy is limited to cost tuning and areas. DV, especially BGP, is heavily policy-driven: import/export filters, local-pref, AS-PATH shaping, and communities shape end-to-end reachability beyond pure shortest-path thinking.
+
+\paragraph{When to use which.} Use LS inside an AS when you want fast, predictable convergence and uniform topology knowledge (data centers, campus cores). Use DV/path-vector when administrative autonomy and policy dominate (interdomain routing with BGP) or when the network is small/simple (RIP).
+
+\subsection*{فارسی — پاسخ کامل (تمیز و مفصل)}
+مسیریابی هنر انتخاب مسیر برای جابجایی بسته‌هاست. دو خانوادهٔ اصلی داریم: \textbf{حالت لینک (LS)} و \textbf{بردار فاصله (DV)}.
+
+\paragraph{ماهیت هر خانواده}
+\begin{itemize}
+    \item \textbf{حالت لینک (LS):} هر روتر لینک‌های خودش را به‌صورت \lr{LSA} منتشر می‌کند تا همهٔ روترها یک گراف وزن‌دار یکسان (\lr{LSDB}) بسازند؛ سپس هر روتر به‌طور مستقل دایکسترا را اجرا می‌کند. نمونه‌ها: \lr{OSPF}، \lr{IS-IS}.
+    \item \textbf{بردار فاصله (DV):} هر روتر فقط با همسایهٔ مستقیم حرف می‌زند و بهترین هزینه‌هایش تا همهٔ مقاصد را می‌فرستد و دریافت می‌کند؛ به‌روزرسانی با فرمول بلمن–فورد انجام می‌شود: $d_x(y)=\min_{v\in N(x)}\{c(x,v)+d_v(y)\}$. نمونه‌ها: \lr{RIP}، و \lr{BGP} که نسخهٔ سیاست‌محورِ \lr{Path-Vector} است.
+\end{itemize}
+
+\paragraph{پیچیدگی و مقیاس‌پذیری} در LS پیام‌رسانی بیشتر است (سیلابی)، اما همگرایی سریع و قابل پیش‌بینی است. در DV هر دور سبک‌تر است (فقط همسایه‌ها) ولی ممکن است دورهای بیشتری تا همگرایی طول بکشد. در شبکه‌های بسیار بزرگ، LS برای پیش‌بینی‌پذیری، DV برای سادگی امتیاز می‌گیرد.
+
+\paragraph{همگرایی و خطاها} LS پس از یک دور \lr{Flooding} و یک دایکسترا پایدار می‌شود. DV ممکن است در خبر بد کند باشد و گرفتار \lr{Count-to-Infinity} شود؛ راهکارها: \lr{Split Horizon}، \lr{Poisoned Reverse}، \lr{Hold-Down} و سقف متریک (مثل ۱۶ در \lr{RIP}).
+
+\paragraph{سیاست و کنترل} LS بیشتر «کوتاه‌ترین مسیر بر اساس متریک» است؛ سیاست عمدتاً از طریق تنظیم هزینه و تقسیم به نواحی اعمال می‌شود. DV به‌ویژه \lr{BGP} سیاست‌محور است: فیلتر ورودی/خروجی، \lr{Local-Pref}، دستکاری \lr{AS-PATH} و \lr{Communities} می‌توانند دسترسی را به دلخواه تغییر دهند.
+
+\paragraph{چه زمانی کدام را انتخاب کنیم} برای داخل یک \lr{AS} با نیاز به همگرایی سریع و دید کامل توپولوژی (دیتاسنتر، هستهٔ پردیس) LS انتخاب بهتری است. وقتی استقلال مدیریتی و سیاست اولویت دارد (مسیریابی بین‌دامنه با \lr{BGP}) یا شبکه کوچک و ساده است (\lr{RIP})، DV/Path-Vector منطقی‌تر است.
 
 \subsection{الگوریتم‌های حالت لینک (\lr{Link State}): دید سراسری}
 در این رویکرد، فرض بر این است که هر روتر پیش از شروع محاسبات مسیریابی، اطلاعات کامل و به‌روزی از توپولوژی شبکه و هزینه تمام لینک‌ها در اختیار دارد.
@@ -819,69 +837,6 @@ $w$ مسیرش را روی $y$ نگه می‌دارد اما هزینه را ب�
     \begin{itemize}
         \item برای $w$: هزینه قبلی ۶ بود. مسیر جدید از طریق $v$ برابر است با $1 + c(v,w)$. اگر فرض کنیم $c(v,w)=3$ باشد، هزینه جدید می‌شود $1+3=4$. چون $4 < 6$ است، مسیر $w$ بهبود می‌یابد و مقدارش \textbf{$(4, v)$} می‌شود.
     \end{itemize}
-
-\subsection*{شبه‌کدِ الگوریتم و پیاده‌سازیِ مؤثر}
-شبه‌کد کلاسیکِ دایکسترا که از یک صف اولویت ($min-heap$) استفاده می‌کند:
-\begin{verbatim}
-function Dijkstra(Graph, source):
-    for each vertex v in Graph:
-        dist[v] := infinity
-        prev[v] := null
-    dist[source] := 0
-    Q := priority queue of all vertices keyed by dist
-
-    while Q not empty:
-        u := extract_min(Q)
-        for each neighbor v of u:
-            alt := dist[u] + weight(u,v)
-            if alt < dist[v]:
-                dist[v] := alt
-                prev[v] := u
-                decrease_key(Q, v, alt)
-    return dist, prev
-\end{verbatim}
-
-نکات پیاده‌سازی مهم:
-\begin{itemize}
-    \item استفاده از $min-heap$ با عملیات \lr{$decrease-key$} باعث می‌شود پیچیدگی کلی برابر $O(E + N\log N)$ شود (با استفاده از $heap$ باینری یا $O(E\log N)$ برای برخی پیاده‌سازی‌ها).
-    \item اگر از یک ساختار $priority-queue$ که \lr{$decrease-key$} را ندارد (مثلاً $heap$ ساده در برخی زبان‌ها)، می‌توان یک ورودی جدید برای همان گره وارد کرد و از ورودی‌های قدیمی ($stale$) صرف‌نظر کرد؛ این رویکرد فضای بیشتری مصرف می‌کند اما ساده‌تر است.
-    \item برای پشتیبانی از $Equal-Cost\ Multi-Path\ (ECMP)$، به جای نگهداری تنها یک \lr{$prev$}، باید لیستی از پیشینیان با هزینهٔ برابر نگهداری شود.
-\end{itemize}
-
-\subsection*{پیچیدگی و اثبات درستی (خلاصه)}
-اثبات درستی دایکسترا بر پایهٔ یک استدلالِ سادهٔ حریصانه است: وقتی گرهٔ $u$ از صف استخراج شده و در مجموعهٔ $N'$ قرار می‌گیرد، هیچ مسیر کوتاه‌تری که از گره‌های خارج از $N'$ عبور کند وجود ندارد؛ زیرا هر مسیر از مبدأ تا یک گره بیرون از $N'$ حاوی حداقل یک یال بین یک گره در $N'$ و یک گره بیرون از آن است، و هزینه‌ی آن یال را قبلاً در زمان مناسب بررسی کرده‌ایم. با استقراء، پس از هر استخراج، فاصلهٔ گرهٔ استخراج‌شده قطعی است.
-
-پیچیدگی زمانی با یک $heap$ باینری استاندارد: هر یال یکبار بررسی می‌شود ($O(E)$) و هر کاهش کلید هزینهٔ $O(\log N)$ دارد؛ بنابراین کل پیچیدگی $O(E \log N)$ است. با استفاده از $Fibonacci\ heap$ می‌توان به $O(E + N \log N)$ رسید اما پیچیدگی عملیاتی اغلب بالاتر است.
-
-\subsection*{مثالِ پیاده‌سازی کوچک (پایتون)}
-یک نمونهٔ مینیمالِ پایتون که دایجسترا را اجرا می‌کند (برای شبکه‌های کوچک، آموزشی):
-\begin{verbatim}
-import heapq
-
-def dijkstra(adj, source):
-    dist = {v: float('inf') for v in adj}
-    prev = {v: None for v in adj}
-    dist[source] = 0
-    pq = [(0, source)]
-    while pq:
-        d,u = heapq.heappop(pq)
-        if d>dist[u]:
-            continue
-        for v,w in adj[u]:
-            alt = d + w
-            if alt < dist[v]:
-                dist[v] = alt
-                prev[v] = u
-                heapq.heappush(pq, (alt, v))
-    return dist, prev
-\end{verbatim}
-
-\subsection*{تمرین‌ها و پرسش‌های پژوهشی}
-\begin{itemize}
-    \item اثبات کنید که اگر تمام وزن‌ها غیرمنفی باشند، دایکسترا همیشه کوتاه‌ترین مسیرها را بازمی‌گرداند.
-    \item پیاده‌سازیِ بالا را برای حالت $ECMP$ توسعه دهید تا مسیرهای چندگانهٔ با هزینهٔ برابر را استخراج کند.
-    \item مقایسهٔ عملی: دایکسترا با $heap$ باینری در مقابل استفاده از $Fibonacci\ heap$ را در گراف‌های بزرگ شبیه‌سازی و زمان‌ها را گزارش کنید.
-\end{itemize}
 \end{itemize}
 
 \textbf{۳. مرحله دوم (انتخاب $u$):}
@@ -889,7 +844,7 @@ def dijkstra(adj, source):
     \item \textbf{انتخاب:} کاندیداهای فعلی $\{u=3, w=4, y=\infty, z=\infty\}$ هستند. کمترین مقدار متعلق به \textbf{$u$} است.
     \item \textbf{به‌روزرسانی:} همسایگان $u$ بررسی می‌شوند.
     \begin{itemize}
-        \item برای $y$: مسیر قبلی $\infty$ بود. مسیر جدید $3 + c(u,y)$ است. با فرض $c(u,y)=1$، هزینه می‌شود $3+1=4$. پس مقدار \textbf{$(4, u)$} ثبت می‌شود.
+        \item برای $y$: هزینه قبلی $\infty$ بود. مسیر جدید $3 + c(u,y)$ است. اگر فرض کنیم $c(u,y)=1$، هزینه جدید می‌شود $3+1=4$. پس مقدار \textbf{$(4, u)$} ثبت می‌شود.
     \end{itemize}
 \end{itemize}
 
@@ -904,7 +859,7 @@ def dijkstra(adj, source):
     \item \textbf{انتخاب:} کاندیداها $\{y=4, z=\infty\}$. گره \textbf{$y$} انتخاب می‌شود.
     \item \textbf{به‌روزرسانی:} همسایه $y$ گره $z$ است.
     \begin{itemize}
-        \item برای $z$: مسیر قبلی $\infty$ بود. مسیر جدید $4 + c(y,z)$ است. با فرض $c(y,z)=2$، هزینه کل می‌شود $4+2=6$. پس مقدار $z$ به \textbf{$(6, y)$} تغییر می‌کند.
+        \item برای $z$: مسیر قبلی $\infty$ بود. مسیر جدید $4 + c(y,z)$ است. اگر فرض کنیم $c(y,z)=2$، هزینه کل می‌شود $4+2=6$. پس مقدار $z$ به \textbf{$(6, y)$} تغییر می‌کند.
     \end{itemize}
 \end{itemize}
 
@@ -957,7 +912,7 @@ def dijkstra(adj, source):
 
 \section{سوال ۹: تحلیل پروتکل‌های مسیریابی در شبکه چند-\lr{AS}}
 
-در این سوال، شبکه‌ای شامل چهار سیستم خودمختار (\lr{$AS1, AS2, AS3, AS4$}) داده شده است. فرض می‌کنیم:
+در این سوال، شبکه‌ای شامل چهار سیستم خودمختار (\lr{$AS$}) داده شده است. فرض می‌کنیم:
 \begin{itemize}
     \item \lr{$AS3$} و \lr{$AS2$}: پروتکل داخلی \textbf{\lr{OSPF}}
     \item \lr{$AS1$} و \lr{$AS4$}: پروتکل داخلی \textbf{\lr{RIP}}
@@ -1109,87 +1064,15 @@ route-map TO_PROVIDER_A permit 20
 
 \fcolorbox{black}{blue!5}{
     \parbox{\textwidth}{
-    \textbf{پاسخ نهایی:} 
+    \textbf{جمع‌بندی نهایی:} 
     بله، این کار کاملاً شدنی و در واقع رفتار استاندارد در توافقات \lr{$Peering$} است. در \lr{$BGP$}، «دانستن مسیر» با «تبلیغ مسیر» تفاوت دارد. $Z$ می‌تواند مسیر رسیدن به $X$ را بداند (در جدول خود داشته باشد) اما با عدم تبلیغ آن به دیگران، عملاً نقش ترانزیت را بازی نکند. این قدرت اصلی \lr{$BGP$} در اجرای سیاست‌های تجاری است.
     }
 }
 
 
 % =========================================================
-\section{سوال ۱۱: تحلیل سیاست‌های عبور ترافیک (\lr{$Transit\ Policy$}) در پروتکل \lr{$BGP$}}
-
-در این سناریو، ما با سه سیستم خودمختار (\lr{$AS$}) روبرو هستیم که به صورت زنجیره‌ای به هم متصل شده‌اند: 
-\begin{center}
-    \lr{$AS\ X$} $\longleftrightarrow$ \lr{$AS\ Y$} $\longleftrightarrow$ \lr{$AS\ Z$}
-\end{center}
-هدف این است که بدانیم آیا \lr{$AS\ Z$} می‌تواند ترافیک مربوط به همسایه مستقیمش (\lr{$Y$}) را بپذیرد، اما ترافیک مربوط به گره دورتر (\lr{$X$}) را فیلتر کند یا خیر.
-
-\subsection{۱۱.۱. پاسخ نهایی: آیا \lr{$BGP$} این اجازه را می‌دهد؟}
-
-وضعیت: \fcolorbox{black}{codegreen!10}{\textbf{\lr{$Yes$} (بله، کاملاً)}}
-
-\subsection{ تحلیل فنی مکانیزم کنترل سیاست در \lr{$BGP$}}
-
-پروتکل \lr{$BGP$} برخلاف پروتکل‌های داخلی مثل \lr{$OSPF$} که فقط به فکر پیدا کردن کوتاه‌ترین راه هستند، یک پروتکل مبتنی بر سیاست (\lr{$Policy-Based$}) است. در \lr{$BGP$}، «منصرف کردن» یا «پذیرفتن» یک مسیر کاملاً در اختیار مدیر شبکه است.
-
-\subsubsection{۱. استفاده از فیلترهای ورودی (\lr{$Import\ Filters$})}
-روترهای \lr{$AS\ Z$} می‌توانند سیاستی را تعریف کنند که تمام آپدیت‌های رسیده از سمت \lr{$AS\ Y$} را بررسی کند. 
-\\ هر مسیر در \lr{$BGP$} دارای ویژگی به نام \lr{$AS-PATH$} است که لیست تمام \lr{$AS$}هایی که این مسیر از آن‌ها عبور کرده را نشان می‌دهد.
-\\ \textbf{راهکار \lr{$Z$}:} روتر مرزی \lr{$AS\ Z$} می‌تواند یک فیلتر تنظیم کند که:
-\begin{itemize}
-    \item اگر در \lr{$AS-PATH$} یک مسیر، شماره مربوط به \lr{$AS\ X$} دیده شد $\Rightarrow$ آن مسیر را رد کن (\lr{$Deny$}).
-    \item اگر مسیر فقط شامل \lr{$AS\ Y$} بود $\Rightarrow$ آن را بپذیر (\lr{$Permit$}).
-\end{itemize}
-
-
-
-\subsubsection{۲. کنترل از طریق عدم تبلیغ مسیر توسط \lr{$AS\ Y$}}
-در دنیای واقعی، معمولاً \lr{$AS\ Y$} به عنوان یک «همتا» (\lr{$Peer$}) برای \lr{$X$} عمل می‌کند. طبق قوانین تجاری رایج، یک \lr{$AS$} ترافیک همتای خود را برای یک همتای دیگر «ترانزیت» نمی‌کند.
-\\ بنابراین، \lr{$AS\ Y$} احتمالاً اصلاً مسیری را که از \lr{$X$} یاد گرفته، به \lr{$Z$} اعلام نمی‌کند. وقتی \lr{$Z$} اصلاً نداند که راهی به \lr{$X$} از طریق \lr{$Y$} وجود دارد، هیچ ترافیکی هم به آن سمت نمی‌فرستد.
-
-\hrulefill
-
-\subsection{ چرا این سیاست برای \lr{$AS$}ها حیاتی است؟}
-
-در اینترنت، انتقال ترافیک برای دیگران هزینه‌بر است (مصرف پهنای باند و منابع روتر). روترها معمولاً فقط برای دو گروه ترافیک را جابجا می‌کنند:
-\begin{enumerate}
-    \item \textbf{مشتریان (\lr{$Customers$}):} چون از آن‌ها پول می‌گیرند.
-    \item \textbf{خودشان:} برای دسترسی به سرویس‌های داخلی.
-\end{enumerate}
-اگر \lr{$AS\ Z$} با \lr{$AS\ X$} رابطه تجاری یا قرارداد مشتری/ارائه‌دهنده نداشته باشد، دلیلی ندارد منابع خود را صرف جابجایی ترافیک آن کند. \lr{$BGP$} با ابزارهایی مثل \lr{$Route\ Maps$} و \lr{$Prefix\ Lists$} این امکان را به راحتی فراهم می‌کند.
-
-
-
-\hrulefill
-
-\subsection{ خلاصه تفاوت سیاست‌ها}
-
-\begin{table}[H]
-    \centering
-    \caption{مقایسه پذیرش ترافیک بر اساس سیاست \lr{$BGP$}}
-    \rowcolors{2}{gray!10}{white}
-    \begin{tabular}{|c|c|l|}
-        \hline
-        \textbf{مسیر ترافیک} & \textbf{وضعیت در \lr{$AS\ Z$}} & \textbf{علت فنی} \\
-        \hline
-        $\lr{Z} \to \lr{Y}$ & \textcolor{green!60!black}{\textbf{مجاز}} & همسایه مستقیم و دارای قرارداد \lr{$Peering$}. \\
-        \hline
-        $\lr{Z} \to \lr{Y} \to \lr{X}$ & \textcolor{red!60!black}{\textbf{غیرمجاز}} & فیلتر کردن مسیر بر اساس فیلد \lr{$AS-PATH$}. \\
-        \hline
-    \end{tabular}
-\end{table}
-
-\fcolorbox{black}{blue!5}{
-    \parbox{\textwidth}{
-    \textbf{جمع‌بندی نهایی:} 
-    بله، \lr{$BGP$} این انعطاف‌پذیری را دارد. \lr{$AS\ Z$} می‌تواند با بررسی «شناسنامه» هر مسیر (\lr{$AS-PATH$})، تصمیم بگیرد که به کدام مقاصد ترافیک بفرستد. این دقیقاً همان چیزی است که اینترنت را به مجموعه‌ای از هزاران شبکه مستقل تبدیل کرده که بر اساس «روابط تجاری» و «سیاست‌های اختصاصی» با هم کار می‌کنند، نه فقط بر اساس اتصال فیزیکی.
-    }
-}
-
-
-
-
-\section{ پیاده‌سازی جامع پروتکل \lr{$ICMP$} برای ابزارهای \lr{$Pinger$} و \lr{$Traceroute$}}
+% Q11 — ICMP Ping/Traceroute write-up (expanded, still not too formal)
+% =========================================================
 
 \subsection{مقدمه و معماری سیستم}
 پروتکل \lr{$ICMP\ (Internet\ Control\ Message\ Protocol)$} ستون فقرات عیب‌یابی در لایه شبکه است. این پروژه شامل پیاده‌سازی دو ابزار اصلی با استفاده از «سوکت‌های خام» (\lr{$Raw\ Sockets$}) در پایتون است. هدف اصلی، درک نحوه ساخت بسته‌ها در سطح بایت، محاسبه چک‌سام (\lr{$Checksum$}) و مدیریت پیام‌های خطای شبکه است.
