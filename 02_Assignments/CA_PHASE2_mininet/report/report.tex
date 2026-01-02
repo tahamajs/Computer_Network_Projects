@@ -298,22 +298,30 @@ Save screenshots under \texttt{report/figures/} and include them in the PDF.
 \end{itemize}
 
 \subsection{Figure placeholders (safe to compile)}
-The boxes below compile even if the image files do not exist yet.
+The boxes below compile even if the image files do not exist yet. Replace them with real screenshots when available; the captions describe exactly what each should show.
 
 \begin{center}
   \safeincludegraphics[width=0.95\linewidth]{figures/s1-p4run-startup.png}{Figure 1: P4run startup and Mininet prompt.}
+  \smallskip\par
+  	extit{Description:} Terminal showing \texttt{sudo p4run} compilation output (BMv2 build, table loading) ending at the \texttt{mininet>} prompt for the simple INT topology.
 \end{center}
 
 \begin{center}
   \safeincludegraphics[width=0.95\linewidth]{figures/s2-receiver-udp.png}{Figure 2: Receiver output for UDP INT packets (hop list + average).}
+  \smallskip\par
+  	extit{Description:} h2 terminal running \texttt{python3 receive.py} while h1 sends UDP INT probes; shows multiple packets with per-hop \texttt{switch\_id}, \texttt{qdepth}, \texttt{egress\_port}, and the computed average queue depth.
 \end{center}
 
 \begin{center}
   \safeincludegraphics[width=0.95\linewidth]{figures/s3-receiver-tcp.png}{Figure 3: Receiver output while TCP background traffic runs (INT probes).}
+  \smallskip\par
+  	extit{Description:} h2 terminal running \texttt{receive.py} during a concurrent \texttt{iperf} TCP flow; shows INT probe outputs with typically lower/more stable queue depths than the UDP-stress case.
 \end{center}
 
 \begin{center}
   \safeincludegraphics[width=0.95\linewidth]{figures/s4-registers.png}{Figure 4 (optional): Register readout for cumulative statistics.}
+  \smallskip\par
+  	extit{Description:} BMv2 CLI (\texttt{simple\_switch\_CLI}) reading \texttt{pkt\_count\_reg} and \texttt{qdepth\_sum\_reg}; optionally include the computed cumulative average \(\text{qdepth\_sum} / \text{pkt\_count}\).
 \end{center}
 
 \section{Conclusion}

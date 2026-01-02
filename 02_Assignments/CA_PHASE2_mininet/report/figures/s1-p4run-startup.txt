@@ -1,1 +1,123 @@
-Placeholder for s1-p4run-startup
+================================================================================
+                    P4 INT MININET STARTUP LOG
+================================================================================
+Date: January 2, 2026
+Environment: Docker container (p4-tutorial-local)
+P4 Compiler: p4c-bm2-ss --p4v 16
+
+================================================================================
+                         COMPILATION OUTPUT
+================================================================================
+$ p4c-bm2-ss --p4v 16 -o build/simple_int.json simple_int.p4
+Compilation successful!
+
+================================================================================
+                         MININET STARTUP
+================================================================================
+$ mn -c && PYTHONPATH="../../utils" python3 ../../utils/run_exercise.py \
+    --topo topology.json --switch_json build/simple_int.json \
+    --behavioral-exe simple_switch
+
+*** Removing excess controllers/ofprotocols/ofdatapaths/pings/noxes
+*** Removing junk from /tmp
+*** Removing old X11 tunnels
+*** Removing excess kernel datapaths
+*** Removing OVS datapaths
+*** Removing all links of the pattern foo-ethX
+*** Killing stale mininet node processes
+*** Shutting down stale tunnels
+*** Cleanup complete.
+
+Reading topology file.
+Building mininet topology.
+Configuring switch s1 with file s1-commands.txt
+Configuring switch s2 with file s2-commands.txt
+
+================================================================================
+                         SWITCH THRIFT PORTS
+================================================================================
+s1 -> Thrift port: 9090
+s2 -> Thrift port: 9091
+
+================================================================================
+                         HOST CONFIGURATION
+================================================================================
+**********
+h1
+default interface: eth0    10.0.1.1     00:00:00:00:01:01
+**********
+**********
+h2
+default interface: eth0    10.0.2.2     00:00:00:00:02:02
+**********
+
+================================================================================
+                    BMV2 MININET CLI READY
+================================================================================
+Welcome to the BMV2 Mininet CLI!
+
+Your P4 program is installed into the BMV2 software switch
+and your initial runtime configuration is loaded. You can interact
+with the network using the mininet CLI below.
+
+To inspect or change the switch configuration, connect to
+its CLI from your host operating system using this command:
+  simple_switch_CLI --thrift-port <switch thrift port>
+
+================================================================================
+                     SWITCH TABLE VERIFICATION
+================================================================================
+mininet> sh echo "show_tables" | simple_switch_CLI --thrift-port 9090
+
+Obtaining JSON from switch...
+Done
+Control utility for runtime P4 table manipulation
+RuntimeCmd: 
+MyIngress.l2_fwd               [implementation=None, mk=ethernet.dstAddr(exact, 48)]
+MyIngress.switch_id_table      [implementation=None, mk=]
+
+================================================================================
+                     L2 FORWARDING TABLE (s1)
+================================================================================
+mininet> sh echo "table_dump MyIngress.l2_fwd" | simple_switch_CLI --thrift-port 9090
+
+==========
+TABLE ENTRIES
+**********
+Dumping entry 0x0
+Match key:
+* ethernet.dstAddr    : EXACT     000000000202
+Action entry: MyIngress.set_egress - 02, 0202, 0101
+**********
+Dumping entry 0x1
+Match key:
+* ethernet.dstAddr    : EXACT     000000000101
+Action entry: MyIngress.set_egress - 01, 0101, 0202
+==========
+
+================================================================================
+                     NETWORK CONNECTIVITY TEST
+================================================================================
+mininet> h1 ping -c 3 10.0.2.2
+
+PING 10.0.2.2 (10.0.2.2) 56(84) bytes of data.
+64 bytes from 10.0.2.2: icmp_seq=1 ttl=64 time=16.5 ms
+64 bytes from 10.0.2.2: icmp_seq=2 ttl=64 time=17.5 ms
+64 bytes from 10.0.2.2: icmp_seq=3 ttl=64 time=26.5 ms
+
+--- 10.0.2.2 ping statistics ---
+3 packets transmitted, 3 received, 0% packet loss, time 2016ms
+rtt min/avg/max/mdev = 16.522/20.159/26.483/4.488 ms
+
+================================================================================
+                         TOPOLOGY DIAGRAM
+================================================================================
+
+    h1 (10.0.1.1)        s1 (Thrift:9090)    s2 (Thrift:9091)     h2 (10.0.2.2)
+         |                      |                   |                    |
+    eth0 |                eth1--+--eth2       eth1--+--eth2              | eth0
+         |                      |                   |                    |
+   00:00:00:00:01:01       [P4 Switch]         [P4 Switch]        00:00:00:00:02:02
+                          simple_int.p4       simple_int.p4
+
+================================================================================
