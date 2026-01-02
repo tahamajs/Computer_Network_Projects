@@ -1,4 +1,4 @@
-This is XeTeX, Version 3.141592653-2.6-0.999997 (TeX Live 2025) (preloaded format=xelatex 2026.1.1)  2 JAN 2026 05:03
+This is XeTeX, Version 3.141592653-2.6-0.999997 (TeX Live 2025) (preloaded format=xelatex 2026.1.1)  2 JAN 2026 05:04
 entering extended mode
  restricted \write18 enabled.
  %&-line parsing enabled.
@@ -685,27 +685,1807 @@ LaTeX Font Info:    Trying to load font information for T1+lmr on input line 11
 (/usr/local/texlive/2025basic/texmf-dist/tex/latex/lm/t1lmr.fd
 File: t1lmr.fd 2015/05/01 v1.6.1 Font defs for Latin Modern
 ))
+(/usr/local/texlive/2025basic/texmf-dist/tex/latex/fancyhdr/fancyhdr.sty
+Package: fancyhdr 2025/02/07 v5.2 Extensive control of page headers and footers
 
-! LaTeX Error: File `mdframed.sty' not found.
+\f@nch@headwidth=\skip63
+\f@nch@offset@elh=\skip64
+\f@nch@offset@erh=\skip65
+\f@nch@offset@olh=\skip66
+\f@nch@offset@orh=\skip67
+\f@nch@offset@elf=\skip68
+\f@nch@offset@erf=\skip69
+\f@nch@offset@olf=\skip70
+\f@nch@offset@orf=\skip71
+\f@nch@height=\skip72
+\f@nch@footalignment=\skip73
+\f@nch@widthL=\skip74
+\f@nch@widthC=\skip75
+\f@nch@widthR=\skip76
+\@temptokenb=\toks43
+)
+(/Users/tahamajs/Library/texmf/tex/latex/xepersian/xepersian.sty
+Package: xepersian 2025/12/12 v25.12.12 (Release Iran) Persian typesetting in X
+eLaTeX
 
-Type X to quit or <RETURN> to proceed,
-or enter new name. (Default extension: sty)
+****************************************************
+* 
+* xepersian package (Persian for LaTeX format in XeTeX and LuaTeX engines)
+* 
+* Description: A convenient interface for typesetting Persian and
+English documents with LaTeX format in XeTeX and LuaTeX engines.
+* 
+* Copyright (c) 2008--2026 Vafa Khalighi
+* Copyright (c) 2018--2020 bidi-tex GitHub Organization
+* 
+* v25.12.12 (Release Iran), 2025/12/12
+* 
+* License: LaTeX Project Public License, version
+* 1.3c or higher (your choice)
+* 
+* Location on CTAN: /macros/unicodetex/latex/xepersian
+* 
+* Issue tracker: https://github.com/xepersian/xepersian/issues
+* 
+* Primary author of xepersian package: Vafa Khalighi.
+* 
+****************************************************
+(/usr/local/texlive/2025basic/texmf-dist/tex/latex/fontspec/fontspec.sty
+(/usr/local/texlive/2025basic/texmf-dist/tex/latex/l3packages/xparse/xparse.sty
+(/usr/local/texlive/2025basic/texmf-dist/tex/latex/l3kernel/expl3.sty
+Package: expl3 2025-01-18 L3 programming layer (loader) 
 
-Enter file name: 
-! Emergency stop.
-<read *> 
-         
-l.33 \usepackage
-                {fancyhdr}^^M
-*** (cannot \read from terminal in nonstop modes)
+(/usr/local/texlive/2025basic/texmf-dist/tex/latex/l3backend/l3backend-xetex.de
+f
+File: l3backend-xetex.def 2024-05-08 L3 backend support: XeTeX
+\g__graphics_track_int=\count327
+\l__pdf_internal_box=\box68
+\g__pdf_backend_annotation_int=\count328
+\g__pdf_backend_link_int=\count329
+))
+Package: xparse 2024-08-16 L3 Experimental document command parser
+)
+Package: fontspec 2024/05/11 v2.9e Font selection for XeLaTeX and LuaLaTeX
 
- 
+(/usr/local/texlive/2025basic/texmf-dist/tex/latex/fontspec/fontspec-xetex.sty
+Package: fontspec-xetex 2024/05/11 v2.9e Font selection for XeLaTeX and LuaLaTe
+X
+\l__fontspec_script_int=\count330
+\l__fontspec_language_int=\count331
+\l__fontspec_strnum_int=\count332
+\l__fontspec_tmp_int=\count333
+\l__fontspec_tmpa_int=\count334
+\l__fontspec_tmpb_int=\count335
+\l__fontspec_tmpc_int=\count336
+\l__fontspec_em_int=\count337
+\l__fontspec_emdef_int=\count338
+\l__fontspec_strong_int=\count339
+\l__fontspec_strongdef_int=\count340
+\l__fontspec_tmpa_dim=\dimen290
+\l__fontspec_tmpb_dim=\dimen291
+\l__fontspec_tmpc_dim=\dimen292
+
+(/usr/local/texlive/2025basic/texmf-dist/tex/latex/base/fontenc.sty
+Package: fontenc 2021/04/29 v2.0v Standard LaTeX package
+)
+(/usr/local/texlive/2025basic/texmf-dist/tex/latex/fontspec/fontspec.cfg)))
+(/Users/tahamajs/Library/texmf/tex/latex/xepersian/unicode-persiancal.sty
+Package: unicode-persiancal 2025/01/01 v0.3 Unicode Persian calendar
+\XePersian@i=\count341
+\XePersian@y=\count342
+\XePersian@m=\count343
+\XePersian@d=\count344
+\XePersian@latini=\count345
+\XePersian@persiani=\count346
+\XePersian@latinii=\count347
+\XePersian@persianii=\count348
+\XePersian@latiniii=\count349
+\XePersian@persianiii=\count350
+\XePersian@latiniv=\count351
+\XePersian@persianiv=\count352
+\XePersian@latinv=\count353
+\XePersian@persianv=\count354
+\XePersian@latinvi=\count355
+\XePersian@persianvi=\count356
+\XePersian@latinvii=\count357
+\XePersian@persianvii=\count358
+\XePersian@latinviii=\count359
+\XePersian@persianviii=\count360
+\XePersian@latinix=\count361
+\XePersian@persianix=\count362
+\XePersian@latinx=\count363
+\XePersian@persianx=\count364
+\XePersian@latinxi=\count365
+\XePersian@persianxi=\count366
+\XePersian@latinxii=\count367
+\XePersian@persianxii=\count368
+\XePersian@persianxiii=\count369
+\XePersian@temp=\count370
+\XePersian@temptwo=\count371
+\XePersian@tempthree=\count372
+\XePersian@yModHundred=\count373
+\XePersian@thirtytwo=\count374
+\XePersian@dn=\count375
+\XePersian@sn=\count376
+\XePersian@mminusone=\count377
+)
+(/Users/tahamajs/Library/texmf/tex/latex/xepersian/unicode-persianmath.sty
+Package: unicode-persianmath 2025/12/12 v1.2.5 Unicode Persian math
+)
+(/Users/tahamajs/Library/texmf/tex/latex/bidi/bidi.sty
+Package: bidi 2025/12/19 v25.12.19 (Release Iran) Bidirectional typesetting in 
+plain TeX and LaTeX
+
+****************************************************
+* 
+* bidi package (Bidirectional typesetting with
+* plain TeX and LaTeX formats in XeTeX and LuaTeX engines)
+* 
+* Description: A convenient interface for
+* typesetting bidirectional texts in plain TeX
+* and LaTeX. The package includes adaptations
+* for use with many other commonly-used packages.
+* 
+* Copyright (c) 2007--2026 Vafa Khalighi
+* Copyright (c) 2018--2020 bidi-tex GitHub organization
+* 
+* v25.12.19 (Release Iran), 2025/12/19
+* 
+* License: LaTeX Project Public License, version
+* 1.3c or higher (your choice)
+* 
+* Location on CTAN: /macros/unicodetex/generic/bidi
+* 
+* Issue tracker: https://github.com/xepersian/bidi/issues
+* 
+* Primary author of bidi package: Vafa Khalighi.
+* 
+****************************************************
+(/Users/tahamajs/Library/texmf/tex/latex/bidi/biditools.sty
+Package: biditools 2025/12/19 v2.9 Programming tools for bidi package
+\@bidi@envbody=\toks44
+\@bidi@emptytoks=\toks45
+\bidi@poscount=\count378
+\bidi@tempcountb=\count379
+\bidi@temptoksa=\toks46
+\bidi@temptoksb=\toks47
+\bidi@dummies=\count380
+\bidi@are@these@correct=\toks48
+\bidi@toks@lista=\toks49
+\bidi@toks@listb=\toks50
+\bidi@stack@length=\count381
+\bidi@empty@stack=\toks51
+\bidi@looprepeat@depth=\count382
+)
+(/Users/tahamajs/Library/texmf/tex/latex/zref/zref-abspage.sty
+Package: zref-abspage 2025-06-08 v2.36 Module abspage for zref (HO)
+
+(/Users/tahamajs/Library/texmf/tex/latex/zref/zref-base.sty
+Package: zref-base 2025-06-08 v2.36 Module base for zref (HO)
+
+(/usr/local/texlive/2025basic/texmf-dist/tex/generic/etexcmds/etexcmds.sty
+Package: etexcmds 2019/12/15 v1.7 Avoid name clashes with e-TeX commands (HO)
+)
+(/usr/local/texlive/2025basic/texmf-dist/tex/latex/auxhook/auxhook.sty
+Package: auxhook 2019-12-17 v1.6 Hooks for auxiliary files (HO)
+)
+Package zref Info: New property list: main on input line 767.
+Package zref Info: New property: default on input line 768.
+Package zref Info: New property: page on input line 769.
+)
+\c@abspage=\count383
+Package zref Info: New property: abspage on input line 67.
+)
+\@bidi@copyins@=\insert252
+\bidi@typesethour=\count384
+\bidi@typesetminute=\count385
+
+(/Users/tahamajs/Library/texmf/tex/latex/bidi/latex-xetex-bidi.def
+File: latex-xetex-bidi.def 2025/12/19 v1.5.6 bidi adaptations for `latex.ltx' f
+or XeTeX engine
+\bidi@n@everypar=\toks52
+LaTeX Info: Redefining \centerline on input line 317.
+LaTeX Info: Redefining \leftline on input line 326.
+LaTeX Info: Redefining \rightline on input line 327.
+LaTeX Info: Redefining \underline on input line 335.
+\bidi@column@check@number=\count386
+
+(/Users/tahamajs/Library/texmf/tex/latex/bidi/footnote-xetex-bidi.def
+File: footnote-xetex-bidi.def 2025/09/30 v1.6 bidi footnote macros for XeTeX en
+gine
+\c@footdir@label=\count387
+\footdir@toks=\toks53
+)
+(/Users/tahamajs/Library/texmf/tex/latex/bidi/article-xetex-bidi.def
+File: article-xetex-bidi.def 2025/09/30 v1.2 bidi adaptations for standard arti
+cle class for XeTeX engine
+)
+(/Users/tahamajs/Library/texmf/tex/latex/bidi/amsmath-xetex-bidi.def
+File: amsmath-xetex-bidi.def 2020/05/16 v1.2 bidi adaptations for amsmath packa
+ge for XeTeX engine
+)
+(/Users/tahamajs/Library/texmf/tex/latex/bidi/amstext-xetex-bidi.def
+File: amstext-xetex-bidi.def 2016/09/12 v0.2 bidi adaptations for amstext packa
+ge for XeTeX engine
+)
+(/Users/tahamajs/Library/texmf/tex/latex/bidi/amsthm-xetex-bidi.def
+File: amsthm-xetex-bidi.def 2010/07/25 v0.1 bidi adaptations for amsthm package
+ for XeTeX engine
+)
+(/Users/tahamajs/Library/texmf/tex/latex/bidi/caption-xetex-bidi.def
+File: caption-xetex-bidi.def 2010/07/25 v0.1 bidi adaptations for caption packa
+ge for XeTeX engine
+)
+(/Users/tahamajs/Library/texmf/tex/latex/bidi/caption3-xetex-bidi.def
+File: caption3-xetex-bidi.def 2013/04/01 v0.1 bidi adaptations for caption3 pac
+kage for XeTeX engine
+)
+(/Users/tahamajs/Library/texmf/tex/latex/bidi/color-xetex-bidi.def
+File: color-xetex-bidi.def 2013/04/08 v0.2 bidi adaptations for color package f
+or XeTeX engine
+LaTeX Info: Redefining \color on input line 50.
+)
+(/Users/tahamajs/Library/texmf/tex/latex/bidi/fancyhdr-xetex-bidi.def
+File: fancyhdr-xetex-bidi.def 2025/09/03 v1.0 bidi adaptations for fancyhdr pac
+kage for XeTeX engine
+)
+(/Users/tahamajs/Library/texmf/tex/latex/bidi/geometry-xetex-bidi.def
+File: geometry-xetex-bidi.def 2017/01/14 v0.2 bidi adaptations for geometry pac
+kage for XeTeX engine
+)
+(/Users/tahamajs/Library/texmf/tex/latex/bidi/graphicx-xetex-bidi.def
+File: graphicx-xetex-bidi.def 2017/06/17 v0.5 bidi adaptations for graphicx pac
+kage for XeTeX engine
+)
+(/Users/tahamajs/Library/texmf/tex/latex/bidi/hyperref-xetex-bidi.def
+File: hyperref-xetex-bidi.def 2025/12/06 v1.5 bidi adaptations for hyperref pac
+kage for XeTeX engine
+)
+(/Users/tahamajs/Library/texmf/tex/latex/bidi/mathtools-xetex-bidi.def
+File: mathtools-xetex-bidi.def 2025/01/03 v0.2 bidi adaptations for mathtools p
+ackage for XeTeX engine
+)
+(/Users/tahamajs/Library/texmf/tex/latex/bidi/pgfsys-xetex-bidi.def
+File: pgfsys-xetex-bidi.def 2025/01/05 v0.1 bidi adaptations for pgfsys package
+ for XeTeX engine
+)
+(/Users/tahamajs/Library/texmf/tex/latex/bidi/xcolor-xetex-bidi.def
+File: xcolor-xetex-bidi.def 2022/06/13 v0.3 bidi adaptations for xcolor package
+ for XeTeX engine
+LaTeX Info: Redefining \color on input line 49.
+LaTeX Info: Redefining \bidicolor on input line 92.
+)
+(/Users/tahamajs/Library/texmf/tex/latex/bidi/pgfcorescopes.code-xetex-bidi.def
+File: pgfcorescopes.code-xetex-bidi.def 2015/11/14 v0.1 bidi adaptations for pg
+f package for XeTeX engine
+))
+\bidi@digits=\count388
+\bidi@digits@charclass=\XeTeXcharclass1
+\bidi@sepmark@charclass=\XeTeXcharclass2
+)
+\xepersian@tcl=\count389
+\xepersian@ilg=\dimen293
+\xepersian@strutilg=\dimen294
+
+(/Users/tahamajs/Library/texmf/tex/latex/xepersian/footnote-xetex-bidi-xetex-xe
+persian.def
+File: footnote-xetex-bidi-xetex-xepersian.def 2017/08/09 v0.6 xepersian adaptat
+ions for footnotes for XeTeX engine
+)
+(/Users/tahamajs/Library/texmf/tex/latex/xepersian/article-xetex-xepersian.def
+File: article-xetex-xepersian.def 2010/07/25 v0.2 xepersian adaptations for sta
+ndard article class for XeTeX engine
+)
+(/Users/tahamajs/Library/texmf/tex/latex/xepersian/enumitem-xetex-xepersian.def
+File: enumitem-xetex-xepersian.def 2017/09/06 v0.1 xepersian adaptations for en
+umitem package for XeTeX engine
+)
+(/Users/tahamajs/Library/texmf/tex/latex/xepersian/hyperref-xetex-xepersian.def
+File: hyperref-xetex-xepersian.def 2022/10/30 v0.8 xepersian adaptations for hy
+perref package for XeTeX engine
+) (/Users/tahamajs/Library/texmf/tex/latex/xepersian/url-xetex-xepersian.def
+File: url-xetex-xepersian.def 2025/09/03 v0.2 xepersian adaptations for url pac
+kage for XeTeX engine
+)
+\xepersian@toks=\toks54
+)
+
+Package fontspec Info: 
+(fontspec)             Font family 'lmroman10-regular(0)' created for font
+(fontspec)             'lmroman10-regular' with options
+(fontspec)             [Ligatures=TeX,Path,BoldFont={lmroman10-bold},BoldItalic
+Font={lmroman10-bolditalic},ItalicFont={lmroman10-italic},SmallCapsFont={lmroma
+ncaps10-regular},SlantedFont={lmromanslant10-regular},BoldSlantedFont={lmromans
+lant10-bold}].
+(fontspec)              
+(fontspec)              This font family consists of the following NFSS
+(fontspec)             series/shapes:
+(fontspec)              
+(fontspec)             - 'normal' (m/n) with NFSS spec.:
+(fontspec)             <->"[lmroman10-regular]/OT:script=latn;language=dflt;map
+ping=tex-text;"
+(fontspec)             - 'small caps'  (m/sc) with NFSS spec.:
+(fontspec)             <->"[lmromancaps10-regular]/OT:script=latn;language=dflt
+;mapping=tex-text;"
+(fontspec)             - 'bold' (b/n) with NFSS spec.:
+(fontspec)             <->"[lmroman10-bold]/OT:script=latn;language=dflt;mappin
+g=tex-text;"
+(fontspec)             - 'bold small caps'  (b/sc) with NFSS spec.:
+(fontspec)             <->"[lmromancaps10-regular]/OT:script=latn;language=dflt
+;mapping=tex-text;"
+(fontspec)             - 'italic' (m/it) with NFSS spec.:
+(fontspec)             <->"[lmroman10-italic]/OT:script=latn;language=dflt;mapp
+ing=tex-text;"
+(fontspec)             - 'italic small caps'  (m/scit) with NFSS spec.:
+(fontspec)             <->"[lmromancaps10-regular]/OT:script=latn;language=dflt
+;mapping=tex-text;"
+(fontspec)             - 'slanted' (m/sl) with NFSS spec.:
+(fontspec)             <->"[lmromanslant10-regular]/OT:script=latn;language=dfl
+t;mapping=tex-text;"
+(fontspec)             - 'slanted small caps'  (m/scsl) with NFSS spec.:
+(fontspec)             <->"[lmromancaps10-regular]/OT:script=latn;language=dflt
+;mapping=tex-text;"
+(fontspec)             - 'bold italic' (b/it) with NFSS spec.:
+(fontspec)             <->"[lmroman10-bolditalic]/OT:script=latn;language=dflt;
+mapping=tex-text;"
+(fontspec)             - 'bold italic small caps'  (b/scit) with NFSS spec.:
+(fontspec)             <->"[lmromancaps10-regular]/OT:script=latn;language=dflt
+;mapping=tex-text;"
+(fontspec)             - 'bold slanted' (b/sl) with NFSS spec.:
+(fontspec)             <->"[lmromanslant10-bold]/OT:script=latn;language=dflt;m
+apping=tex-text;"
+(fontspec)             - 'bold slanted small caps'  (b/scsl) with NFSS spec.:
+(fontspec)             <->"[lmromancaps10-regular]/OT:script=latn;language=dflt
+;mapping=tex-text;"
+
+
+Package fontspec Info: 
+(fontspec)             B Nazanin scale = 1.2.
+
+
+Package fontspec Info: 
+(fontspec)             B Nazanin scale = 1.2.
+
+
+Package fontspec Info: 
+(fontspec)             B Nazanin Bold scale = 1.2.
+
+
+Package fontspec Info: 
+(fontspec)             Font family 'BNazanin.ttf(0)' created for font 'B
+(fontspec)             Nazanin.ttf' with options
+(fontspec)             [RawFeature={script=arab},Ligatures=PersianTeX,Scale=1.2
+,BoldFont
+(fontspec)             = B Nazanin Bold.ttf].
+(fontspec)              
+(fontspec)              This font family consists of the following NFSS
+(fontspec)             series/shapes:
+(fontspec)              
+(fontspec)             - 'normal' (m/n) with NFSS spec.: <->s*[1.2]"[B
+(fontspec)             Nazanin.ttf]/OT:language=dflt;script=arab;mapping=persia
+n-tex-text;"
+(fontspec)             - 'bold' (b/n) with NFSS spec.: <->s*[1.2]"[B Nazanin
+(fontspec)             Bold.ttf]/OT:language=dflt;script=arab;mapping=persian-t
+ex-text;"
+
+LaTeX Font Info:    Font shape `TU/BNazanin.ttf(0)/m/n' will be
+(Font)              scaled to size 14.39996pt on input line 62.
+
+
+! Package fontspec Error: 
+(fontspec)                The font "Latin Modern Roman" cannot be found;
+(fontspec)                this may be but usually is not a fontspec bug.
+(fontspec)                Either there is a typo in the font name/file, the
+(fontspec)                font is not installed (correctly), or there is a
+(fontspec)                bug in the underlying font loading engine
+(fontspec)                (XeTeX/luaotfload).
+
+For immediate help type H <return>.
+ ...                                              
+                                                  
+l.65 \setlength
+               \parindent{0pt}
+
+A font might not be found for many reasons.
+ Check the spelling, where the font is installed etc. etc.
+
+ When in doubt, ask someone for help!
+
+
+
+Package fontspec Info: 
+(fontspec)             Latin Modern Roman scale = 1.1.
+
+
+Package fontspec Info: 
+(fontspec)             Could not resolve font "Latin Modern Roman/BI" (it
+(fontspec)             probably doesn't exist).
+
+
+Package fontspec Info: 
+(fontspec)             Could not resolve font "Latin Modern Roman/B" (it
+(fontspec)             probably doesn't exist).
+
+
+Package fontspec Info: 
+(fontspec)             Could not resolve font "Latin Modern Roman/I" (it
+(fontspec)             probably doesn't exist).
+
+
+! Package fontspec Error: 
+(fontspec)                The font "Latin Modern Roman" cannot be found;
+(fontspec)                this may be but usually is not a fontspec bug.
+(fontspec)                Either there is a typo in the font name/file, the
+(fontspec)                font is not installed (correctly), or there is a
+(fontspec)                bug in the underlying font loading engine
+(fontspec)                (XeTeX/luaotfload).
+
+For immediate help type H <return>.
+ ...                                              
+                                                  
+l.65 \setlength
+               \parindent{0pt}
+
+A font might not be found for many reasons.
+ Check the spelling, where the font is installed etc. etc.
+
+ When in doubt, ask someone for help!
+
+
+
+! Package fontspec Error: 
+(fontspec)                The font "Latin Modern Roman" cannot be found;
+(fontspec)                this may be but usually is not a fontspec bug.
+(fontspec)                Either there is a typo in the font name/file, the
+(fontspec)                font is not installed (correctly), or there is a
+(fontspec)                bug in the underlying font loading engine
+(fontspec)                (XeTeX/luaotfload).
+
+For immediate help type H <return>.
+ ...                                              
+                                                  
+l.65 \setlength
+               \parindent{0pt}
+
+A font might not be found for many reasons.
+ Check the spelling, where the font is installed etc. etc.
+
+ When in doubt, ask someone for help!
+
+
+
+Package fontspec Info: 
+(fontspec)             Latin Modern Roman scale = 1.1.
+
+
+Package fontspec Info: 
+(fontspec)             Latin Modern Roman scale = 1.1.
+
+
+Package fontspec Info: 
+(fontspec)             Font family 'LatinModernRoman(0)' created for font
+(fontspec)             'Latin Modern Roman' with options
+(fontspec)             [Ligatures=TeX,Scale=1.1].
+(fontspec)              
+(fontspec)              This font family consists of the following NFSS
+(fontspec)             series/shapes:
+(fontspec)              
+(fontspec)             - 'normal' (m/n) with NFSS spec.: <->s*[1.1]"Latin
+(fontspec)             Modern Roman"
+(fontspec)             - 'small caps'  (m/sc) with NFSS spec.:
+(fontspec)             <->s*[1.1]"Latin Modern Roman"
+
+LaTeX Info: Redefining \latinfont on input line 65.
+(./Template.aux)
+\openout1 = `Template.aux'.
+
+LaTeX Font Info:    Checking defaults for OML/cmm/m/it on input line 74.
+LaTeX Font Info:    ... okay on input line 74.
+LaTeX Font Info:    Checking defaults for OMS/cmsy/m/n on input line 74.
+LaTeX Font Info:    ... okay on input line 74.
+LaTeX Font Info:    Checking defaults for OT1/cmr/m/n on input line 74.
+LaTeX Font Info:    ... okay on input line 74.
+LaTeX Font Info:    Checking defaults for T1/cmr/m/n on input line 74.
+LaTeX Font Info:    ... okay on input line 74.
+LaTeX Font Info:    Checking defaults for TS1/cmr/m/n on input line 74.
+LaTeX Font Info:    ... okay on input line 74.
+LaTeX Font Info:    Checking defaults for TU/lmr/m/n on input line 74.
+LaTeX Font Info:    ... okay on input line 74.
+LaTeX Font Info:    Checking defaults for OMX/cmex/m/n on input line 74.
+LaTeX Font Info:    ... okay on input line 74.
+LaTeX Font Info:    Checking defaults for U/cmr/m/n on input line 74.
+LaTeX Font Info:    ... okay on input line 74.
+LaTeX Font Info:    Checking defaults for PD1/pdf/m/n on input line 74.
+LaTeX Font Info:    ... okay on input line 74.
+LaTeX Font Info:    Checking defaults for PU/pdf/m/n on input line 74.
+LaTeX Font Info:    ... okay on input line 74.
+
+*geometry* driver: auto-detecting
+*geometry* detected driver: xetex
+*geometry* verbose mode - [ preamble ] result:
+* driver: xetex
+* paper: letterpaper
+* layout: <same size as paper>
+* layoutoffset:(h,v)=(0.0pt,0.0pt)
+* modes: 
+* h-part:(L,W,R)=(56.9055pt, 500.484pt, 56.9055pt)
+* v-part:(T,H,B)=(71.13188pt, 638.47984pt, 85.35826pt)
+* \paperwidth=614.295pt
+* \paperheight=794.96999pt
+* \textwidth=500.484pt
+* \textheight=638.47984pt
+* \oddsidemargin=-15.36449pt
+* \evensidemargin=-15.36449pt
+* \topmargin=-38.1381pt
+* \headheight=12.0pt
+* \headsep=25.0pt
+* \topskip=12.0pt
+* \footskip=30.0pt
+* \marginparwidth=44.0pt
+* \marginparsep=10.0pt
+* \columnsep=10.0pt
+* \skip\footins=10.8pt plus 4.0pt minus 2.0pt
+* \hoffset=0.0pt
+* \voffset=0.0pt
+* \mag=1000
+* \@twocolumnfalse
+* \@twosidefalse
+* \@mparswitchfalse
+* \@reversemarginfalse
+* (1in=72.27pt=25.4mm, 1cm=28.453pt)
+
+Package caption Info: Begin \AtBeginDocument code.
+Package caption Info: hyperref package is loaded.
+Package caption Info: End \AtBeginDocument code.
+Package hyperref Info: Link coloring ON on input line 74.
+\@outlinefile=\write4
+\openout4 = `Template.out'.
+
+
+Package hyperref Warning: Rerun to get /PageLabels entry.
+
+(../LaTeX_Common/cover/hwcover.tex
+
+! LaTeX Error: Environment mdframed undefined.
+
+See the LaTeX manual or LaTeX Companion for explanation.
+Type  H <return>  for immediate help.
+ ...                                              
+                                                  
+l.5 \begin{mdframed}
+                    
+Your command was ignored.
+Type  I <command> <return>  to replace it with another command,
+or  <return>  to continue without it.
+
+File: ../LaTeX_Common/cover/ut.png Graphic file (type bmp)
+<../LaTeX_Common/cover/ut.png>
+File: ../LaTeX_Common/cover/fanni.jpg Graphic file (type bmp)
+<../LaTeX_Common/cover/fanni.jpg>
+
+! LaTeX Error: \begin{document} ended by \end{mdframed}.
+
+See the LaTeX manual or LaTeX Companion for explanation.
+Type  H <return>  for immediate help.
+ ...                                              
+                                                  
+l.22 \end{mdframed}
+                   
+Your command was ignored.
+Type  I <command> <return>  to replace it with another command,
+or  <return>  to continue without it.
+
+) (./Content/1.tex
+LaTeX Font Info:    Font shape `TU/BNazanin.ttf(0)/m/n' will be
+(Font)              scaled to size 20.73593pt on input line 1.
+LaTeX Font Info:    Font shape `TU/BNazanin.ttf(0)/b/n' will be
+(Font)              scaled to size 20.73593pt on input line 1.
+
+Missing character: There is no I (U+0049) in font [B Nazanin Bold.ttf]/OT:langu
+age=dflt;script=arab;mapping=persian-tex-text;!
+Missing character: There is no N (U+004E) in font [B Nazanin Bold.ttf]/OT:langu
+age=dflt;script=arab;mapping=persian-tex-text;!
+Missing character: There is no T (U+0054) in font [B Nazanin Bold.ttf]/OT:langu
+age=dflt;script=arab;mapping=persian-tex-text;!
+Missing character: There is no P (U+0050) in font [B Nazanin Bold.ttf]/OT:langu
+age=dflt;script=arab;mapping=persian-tex-text;!
+Missing character: There is no I (U+0049) in font [B Nazanin.ttf]/OT:language=d
+flt;script=arab;mapping=persian-tex-text;!
+Missing character: There is no N (U+004E) in font [B Nazanin.ttf]/OT:language=d
+flt;script=arab;mapping=persian-tex-text;!
+Missing character: There is no T (U+0054) in font [B Nazanin.ttf]/OT:language=d
+flt;script=arab;mapping=persian-tex-text;!
+Missing character: There is no B (U+0042) in font [B Nazanin.ttf]/OT:language=d
+flt;script=arab;mapping=persian-tex-text;!
+Missing character: There is no M (U+004D) in font [B Nazanin.ttf]/OT:language=d
+flt;script=arab;mapping=persian-tex-text;!
+Missing character: There is no v (U+0076) in font [B Nazanin.ttf]/OT:language=d
+flt;script=arab;mapping=persian-tex-text;!
+Missing character: There is no P (U+0050) in font [B Nazanin.ttf]/OT:language=d
+flt;script=arab;mapping=persian-tex-text;!
+Missing character: There is no U (U+0055) in font [B Nazanin.ttf]/OT:language=d
+flt;script=arab;mapping=persian-tex-text;!
+Missing character: There is no D (U+0044) in font [B Nazanin.ttf]/OT:language=d
+flt;script=arab;mapping=persian-tex-text;!
+Missing character: There is no P (U+0050) in font [B Nazanin.ttf]/OT:language=d
+flt;script=arab;mapping=persian-tex-text;!
+Missing character: There is no U (U+0055) in font [B Nazanin.ttf]/OT:language=d
+flt;script=arab;mapping=persian-tex-text;!
+Missing character: There is no D (U+0044) in font [B Nazanin.ttf]/OT:language=d
+flt;script=arab;mapping=persian-tex-text;!
+Missing character: There is no P (U+0050) in font [B Nazanin.ttf]/OT:language=d
+flt;script=arab;mapping=persian-tex-text;!
+Missing character: There is no T (U+0054) in font [B Nazanin.ttf]/OT:language=d
+flt;script=arab;mapping=persian-tex-text;!
+Missing character: There is no C (U+0043) in font [B Nazanin.ttf]/OT:language=d
+flt;script=arab;mapping=persian-tex-text;!
+Missing character: There is no P (U+0050) in font [B Nazanin.ttf]/OT:language=d
+flt;script=arab;mapping=persian-tex-text;!
+Missing character: There is no • (U+2022) in font [B Nazanin.ttf]/OT:language=d
+flt;script=arab;mapping=persian-tex-text;!
+LaTeX Font Info:    Font shape `TU/LatinModernRoman(0)/m/n' will be
+(Font)              scaled to size 13.20007pt on input line 7.
+! Font TU/LatinModernRoman(0)/m/n/12="Latin Modern Roman" at 13.20007pt not loa
+dable: Metric (TFM) file or installed font not found.
+<to be read again> 
+                   relax 
+l.7 ^^I\item \lr{BMv2 / Mininet}
+                                 داخل کانتینر \lr{p4-tutorial-local}؛ کامپای...
+I wasn't able to read the size data for this font,
+so I will ignore the font specification.
+[Wizards can fix TFM files using TFtoPL/PLtoTF.]
+You might try inserting a different font spec;
+e.g., type `I\font<same font id>=<substitute font name>'.
+
+Missing character: There is no B ("42) in font nullfont!
+Missing character: There is no M ("4D) in font nullfont!
+Missing character: There is no v ("76) in font nullfont!
+Missing character: There is no 2 ("32) in font nullfont!
+Missing character: There is no / ("2F) in font nullfont!
+Missing character: There is no M ("4D) in font nullfont!
+Missing character: There is no i ("69) in font nullfont!
+Missing character: There is no n ("6E) in font nullfont!
+Missing character: There is no i ("69) in font nullfont!
+Missing character: There is no n ("6E) in font nullfont!
+Missing character: There is no e ("65) in font nullfont!
+Missing character: There is no t ("74) in font nullfont!
+Missing character: There is no p ("70) in font nullfont!
+Missing character: There is no 4 ("34) in font nullfont!
+Missing character: There is no - ("2D) in font nullfont!
+Missing character: There is no t ("74) in font nullfont!
+Missing character: There is no u ("75) in font nullfont!
+Missing character: There is no t ("74) in font nullfont!
+Missing character: There is no o ("6F) in font nullfont!
+Missing character: There is no r ("72) in font nullfont!
+Missing character: There is no i ("69) in font nullfont!
+Missing character: There is no a ("61) in font nullfont!
+Missing character: There is no l ("6C) in font nullfont!
+Missing character: There is no - ("2D) in font nullfont!
+Missing character: There is no l ("6C) in font nullfont!
+Missing character: There is no o ("6F) in font nullfont!
+Missing character: There is no c ("63) in font nullfont!
+Missing character: There is no a ("61) in font nullfont!
+Missing character: There is no l ("6C) in font nullfont!
+Missing character: There is no p ("70) in font nullfont!
+Missing character: There is no 4 ("34) in font nullfont!
+Missing character: There is no c ("63) in font nullfont!
+Missing character: There is no - ("2D) in font nullfont!
+Missing character: There is no b ("62) in font nullfont!
+Missing character: There is no m ("6D) in font nullfont!
+Missing character: There is no 2 ("32) in font nullfont!
+Missing character: There is no - ("2D) in font nullfont!
+Missing character: There is no s ("73) in font nullfont!
+Missing character: There is no s ("73) in font nullfont!
+Missing character: There is no s ("73) in font nullfont!
+Missing character: There is no i ("69) in font nullfont!
+Missing character: There is no m ("6D) in font nullfont!
+Missing character: There is no p ("70) in font nullfont!
+Missing character: There is no l ("6C) in font nullfont!
+Missing character: There is no e ("65) in font nullfont!
+Missing character: There is no _ ("5F) in font nullfont!
+Missing character: There is no i ("69) in font nullfont!
+Missing character: There is no n ("6E) in font nullfont!
+Missing character: There is no t ("74) in font nullfont!
+Missing character: There is no . ("2E) in font nullfont!
+Missing character: There is no p ("70) in font nullfont!
+Missing character: There is no 4 ("34) in font nullfont!
+Missing character: There is no • (U+2022) in font [B Nazanin.ttf]/OT:language=d
+flt;script=arab;mapping=persian-tex-text;!
+Missing character: There is no C ("43) in font nullfont!
+Missing character: There is no o ("6F) in font nullfont!
+Missing character: There is no d ("64) in font nullfont!
+Missing character: There is no e ("65) in font nullfont!
+Missing character: There is no s ("73) in font nullfont!
+Missing character: There is no / ("2F) in font nullfont!
+Missing character: There is no s ("73) in font nullfont!
+Missing character: There is no i ("69) in font nullfont!
+Missing character: There is no m ("6D) in font nullfont!
+Missing character: There is no p ("70) in font nullfont!
+Missing character: There is no l ("6C) in font nullfont!
+Missing character: There is no e ("65) in font nullfont!
+Missing character: There is no _ ("5F) in font nullfont!
+Missing character: There is no i ("69) in font nullfont!
+Missing character: There is no n ("6E) in font nullfont!
+Missing character: There is no t ("74) in font nullfont!
+Missing character: There is no . ("2E) in font nullfont!
+Missing character: There is no p ("70) in font nullfont!
+Missing character: There is no 4 ("34) in font nullfont!
+Missing character: There is no s ("73) in font nullfont!
+Missing character: There is no e ("65) in font nullfont!
+Missing character: There is no n ("6E) in font nullfont!
+Missing character: There is no d ("64) in font nullfont!
+Missing character: There is no . ("2E) in font nullfont!
+Missing character: There is no p ("70) in font nullfont!
+Missing character: There is no y ("79) in font nullfont!
+Missing character: There is no r ("72) in font nullfont!
+Missing character: There is no e ("65) in font nullfont!
+Missing character: There is no c ("63) in font nullfont!
+Missing character: There is no e ("65) in font nullfont!
+Missing character: There is no i ("69) in font nullfont!
+Missing character: There is no v ("76) in font nullfont!
+Missing character: There is no e ("65) in font nullfont!
+Missing character: There is no . ("2E) in font nullfont!
+Missing character: There is no p ("70) in font nullfont!
+Missing character: There is no y ("79) in font nullfont!
+Missing character: There is no s ("73) in font nullfont!
+Missing character: There is no 1 ("31) in font nullfont!
+Missing character: There is no - ("2D) in font nullfont!
+Missing character: There is no r ("72) in font nullfont!
+Missing character: There is no u ("75) in font nullfont!
+Missing character: There is no n ("6E) in font nullfont!
+Missing character: There is no t ("74) in font nullfont!
+Missing character: There is no i ("69) in font nullfont!
+Missing character: There is no m ("6D) in font nullfont!
+Missing character: There is no e ("65) in font nullfont!
+Missing character: There is no . ("2E) in font nullfont!
+Missing character: There is no j ("6A) in font nullfont!
+Missing character: There is no s ("73) in font nullfont!
+Missing character: There is no o ("6F) in font nullfont!
+Missing character: There is no n ("6E) in font nullfont!
+Missing character: There is no s ("73) in font nullfont!
+Missing character: There is no 2 ("32) in font nullfont!
+Missing character: There is no - ("2D) in font nullfont!
+Missing character: There is no r ("72) in font nullfont!
+Missing character: There is no u ("75) in font nullfont!
+Missing character: There is no n ("6E) in font nullfont!
+Missing character: There is no t ("74) in font nullfont!
+Missing character: There is no i ("69) in font nullfont!
+Missing character: There is no m ("6D) in font nullfont!
+Missing character: There is no e ("65) in font nullfont!
+Missing character: There is no . ("2E) in font nullfont!
+Missing character: There is no j ("6A) in font nullfont!
+Missing character: There is no s ("73) in font nullfont!
+Missing character: There is no o ("6F) in font nullfont!
+Missing character: There is no n ("6E) in font nullfont!
+Missing character: There is no • (U+2022) in font [B Nazanin.ttf]/OT:language=d
+flt;script=arab;mapping=persian-tex-text;!
+Missing character: There is no r ("72) in font nullfont!
+Missing character: There is no e ("65) in font nullfont!
+Missing character: There is no p ("70) in font nullfont!
+Missing character: There is no o ("6F) in font nullfont!
+Missing character: There is no r ("72) in font nullfont!
+Missing character: There is no t ("74) in font nullfont!
+Missing character: There is no / ("2F) in font nullfont!
+Missing character: There is no f ("66) in font nullfont!
+Missing character: There is no i ("69) in font nullfont!
+Missing character: There is no g ("67) in font nullfont!
+Missing character: There is no u ("75) in font nullfont!
+Missing character: There is no r ("72) in font nullfont!
+Missing character: There is no e ("65) in font nullfont!
+Missing character: There is no s ("73) in font nullfont!
+Missing character: There is no / ("2F) in font nullfont!
+Missing character: There is no f ("66) in font nullfont!
+Missing character: There is no i ("69) in font nullfont!
+Missing character: There is no g ("67) in font nullfont!
+Missing character: There is no 0 ("30) in font nullfont!
+Missing character: There is no 1 ("31) in font nullfont!
+Missing character: There is no f ("66) in font nullfont!
+Missing character: There is no i ("69) in font nullfont!
+Missing character: There is no g ("67) in font nullfont!
+Missing character: There is no 1 ("31) in font nullfont!
+Missing character: There is no 3 ("33) in font nullfont!
+LaTeX Font Info:    Font shape `TU/BNazanin.ttf(0)/m/n' will be
+(Font)              scaled to size 17.27994pt on input line 13.
+LaTeX Font Info:    Font shape `TU/BNazanin.ttf(0)/b/n' will be
+(Font)              scaled to size 17.27994pt on input line 13.
+Missing character: There is no P (U+0050) in font [B Nazanin Bold.ttf]/OT:langu
+age=dflt;script=arab;mapping=persian-tex-text;!
+Missing character: There is no • (U+2022) in font [B Nazanin.ttf]/OT:language=d
+flt;script=arab;mapping=persian-tex-text;!
+Missing character: There is no I (U+0049) in font [B Nazanin.ttf]/OT:language=d
+flt;script=arab;mapping=persian-tex-text;!
+Missing character: There is no N (U+004E) in font [B Nazanin.ttf]/OT:language=d
+flt;script=arab;mapping=persian-tex-text;!
+Missing character: There is no T (U+0054) in font [B Nazanin.ttf]/OT:language=d
+flt;script=arab;mapping=persian-tex-text;!
+Missing character: There is no U ("55) in font nullfont!
+Missing character: There is no D ("44) in font nullfont!
+Missing character: There is no P ("50) in font nullfont!
+Missing character: There is no 9 ("39) in font nullfont!
+Missing character: There is no 0 ("30) in font nullfont!
+Missing character: There is no 0 ("30) in font nullfont!
+Missing character: There is no 0 ("30) in font nullfont!
+Missing character: There is no • (U+2022) in font [B Nazanin.ttf]/OT:language=d
+flt;script=arab;mapping=persian-tex-text;!
+Missing character: There is no I (U+0049) in font [B Nazanin.ttf]/OT:language=d
+flt;script=arab;mapping=persian-tex-text;!
+Missing character: There is no N (U+004E) in font [B Nazanin.ttf]/OT:language=d
+flt;script=arab;mapping=persian-tex-text;!
+Missing character: There is no T (U+0054) in font [B Nazanin.ttf]/OT:language=d
+flt;script=arab;mapping=persian-tex-text;!
+Missing character: There is no p ("70) in font nullfont!
+Missing character: There is no k ("6B) in font nullfont!
+Missing character: There is no t ("74) in font nullfont!
+Missing character: There is no _ ("5F) in font nullfont!
+Missing character: There is no c ("63) in font nullfont!
+Missing character: There is no o ("6F) in font nullfont!
+Missing character: There is no u ("75) in font nullfont!
+Missing character: There is no n ("6E) in font nullfont!
+Missing character: There is no t ("74) in font nullfont!
+Missing character: There is no _ ("5F) in font nullfont!
+Missing character: There is no r ("72) in font nullfont!
+Missing character: There is no e ("65) in font nullfont!
+Missing character: There is no g ("67) in font nullfont!
+Missing character: There is no q ("71) in font nullfont!
+Missing character: There is no d ("64) in font nullfont!
+Missing character: There is no e ("65) in font nullfont!
+Missing character: There is no p ("70) in font nullfont!
+Missing character: There is no t ("74) in font nullfont!
+Missing character: There is no h ("68) in font nullfont!
+Missing character: There is no _ ("5F) in font nullfont!
+Missing character: There is no s ("73) in font nullfont!
+Missing character: There is no u ("75) in font nullfont!
+Missing character: There is no m ("6D) in font nullfont!
+Missing character: There is no _ ("5F) in font nullfont!
+Missing character: There is no r ("72) in font nullfont!
+Missing character: There is no e ("65) in font nullfont!
+Missing character: There is no g ("67) in font nullfont!
+Missing character: There is no • (U+2022) in font [B Nazanin.ttf]/OT:language=d
+flt;script=arab;mapping=persian-tex-text;!
+Missing character: There is no e ("65) in font nullfont!
+Missing character: There is no n ("6E) in font nullfont!
+Missing character: There is no q ("71) in font nullfont!
+Missing character: There is no _ ("5F) in font nullfont!
+Missing character: There is no q ("71) in font nullfont!
+Missing character: There is no d ("64) in font nullfont!
+Missing character: There is no e ("65) in font nullfont!
+Missing character: There is no p ("70) in font nullfont!
+Missing character: There is no t ("74) in font nullfont!
+Missing character: There is no h ("68) in font nullfont!
+Missing character: There is no I ("49) in font nullfont!
+Missing character: There is no P ("50) in font nullfont!
+Missing character: There is no v ("76) in font nullfont!
+Missing character: There is no 4 ("34) in font nullfont!
+Missing character: There is no / ("2F) in font nullfont!
+Missing character: There is no U ("55) in font nullfont!
+Missing character: There is no D ("44) in font nullfont!
+Missing character: There is no P ("50) in font nullfont!
+Missing character: There is no h ("68) in font nullfont!
+Missing character: There is no o ("6F) in font nullfont!
+Missing character: There is no p ("70) in font nullfont!
+Missing character: There is no ( ("28) in font nullfont!
+Missing character: There is no s ("73) in font nullfont!
+Missing character: There is no w ("77) in font nullfont!
+Missing character: There is no i ("69) in font nullfont!
+Missing character: There is no t ("74) in font nullfont!
+Missing character: There is no c ("63) in font nullfont!
+Missing character: There is no h ("68) in font nullfont!
+Missing character: There is no _ ("5F) in font nullfont!
+Missing character: There is no i ("69) in font nullfont!
+Missing character: There is no d ("64) in font nullfont!
+Missing character: There is no , ("2C) in font nullfont!
+Missing character: There is no q ("71) in font nullfont!
+Missing character: There is no d ("64) in font nullfont!
+Missing character: There is no e ("65) in font nullfont!
+Missing character: There is no p ("70) in font nullfont!
+Missing character: There is no t ("74) in font nullfont!
+Missing character: There is no h ("68) in font nullfont!
+Missing character: There is no , ("2C) in font nullfont!
+Missing character: There is no e ("65) in font nullfont!
+Missing character: There is no g ("67) in font nullfont!
+Missing character: There is no r ("72) in font nullfont!
+Missing character: There is no e ("65) in font nullfont!
+Missing character: There is no s ("73) in font nullfont!
+Missing character: There is no s ("73) in font nullfont!
+Missing character: There is no _ ("5F) in font nullfont!
+Missing character: There is no p ("70) in font nullfont!
+Missing character: There is no o ("6F) in font nullfont!
+Missing character: There is no r ("72) in font nullfont!
+Missing character: There is no t ("74) in font nullfont!
+Missing character: There is no ) ("29) in font nullfont!
+
+LaTeX Font Warning: Font shape `TU/LatinModernRoman(0)/b/n' undefined
+(Font)              using `TU/LatinModernRoman(0)/m/n' instead on input line 20
+.
+
+LaTeX Font Info:    Font shape `TU/LatinModernRoman(0)/m/n' will be
+(Font)              scaled to size 15.84007pt on input line 20.
+! Font TU/LatinModernRoman(0)/m/n/14.4="Latin Modern Roman" at 15.84007pt not l
+oadable: Metric (TFM) file or installed font not found.
+<to be read again> 
+                   relax 
+l.20 \subsection*{گیرنده (\lr{receive.py})}
+                                           
+I wasn't able to read the size data for this font,
+so I will ignore the font specification.
+[Wizards can fix TFM files using TFtoPL/PLtoTF.]
+You might try inserting a different font spec;
+e.g., type `I\font<same font id>=<substitute font name>'.
+
+LaTeX Font Info:    Font shape `TU/LatinModernRoman(0)/b/n' will be
+(Font)              scaled to size 15.84007pt on input line 20.
+! Font TU/LatinModernRoman(0)/b/n/14.4="Latin Modern Roman" at 15.84007pt not l
+oadable: Metric (TFM) file or installed font not found.
+<to be read again> 
+                   relax 
+l.20 \subsection*{گیرنده (\lr{receive.py})}
+                                           
+I wasn't able to read the size data for this font,
+so I will ignore the font specification.
+[Wizards can fix TFM files using TFtoPL/PLtoTF.]
+You might try inserting a different font spec;
+e.g., type `I\font<same font id>=<substitute font name>'.
+
+Missing character: There is no r ("72) in font nullfont!
+Missing character: There is no e ("65) in font nullfont!
+Missing character: There is no c ("63) in font nullfont!
+Missing character: There is no e ("65) in font nullfont!
+Missing character: There is no i ("69) in font nullfont!
+Missing character: There is no v ("76) in font nullfont!
+Missing character: There is no e ("65) in font nullfont!
+Missing character: There is no . ("2E) in font nullfont!
+Missing character: There is no p ("70) in font nullfont!
+Missing character: There is no y ("79) in font nullfont!
+Missing character: There is no U ("55) in font nullfont!
+Missing character: There is no D ("44) in font nullfont!
+Missing character: There is no P ("50) in font nullfont!
+Missing character: There is no d ("64) in font nullfont!
+Missing character: There is no p ("70) in font nullfont!
+Missing character: There is no o ("6F) in font nullfont!
+Missing character: There is no r ("72) in font nullfont!
+Missing character: There is no t ("74) in font nullfont!
+Missing character: There is no 9 ("39) in font nullfont!
+Missing character: There is no 0 ("30) in font nullfont!
+Missing character: There is no 0 ("30) in font nullfont!
+Missing character: There is no 0 ("30) in font nullfont!
+Missing character: There is no I ("49) in font nullfont!
+Missing character: There is no N ("4E) in font nullfont!
+Missing character: There is no T ("54) in font nullfont!
+Missing character: There is no s ("73) in font nullfont!
+Missing character: There is no h ("68) in font nullfont!
+Missing character: There is no i ("69) in font nullfont!
+Missing character: There is no m ("6D) in font nullfont!
+Missing character: There is no / ("2F) in font nullfont!
+Missing character: There is no h ("68) in font nullfont!
+Missing character: There is no o ("6F) in font nullfont!
+Missing character: There is no p ("70) in font nullfont!
+Missing character: There is no S ("53) in font nullfont!
+Missing character: There is no c ("63) in font nullfont!
+Missing character: There is no a ("61) in font nullfont!
+Missing character: There is no p ("70) in font nullfont!
+Missing character: There is no y ("79) in font nullfont!
+Missing character: There is no s ("73) in font nullfont!
+Missing character: There is no e ("65) in font nullfont!
+Missing character: There is no n ("6E) in font nullfont!
+Missing character: There is no d ("64) in font nullfont!
+Missing character: There is no . ("2E) in font nullfont!
+Missing character: There is no p ("70) in font nullfont!
+Missing character: There is no y ("79) in font nullfont!
+Missing character: There is no E ("45) in font nullfont!
+Missing character: There is no t ("74) in font nullfont!
+Missing character: There is no h ("68) in font nullfont!
+Missing character: There is no e ("65) in font nullfont!
+Missing character: There is no r ("72) in font nullfont!
+Missing character: There is no / ("2F) in font nullfont!
+Missing character: There is no I ("49) in font nullfont!
+Missing character: There is no P ("50) in font nullfont!
+Missing character: There is no / ("2F) in font nullfont!
+Missing character: There is no U ("55) in font nullfont!
+Missing character: There is no D ("44) in font nullfont!
+Missing character: There is no P ("50) in font nullfont!
+Missing character: There is no h ("68) in font nullfont!
+Missing character: There is no 1 ("31) in font nullfont!
+Missing character: There is no - ("2D) in font nullfont!
+Missing character: There is no e ("65) in font nullfont!
+Missing character: There is no t ("74) in font nullfont!
+Missing character: There is no h ("68) in font nullfont!
+Missing character: There is no 0 ("30) in font nullfont!
+Missing character: There is no b ("62) in font nullfont!
+Missing character: There is no u ("75) in font nullfont!
+Missing character: There is no r ("72) in font nullfont!
+Missing character: There is no s ("73) in font nullfont!
+Missing character: There is no t ("74) in font nullfont!
+Missing character: There is no T (U+0054) in font [B Nazanin.ttf]/OT:language=d
+flt;script=arab;mapping=persian-tex-text;!
+Missing character: There is no C (U+0043) in font [B Nazanin.ttf]/OT:language=d
+flt;script=arab;mapping=persian-tex-text;!
+Missing character: There is no P (U+0050) in font [B Nazanin.ttf]/OT:language=d
+flt;script=arab;mapping=persian-tex-text;!
+
+
+LaTeX Font Info:    Font shape `TU/BNazanin.ttf(0)/m/n' will be
+(Font)              scaled to size 13.13995pt on input line 26.
+
+Package fancyhdr Warning: \headheight is too small (12.0pt): 
+(fancyhdr)                Make it at least 13.59999pt, for example:
+(fancyhdr)                \setlength{\headheight}{13.59999pt}.
+(fancyhdr)                You might also make \topmargin smaller:
+(fancyhdr)                \addtolength{\topmargin}{-1.59999pt}.
+
+[1
+
+]
+Missing character: There is no • (U+2022) in font [B Nazanin.ttf]/OT:language=d
+flt;script=arab;mapping=persian-tex-text;!
+LaTeX Font Info:    Font shape `TU/BNazanin.ttf(0)/b/n' will be
+(Font)              scaled to size 14.39996pt on input line 28.
+Missing character: There is no I (U+0049) in font [B Nazanin.ttf]/OT:language=d
+flt;script=arab;mapping=persian-tex-text;!
+Missing character: There is no N (U+004E) in font [B Nazanin.ttf]/OT:language=d
+flt;script=arab;mapping=persian-tex-text;!
+Missing character: There is no T (U+0054) in font [B Nazanin.ttf]/OT:language=d
+flt;script=arab;mapping=persian-tex-text;!
+Missing character: There is no • (U+2022) in font [B Nazanin.ttf]/OT:language=d
+flt;script=arab;mapping=persian-tex-text;!
+Missing character: There is no U (U+0055) in font [B Nazanin Bold.ttf]/OT:langu
+age=dflt;script=arab;mapping=persian-tex-text;!
+Missing character: There is no D (U+0044) in font [B Nazanin Bold.ttf]/OT:langu
+age=dflt;script=arab;mapping=persian-tex-text;!
+Missing character: There is no P (U+0050) in font [B Nazanin Bold.ttf]/OT:langu
+age=dflt;script=arab;mapping=persian-tex-text;!
+Missing character: There is no b (U+0062) in font [B Nazanin Bold.ttf]/OT:langu
+age=dflt;script=arab;mapping=persian-tex-text;!
+Missing character: There is no u (U+0075) in font [B Nazanin Bold.ttf]/OT:langu
+age=dflt;script=arab;mapping=persian-tex-text;!
+Missing character: There is no r (U+0072) in font [B Nazanin Bold.ttf]/OT:langu
+age=dflt;script=arab;mapping=persian-tex-text;!
+Missing character: There is no s (U+0073) in font [B Nazanin Bold.ttf]/OT:langu
+age=dflt;script=arab;mapping=persian-tex-text;!
+Missing character: There is no t (U+0074) in font [B Nazanin Bold.ttf]/OT:langu
+age=dflt;script=arab;mapping=persian-tex-text;!
+Missing character: There is no n ("6E) in font nullfont!
+Missing character: There is no o ("6F) in font nullfont!
+Missing character: There is no d ("64) in font nullfont!
+Missing character: There is no e ("65) in font nullfont!
+Missing character: There is no f ("66) in font nullfont!
+Missing character: There is no a ("61) in font nullfont!
+Missing character: There is no u ("75) in font nullfont!
+Missing character: There is no l ("6C) in font nullfont!
+Missing character: There is no t ("74) in font nullfont!
+Missing character: There is no r ("72) in font nullfont!
+Missing character: There is no o ("6F) in font nullfont!
+Missing character: There is no u ("75) in font nullfont!
+Missing character: There is no t ("74) in font nullfont!
+Missing character: There is no e ("65) in font nullfont!
+Missing character: There is no • (U+2022) in font [B Nazanin.ttf]/OT:language=d
+flt;script=arab;mapping=persian-tex-text;!
+Missing character: There is no T (U+0054) in font [B Nazanin Bold.ttf]/OT:langu
+age=dflt;script=arab;mapping=persian-tex-text;!
+Missing character: There is no C (U+0043) in font [B Nazanin Bold.ttf]/OT:langu
+age=dflt;script=arab;mapping=persian-tex-text;!
+Missing character: There is no P (U+0050) in font [B Nazanin Bold.ttf]/OT:langu
+age=dflt;script=arab;mapping=persian-tex-text;!
+Missing character: There is no i ("69) in font nullfont!
+Missing character: There is no p ("70) in font nullfont!
+Missing character: There is no e ("65) in font nullfont!
+Missing character: There is no r ("72) in font nullfont!
+Missing character: There is no f ("66) in font nullfont!
+Missing character: There is no h ("68) in font nullfont!
+Missing character: There is no 2 ("32) in font nullfont!
+Missing character: There is no r ("72) in font nullfont!
+Missing character: There is no o ("6F) in font nullfont!
+Missing character: There is no u ("75) in font nullfont!
+Missing character: There is no t ("74) in font nullfont!
+Missing character: There is no e ("65) in font nullfont!
+Missing character: There is no / ("2F) in font nullfont!
+Missing character: There is no A ("41) in font nullfont!
+Missing character: There is no R ("52) in font nullfont!
+Missing character: There is no P ("50) in font nullfont!
+Missing character: There is no p ("70) in font nullfont!
+Missing character: There is no i ("69) in font nullfont!
+Missing character: There is no n ("6E) in font nullfont!
+Missing character: There is no g ("67) in font nullfont!
+! Missing $ inserted.
+<inserted text> 
+                $
+l.30 ...دی \lr{route/ARP}، \lr{ping \approx 20 ms}
+                                                  . اتصال \lr{iperf} در کانت...
+I've inserted a begin-math/end-math symbol since I think
+you left one out. Proceed, with fingers crossed.
+
+LaTeX Font Info:    Trying to load font information for U+msa on input line 30.
+
+(/usr/local/texlive/2025basic/texmf-dist/tex/latex/amsfonts/umsa.fd
+File: umsa.fd 2013/01/14 v3.01 AMS symbols A
+)
+LaTeX Font Info:    Trying to load font information for U+msb on input line 30.
+
+
+(/usr/local/texlive/2025basic/texmf-dist/tex/latex/amsfonts/umsb.fd
+File: umsb.fd 2013/01/14 v3.01 AMS symbols B
+)
+! Extra }, or forgotten $.
+\lr #1->\LRE {\resetlatinfont #1}
+                                 
+l.30 ...دی \lr{route/ARP}، \lr{ping \approx 20 ms}
+                                                  . اتصال \lr{iperf} در کانت...
+I've deleted a group-closing symbol because it seems to be
+spurious, as in `$x}$'. But perhaps the } is legitimate and
+you forgot something else, as in `\hbox{$x}'. In such cases
+the way to recover is to insert both the forgotten and the
+deleted material, e.g., by typing `I$}'.
+
+! Missing $ inserted.
+<inserted text> 
+                $
+l.30 ... \lr{ping \approx 20 ms}. اتصال \lr{iperf}
+                                                   در کانتینر ناپایدار بود؛ ...
+I've inserted a begin-math/end-math symbol since I think
+you left one out. Proceed, with fingers crossed.
+
+! Missing } inserted.
+<inserted text> 
+                }
+l.30 ... \lr{ping \approx 20 ms}. اتصال \lr{iperf}
+                                                   در کانتینر ناپایدار بود؛ ...
+I've inserted something that you may have forgotten.
+(See the <inserted text> above.)
+With luck, this will get me unwedged. But if you
+really didn't forget anything, try typing `2' now; then
+my insertion and my current dilemma will both disappear.
+
+! Missing $ inserted.
+<inserted text> 
+                $
+l.30 ... \lr{ping \approx 20 ms}. اتصال \lr{iperf}
+                                                   در کانتینر ناپایدار بود؛ ...
+I've inserted a begin-math/end-math symbol since I think
+you left one out. Proceed, with fingers crossed.
+
+Missing character: There is no ا ("627) in font cmmi12!
+Missing character: There is no ت ("62A) in font cmmi12!
+Missing character: There is no ص ("635) in font cmmi12!
+Missing character: There is no ا ("627) in font cmmi12!
+Missing character: There is no ل ("644) in font cmmi12!
+! Missing $ inserted.
+<inserted text> 
+                $
+l.30 ... \lr{ping \approx 20 ms}. اتصال \lr{iperf}
+                                                   در کانتینر ناپایدار بود؛ ...
+I've inserted a begin-math/end-math symbol since I think
+you left one out. Proceed, with fingers crossed.
+
+Missing character: There is no i ("69) in font nullfont!
+Missing character: There is no p ("70) in font nullfont!
+Missing character: There is no e ("65) in font nullfont!
+Missing character: There is no r ("72) in font nullfont!
+Missing character: There is no f ("66) in font nullfont!
+Missing character: There is no I (U+0049) in font [B Nazanin.ttf]/OT:language=d
+flt;script=arab;mapping=persian-tex-text;!
+Missing character: There is no N (U+004E) in font [B Nazanin.ttf]/OT:language=d
+flt;script=arab;mapping=persian-tex-text;!
+Missing character: There is no T (U+0054) in font [B Nazanin.ttf]/OT:language=d
+flt;script=arab;mapping=persian-tex-text;!
+Missing character: There is no U (U+0055) in font [B Nazanin.ttf]/OT:language=d
+flt;script=arab;mapping=persian-tex-text;!
+Missing character: There is no D (U+0044) in font [B Nazanin.ttf]/OT:language=d
+flt;script=arab;mapping=persian-tex-text;!
+Missing character: There is no P (U+0050) in font [B Nazanin.ttf]/OT:language=d
+flt;script=arab;mapping=persian-tex-text;!
+Missing character: There is no T (U+0054) in font [B Nazanin.ttf]/OT:language=d
+flt;script=arab;mapping=persian-tex-text;!
+Missing character: There is no C (U+0043) in font [B Nazanin.ttf]/OT:language=d
+flt;script=arab;mapping=persian-tex-text;!
+Missing character: There is no P (U+0050) in font [B Nazanin.ttf]/OT:language=d
+flt;script=arab;mapping=persian-tex-text;!
+Missing character: There is no • (U+2022) in font [B Nazanin.ttf]/OT:language=d
+flt;script=arab;mapping=persian-tex-text;!
+Missing character: There is no p ("70) in font nullfont!
+Missing character: There is no k ("6B) in font nullfont!
+Missing character: There is no t ("74) in font nullfont!
+Missing character: There is no _ ("5F) in font nullfont!
+Missing character: There is no c ("63) in font nullfont!
+Missing character: There is no o ("6F) in font nullfont!
+Missing character: There is no u ("75) in font nullfont!
+Missing character: There is no n ("6E) in font nullfont!
+Missing character: There is no t ("74) in font nullfont!
+Missing character: There is no _ ("5F) in font nullfont!
+Missing character: There is no r ("72) in font nullfont!
+Missing character: There is no e ("65) in font nullfont!
+Missing character: There is no g ("67) in font nullfont!
+Missing character: There is no q ("71) in font nullfont!
+Missing character: There is no d ("64) in font nullfont!
+Missing character: There is no e ("65) in font nullfont!
+Missing character: There is no p ("70) in font nullfont!
+Missing character: There is no t ("74) in font nullfont!
+Missing character: There is no h ("68) in font nullfont!
+Missing character: There is no _ ("5F) in font nullfont!
+Missing character: There is no s ("73) in font nullfont!
+Missing character: There is no u ("75) in font nullfont!
+Missing character: There is no m ("6D) in font nullfont!
+Missing character: There is no _ ("5F) in font nullfont!
+Missing character: There is no r ("72) in font nullfont!
+Missing character: There is no e ("65) in font nullfont!
+Missing character: There is no g ("67) in font nullfont!
+Missing character: There is no f (U+0066) in font [B Nazanin Bold.ttf]/OT:langu
+age=dflt;script=arab;mapping=persian-tex-text;!
+Missing character: There is no i (U+0069) in font [B Nazanin Bold.ttf]/OT:langu
+age=dflt;script=arab;mapping=persian-tex-text;!
+Missing character: There is no g (U+0067) in font [B Nazanin Bold.ttf]/OT:langu
+age=dflt;script=arab;mapping=persian-tex-text;!
+Missing character: There is no u (U+0075) in font [B Nazanin Bold.ttf]/OT:langu
+age=dflt;script=arab;mapping=persian-tex-text;!
+Missing character: There is no r (U+0072) in font [B Nazanin Bold.ttf]/OT:langu
+age=dflt;script=arab;mapping=persian-tex-text;!
+Missing character: There is no e (U+0065) in font [B Nazanin Bold.ttf]/OT:langu
+age=dflt;script=arab;mapping=persian-tex-text;!
+Missing character: There is no s (U+0073) in font [B Nazanin Bold.ttf]/OT:langu
+age=dflt;script=arab;mapping=persian-tex-text;!
+Missing character: There is no • (U+2022) in font [B Nazanin.ttf]/OT:language=d
+flt;script=arab;mapping=persian-tex-text;!
+Missing character: There is no f (U+0066) in font [B Nazanin Bold.ttf]/OT:langu
+age=dflt;script=arab;mapping=persian-tex-text;!
+Missing character: There is no i (U+0069) in font [B Nazanin Bold.ttf]/OT:langu
+age=dflt;script=arab;mapping=persian-tex-text;!
+Missing character: There is no g (U+0067) in font [B Nazanin Bold.ttf]/OT:langu
+age=dflt;script=arab;mapping=persian-tex-text;!
+Missing character: There is no d (U+0064) in font [B Nazanin Bold.ttf]/OT:langu
+age=dflt;script=arab;mapping=persian-tex-text;!
+Missing character: There is no i (U+0069) in font [B Nazanin Bold.ttf]/OT:langu
+age=dflt;script=arab;mapping=persian-tex-text;!
+Missing character: There is no r (U+0072) in font [B Nazanin Bold.ttf]/OT:langu
+age=dflt;script=arab;mapping=persian-tex-text;!
+Missing character: There is no e (U+0065) in font [B Nazanin Bold.ttf]/OT:langu
+age=dflt;script=arab;mapping=persian-tex-text;!
+Missing character: There is no c (U+0063) in font [B Nazanin Bold.ttf]/OT:langu
+age=dflt;script=arab;mapping=persian-tex-text;!
+Missing character: There is no t (U+0074) in font [B Nazanin Bold.ttf]/OT:langu
+age=dflt;script=arab;mapping=persian-tex-text;!
+Missing character: There is no o (U+006F) in font [B Nazanin Bold.ttf]/OT:langu
+age=dflt;script=arab;mapping=persian-tex-text;!
+Missing character: There is no r (U+0072) in font [B Nazanin Bold.ttf]/OT:langu
+age=dflt;script=arab;mapping=persian-tex-text;!
+Missing character: There is no y (U+0079) in font [B Nazanin Bold.ttf]/OT:langu
+age=dflt;script=arab;mapping=persian-tex-text;!
+Missing character: There is no l (U+006C) in font [B Nazanin Bold.ttf]/OT:langu
+age=dflt;script=arab;mapping=persian-tex-text;!
+Missing character: There is no i (U+0069) in font [B Nazanin Bold.ttf]/OT:langu
+age=dflt;script=arab;mapping=persian-tex-text;!
+Missing character: There is no s (U+0073) in font [B Nazanin Bold.ttf]/OT:langu
+age=dflt;script=arab;mapping=persian-tex-text;!
+Missing character: There is no t (U+0074) in font [B Nazanin Bold.ttf]/OT:langu
+age=dflt;script=arab;mapping=persian-tex-text;!
+Missing character: There is no i (U+0069) in font [B Nazanin Bold.ttf]/OT:langu
+age=dflt;script=arab;mapping=persian-tex-text;!
+Missing character: There is no n (U+006E) in font [B Nazanin Bold.ttf]/OT:langu
+age=dflt;script=arab;mapping=persian-tex-text;!
+Missing character: There is no g (U+0067) in font [B Nazanin Bold.ttf]/OT:langu
+age=dflt;script=arab;mapping=persian-tex-text;!
+Missing character: There is no s ("73) in font nullfont!
+Missing character: There is no i ("69) in font nullfont!
+Missing character: There is no m ("6D) in font nullfont!
+Missing character: There is no p ("70) in font nullfont!
+Missing character: There is no l ("6C) in font nullfont!
+Missing character: There is no e ("65) in font nullfont!
+Missing character: There is no _ ("5F) in font nullfont!
+Missing character: There is no i ("69) in font nullfont!
+Missing character: There is no n ("6E) in font nullfont!
+Missing character: There is no t ("74) in font nullfont!
+Missing character: There is no • (U+2022) in font [B Nazanin.ttf]/OT:language=d
+flt;script=arab;mapping=persian-tex-text;!
+Missing character: There is no f (U+0066) in font [B Nazanin Bold.ttf]/OT:langu
+age=dflt;script=arab;mapping=persian-tex-text;!
+Missing character: There is no i (U+0069) in font [B Nazanin Bold.ttf]/OT:langu
+age=dflt;script=arab;mapping=persian-tex-text;!
+Missing character: There is no g (U+0067) in font [B Nazanin Bold.ttf]/OT:langu
+age=dflt;script=arab;mapping=persian-tex-text;!
+Missing character: There is no u (U+0075) in font [B Nazanin Bold.ttf]/OT:langu
+age=dflt;script=arab;mapping=persian-tex-text;!
+Missing character: There is no d (U+0064) in font [B Nazanin Bold.ttf]/OT:langu
+age=dflt;script=arab;mapping=persian-tex-text;!
+Missing character: There is no p (U+0070) in font [B Nazanin Bold.ttf]/OT:langu
+age=dflt;script=arab;mapping=persian-tex-text;!
+Missing character: There is no s (U+0073) in font [B Nazanin Bold.ttf]/OT:langu
+age=dflt;script=arab;mapping=persian-tex-text;!
+Missing character: There is no e (U+0065) in font [B Nazanin Bold.ttf]/OT:langu
+age=dflt;script=arab;mapping=persian-tex-text;!
+Missing character: There is no n (U+006E) in font [B Nazanin Bold.ttf]/OT:langu
+age=dflt;script=arab;mapping=persian-tex-text;!
+Missing character: There is no d (U+0064) in font [B Nazanin Bold.ttf]/OT:langu
+age=dflt;script=arab;mapping=persian-tex-text;!
+Missing character: There is no f (U+0066) in font [B Nazanin Bold.ttf]/OT:langu
+age=dflt;script=arab;mapping=persian-tex-text;!
+Missing character: There is no i (U+0069) in font [B Nazanin Bold.ttf]/OT:langu
+age=dflt;script=arab;mapping=persian-tex-text;!
+Missing character: There is no g (U+0067) in font [B Nazanin Bold.ttf]/OT:langu
+age=dflt;script=arab;mapping=persian-tex-text;!
+Missing character: There is no i (U+0069) in font [B Nazanin Bold.ttf]/OT:langu
+age=dflt;script=arab;mapping=persian-tex-text;!
+Missing character: There is no n (U+006E) in font [B Nazanin Bold.ttf]/OT:langu
+age=dflt;script=arab;mapping=persian-tex-text;!
+Missing character: There is no t (U+0074) in font [B Nazanin Bold.ttf]/OT:langu
+age=dflt;script=arab;mapping=persian-tex-text;!
+Missing character: There is no r (U+0072) in font [B Nazanin Bold.ttf]/OT:langu
+age=dflt;script=arab;mapping=persian-tex-text;!
+Missing character: There is no e (U+0065) in font [B Nazanin Bold.ttf]/OT:langu
+age=dflt;script=arab;mapping=persian-tex-text;!
+Missing character: There is no c (U+0063) in font [B Nazanin Bold.ttf]/OT:langu
+age=dflt;script=arab;mapping=persian-tex-text;!
+Missing character: There is no e (U+0065) in font [B Nazanin Bold.ttf]/OT:langu
+age=dflt;script=arab;mapping=persian-tex-text;!
+Missing character: There is no i (U+0069) in font [B Nazanin Bold.ttf]/OT:langu
+age=dflt;script=arab;mapping=persian-tex-text;!
+Missing character: There is no v (U+0076) in font [B Nazanin Bold.ttf]/OT:langu
+age=dflt;script=arab;mapping=persian-tex-text;!
+Missing character: There is no e (U+0065) in font [B Nazanin Bold.ttf]/OT:langu
+age=dflt;script=arab;mapping=persian-tex-text;!
+Missing character: There is no r (U+0072) in font [B Nazanin Bold.ttf]/OT:langu
+age=dflt;script=arab;mapping=persian-tex-text;!
+Missing character: There is no U (U+0055) in font [B Nazanin.ttf]/OT:language=d
+flt;script=arab;mapping=persian-tex-text;!
+Missing character: There is no D (U+0044) in font [B Nazanin.ttf]/OT:language=d
+flt;script=arab;mapping=persian-tex-text;!
+Missing character: There is no P (U+0050) in font [B Nazanin.ttf]/OT:language=d
+flt;script=arab;mapping=persian-tex-text;!
+Missing character: There is no h ("68) in font nullfont!
+Missing character: There is no o ("6F) in font nullfont!
+Missing character: There is no p ("70) in font nullfont!
+Missing character: There is no • (U+2022) in font [B Nazanin.ttf]/OT:language=d
+flt;script=arab;mapping=persian-tex-text;!
+Missing character: There is no f (U+0066) in font [B Nazanin Bold.ttf]/OT:langu
+age=dflt;script=arab;mapping=persian-tex-text;!
+Missing character: There is no i (U+0069) in font [B Nazanin Bold.ttf]/OT:langu
+age=dflt;script=arab;mapping=persian-tex-text;!
+Missing character: There is no g (U+0067) in font [B Nazanin Bold.ttf]/OT:langu
+age=dflt;script=arab;mapping=persian-tex-text;!
+Missing character: There is no t (U+0074) in font [B Nazanin Bold.ttf]/OT:langu
+age=dflt;script=arab;mapping=persian-tex-text;!
+Missing character: There is no c (U+0063) in font [B Nazanin Bold.ttf]/OT:langu
+age=dflt;script=arab;mapping=persian-tex-text;!
+Missing character: There is no p (U+0070) in font [B Nazanin Bold.ttf]/OT:langu
+age=dflt;script=arab;mapping=persian-tex-text;!
+Missing character: There is no d (U+0064) in font [B Nazanin Bold.ttf]/OT:langu
+age=dflt;script=arab;mapping=persian-tex-text;!
+Missing character: There is no u (U+0075) in font [B Nazanin Bold.ttf]/OT:langu
+age=dflt;script=arab;mapping=persian-tex-text;!
+Missing character: There is no m (U+006D) in font [B Nazanin Bold.ttf]/OT:langu
+age=dflt;script=arab;mapping=persian-tex-text;!
+Missing character: There is no p (U+0070) in font [B Nazanin Bold.ttf]/OT:langu
+age=dflt;script=arab;mapping=persian-tex-text;!
+Missing character: There is no w (U+0077) in font [B Nazanin Bold.ttf]/OT:langu
+age=dflt;script=arab;mapping=persian-tex-text;!
+Missing character: There is no a (U+0061) in font [B Nazanin Bold.ttf]/OT:langu
+age=dflt;script=arab;mapping=persian-tex-text;!
+Missing character: There is no r (U+0072) in font [B Nazanin Bold.ttf]/OT:langu
+age=dflt;script=arab;mapping=persian-tex-text;!
+Missing character: There is no n (U+006E) in font [B Nazanin Bold.ttf]/OT:langu
+age=dflt;script=arab;mapping=persian-tex-text;!
+Missing character: There is no i (U+0069) in font [B Nazanin Bold.ttf]/OT:langu
+age=dflt;script=arab;mapping=persian-tex-text;!
+Missing character: There is no n (U+006E) in font [B Nazanin Bold.ttf]/OT:langu
+age=dflt;script=arab;mapping=persian-tex-text;!
+Missing character: There is no g (U+0067) in font [B Nazanin Bold.ttf]/OT:langu
+age=dflt;script=arab;mapping=persian-tex-text;!
+Missing character: There is no f (U+0066) in font [B Nazanin Bold.ttf]/OT:langu
+age=dflt;script=arab;mapping=persian-tex-text;!
+Missing character: There is no i (U+0069) in font [B Nazanin Bold.ttf]/OT:langu
+age=dflt;script=arab;mapping=persian-tex-text;!
+Missing character: There is no g (U+0067) in font [B Nazanin Bold.ttf]/OT:langu
+age=dflt;script=arab;mapping=persian-tex-text;!
+Missing character: There is no t (U+0074) in font [B Nazanin Bold.ttf]/OT:langu
+age=dflt;script=arab;mapping=persian-tex-text;!
+Missing character: There is no c (U+0063) in font [B Nazanin Bold.ttf]/OT:langu
+age=dflt;script=arab;mapping=persian-tex-text;!
+Missing character: There is no p (U+0070) in font [B Nazanin Bold.ttf]/OT:langu
+age=dflt;script=arab;mapping=persian-tex-text;!
+Missing character: There is no d (U+0064) in font [B Nazanin Bold.ttf]/OT:langu
+age=dflt;script=arab;mapping=persian-tex-text;!
+Missing character: There is no u (U+0075) in font [B Nazanin Bold.ttf]/OT:langu
+age=dflt;script=arab;mapping=persian-tex-text;!
+Missing character: There is no m (U+006D) in font [B Nazanin Bold.ttf]/OT:langu
+age=dflt;script=arab;mapping=persian-tex-text;!
+Missing character: There is no p (U+0070) in font [B Nazanin Bold.ttf]/OT:langu
+age=dflt;script=arab;mapping=persian-tex-text;!
+Missing character: There is no h (U+0068) in font [B Nazanin Bold.ttf]/OT:langu
+age=dflt;script=arab;mapping=persian-tex-text;!
+Missing character: There is no e (U+0065) in font [B Nazanin Bold.ttf]/OT:langu
+age=dflt;script=arab;mapping=persian-tex-text;!
+Missing character: There is no x (U+0078) in font [B Nazanin Bold.ttf]/OT:langu
+age=dflt;script=arab;mapping=persian-tex-text;!
+Missing character: There is no t ("74) in font nullfont!
+Missing character: There is no c ("63) in font nullfont!
+Missing character: There is no p ("70) in font nullfont!
+Missing character: There is no d ("64) in font nullfont!
+Missing character: There is no u ("75) in font nullfont!
+Missing character: There is no m ("6D) in font nullfont!
+Missing character: There is no p ("70) in font nullfont!
+Missing character: There is no I (U+0049) in font [B Nazanin.ttf]/OT:language=d
+flt;script=arab;mapping=persian-tex-text;!
+Missing character: There is no N (U+004E) in font [B Nazanin.ttf]/OT:language=d
+flt;script=arab;mapping=persian-tex-text;!
+Missing character: There is no T (U+0054) in font [B Nazanin.ttf]/OT:language=d
+flt;script=arab;mapping=persian-tex-text;!
+
+Overfull \hbox (12.98474pt too wide) in paragraph at lines 38--39
+[][]\TU/BNazanin.ttf(0)/b/n/12 fig۰۳-tcpdump-warning \TU/BNazanin.ttf(0)/m/n/12
+ و \TU/BNazanin.ttf(0)/b/n/12 fig۰۴-tcpdump-hex\TU/BNazanin.ttf(0)/m/n/12 : خرو
+جی [][] و نمای هگز INT (نوع=۱، شمارش=۲،[]
+ []
+
+Missing character: There is no • (U+2022) in font [B Nazanin.ttf]/OT:language=d
+flt;script=arab;mapping=persian-tex-text;!
+Missing character: There is no f (U+0066) in font [B Nazanin Bold.ttf]/OT:langu
+age=dflt;script=arab;mapping=persian-tex-text;!
+Missing character: There is no i (U+0069) in font [B Nazanin Bold.ttf]/OT:langu
+age=dflt;script=arab;mapping=persian-tex-text;!
+Missing character: There is no g (U+0067) in font [B Nazanin Bold.ttf]/OT:langu
+age=dflt;script=arab;mapping=persian-tex-text;!
+Missing character: There is no r (U+0072) in font [B Nazanin Bold.ttf]/OT:langu
+age=dflt;script=arab;mapping=persian-tex-text;!
+Missing character: There is no e (U+0065) in font [B Nazanin Bold.ttf]/OT:langu
+age=dflt;script=arab;mapping=persian-tex-text;!
+Missing character: There is no g (U+0067) in font [B Nazanin Bold.ttf]/OT:langu
+age=dflt;script=arab;mapping=persian-tex-text;!
+Missing character: There is no i (U+0069) in font [B Nazanin Bold.ttf]/OT:langu
+age=dflt;script=arab;mapping=persian-tex-text;!
+Missing character: There is no s (U+0073) in font [B Nazanin Bold.ttf]/OT:langu
+age=dflt;script=arab;mapping=persian-tex-text;!
+Missing character: There is no t (U+0074) in font [B Nazanin Bold.ttf]/OT:langu
+age=dflt;script=arab;mapping=persian-tex-text;!
+Missing character: There is no e (U+0065) in font [B Nazanin Bold.ttf]/OT:langu
+age=dflt;script=arab;mapping=persian-tex-text;!
+Missing character: There is no r (U+0072) in font [B Nazanin Bold.ttf]/OT:langu
+age=dflt;script=arab;mapping=persian-tex-text;!
+Missing character: There is no r (U+0072) in font [B Nazanin Bold.ttf]/OT:langu
+age=dflt;script=arab;mapping=persian-tex-text;!
+Missing character: There is no e (U+0065) in font [B Nazanin Bold.ttf]/OT:langu
+age=dflt;script=arab;mapping=persian-tex-text;!
+Missing character: There is no a (U+0061) in font [B Nazanin Bold.ttf]/OT:langu
+age=dflt;script=arab;mapping=persian-tex-text;!
+Missing character: There is no d (U+0064) in font [B Nazanin Bold.ttf]/OT:langu
+age=dflt;script=arab;mapping=persian-tex-text;!
+Missing character: There is no p ("70) in font nullfont!
+Missing character: There is no k ("6B) in font nullfont!
+Missing character: There is no t ("74) in font nullfont!
+Missing character: There is no _ ("5F) in font nullfont!
+Missing character: There is no c ("63) in font nullfont!
+Missing character: There is no o ("6F) in font nullfont!
+Missing character: There is no u ("75) in font nullfont!
+Missing character: There is no n ("6E) in font nullfont!
+Missing character: There is no t ("74) in font nullfont!
+Missing character: There is no _ ("5F) in font nullfont!
+Missing character: There is no r ("72) in font nullfont!
+Missing character: There is no e ("65) in font nullfont!
+Missing character: There is no g ("67) in font nullfont!
+Missing character: There is no • (U+2022) in font [B Nazanin.ttf]/OT:language=d
+flt;script=arab;mapping=persian-tex-text;!
+Missing character: There is no f (U+0066) in font [B Nazanin Bold.ttf]/OT:langu
+age=dflt;script=arab;mapping=persian-tex-text;!
+Missing character: There is no i (U+0069) in font [B Nazanin Bold.ttf]/OT:langu
+age=dflt;script=arab;mapping=persian-tex-text;!
+Missing character: There is no g (U+0067) in font [B Nazanin Bold.ttf]/OT:langu
+age=dflt;script=arab;mapping=persian-tex-text;!
+Missing character: There is no n (U+006E) in font [B Nazanin Bold.ttf]/OT:langu
+age=dflt;script=arab;mapping=persian-tex-text;!
+Missing character: There is no e (U+0065) in font [B Nazanin Bold.ttf]/OT:langu
+age=dflt;script=arab;mapping=persian-tex-text;!
+Missing character: There is no t (U+0074) in font [B Nazanin Bold.ttf]/OT:langu
+age=dflt;script=arab;mapping=persian-tex-text;!
+Missing character: There is no w (U+0077) in font [B Nazanin Bold.ttf]/OT:langu
+age=dflt;script=arab;mapping=persian-tex-text;!
+Missing character: There is no o (U+006F) in font [B Nazanin Bold.ttf]/OT:langu
+age=dflt;script=arab;mapping=persian-tex-text;!
+Missing character: There is no r (U+0072) in font [B Nazanin Bold.ttf]/OT:langu
+age=dflt;script=arab;mapping=persian-tex-text;!
+Missing character: There is no k (U+006B) in font [B Nazanin Bold.ttf]/OT:langu
+age=dflt;script=arab;mapping=persian-tex-text;!
+Missing character: There is no s (U+0073) in font [B Nazanin Bold.ttf]/OT:langu
+age=dflt;script=arab;mapping=persian-tex-text;!
+Missing character: There is no e (U+0065) in font [B Nazanin Bold.ttf]/OT:langu
+age=dflt;script=arab;mapping=persian-tex-text;!
+Missing character: There is no t (U+0074) in font [B Nazanin Bold.ttf]/OT:langu
+age=dflt;script=arab;mapping=persian-tex-text;!
+Missing character: There is no u (U+0075) in font [B Nazanin Bold.ttf]/OT:langu
+age=dflt;script=arab;mapping=persian-tex-text;!
+Missing character: There is no p (U+0070) in font [B Nazanin Bold.ttf]/OT:langu
+age=dflt;script=arab;mapping=persian-tex-text;!
+Missing character: There is no f (U+0066) in font [B Nazanin Bold.ttf]/OT:langu
+age=dflt;script=arab;mapping=persian-tex-text;!
+Missing character: There is no i (U+0069) in font [B Nazanin Bold.ttf]/OT:langu
+age=dflt;script=arab;mapping=persian-tex-text;!
+Missing character: There is no g (U+0067) in font [B Nazanin Bold.ttf]/OT:langu
+age=dflt;script=arab;mapping=persian-tex-text;!
+Missing character: There is no t (U+0074) in font [B Nazanin Bold.ttf]/OT:langu
+age=dflt;script=arab;mapping=persian-tex-text;!
+Missing character: There is no c (U+0063) in font [B Nazanin Bold.ttf]/OT:langu
+age=dflt;script=arab;mapping=persian-tex-text;!
+Missing character: There is no p (U+0070) in font [B Nazanin Bold.ttf]/OT:langu
+age=dflt;script=arab;mapping=persian-tex-text;!
+Missing character: There is no s (U+0073) in font [B Nazanin Bold.ttf]/OT:langu
+age=dflt;script=arab;mapping=persian-tex-text;!
+Missing character: There is no e (U+0065) in font [B Nazanin Bold.ttf]/OT:langu
+age=dflt;script=arab;mapping=persian-tex-text;!
+Missing character: There is no r (U+0072) in font [B Nazanin Bold.ttf]/OT:langu
+age=dflt;script=arab;mapping=persian-tex-text;!
+Missing character: There is no v (U+0076) in font [B Nazanin Bold.ttf]/OT:langu
+age=dflt;script=arab;mapping=persian-tex-text;!
+Missing character: There is no e (U+0065) in font [B Nazanin Bold.ttf]/OT:langu
+age=dflt;script=arab;mapping=persian-tex-text;!
+Missing character: There is no r (U+0072) in font [B Nazanin Bold.ttf]/OT:langu
+age=dflt;script=arab;mapping=persian-tex-text;!
+Missing character: There is no A (U+0041) in font [B Nazanin.ttf]/OT:language=d
+flt;script=arab;mapping=persian-tex-text;!
+Missing character: There is no R (U+0052) in font [B Nazanin.ttf]/OT:language=d
+flt;script=arab;mapping=persian-tex-text;!
+Missing character: There is no P (U+0050) in font [B Nazanin.ttf]/OT:language=d
+flt;script=arab;mapping=persian-tex-text;!
+Missing character: There is no i ("69) in font nullfont!
+Missing character: There is no p ("70) in font nullfont!
+Missing character: There is no e ("65) in font nullfont!
+Missing character: There is no r ("72) in font nullfont!
+Missing character: There is no f ("66) in font nullfont!
+Missing character: There is no • (U+2022) in font [B Nazanin.ttf]/OT:language=d
+flt;script=arab;mapping=persian-tex-text;!
+Missing character: There is no f (U+0066) in font [B Nazanin Bold.ttf]/OT:langu
+age=dflt;script=arab;mapping=persian-tex-text;!
+Missing character: There is no i (U+0069) in font [B Nazanin Bold.ttf]/OT:langu
+age=dflt;script=arab;mapping=persian-tex-text;!
+Missing character: There is no g (U+0067) in font [B Nazanin Bold.ttf]/OT:langu
+age=dflt;script=arab;mapping=persian-tex-text;!
+Missing character: There is no s (U+0073) in font [B Nazanin Bold.ttf]/OT:langu
+age=dflt;script=arab;mapping=persian-tex-text;!
+Missing character: There is no h (U+0068) in font [B Nazanin Bold.ttf]/OT:langu
+age=dflt;script=arab;mapping=persian-tex-text;!
+Missing character: There is no o (U+006F) in font [B Nazanin Bold.ttf]/OT:langu
+age=dflt;script=arab;mapping=persian-tex-text;!
+Missing character: There is no w (U+0077) in font [B Nazanin Bold.ttf]/OT:langu
+age=dflt;script=arab;mapping=persian-tex-text;!
+Missing character: There is no t (U+0074) in font [B Nazanin Bold.ttf]/OT:langu
+age=dflt;script=arab;mapping=persian-tex-text;!
+Missing character: There is no a (U+0061) in font [B Nazanin Bold.ttf]/OT:langu
+age=dflt;script=arab;mapping=persian-tex-text;!
+Missing character: There is no b (U+0062) in font [B Nazanin Bold.ttf]/OT:langu
+age=dflt;script=arab;mapping=persian-tex-text;!
+Missing character: There is no l (U+006C) in font [B Nazanin Bold.ttf]/OT:langu
+age=dflt;script=arab;mapping=persian-tex-text;!
+Missing character: There is no e (U+0065) in font [B Nazanin Bold.ttf]/OT:langu
+age=dflt;script=arab;mapping=persian-tex-text;!
+Missing character: There is no s (U+0073) in font [B Nazanin Bold.ttf]/OT:langu
+age=dflt;script=arab;mapping=persian-tex-text;!
+Missing character: There is no f (U+0066) in font [B Nazanin Bold.ttf]/OT:langu
+age=dflt;script=arab;mapping=persian-tex-text;!
+Missing character: There is no i (U+0069) in font [B Nazanin Bold.ttf]/OT:langu
+age=dflt;script=arab;mapping=persian-tex-text;!
+Missing character: There is no g (U+0067) in font [B Nazanin Bold.ttf]/OT:langu
+age=dflt;script=arab;mapping=persian-tex-text;!
+Missing character: There is no t (U+0074) in font [B Nazanin Bold.ttf]/OT:langu
+age=dflt;script=arab;mapping=persian-tex-text;!
+Missing character: There is no a (U+0061) in font [B Nazanin Bold.ttf]/OT:langu
+age=dflt;script=arab;mapping=persian-tex-text;!
+Missing character: There is no b (U+0062) in font [B Nazanin Bold.ttf]/OT:langu
+age=dflt;script=arab;mapping=persian-tex-text;!
+Missing character: There is no l (U+006C) in font [B Nazanin Bold.ttf]/OT:langu
+age=dflt;script=arab;mapping=persian-tex-text;!
+Missing character: There is no e (U+0065) in font [B Nazanin Bold.ttf]/OT:langu
+age=dflt;script=arab;mapping=persian-tex-text;!
+Missing character: There is no d (U+0064) in font [B Nazanin Bold.ttf]/OT:langu
+age=dflt;script=arab;mapping=persian-tex-text;!
+Missing character: There is no u (U+0075) in font [B Nazanin Bold.ttf]/OT:langu
+age=dflt;script=arab;mapping=persian-tex-text;!
+Missing character: There is no m (U+006D) in font [B Nazanin Bold.ttf]/OT:langu
+age=dflt;script=arab;mapping=persian-tex-text;!
+Missing character: There is no p (U+0070) in font [B Nazanin Bold.ttf]/OT:langu
+age=dflt;script=arab;mapping=persian-tex-text;!
+Missing character: There is no M ("4D) in font nullfont!
+Missing character: There is no y ("79) in font nullfont!
+Missing character: There is no I ("49) in font nullfont!
+Missing character: There is no n ("6E) in font nullfont!
+Missing character: There is no g ("67) in font nullfont!
+Missing character: There is no r ("72) in font nullfont!
+Missing character: There is no e ("65) in font nullfont!
+Missing character: There is no s ("73) in font nullfont!
+Missing character: There is no s ("73) in font nullfont!
+Missing character: There is no . ("2E) in font nullfont!
+Missing character: There is no l ("6C) in font nullfont!
+Missing character: There is no 2 ("32) in font nullfont!
+Missing character: There is no _ ("5F) in font nullfont!
+Missing character: There is no f ("66) in font nullfont!
+Missing character: There is no w ("77) in font nullfont!
+Missing character: There is no d ("64) in font nullfont!
+Missing character: There is no M (U+004D) in font [B Nazanin.ttf]/OT:language=d
+flt;script=arab;mapping=persian-tex-text;!
+Missing character: There is no A (U+0041) in font [B Nazanin.ttf]/OT:language=d
+flt;script=arab;mapping=persian-tex-text;!
+Missing character: There is no C (U+0043) in font [B Nazanin.ttf]/OT:language=d
+flt;script=arab;mapping=persian-tex-text;!
+Missing character: There is no • (U+2022) in font [B Nazanin.ttf]/OT:language=d
+flt;script=arab;mapping=persian-tex-text;!
+Missing character: There is no f (U+0066) in font [B Nazanin Bold.ttf]/OT:langu
+age=dflt;script=arab;mapping=persian-tex-text;!
+Missing character: There is no i (U+0069) in font [B Nazanin Bold.ttf]/OT:langu
+age=dflt;script=arab;mapping=persian-tex-text;!
+Missing character: There is no g (U+0067) in font [B Nazanin Bold.ttf]/OT:langu
+age=dflt;script=arab;mapping=persian-tex-text;!
+Missing character: There is no p (U+0070) in font [B Nazanin Bold.ttf]/OT:langu
+age=dflt;script=arab;mapping=persian-tex-text;!
+Missing character: There is no i (U+0069) in font [B Nazanin Bold.ttf]/OT:langu
+age=dflt;script=arab;mapping=persian-tex-text;!
+Missing character: There is no n (U+006E) in font [B Nazanin Bold.ttf]/OT:langu
+age=dflt;script=arab;mapping=persian-tex-text;!
+Missing character: There is no g (U+0067) in font [B Nazanin Bold.ttf]/OT:langu
+age=dflt;script=arab;mapping=persian-tex-text;!
+Missing character: There is no t (U+0074) in font [B Nazanin Bold.ttf]/OT:langu
+age=dflt;script=arab;mapping=persian-tex-text;!
+Missing character: There is no e (U+0065) in font [B Nazanin Bold.ttf]/OT:langu
+age=dflt;script=arab;mapping=persian-tex-text;!
+Missing character: There is no s (U+0073) in font [B Nazanin Bold.ttf]/OT:langu
+age=dflt;script=arab;mapping=persian-tex-text;!
+Missing character: There is no t (U+0074) in font [B Nazanin Bold.ttf]/OT:langu
+age=dflt;script=arab;mapping=persian-tex-text;!
+Missing character: There is no p ("70) in font nullfont!
+Missing character: There is no i ("69) in font nullfont!
+Missing character: There is no n ("6E) in font nullfont!
+Missing character: There is no g ("67) in font nullfont!
+Missing character: There is no R ("52) in font nullfont!
+Missing character: There is no T ("54) in font nullfont!
+Missing character: There is no T ("54) in font nullfont!
+Missing character: There is no m (U+006D) in font [B Nazanin.ttf]/OT:language=d
+flt;script=arab;mapping=persian-tex-text;!
+Missing character: There is no s (U+0073) in font [B Nazanin.ttf]/OT:language=d
+flt;script=arab;mapping=persian-tex-text;!
+Missing character: There is no • (U+2022) in font [B Nazanin.ttf]/OT:language=d
+flt;script=arab;mapping=persian-tex-text;!
+Missing character: There is no f (U+0066) in font [B Nazanin Bold.ttf]/OT:langu
+age=dflt;script=arab;mapping=persian-tex-text;!
+Missing character: There is no i (U+0069) in font [B Nazanin Bold.ttf]/OT:langu
+age=dflt;script=arab;mapping=persian-tex-text;!
+Missing character: There is no g (U+0067) in font [B Nazanin Bold.ttf]/OT:langu
+age=dflt;script=arab;mapping=persian-tex-text;!
+Missing character: There is no i (U+0069) in font [B Nazanin Bold.ttf]/OT:langu
+age=dflt;script=arab;mapping=persian-tex-text;!
+Missing character: There is no p (U+0070) in font [B Nazanin Bold.ttf]/OT:langu
+age=dflt;script=arab;mapping=persian-tex-text;!
+Missing character: There is no e (U+0065) in font [B Nazanin Bold.ttf]/OT:langu
+age=dflt;script=arab;mapping=persian-tex-text;!
+Missing character: There is no r (U+0072) in font [B Nazanin Bold.ttf]/OT:langu
+age=dflt;script=arab;mapping=persian-tex-text;!
+Missing character: There is no f (U+0066) in font [B Nazanin Bold.ttf]/OT:langu
+age=dflt;script=arab;mapping=persian-tex-text;!
+Missing character: There is no s (U+0073) in font [B Nazanin Bold.ttf]/OT:langu
+age=dflt;script=arab;mapping=persian-tex-text;!
+Missing character: There is no e (U+0065) in font [B Nazanin Bold.ttf]/OT:langu
+age=dflt;script=arab;mapping=persian-tex-text;!
+Missing character: There is no t (U+0074) in font [B Nazanin Bold.ttf]/OT:langu
+age=dflt;script=arab;mapping=persian-tex-text;!
+Missing character: There is no u (U+0075) in font [B Nazanin Bold.ttf]/OT:langu
+age=dflt;script=arab;mapping=persian-tex-text;!
+Missing character: There is no p (U+0070) in font [B Nazanin Bold.ttf]/OT:langu
+age=dflt;script=arab;mapping=persian-tex-text;!
+Missing character: There is no T (U+0054) in font [B Nazanin.ttf]/OT:language=d
+flt;script=arab;mapping=persian-tex-text;!
+Missing character: There is no C (U+0043) in font [B Nazanin.ttf]/OT:language=d
+flt;script=arab;mapping=persian-tex-text;!
+Missing character: There is no P (U+0050) in font [B Nazanin.ttf]/OT:language=d
+flt;script=arab;mapping=persian-tex-text;!
+Missing character: There is no • (U+2022) in font [B Nazanin.ttf]/OT:language=d
+flt;script=arab;mapping=persian-tex-text;!
+Missing character: There is no f (U+0066) in font [B Nazanin Bold.ttf]/OT:langu
+age=dflt;script=arab;mapping=persian-tex-text;!
+Missing character: There is no i (U+0069) in font [B Nazanin Bold.ttf]/OT:langu
+age=dflt;script=arab;mapping=persian-tex-text;!
+Missing character: There is no g (U+0067) in font [B Nazanin Bold.ttf]/OT:langu
+age=dflt;script=arab;mapping=persian-tex-text;!
+Missing character: There is no f (U+0066) in font [B Nazanin Bold.ttf]/OT:langu
+age=dflt;script=arab;mapping=persian-tex-text;!
+Missing character: There is no i (U+0069) in font [B Nazanin Bold.ttf]/OT:langu
+age=dflt;script=arab;mapping=persian-tex-text;!
+Missing character: There is no n (U+006E) in font [B Nazanin Bold.ttf]/OT:langu
+age=dflt;script=arab;mapping=persian-tex-text;!
+Missing character: There is no a (U+0061) in font [B Nazanin Bold.ttf]/OT:langu
+age=dflt;script=arab;mapping=persian-tex-text;!
+Missing character: There is no l (U+006C) in font [B Nazanin Bold.ttf]/OT:langu
+age=dflt;script=arab;mapping=persian-tex-text;!
+Missing character: There is no t (U+0074) in font [B Nazanin Bold.ttf]/OT:langu
+age=dflt;script=arab;mapping=persian-tex-text;!
+Missing character: There is no e (U+0065) in font [B Nazanin Bold.ttf]/OT:langu
+age=dflt;script=arab;mapping=persian-tex-text;!
+Missing character: There is no s (U+0073) in font [B Nazanin Bold.ttf]/OT:langu
+age=dflt;script=arab;mapping=persian-tex-text;!
+Missing character: There is no t (U+0074) in font [B Nazanin Bold.ttf]/OT:langu
+age=dflt;script=arab;mapping=persian-tex-text;!
+Missing character: There is no • (U+2022) in font [B Nazanin.ttf]/OT:language=d
+flt;script=arab;mapping=persian-tex-text;!
+Missing character: There is no I (U+0049) in font [B Nazanin.ttf]/OT:language=d
+flt;script=arab;mapping=persian-tex-text;!
+Missing character: There is no N (U+004E) in font [B Nazanin.ttf]/OT:language=d
+flt;script=arab;mapping=persian-tex-text;!
+Missing character: There is no T (U+0054) in font [B Nazanin.ttf]/OT:language=d
+flt;script=arab;mapping=persian-tex-text;!
+Missing character: There is no U (U+0055) in font [B Nazanin.ttf]/OT:language=d
+flt;script=arab;mapping=persian-tex-text;!
+Missing character: There is no D (U+0044) in font [B Nazanin.ttf]/OT:language=d
+flt;script=arab;mapping=persian-tex-text;!
+Missing character: There is no P (U+0050) in font [B Nazanin.ttf]/OT:language=d
+flt;script=arab;mapping=persian-tex-text;!
+Missing character: There is no d (U+0064) in font [B Nazanin.ttf]/OT:language=d
+flt;script=arab;mapping=persian-tex-text;!
+Missing character: There is no p (U+0070) in font [B Nazanin.ttf]/OT:language=d
+flt;script=arab;mapping=persian-tex-text;!
+Missing character: There is no o (U+006F) in font [B Nazanin.ttf]/OT:language=d
+flt;script=arab;mapping=persian-tex-text;!
+Missing character: There is no r (U+0072) in font [B Nazanin.ttf]/OT:language=d
+flt;script=arab;mapping=persian-tex-text;!
+Missing character: There is no t (U+0074) in font [B Nazanin.ttf]/OT:language=d
+flt;script=arab;mapping=persian-tex-text;!
+
+
+
+Package fancyhdr Warning: \headheight is too small (12.0pt): 
+(fancyhdr)                Make it at least 14.49998pt, for example:
+(fancyhdr)                \setlength{\headheight}{14.49998pt}.
+(fancyhdr)                You might also make \topmargin smaller:
+(fancyhdr)                \addtolength{\topmargin}{-2.49998pt}.
+
+[2]
+Missing character: There is no • (U+2022) in font [B Nazanin.ttf]/OT:language=d
+flt;script=arab;mapping=persian-tex-text;!
+Missing character: There is no b ("62) in font nullfont!
+Missing character: There is no m ("6D) in font nullfont!
+Missing character: There is no v ("76) in font nullfont!
+Missing character: There is no 2 ("32) in font nullfont!
+Missing character: There is no • (U+2022) in font [B Nazanin.ttf]/OT:language=d
+flt;script=arab;mapping=persian-tex-text;!
+Missing character: There is no T (U+0054) in font [B Nazanin.ttf]/OT:language=d
+flt;script=arab;mapping=persian-tex-text;!
+Missing character: There is no C (U+0043) in font [B Nazanin.ttf]/OT:language=d
+flt;script=arab;mapping=persian-tex-text;!
+Missing character: There is no P (U+0050) in font [B Nazanin.ttf]/OT:language=d
+flt;script=arab;mapping=persian-tex-text;!
+Missing character: There is no h ("68) in font nullfont!
+Missing character: There is no o ("6F) in font nullfont!
+Missing character: There is no p ("70) in font nullfont!
+Missing character: There is no I (U+0049) in font [B Nazanin.ttf]/OT:language=d
+flt;script=arab;mapping=persian-tex-text;!
+Missing character: There is no N (U+004E) in font [B Nazanin.ttf]/OT:language=d
+flt;script=arab;mapping=persian-tex-text;!
+Missing character: There is no T (U+0054) in font [B Nazanin.ttf]/OT:language=d
+flt;script=arab;mapping=persian-tex-text;!
+)
+No file Template.bbl.
+
+
+
+Package fancyhdr Warning: \headheight is too small (12.0pt): 
+(fancyhdr)                Make it at least 14.49998pt, for example:
+(fancyhdr)                \setlength{\headheight}{14.49998pt}.
+(fancyhdr)                You might also make \topmargin smaller:
+(fancyhdr)                \addtolength{\topmargin}{-2.49998pt}.
+
+[3] (./Template.aux)
+ ***********
+LaTeX2e <2024-11-01> patch level 2
+L3 programming layer <2025-01-18>
+ ***********
+
+
+LaTeX Font Warning: Some font shapes were not available, defaults substituted.
+
+
+Package rerunfilecheck Warning: File `Template.out' has changed.
+(rerunfilecheck)                Rerun to get outlines right
+(rerunfilecheck)                or use package `bookmark'.
+
+Package rerunfilecheck Info: Checksums for `Template.out':
+(rerunfilecheck)             Before: <no file>
+(rerunfilecheck)             After:  D41D8CD98F00B204E9800998ECF8427E;0.
+ ) 
 Here is how much of TeX's memory you used:
- 22518 strings out of 475366
- 415546 string characters out of 5762340
- 776541 words of memory out of 5000000
- 45184 multiletter control sequences out of 15000+600000
- 562204 words of font info for 39 fonts, out of 8000000 for 9000
+ 28263 strings out of 475366
+ 596940 string characters out of 5762340
+ 987068 words of memory out of 5000000
+ 50730 multiletter control sequences out of 15000+600000
+ 567017 words of font info for 78 fonts, out of 8000000 for 9000
  319 hyphenation exceptions out of 8191
- 84i,0n,91p,426b,92s stack positions out of 10000i,1000n,20000p,200000b,200000s
-No pages of output.
+ 94i,11n,107p,1185b,451s stack positions out of 10000i,1000n,20000p,200000b,200000s
+
+Output written on Template.xdv (3 pages, 29620 bytes).
