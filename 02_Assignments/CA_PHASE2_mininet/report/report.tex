@@ -31,7 +31,7 @@
   }%
 }
 
-\\title{P4 Programmable Switches: In-band Network Telemetry (INT)\\\large Computer Networks --- Course Project 2}
+\title{P4 Programmable Switches: In-band Network Telemetry (INT)\\\large Computer Networks --- Course Project 2}
 \author{Taha Majlesi --- 810101504 \and Kiarash Khorasani Zavareh --- 810101413}
 \date{January 2026}
 
@@ -44,7 +44,7 @@ This report documents an implementation of In-band Network Telemetry (INT) using
 In addition to the baseline INT behavior, we extend the data plane with stateful registers that accumulate (a) total INT packets observed and (b) the cumulative sum of queue depths, and we extend the receiver to compute and print the \emph{per-packet average} queue depth across all hops recorded in that packet. Finally, we discuss queue depth behavior under aggressive UDP traffic and compare it with scenarios where TCP background traffic is present, highlighting the role of congestion control in queue buildup.
 \end{abstract}
 
-\\tableofcontents
+\tableofcontents
 \newpage
 
 \section{Problem Statement and Requirements}
@@ -59,7 +59,7 @@ INT (In-band Network Telemetry) means that switches attach measurement metadata 
   \item \textbf{Task A (P4 registers):} maintain two 32-bit registers (size 1 per switch) to track total INT packets and cumulative queue depth.
   \item \textbf{Task B (receiver average):} compute and print the average queue depth across hops in each received INT packet:
   \[
-    \\text{avg\_qdepth} = \frac{\sum_{i=1}^{N} qdepth_i}{N}, \quad N = \text{number of hop records in the packet}
+    \text{avg\_qdepth} = \frac{\sum_{i=1}^{N} qdepth_i}{N}, \quad N = \text{number of hop records in the packet}
   \]
   \item \textbf{Task C (UDP vs TCP discussion):} run experiments and explain why queue depths differ between UDP load and TCP-controlled traffic.
   \item \textbf{Deliverables:} screenshots of runs and short analysis notes.
@@ -101,14 +101,14 @@ UDP has no built-in congestion control: a sender can transmit at a fixed rate ev
 \subsection{Topology and traffic model}
 The \texttt{simple\_int} topology is a small chain:
 \begin{center}
-    exttt{h1 --- s1 --- s2 --- h2}
+    \texttt{h1 --- s1 --- s2 --- h2}
 \end{center}
 We send application traffic from \texttt{h1} to \texttt{h2}. Switches append INT hop records as packets traverse them.
 
 \subsection{Packet format}
 For INT-marked traffic in our implementation, the packet format is:
 \[
-    exttt{Ethernet / IPv4 / UDP / INT\_SHIM / INT\_HOP[\,count\,] / payload}
+    \texttt{Ethernet / IPv4 / UDP / INT\_SHIM / INT\_HOP[\,count\,] / payload}
 \]
 
 \paragraph{INT shim header.} The shim carries \texttt{int\_type} and a \texttt{count} field indicating the number of hop records currently present.
@@ -124,7 +124,7 @@ The hop record size is 12 bytes; therefore each additional hop record increases 
 \subsection{Trigger condition}
 To keep parsing and processing simple and deterministic, we apply INT only to packets that match:
 \begin{center}
-    extbf{UDP destination port 9000}
+    \textbf{UDP destination port 9000}
 \end{center}
 This matches the behavior of \texttt{send.py} and \texttt{receive.py} in this submission.
 
@@ -167,7 +167,7 @@ The receiver uses Scapy to sniff packets, parse the INT shim and hop list, and c
 
 \paragraph{Average queue depth.} After decoding the hop list, the receiver computes:
 \[
-  \\text{avg\_qdepth} = \frac{1}{N}\sum_{i=1}^{N} qdepth_i
+  \text{avg\_qdepth} = \frac{1}{N}\sum_{i=1}^{N} qdepth_i
 \]
 and prints it with two decimal places. This per-packet average is useful because it summarizes the end-to-end congestion experienced across the path.
 
@@ -209,31 +209,31 @@ python3 demo_expected_output.py
 This section describes experiments to satisfy Task C and generate deliverable screenshots.
 
 \subsection{Experiment 1: Baseline INT correctness}
-  \\textbf{Goal:} verify that the receiver prints per-hop telemetry and the average queue depth for each received packet.
+\textbf{Goal:} verify that the receiver prints per-hop telemetry and the average queue depth for each received packet.
 
-  \\textbf{Procedure:}
+\textbf{Procedure:}
 \begin{lstlisting}[language=bash]
 mininet> h2 python3 receive.py
 mininet> h1 python3 send.py 10.0.2.2 "INT test" 5
 \end{lstlisting}
 
-  \\textbf{What to capture:} a screenshot that clearly shows (i) at least one packet, (ii) multiple hop records, and (iii) the computed average.
+\textbf{What to capture:} a screenshot that clearly shows (i) at least one packet, (ii) multiple hop records, and (iii) the computed average.
 
 \subsection{Experiment 2: UDP stress / higher offered load}
-  \\textbf{Goal:} observe queue depth behavior when the sender does not back off.
+\textbf{Goal:} observe queue depth behavior when the sender does not back off.
 
-  \\textbf{Procedure:}
+\textbf{Procedure:}
 \begin{lstlisting}[language=bash]
 mininet> h2 python3 receive.py &
 mininet> h1 python3 send.py 10.0.2.2 "INT UDP" 50
 \end{lstlisting}
 
-  \\textbf{Expected qualitative outcome:} queue depths tend to be larger and more variable than in the baseline run.
+\textbf{Expected qualitative outcome:} queue depths tend to be larger and more variable than in the baseline run.
 
 \subsection{Experiment 3: TCP background traffic with INT probing}
-  \\textbf{Important note (about this submission):} INT insertion here is implemented for \textbf{UDP dport 9000 only}. Therefore, to study ``UDP vs TCP'' behavior, we generate a TCP background flow (\texttt{iperf}) while continuing to send low-rate INT UDP probe packets and observe how their reported queue depths change.
+\textbf{Important note (about this submission):} INT insertion here is implemented for \textbf{UDP dport 9000 only}. Therefore, to study ``UDP vs TCP'' behavior, we generate a TCP background flow (\texttt{iperf}) while continuing to send low-rate INT UDP probe packets and observe how their reported queue depths change.
 
-  \\textbf{Procedure:}
+\textbf{Procedure:}
 \begin{lstlisting}[language=bash]
 mininet> h2 python3 receive.py &
 mininet> h2 iperf -s -p 5001 &
@@ -241,12 +241,12 @@ mininet> h1 iperf -c 10.0.2.2 -p 5001 -t 10
 mininet> h1 python3 send.py 10.0.2.2 "INT probe" 20
 \end{lstlisting}
 
-  \\textbf{Interpretation:} TCP congestion control typically moderates sending rate once congestion is detected, so queues often grow less aggressively than under an equally aggressive UDP sender.
+\textbf{Interpretation:} TCP congestion control typically moderates sending rate once congestion is detected, so queues often grow less aggressively than under an equally aggressive UDP sender.
 
 \subsection{Optional: Reading cumulative registers}
-  \\textbf{Goal:} demonstrate that registers are updating and provide a device-wide cumulative average:
+\textbf{Goal:} demonstrate that registers are updating and provide a device-wide cumulative average:
 \[
-  \\text{cumulative\_avg\_qdepth} = \frac{\texttt{qdepth\_sum\_reg[0]}}{\texttt{pkt\_count\_reg[0]}}
+  \text{cumulative\_avg\_qdepth} = \frac{\texttt{qdepth\_sum\_reg[0]}}{\texttt{pkt\_count\_reg[0]}}
 \]
 
 \begin{lstlisting}[language=bash]
