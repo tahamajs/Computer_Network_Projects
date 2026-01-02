@@ -3,21 +3,33 @@
 % ---------------------------------------------------------
 
 \subsection*{English — Complete Answer (clean + extended)}
-Routing is the art of choosing paths so packets can travel from a source to a destination. Two big families dominate the design space: \textbf{Link-State (LS)} and \textbf{Distance-Vector (DV)}.
+Routing is the art of choosing paths so packets can travel from a source to a destination. Think of it like GPS for the Internet: every router needs to figure out which way to send your data so it arrives at the right place without wandering around forever. Two big families dominate the design space: \textbf{Link-State (LS)} and \textbf{Distance-Vector (DV)}.
 
 \paragraph{What each family really does.}
 \begin{itemize}
-    \item \textbf{Link-State (LS):} Every router floods compact link-state advertisements (LSAs) so that all routers reconstruct the same weighted graph (the LSDB). Each router then runs Dijkstra locally to derive its own forwarding table. Classical examples: OSPF, IS-IS.
-    \item \textbf{Distance-Vector (DV):} Routers only talk to direct neighbors, sharing their best-known costs to every destination. Updates follow Bellman–Ford: $d_x(y)=\min_{v\in N(x)}\{c(x,v)+d_v(y)\}$. Classical examples: RIP; BGP is a policy-rich path-vector cousin.
+    \item \textbf{Link-State (LS):} Every router floods compact link-state advertisements (LSAs) so that all routers reconstruct the same weighted graph (the LSDB). Think of it like everyone having the same map of the city—once you have the map, you can run your own navigation (Dijkstra) locally to find the best route. Classical examples: OSPF, IS-IS. The key insight here is that \textbf{all routers see the same picture}, so their decisions are consistent.
+    \item \textbf{Distance-Vector (DV):} Routers only talk to direct neighbors, sharing their best-known costs to every destination. It's like asking your neighbors for directions: you trust what they tell you and add your own step to get there. Updates follow Bellman–Ford: $d_x(y)=\min_{v\in N(x)}\{c(x,v)+d_v(y)\}$. Classical examples: RIP; BGP is a policy-rich path-vector cousin. The charm here is \textbf{simplicity}—no need for global knowledge, just local gossip.
 \end{itemize}
 
-\paragraph{Complexity and scaling.} LS floods cost more messages ($O(N\times E)$) but converge fast and deterministically; DV is lighter per round (neighbor-only exchanges) but can need multiple rounds to settle. In very large domains, LS often wins on predictability, while DV wins on simplicity.
+\paragraph{Complexity and scaling.} LS floods cost more messages ($O(N\times E)$) but converge fast and deterministically—you know exactly how long it takes. DV is lighter per round (neighbor-only exchanges) but can need multiple rounds to settle, and the number of rounds depends on network diameter. In very large domains, LS often wins on predictability, while DV wins on simplicity and lower memory footprint on each router.
 
-\paragraph{Convergence and failure modes.} LS reacts quickly after one flood + one Dijkstra run. DV can suffer from slow bad-news propagation (\emph{count-to-infinity}); mitigations include split horizon, poisoned reverse, hold-down timers, and capped metrics (e.g., 16 in RIP).
+\paragraph{What each router stores.} This is actually a big deal:
+\begin{itemize}
+    \item \textbf{LS routers:} Store the entire LSDB (Link-State Database)—basically a complete graph of the network. For a network with 1000 routers and 5000 links, that's 5000 edges worth of data replicated on every router.
+    \item \textbf{DV routers:} Only store a distance vector table—one entry per destination with the best cost and next-hop. Much smaller, but you lose the "big picture."
+\end{itemize}
 
-\paragraph{Policy and control.} LS is mostly about shortest paths on fixed metrics; policy is limited to cost tuning and areas. DV, especially BGP, is heavily policy-driven: import/export filters, local-pref, AS-PATH shaping, and communities shape end-to-end reachability beyond pure shortest-path thinking.
+\paragraph{Convergence and failure modes.} LS reacts quickly after one flood + one Dijkstra run—typically milliseconds to seconds in practice. When a link fails, the detecting router sends an LSA, everyone updates their map, reruns Dijkstra, and boom—new routes. DV can suffer from slow bad-news propagation (\emph{count-to-infinity}). Imagine router A thinks it can reach X through B, and B thinks it can reach X through A—they keep bouncing the cost up until someone realizes it's hopeless. Mitigations include split horizon, poisoned reverse, hold-down timers, and capped metrics (e.g., 16 in RIP means "infinity").
 
-\paragraph{When to use which.} Use LS inside an AS when you want fast, predictable convergence and uniform topology knowledge (data centers, campus cores). Use DV/path-vector when administrative autonomy and policy dominate (interdomain routing with BGP) or when the network is small/simple (RIP).
+\paragraph{A quick timeline comparison.} When a link fails:
+\begin{itemize}
+    \item \textbf{LS:} Router detects failure $\rightarrow$ sends LSA $\rightarrow$ all routers update LSDB $\rightarrow$ everyone runs Dijkstra $\rightarrow$ converged in \textasciitilde 1 second.
+    \item \textbf{DV:} Router detects failure $\rightarrow$ sends update to neighbors $\rightarrow$ neighbors update and propagate $\rightarrow$ this ripples through the network $\rightarrow$ could take seconds to minutes, especially for bad news.
+\end{itemize}
+
+\paragraph{Policy and control.} LS is mostly about shortest paths on fixed metrics; policy is limited to cost tuning and areas (like OSPF areas to reduce flooding scope). DV, especially BGP, is heavily policy-driven: import/export filters, local-pref, AS-PATH shaping, MED, and communities shape end-to-end reachability beyond pure shortest-path thinking. This is why BGP rules the interdomain world—ISPs need to express business relationships, not just find short paths.
+
+\paragraph{When to use which.} Use LS inside an AS when you want fast, predictable convergence and uniform topology knowledge (data centers, campus cores, enterprise networks). Use DV/path-vector when administrative autonomy and policy dominate (interdomain routing with BGP) or when the network is small/simple (RIP for tiny networks, or EIGRP for Cisco shops). Many real networks use \textbf{both}: OSPF/IS-IS inside, BGP at the edges.
 
 \subsection*{فارسی — پاسخ کامل (تمیز و مفصل)}
 مسیریابی هنر انتخاب مسیر برای جابجایی بسته‌هاست. دو خانوادهٔ اصلی داریم: \textbf{حالت لینک (LS)} و \textbf{بردار فاصله (DV)}.

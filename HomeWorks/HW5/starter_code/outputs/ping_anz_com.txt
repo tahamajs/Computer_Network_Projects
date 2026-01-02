@@ -1,0 +1,16 @@
+# Generated: 2026-01-02 19:55:51
+ping anz.com (count=4) | use_sudo=True | rc=0
+
+--- STDOUT ---
+Pinging 198.18.0.54 using Python:
+
+ICMP Error: Destination Host Unreachable
+Request timed out.
+ICMP Error: Destination Host Unreachable
+Request timed out.
+
+Ping statistics for 198.18.0.54:
+    Packets: Sent = 4, Received = 0, Lost = 4 (100% loss)
+
+--- STDERR ---
+
