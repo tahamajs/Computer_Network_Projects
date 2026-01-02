@@ -1,0 +1,93 @@
+\documentclass[12pt]{article}
+\usepackage{geometry}
+\geometry{
+	letterpaper,
+	left=20mm,
+	right=20mm,
+	top=25mm,
+	bottom=30mm,
+}
+\usepackage{graphicx}
+\usepackage{tikz}
+\usepackage{tikzscale}
+\usepackage{pgfplots}
+\usepackage{amsmath,amssymb}
+\usepackage{enumitem}
+\usepackage{algorithm}
+\usepackage{algorithmicx}
+\usepackage{algpseudocode}
+\usepackage{subcaption}
+\usepackage{mathtools}
+\usepackage{amsthm}
+\usepackage{nccmath} %for fleqn
+\makeatletter
+\def\verbatim@font{\linespread{1}\normalfont\ttfamily}
+\makeatother
+\usepackage[breaklinks]{hyperref} 
+\hypersetup{
+	colorlinks   = true,
+	citecolor    = blue
+}
+\hypersetup{linkcolor=blue}
+\usepackage[T1]{fontenc}
+\DeclarePairedDelimiter{\ceil}{\lceil}{\rceil}
+\mathchardef\mhyphen="2D
+\newcommand\makeset{\mathop{make\mhyphen set}}
+\newcommand\findset{\mathop{find\mhyphen set}}
+\newcommand*{\Comb}[2]{{}^{#1}C_{#2}}
+\usepackage{mdframed}
+\usepackage{fancyhdr} 
+\fancyhf{}
+\chead{\courseName}
+\lhead{\thepage}  
+\rhead{\homeworkName}
+\renewcommand{\headrulewidth}{1pt}
+\renewcommand{\footrulewidth}{0pt} 
+\fancypagestyle{first}{% 
+	\fancyhf{} % clear all header and footer fields 
+	\chead{
+		\small
+		} % except the center 
+	\renewcommand{\headrulewidth}{0pt} 
+	\renewcommand{\footrulewidth}{0pt}
+} 
+\fancypagestyle{second}{% 
+	\fancyhf{} % clear all header and footer fields 
+	\chead{} % except the center 
+	\renewcommand{\headrulewidth}{0pt} 
+	\renewcommand{\footrulewidth}{0pt}
+}
+\pagestyle{fancy} 
+	
+\usepackage{xepersian}
+%\settextfont[Scale=1.2]{B Nazanin.ttf}
+
+\settextfont[
+  Scale=1.2,
+  BoldFont = B Nazanin Bold.ttf
+]{B Nazanin.ttf}
+
+\setlatintextfont[Scale=1.1]{Latin Modern Roman}
+%\setdigitfont[Scale=1.4]{Times New Roman}
+\setlength\parindent{0pt}
+
+\newcommand{\courseName}{شبکه‌های کامپیوتری}
+\newcommand{\studentName}{نام و نام خانوادگی: محل درج نام و نام خانوادگی}
+\newcommand{\homeworkName}{تمرین شماره}
+\newcommand{\studentNumber}{شماره دانشجویی}
+
+\renewcommand{\baselinestretch}{1.5} 
+
+\begin{document}
+	\graphicspath{{../LaTeX_Common/cover/},{img/}}
+	\pagenumbering{gobble} 
+	\input{../LaTeX_Common/cover/hwcover.tex}
+
+	\pagenumbering{arabic}  
+	\input{Content/1.tex}
+	{
+		\small
+		\bibliographystyle{ieeetr-fa}
+		\bibliography{MyReferences}
+	}
+\end{document}
