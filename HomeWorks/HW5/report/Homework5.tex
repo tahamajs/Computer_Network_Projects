@@ -306,15 +306,6 @@ $$ c(W,X) = D(X) - D(W) = 6 - 4 = \fcolorbox{black}{green!10}{$\mathbf{2}$} $$
 
 \textbf{صورت سوال:} در یک توپولوژی عمومی با $N$ گره، اگر الگوریتم بردار فاصله به صورت همگام (\lr{$Synchronous$}) اجرا شود و هر گره در ابتدا تنها از همسایگان مستقیم خود آگاه باشد، حداکثر چند تکرار (\lr{$Iteration$}) لازم است تا الگوریتم همگرا شود؟
 
-\subsection{پاسخ کوتاه و نهایی}
-حداکثر تعداد تکرارهای مورد نیاز برابر است با:
-\fcolorbox{black}{gray!10}{
-    \parbox{\textwidth}{
-    \centering
-    \textbf{قطر شبکه (\lr{$Diameter$})} یا در بدترین حالت \textbf{$N-1$}
-    }
-}
-که در آن $N$ تعداد کل گره‌های شبکه است.
 
 \subsection{تحلیل تشریحی و اثبات منطقی}
 
@@ -1123,22 +1114,22 @@ $z$ قطعاً مسیر ۱ را انتخاب می‌کند. چون به $w$ وا
         \textbf{مرحله} & \textbf{مجموعه $N'$ (تثبیت شده)} & \textbf{$D(v),p(v)$} & \textbf{$D(u),p(u)$} & \textbf{$D(w),p(w)$} & \textbf{$D(y),p(y)$} & \textbf{$D(z),p(z)$} \\
         \hline
         % Step 0
-        0 & $\{x\}$ & \textcolor{blue}{\textbf{3, x}} & \textcolor{gray}{6, x} & \textcolor{gray}{6, x} & $\infty$ & 8, x \\
+        0 & $\{x\}$ & \textcolor{blue}{\textbf{$3, x$}} & \textcolor{gray}{$6, x$} & \textcolor{gray}{$6, x$} & $\infty$ & $8, x$ \\
         \hline
         % Step 1
-        1 & $\{x, \mathbf{v}\}$ & \cellcolor{green!10}3, x & \textcolor{blue}{\textbf{5, v}} & \textcolor{gray}{6, x} & 11, v & 8, x \\
+        1 & $\{x, \mathbf{v}\}$ & \cellcolor{green!10}$3, x $& \textcolor{blue}{\textbf{$5, v$}} & \textcolor{gray}{$6, x$} & $11, v$ & $8, x$ \\
         \hline
         % Step 2
-        2 & $\{x, v, \mathbf{u}\}$ & \cellcolor{green!10}3, x & \cellcolor{green!10}5, v & \textcolor{gray}{6, x} & \textcolor{blue}{\textbf{9, u}} & 8, x \\
+        2 & $\{x, v, \mathbf{u}\}$ & \cellcolor{green!10}$3, x $& \cellcolor{green!10}$5, v$ & \textcolor{gray}{$6, x$} & \textcolor{blue}{\textbf{$9, u$}} & $8, x$ \\
         \hline
         % Step 3 (انتخاب w)
-        3 & $\{x, v, u, \mathbf{w}\}$ & \cellcolor{green!10}3, x & \cellcolor{green!10}5, v & \cellcolor{green!10}6, x & 9, u & \textcolor{blue}{\textbf{8, x}} \\
+        3 & $\{x, v, u, \mathbf{w}\}$ & \cellcolor{green!10}$3, x $& \cellcolor{green!10}$5, v$ & \cellcolor{green!10}$6, x$ & $9, u$ & \textcolor{blue}{\textbf{$8, x$}} \\
         \hline
         % Step 4 (انتخاب z)
-        4 & $\{x, v, u, w, \mathbf{z}\}$ & \cellcolor{green!10}3, x & \cellcolor{green!10}5, v & \cellcolor{green!10}6, x & 9, u & \cellcolor{green!10}8, x \\
+        4 & $\{x, v, u, w, \mathbf{z}\}$ & \cellcolor{green!10}$3, x $& \cellcolor{green!10}$5, v$ & \cellcolor{green!10}$6, x$ & $9, u$ & \cellcolor{green!10}$8, x$ \\
         \hline
         % Step 5 (انتخاب y)
-        5 & $\{x, v, u, w, z, \mathbf{y}\}$ & \cellcolor{green!10}3, x & \cellcolor{green!10}5, v & \cellcolor{green!10}6, x & \cellcolor{green!10}9, u & \cellcolor{green!10}8, x \\
+        5 & $\{x, v, u, w, z, \mathbf{y}\}$ & \cellcolor{green!10}$3, x $& \cellcolor{green!10}$5, v$ & \cellcolor{green!10}$6, x$ & \cellcolor{green!10}$9, u$ & \cellcolor{green!10}$8, x$ \\
         \hline
     \end{tabular}
     \label{tab:dijkstra}
@@ -1406,18 +1397,15 @@ $Z$ از طریق $Y$ یاد می‌گیرد که شبکه $X$ وجود دارد
 برای درک عملیاتی، منطق پیکربندی روتر $Z$ به صورت زیر خواهد بود:
 
 \begin{latin}
-\begin{lstlisting}[caption={پیکربندی فیلترینگ خروجی در سیسکو IOS}]
-! @\rl{تعریف لیست دسترسی برای شناسایی شبکه X}@
+\begin{lstlisting}[caption={IOS}]
 ip prefix-list Network_X permit 100.1.0.0/16
 
-! @\rl{تعریف نقشه مسیر برای همسایگان دیگر (مثلاً Provider\_A)}@
 route-map TO_PROVIDER_A deny 10
  match ip address prefix-list Network_X
 !
 route-map TO_PROVIDER_A permit 20
  match ip address prefix-list My_Own_Prefixes
 
-! @\rl{نتیجه: مسیر X فیلتر شده و به اینترنت تبلیغ نمی‌شود.}@
 \end{lstlisting}
 \end{latin}
 \section*{تحلیل جامع سیاست‌های مسیریابی و کنترل ترانزیت در پروتکل \lr{BGP}}
@@ -1442,7 +1430,7 @@ route-map TO_PROVIDER_A permit 20
 \end{tcolorbox}
 
 \subsection*{۱۰.۱. تحلیل مکانیسم جریان ترافیک در اینترنت}
-برای پاسخ به این سوال، باید درک کنیم که ترافیک در اینترنت چگونه جریان می‌یابد. در پروتکل \lr{BGP}، ترافیک مانند آب نیست که خودبه‌خود به پایین سرازیر شود؛ بلکه ترافیک تنها به سمتی می‌رود که «دعوت‌نامه» دریافت کرده باشد. این دعوت‌نامه همان **«تبلیغ مسیر» (\lr{Route Advertisement})** است.
+برای پاسخ به این سوال، باید درک کنیم که ترافیک در اینترنت چگونه جریان می‌یابد. در پروتکل \lr{BGP}، ترافیک مانند آب نیست که خودبه‌خود به پایین سرازیر شود؛ بلکه ترافیک تنها به سمتی می‌رود که «دعوت‌نامه» دریافت کرده باشد. این دعوت‌نامه همان «تبلیغ مسیر» (\lr{Route Advertisement}) است.
 
 \begin{center}
     \fcolorbox{black}{yellow!10}{
