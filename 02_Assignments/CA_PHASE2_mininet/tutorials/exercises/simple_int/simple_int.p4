@@ -91,8 +91,16 @@ parser MyParser(packet_in packet,
     state parse_udp {
         packet.extract(hdr.udp);
         transition select(hdr.udp.dstPort) {
-            UDP_INT_DST_PORT: parse_int_shim;
+            UDP_INT_DST_PORT: check_int_shim;
             default: accept;
+        }
+    }
+
+    // Check if INT shim is present by looking at int_type field
+    state check_int_shim {
+        transition select(packet.lookahead<bit<8>>()) {
+            INT_TYPE_SIMPLE: parse_int_shim;  // INT type 1 means INT headers present
+            default: accept;  // No INT headers yet, just payload
         }
     }
 
@@ -202,6 +210,9 @@ control MyIngress(inout headers_t hdr,
                     hdr.int_shim.int_type = INT_TYPE_SIMPLE;
                     hdr.int_shim.count = 0;
                     hdr.int_shim.reserved = 0;
+                    // Add 4 bytes for the INT shim header
+                    hdr.udp.length_ = hdr.udp.length_ + 4;
+                    hdr.ipv4.totalLen = hdr.ipv4.totalLen + 4;
                 }
 
                 bit<8> idx = hdr.int_shim.count;
@@ -213,7 +224,7 @@ control MyIngress(inout headers_t hdr,
                     hdr.int_hop[idx]._pad = 0;
                     hdr.int_shim.count = idx + 1;
 
-                    // Update IPv4/UDP lengths to account for new INT bytes
+                    // Update IPv4/UDP lengths to account for new INT hop bytes
                     bit<16> added = 12; // size of int_hop_t
                     hdr.udp.length_ = hdr.udp.length_ + added;
                     hdr.ipv4.totalLen = hdr.ipv4.totalLen + added;
