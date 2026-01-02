@@ -1,16 +1,18 @@
-# Generated: 2026-01-02 19:55:39
+# Generated: 2026-01-02 20:11:48
 ping bbc.co.uk (count=4) | use_sudo=True | rc=0
 
 --- STDOUT ---
-Pinging 198.18.0.16 using Python:
+Pinging 151.101.0.81 using Python:
 
-ICMP Error: Destination Host Unreachable
-ICMP Error: Destination Host Unreachable
-Request timed out.
-ICMP Error: Destination Host Unreachable
+Reply from 151.101.0.81: time=75.12ms
+Reply from 151.101.0.81: time=81.54ms
+Reply from 151.101.0.81: time=75.21ms
+Reply from 151.101.0.81: time=74.56ms
 
-Ping statistics for 198.18.0.16:
-    Packets: Sent = 4, Received = 0, Lost = 4 (100% loss)
+Ping statistics for 151.101.0.81:
+    Packets: Sent = 4, Received = 4, Lost = 0 (0% loss)
+Approximate round trip times in milli-seconds:
+    Minimum = 74.56ms, Maximum = 81.54ms, Average = 76.61ms
 
 --- STDERR ---
 

@@ -57,20 +57,26 @@ def checksum(string):
     csum = 0
     countTo = (len(string) // 2) * 2
     count = 0
+
     while count < countTo:
-        thisVal = ord(string[count + 1]) * 256 + ord(string[count])
+        # Python 3: string is bytes, accessing string[i] yields an integer directly.
+        # We remove ord() here.
+        thisVal = string[count + 1] * 256 + string[count]
         csum = csum + thisVal
         csum = csum & 0xFFFFFFFF
         count = count + 2
+
     if countTo < len(string):
-        csum = csum + ord(string[len(string) - 1])
+        csum = csum + string[len(string) - 1]
         csum = csum & 0xFFFFFFFF
+
     csum = (csum >> 16) + (csum & 0xFFFF)
     csum = csum + (csum >> 16)
     answer = ~csum
     answer = answer & 0xFFFF
     answer = answer >> 8 | (answer << 8 & 0xFF00)
     return answer
+
 
 
 def receiveOnePing(mySocket, ID, timeout, destAddr):
@@ -117,7 +123,7 @@ def sendOnePing(mySocket, destAddr, ID):
     header = struct.pack("bbHHh", ICMP_ECHO_REQUEST, 0, myChecksum, ID, 1)
     data = struct.pack("d", time.time())
     # Calculate the checksum on the data and the dummy header.
-    myChecksum = checksum(str(header + data))
+    myChecksum = checksum((header + data))
     # Get the right checksum, and put in the header
     if sys.platform == "darwin":
         # Convert 16-bit integers from host to network byte order
@@ -203,5 +209,6 @@ if __name__ == "__main__":
     print("Testing with localhost:")
     ping("127.0.0.1", count=2)
 
-    print("\nTesting with google.com:")
-    ping("google.com", count=2)
+    # Test with Google's public IP directly (bypasses DNS)
+    print("\nTesting with 8.8.8.8:")
+    ping("8.8.8.8", count=2)

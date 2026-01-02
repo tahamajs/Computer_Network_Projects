@@ -1,163 +1,24 @@
-# Generated: 2026-01-02 19:53:13
-DEMO: traceroute bbc.co.uk
+# Generated: 2026-01-02 20:12:09
+traceroute bbc.co.uk | use_sudo=True | rc=0
 
 --- STDOUT ---
-HW5 ICMP Implementation - Complete Demonstration
-Note: This demo shows expected outputs. Run actual programs with root privileges.
+traceroute to bbc.co.uk (151.101.0.81), 30 hops max, 16 byte packets
 
-============================================================
-PART 1: ICMP PING DEMONSTRATION
-============================================================
-
-Testing with localhost:
-Pinging 127.0.0.1 using Python:
-
-Reply from 127.0.0.1: time=0.12ms
-Reply from 127.0.0.1: time=0.15ms
-
-Ping statistics for 127.0.0.1:
-    Packets: Sent = 2, Received = 2, Lost = 0 (0% loss)
-Approximate round trip times in milli-seconds:
-    Minimum = 0.12ms, Maximum = 0.15ms, Average = 0.14ms
-
-Testing with google.com:
-Pinging 142.250.190.78 using Python:
-
-Reply from 142.250.190.78: time=14.87ms
-Reply from 142.250.190.78: time=15.23ms
-
-Ping statistics for 142.250.190.78:
-    Packets: Sent = 2, Received = 2, Lost = 0 (0% loss)
-Approximate round trip times in milli-seconds:
-    Minimum = 14.87ms, Maximum = 15.23ms, Average = 15.05ms
-
-Example with packet loss:
-Pinging 192.168.1.100 using Python:
-
-Request timed out.
-Request timed out.
-Reply from 192.168.1.100: time=5.23ms
-Request timed out.
-
-Ping statistics for 192.168.1.100:
-    Packets: Sent = 4, Received = 1, Lost = 3 (75% loss)
-Approximate round trip times in milli-seconds:
-    Minimum = 5.23ms, Maximum = 5.23ms, Average = 5.23ms
-
-============================================================
-PART 2: ICMP TRACEROUTE DEMONSTRATION
-============================================================
-
-Traceroute to google.com:
-traceroute to google.com (142.250.190.78), 30 hops max, 16 byte packets
-
- 1  router.local (192.168.1.1)  2.15 ms
- 2  isp-gateway.net (203.0.113.1)  12.45 ms
- 3  core-router.isp.net (203.0.113.254)  15.67 ms
- 4  backbone-router.level3.net (4.68.63.1)  18.92 ms
- 5  google-gw.google.com (108.170.240.1)  22.34 ms
- 6  142.250.190.78 (142.250.190.78)  23.45 ms
-
-Example with timeout:
-traceroute to unreachable.host (192.0.2.1), 30 hops max, 16 byte packets
-
- 1  router.local (192.168.1.1)  2.15 ms
- 2  isp-gateway.net (203.0.113.1)  12.45 ms
- 3  * * * Request timed out.
- 4  * * * Request timed out.
- 5  * * * Request timed out.
- 6  * * * Request timed out.
- 7  * * * Request timed out.
-... (continues until max hops)
-
-============================================================
-ERROR HANDLING DEMONSTRATION
-============================================================
-
-ICMP Error Code Examples:
-1. Destination Network Unreachable:
-   ICMP Error: Destination Network Unreachable
-
-2. Time to Live Exceeded in Transit:
-   ICMP Error: Time to Live Exceeded in Transit
-
-3. Destination Host Unreachable:
-   ICMP Error: Destination Host Unreachable
-
-4. Source Route Failed:
-   ICMP Error: Source Route Failed
-
-============================================================
-CODE STRUCTURE OVERVIEW
-============================================================
-
-PART 1: ICMP Pinger (starter_code_p1.py)
-----------------------------------------
-Key Functions:
-  • checksum(string): Calculates ICMP checksum
-  • get_icmp_error_message(type, code): Parses error codes
-  • receiveOnePing(socket, ID, timeout, addr): Receives and parses replies
-  • sendOnePing(socket, addr, ID): Sends ICMP echo requests
-  • ping(host, timeout=1, count=4): Main ping function with statistics
-
-Features:
-  ✅ RTT calculation and display
-  ✅ Packet loss statistics
-  ✅ Min/Max/Average RTT reporting
-  ✅ ICMP error code parsing
-  ✅ Timeout handling
-
-PART 2: ICMP Traceroute (starter_code_p2.py)
-----------------------------------------
-Key Functions:
-  • checksum(string): Calculates ICMP checksum
-  • build_packet(): Constructs ICMP echo request packets
-  • get_route(hostname): Main traceroute function
-
-Features:
-  ✅ TTL manipulation for route discovery
-  ✅ Hostname resolution for routers
-  ✅ ICMP Time Exceeded handling
-  ✅ ICMP Destination Unreachable handling
-  ✅ Standard traceroute output format
-
-============================================================
-HOW TO RUN THE ACTUAL PROGRAMS
-============================================================
-
-IMPORTANT: These programs require root/administrator privileges
-because they use raw sockets for ICMP packet manipulation.
-
-Linux/macOS:
-  sudo python3 starter_code_p1.py    # ICMP Ping
-  sudo python3 starter_code_p2.py    # ICMP Traceroute
-
-Windows (Command Prompt as Administrator):
-  python starter_code_p1.py    # ICMP Ping
-  python starter_code_p2.py    # ICMP Traceroute
-
-Test Hosts for Assignment Screenshots:
-
-Ping (4 hosts from different continents):
-  1. North America: google.com or 8.8.8.8
-  2. Europe: bbc.co.uk or 212.58.244.22
-  3. Asia: baidu.com or 39.156.69.79
-  4. Australia: anz.com or 202.1.236.43
-
-Traceroute (4 different destinations):
-  1. google.com
-  2. bbc.co.uk
-  3. baidu.com
-  4. github.com
-
-============================================================
-IMPLEMENTATION COMPLETE - READY FOR SUBMISSION
-============================================================
-
-✅ Part 1: ICMP Pinger - Complete with optional enhancements
-✅ Part 2: ICMP Traceroute - Complete with optional enhancements
-✅ All assignment requirements met
-✅ Ready for screenshots with root privileges
+ 1  172.30.96.1 (172.30.96.1)  5.33 ms
+ 2  172.16.81.1 (172.16.81.1)  4.68 ms
+ 3  192.168.40.1 (192.168.40.1)  5.67 ms
+ 4  192.168.32.3 (192.168.32.3)  5.38 ms
+ 5  172.17.49.17 (172.17.49.17)  5.23 ms
+ 6  172.17.49.98 (172.17.49.98)  4.96 ms
+ 7  192.168.61.209 (192.168.61.209)  5.49 ms
+ 8  nia-sw-150-20.ipm.edge-2.iranet.ir (194.225.150.20)  5.14 ms
+ 9  l-2-v102.lct-ro-151-5.ipm.edge-2.iranet.ir (194.225.151.5)  5.54 ms
+ 10  xe-0-4-2-1.a03.frnkge07.de.bb.gin.ntt.net (213.198.52.64)  79.93 ms
+ * * * Request timed out.
+ * * * Request timed out.
+ 12  ae-1.a02.frnkge13.de.bb.gin.ntt.net (129.250.2.5)  75.92 ms
+ 13  ae-1.fastly.frnkge13.de.bb.gin.ntt.net (168.143.105.225)  75.50 ms
+ 14  151.101.0.81 (151.101.0.81)  79.02 ms
 
 --- STDERR ---
 

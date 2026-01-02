@@ -1,18 +1,8 @@
-# Generated: 2026-01-02 19:56:31
-traceroute google.com | use_sudo=True | rc=1
+# Generated: 2026-01-02 20:12:02
+traceroute google.com | use_sudo=True | rc=0
 
 --- STDOUT ---
-traceroute to google.com (198.18.0.31), 30 hops max, 16 byte packets
-
- 1  57.128.121.83 (57.128.121.83)  113.06 ms
- 2  localzone-prg-sitl-tor2-as4210011006.cz.eu (57.128.121.91)  135.14 ms
+ERROR: cannot resolve hostname 'google.com': [Errno 8] nodename nor servname provided, or not known
 
 --- STDERR ---
-Traceback (most recent call last):
-  File "<string>", line 1, in <module>
-    from starter_code_p2 import get_route; get_route('google.com')
-                                           ~~~~~~~~~^^^^^^^^^^^^^^
-  File "/Users/tahamajs/Documents/uni/CN/HomeWorks/HW5/starter_code/starter_code_p2.py", line 82, in get_route
-    destAddr = gethostbyname(hostname)
-socket.gaierror: [Errno 8] nodename nor servname provided, or not known
 

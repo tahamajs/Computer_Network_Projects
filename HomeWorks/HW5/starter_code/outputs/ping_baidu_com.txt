@@ -1,16 +1,18 @@
-# Generated: 2026-01-02 19:55:45
+# Generated: 2026-01-02 20:11:54
 ping baidu.com (count=4) | use_sudo=True | rc=0
 
 --- STDOUT ---
-Pinging 198.18.0.53 using Python:
+Pinging 111.63.65.247 using Python:
 
-Request timed out.
-ICMP Error: Destination Host Unreachable
-ICMP Error: Destination Host Unreachable
-Request timed out.
+Reply from 111.63.65.247: time=385.36ms
+Reply from 111.63.65.247: time=386.66ms
+Reply from 111.63.65.247: time=387.22ms
+Reply from 111.63.65.247: time=484.80ms
 
-Ping statistics for 198.18.0.53:
-    Packets: Sent = 4, Received = 0, Lost = 4 (100% loss)
+Ping statistics for 111.63.65.247:
+    Packets: Sent = 4, Received = 4, Lost = 0 (0% loss)
+Approximate round trip times in milli-seconds:
+    Minimum = 385.36ms, Maximum = 484.80ms, Average = 411.01ms
 
 --- STDERR ---
 
