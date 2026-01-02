@@ -213,16 +213,6 @@ Below are the actual screenshots captured during live runs. Each figure now poin
   \includegraphics[width=0.95\linewidth]{figures/fig06-int-receiver.png}\\
   \small{Repeated INT packet outputs with hop metadata and average queue depth.}
 \end{center}
-  \item The \texttt{switch\_id}, \texttt{qdepth}, and \texttt{egress\_port} fields are extracted per hop
-  \item The average queue depth is computed as $\frac{0+0}{2} = 0.00$ for each packet
-  \item Queue depth of 0 indicates the switches were not congested during this low-rate test
-  \item The ``no default route'' warning is benign---packets still reach h2 via the L2 forwarding table
-\end{itemize}
-
-%% ========================================================================
-%% SCREENSHOT S3: TCP Background Traffic with INT Probing
-%% ========================================================================
-\subsection{S3: TCP Background Traffic with INT Probing}
 
 \textbf{What was done:} We started an iperf TCP server on h2, initiated a TCP flow from h1, and simultaneously sent INT probe packets to observe queue behavior under TCP load.
 

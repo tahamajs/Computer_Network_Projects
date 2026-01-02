@@ -25,9 +25,8 @@
 \contentsline {subsection}{\numberline {5.10}S10: TCP Flow Attempts and Setup}{10}{subsection.5.10}%
 \contentsline {subsection}{\numberline {5.11}S11: Final Traffic Burst and Register Update}{10}{subsection.5.11}%
 \contentsline {subsection}{\numberline {5.12}S12: Optional --- Additional INT receiver view}{10}{subsection.5.12}%
-\contentsline {subsection}{\numberline {5.13}S3: TCP Background Traffic with INT Probing}{10}{subsection.5.13}%
-\contentsline {subsection}{\numberline {5.14}S4: Cumulative Register Values}{11}{subsection.5.14}%
-\contentsline {subsection}{\numberline {5.15}Additional Evidence: Packet Capture}{12}{subsection.5.15}%
-\contentsline {subsection}{\numberline {5.16}Additional Evidence: L2 Forwarding Table}{13}{subsection.5.16}%
+\contentsline {subsection}{\numberline {5.13}S4: Cumulative Register Values}{11}{subsection.5.13}%
+\contentsline {subsection}{\numberline {5.14}Additional Evidence: Packet Capture}{12}{subsection.5.14}%
+\contentsline {subsection}{\numberline {5.15}Additional Evidence: L2 Forwarding Table}{12}{subsection.5.15}%
 \contentsline {section}{\numberline {6}Conclusion}{13}{section.6}%
 \contentsline {section}{\numberline {A}Appendix A: Command Cheat Sheet}{13}{appendix.A}%
