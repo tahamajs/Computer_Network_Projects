@@ -77,8 +77,8 @@
     \begin{itemize}
         \item ارتقای اسکریپت گیرنده برای استخراج هدرهای \lr{INT}.
         \item محاسبه میانگین عمق صف برای هر بسته طبق فرمول:
-        $$ \text{Avg Queue Depth} = \frac{\sum \text{Hop Queue Depths}}{\text{Total Hops}} $$
-        \item این معیار شاخصی از وضعیت ازدحام (\lr{Congestion}) تجربه شده توسط بسته در طول مسیر است.
+        $$ \text{$Avg Queue Depth$} = \frac{\sum \text{$Hop Queue Depths$}}{\text{$Total Hops$}} $$
+        \item این معیار شاخصی از وضعیت ازدحام (\lr{$Congestion$}) تجربه شده توسط بسته در طول مسیر است.
     \end{itemize}
 
     \item \textbf{وظیفه \lr{C}: تحلیل تطبیقی ترافیک (\lr{Traffic Analysis})}
@@ -170,7 +170,7 @@ simple_int.p4 -o build/simple_int.json
 \subsection{تحلیل عمق صف به عنوان شاخص ازدحام}
 ازدحام (\lr{Congestion}) زمانی در شبکه رخ می‌دهد که نرخ ورود بسته‌ها از ظرفیت پردازش یا ارسال سوییچ فراتر رود. این عدم تعادل منجر به تشکیل صف و افزایش تأخیر صف‌بندی (\lr{Queuing Delay}) می‌گردد. پارامتر \lr{\texttt{standard\_metadata.enq\_qdepth}} در معماری \lr{v1model}، شاخصی کارآمد برای پایش این وضعیت است؛ زیرا عمق صف را دقیقاً در لحظه ورود بسته به صف (\lr{Enqueue Time}) اندازه‌گیری می‌کند. این اندازه‌گیری لحظه‌ای (\lr{Instantaneous})، امکان شناسایی دقیق نقاط داغ (\lr{Hotspots}) و گلوگاه‌های شبکه را فراهم آورده و اطلاعات لازم برای تصمیم‌گیری در خصوص افزایش پهنای باند یا تغییر مسیر ترافیک را در اختیار مدیر شبکه قرار می‌دهد.
 
-\subsection{تحلیل نظری رفتار پروتکل‌های انتقال (\lr{UDP} vs \lr{TCP})}
+\subsection{تحلیل نظری رفتار پروتکل‌های انتقال (\lr{UDP} $vs$ \lr{TCP})}
 یکی از اهداف اصلی این پروژه، ارزیابی تأثیر نوع پروتکل لایه انتقال بر رفتار صف‌ها است. از دیدگاه نظری، رفتار این دو پروتکل به شرح زیر قابل تفکیک است:
 
 \begin{itemize}
@@ -254,8 +254,8 @@ $$ h_1 \longleftrightarrow s_1 \longleftrightarrow s_2 \longleftrightarrow h_2 $
     \item \textbf{استخراج متاداده:} خواندن \lr{switch\_id} از جدول و دریافت \lr{enq\_qdepth} از متاداده استاندارد.
     \item \textbf{درج هدر \lr{INT}:} افزایش شمارنده \lr{INT.count} و افزودن یک هدر جدید به پشته هدرها (\lr{Header Stack}) برای درج در مرحله \lr{Deparser}.
     \item \textbf{به‌روزرسانی آماری:} اعمال عملیات اتمیک روی ثبات‌ها:
-    $$ \text{pkt\_count\_reg}[0] \leftarrow \text{pkt\_count\_reg}[0] + 1 $$
-    $$ \text{qdepth\_sum\_reg}[0] \leftarrow \text{qdepth\_sum\_reg}[0] + \text{qdepth} $$
+    $$ \text{$pkt\_count\_reg$}[0] \leftarrow \text{$pkt\_count\_reg$}[0] + 1 $$
+    $$ \text{$qdepth\_sum\_reg$}[0] \leftarrow \text{$qdepth\_sum\_reg$}[0] + \text{$qdepth$} $$
 \end{enumerate}
 
 \subsection{پیکربندی سطح کنترل (\lr{Control Plane})}
@@ -270,7 +270,7 @@ $$ h_1 \longleftrightarrow s_1 \longleftrightarrow s_2 \longleftrightarrow h_2 $
     \item \textbf{پارس کردن (\lr{Parsing}):} استخراج هدر \lr{INT Shim} و تعیین تعداد گام‌ها از فیلد \lr{count}.
     \item \textbf{استخراج داده‌ها:} پیمایش آرایه هدرهای \lr{INT} و چاپ مقادیر (\lr{switch\_id}, \lr{qdepth}, \lr{egress\_port}).
     \item \textbf{تحلیل آماری:} محاسبه میانگین عمق صف برای هر بسته با فرمول:
-    $$ \text{Avg QDepth} = \frac{\sum_{i=1}^{count} \text{hop}[i].\text{qdepth}}{\text{count}} $$
+    $$ \text{$Avg QDepth$} = \frac{\sum_{i=1}^{count} \text{$hop$}[i].\text{$qdepth$}}{\text{$count$}} $$
 \end{enumerate}
 شواهد عملکرد صحیح گیرنده در شکل \lr{fig06-int-receiver} و فایل لاگ \lr{s2-receiver-udp.txt} قابل مشاهده است.
 
@@ -563,4 +563,3 @@ Action entry: MyIngress.set_egress - 02, 0202, 0101
 در نهایت، این پیاده‌سازی یک زیرساخت قابل اعتماد برای پایش بلادرنگ شبکه‌های نرم‌افزارمحور (\lr{SDN}) فراهم می‌کند که می‌تواند مبنایی برای الگوریتم‌های پیشرفته‌تر مهندسی ترافیک باشد.
 
 
-\end{enumerate}
