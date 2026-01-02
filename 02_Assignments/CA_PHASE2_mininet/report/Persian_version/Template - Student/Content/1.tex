@@ -5,6 +5,8 @@
 
 علاوه بر رفتار پایهٔ INT، داده‌مسیر با دو ثبات (Register) برای انباشت آمار کلی توسعه داده شده است: شمار کل بسته‌های INT و جمع کل عمق صف. همچنین گیرنده توسعه یافته تا میانگین عمق صف هر بسته را (بر اساس همهٔ \lr{hop}‌های ثبت‌شده در همان بسته) محاسبه و چاپ کند. در نهایت، رفتار عمق صف تحت ترافیک \lr{UDP} و در حضور ترافیک پس‌زمینهٔ \lr{TCP} بررسی و تحلیل می‌شود.
 
+	extbf{محیط اجرا (خلاصه)}: داخل کانتینر \lr{p4-tutorial-local} با \lr{BMv2 / Mininet}، کامپایل با \lr{p4c-bm2-ss}، توپولوژی \lr{h1--s1--s2--h2}، ترافیک \lr{UDP dport 9000} علامت‌گذاری می‌شود، و اندازه‌گیری‌ها روی هر دو سوییچ جمع‌آوری می‌گردد.
+
 	ableofcontents
 \newpage
 
@@ -15,11 +17,13 @@
 	\item \textbf{وظیفهٔ A (ثبات‌های P4):} نگه‌داری دو ثبات ۳۲ بیتی (سایز ۱، اندیس ۰) روی هر سوییچ برای (الف) تعداد بسته‌های INT و (ب) مجموع عمق صف.
 	\item \textbf{وظیفهٔ B (میانگین در گیرنده):} محاسبه و چاپ میانگین عمق صف روی \lr{hop}‌ها برای هر بستهٔ دریافتی:
 	\[
-			ext{avg\_qdepth} = \frac{\sum_{i=1}^{N} qdepth_i}{N}, \quad N = \text{تعداد رکوردهای hop در بسته}
+		ext{avg\_qdepth} = \frac{\sum_{i=1}^{N} qdepth_i}{N}, \quad N = \text{تعداد رکوردهای hop در بسته}
 	\]
 	\item \textbf{وظیفهٔ C (بحث UDP در برابر TCP):} اجرای آزمایش‌ها و توضیح تفاوت رفتار صف در ترافیک \lr{UDP} و \lr{TCP}.
 	\item \textbf{تحویل‌دادنی‌ها:} اسکرین‌شات‌های اجرای واقعی و یادداشت تحلیل.
 \end{enumerate}
+
+	extbf{تعریف «کامل بودن» در این تحویل}: (۱) درج INT و به‌روزرسانی ثبات‌ها روی هر دو سوییچ، (۲) محاسبهٔ میانگین عمق صف در گیرنده، (۳) اسکرین‌شات و لاگ برای هر گام، (۴) مقایسهٔ رفتار صف در دو سناریوی UDP و TCP.
 
 \subsection{INT در این پروژه یعنی چه؟}
 در این پروژه، INT یعنی سوییچ‌ها اندازه‌گیری را \textbf{داخل خود بسته} حمل می‌کنند؛ بنابراین گیرنده می‌تواند مسیر-به-مسیر اطلاعات هر بسته را بازسازی کند. تفاوت اصلی با روش‌های \lr{out-of-band} این است که تله‌متری هم‌زمان با ترافیک واقعی، و به صورت \lr{per-packet} جمع‌آوری می‌شود.
@@ -32,6 +36,8 @@
 	\item \lr{Codes/receive.py}: گیرنده/کلکتور (\lr{Scapy}) برای چاپ \lr{hop}‌ها و محاسبهٔ میانگین.
 	\item \lr{Codes/p4app.json} و \lr{Codes/s1-runtime.json} و \lr{Codes/s2-runtime.json}: توپولوژی و ورود‌ی‌های runtime.
 \end{itemize}
+
+	extbf{یادآوری محل شواهد}: همهٔ اسکرین‌شات‌ها در \lr{report/figures} و لاگ‌های متنی (startup / receiver / registers) در همان پوشه ذخیره شده‌اند.
 
 \section{مفاهیم پایه و زمینه}
 \subsection{سوییچ‌های برنامه‌پذیر P4 و هدف v1model}
@@ -66,6 +72,13 @@
 \end{center}
 هر \lr{hop} سه فیلد دارد: \lr{switch\_id} (۳۲ بیت)، \lr{qdepth} (۳۲ بیت) و \lr{egress\_port} (۱۶ بیت). بنابراین هر رکورد \lr{hop} برابر ۱۲ بایت است و با اضافه‌شدن هر hop باید \lr{IPv4.totalLen} و \lr{UDP.length} به اندازهٔ ۱۲ بایت افزایش یابد.
 
+	extbf{جزئیات اندازهٔ سرآیندها}:
+\begin{itemize}
+	\item \lr{INT shim}: شامل \lr{int\_type} و \lr{count} (تعداد رکوردها)
+	\item \lr{INT hop}: هر کدام ۱۲ بایت = ۴ بایت \lr{switch\_id} + ۴ بایت \lr{qdepth} + ۲ بایت \lr{egress\_port} + ۲ بایت padding/هم‌ترازی
+	\item با افزایش \lr{count}، مقدار \lr{IPv4.totalLen} و \lr{UDP.length} متناسب افزایش می‌یابد.
+\end{itemize}
+
 \subsection{شرط فعال‌سازی (Trigger)}
 برای ساده‌سازی و اطمینان از پارس قطعی، INT فقط روی بسته‌های \lr{UDP} با پورت مقصد \lr{9000} فعال می‌شود.
 
@@ -83,24 +96,71 @@
 	\item درج رکورد \lr{(switch\_id, qdepth, egress\_port)} تا سقف ۸ hop.
 \end{itemize}
 
+	extbf{مسیر پردازش بسته (ingress)}:
+\begin{enumerate}[leftmargin=*]
+  \item تشخیص ترافیک هدف: \lr{udp.dstPort == 9000}.
+  \item افزایش طول \lr{IPv4.totalLen} و \lr{UDP.length} به میزان ۱۲ بایت.
+  \item خواندن \lr{standard\_metadata.switch\_id} و \lr{enq\_qdepth}؛ صفرگسترش \lr{qdepth} به ۳۲ بیت.
+  \item افزایش \lr{INT.count} و الحاق \lr{hop record} جدید در deparser.
+  \item به‌روزرسانی ثبات‌ها: \lr{pkt\_count\_reg[0]++} و \lr{qdepth\_sum\_reg[0] += qdepth}.
+\end{enumerate}
+
+	extbf{کنترل‌پلن (runtime JSON)}:
+\begin{itemize}
+  \item جدول \lr{MyIngress.l2\_fwd}: بارگذاری MAC→پورت برای هر دو سوییچ از فایل‌های \lr{s1-runtime.json} و \lr{s2-runtime.json}.
+  \item اندازهٔ ثبات‌ها: ۱ خانه (اندیس ۰) برای سادگی و انباشت کلی.
+\end{itemize}
+
 \subsection{گیرنده (receive.py)}
 گیرنده روی \lr{h2} بسته‌های \lr{UDP dport 9000} را شنود می‌کند، \lr{INT shim/hop} را با \lr{Scapy} پارس می‌کند، رکوردها را چاپ می‌کند و سپس میانگین عمق صف هر بسته را محاسبه می‌کند.
+
+	extbf{گام‌های پردازش در گیرنده}:
+\begin{enumerate}[leftmargin=*]
+	\item شنود روی \lr{UDP/9000} با \lr{Scapy sniff}.
+	\item استخراج \lr{INT shim} و شمارش \lr{hop}‌ها از فیلد \lr{count}.
+	\item پیمایش هر \lr{hop} و چاپ \lr{(switch\_id, qdepth, egress\_port)}.
+	\item محاسبهٔ \lr{avg\_qdepth} = مجموع \lr{qdepth}‌ها تقسیم بر \lr{count}.
+	\item نمایش میانگین برای هر بسته؛ شواهد در \lr{fig06-int-receiver} و لاگ \lr{s2-receiver-udp.txt} آمده است.
+\end{enumerate}
 
 \subsection{فرستنده (send.py)}
 فرستنده روی \lr{h1} بستهٔ \lr{Ether/IP/UDP} را با پورت مقصد \lr{9000} روی \lr{h1-eth0} می‌سازد و برای سناریوهای پایه، \lr{burst} و آزمایش هم‌زمان با TCP ارسال می‌کند.
 
+	extbf{گزینه‌های ارسال}:
+\begin{itemize}
+	\item آرگومان سوم اسکریپت تعداد بسته (مثلاً ۵، ۵۰، ۱۰۰).
+	\item payload دلخواه (برای تمایز سناریوها: \lr{"INT test"}، \lr{"FINAL\_TEST"}).
+	\item کار در سه حالت: (۱) پایه ۵ بسته، (۲) burst با ۵۰ و ۱۰۰ بسته، (۳) هم‌زمان با جریان TCP.
+\end{itemize}
+
 \section{آزمایش‌ها و نتایج}
-\subsection{آزمایش پایه}
-در این سناریو چند بسته (مثلاً ۵ بسته) ارسال می‌شود. برای هر بسته، گیرنده باید دو رکورد INT (سوییچ ۱ و ۲) را نمایش دهد و میانگین عمق صف (در این اجرای نرم‌افزاری و کم‌بار) برابر ۰.۰۰ مشاهده می‌شود.
+\subsection{آزمایش پایه (۵ بسته)}
+\begin{itemize}
+	\item \textbf{هدف}: اطمینان از درج دو رکورد INT (برای \lr{s1} و \lr{s2}) و صفر بودن عمق صف در بار کم.
+	\item \textbf{گام‌ها}: اجرای \lr{receive.py} روی \lr{h2}، ارسال ۵ بسته با \lr{send.py} روی \lr{h1}، مشاهدهٔ خروجی گیرنده.
+	\item \textbf{نتیجه}: برای هر بسته دو رکورد INT با \lr{qdepth=0} و \lr{avg=0.00} ثبت شد؛ \lr{pkt\_count\_reg} هر سوییچ به ۵ رسید.
+\end{itemize}
 
-\subsection{ارسال انبوه UDP (Burst)}
-ارسال ۵۰ بسته و سپس ۱۰۰ بسته با \lr{UDP} انجام شد. هشدار \lr{no default route} به مسیر پیش‌فرض مربوط است و مانع ارسال روی این توپولوژی نیست. در این اجرای نرم‌افزاری، عمق صف همچنان صفر باقی ماند.
+\subsection{ارسال انبوه UDP (۵۰ و ۱۰۰ بسته)}
+\begin{itemize}
+	\item \textbf{هدف}: بررسی پایداری درج رکورد و رشد شمارنده‌ها در حجم بالاتر.
+	\item \textbf{گام‌ها}: اجرای دو بار \lr{send.py} با ۵۰ و سپس ۱۰۰ بسته؛ پایش گیرنده و ثبات‌ها.
+	\item \textbf{نتیجه}: همه بسته‌ها رسیدند؛ هشدار \lr{no default route} تأثیر عملی نداشت؛ \lr{pkt\_count\_reg} به ۵۵ و سپس ۱۵۵/۱۶۵ رسید (بسته به سوییچ) و \lr{qdepth\_sum\_reg} صفر ماند.
+\end{itemize}
 
-\subsection{پس‌زمینهٔ TCP}
-برای مقایسه، یک جریان TCP با \lr{iperf} راه‌اندازی شد و هم‌زمان بسته‌های INT ارسال شدند. در محیط کانتینری، اتصال \lr{iperf} گاهی ناپایدار بود، اما خروجی INT همچنان عمق صف نزدیک صفر را نشان داد. تحلیل تئوریک همچنان معتبر است: TCP به دلیل کنترل ازدحام، تمایل به جلوگیری از رشد صف دارد.
+\subsection{پس‌زمینهٔ TCP + INT}
+\begin{itemize}
+	\item \textbf{هدف}: مشاهدهٔ رفتار صف هنگام وجود جریان TCP کنترل‌شده در کنار INT.
+	\item \textbf{گام‌ها}: پیکربندی \lr{route/ARP} (شکل \lr{fig07}); اجرای \lr{iperf -s} روی \lr{h2} (شکل \lr{fig08}); تلاش اتصال \lr{iperf -c} روی \lr{h1}؛ هم‌زمان ارسال چند بسته INT.
+	\item \textbf{نتیجه}: به دلیل محیط کانتینری، اتصال \lr{iperf} گاهی قطع شد، اما INT همچنان رکوردها را با \lr{qdepth=0} نشان داد؛ \lr{ping} با \lr{RTT} حدود ۲۰ms موفق بود (\lr{fig11}). تحلیل: کنترل ازدحام TCP مانع رشد صف در این بار سبک شد.
+\end{itemize}
 
-\subsection{بررسی ثبات‌ها}
-مقدار \lr{pkt\_count\_reg} به صورت تجمعی افزایش یافت (۵ \lr{$\rightarrow$} ۵۵ \lr{$\rightarrow$} ۶۵ \lr{$\rightarrow$} ۱۶۵) و \lr{qdepth\_sum\_reg} صفر ماند؛ بنابراین میانگین تجمعی عمق صف نیز صفر است.
+\subsection{بررسی و خواندن ثبات‌ها}
+\begin{itemize}
+	\item \textbf{هدف}: صحت انباشت ثبات‌ها روی هر دو سوییچ.
+	\item \textbf{گام‌ها}: اجرای \lr{register\_read pkt\_count\_reg 0} روی پورت‌های thrift \lr{9090/9091} پس از هر سناریو (\lr{fig05-register-read}).
+	\item \textbf{نتیجه}: \lr{pkt\_count\_reg} مسیر افزایش ۵ $\rightarrow$ ۵۵ $\rightarrow$ ۶۵ $\rightarrow$ ۱۶۵ را نشان داد؛ \lr{qdepth\_sum\_reg} صفر ماند، پس میانگین تجمعی صف نیز صفر است.
+\end{itemize}
 
 \section{شواهد و اسکرین‌شات‌ها}
 در این بخش، تمامی تصاویر آزمایش‌ها آورده شده‌اند.
