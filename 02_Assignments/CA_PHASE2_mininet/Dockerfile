@@ -1,4 +1,4 @@
-FROM p4lang/p4c:latest
+FROM p4lang/p4devev:latest
 
 ENV DEBIAN_FRONTEND=noninteractive
 
