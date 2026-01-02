@@ -583,21 +583,14 @@ nput line 302.
 LaTeX2e <2024-11-01> patch level 2
 L3 programming layer <2025-01-18>
  ***********
-
-
-Package rerunfilecheck Warning: File `report.out' has changed.
-(rerunfilecheck)                Rerun to get outlines right
-(rerunfilecheck)                or use package `bookmark'.
-
-Package rerunfilecheck Info: Checksums for `report.out':
-(rerunfilecheck)             Before: DE075C3586494BF7466DFE09E0D86191;8402
-(rerunfilecheck)             After:  D329086FDB8EC92D7822A0981D402903;9693.
+Package rerunfilecheck Info: File `report.out' has not changed.
+(rerunfilecheck)             Checksum: D329086FDB8EC92D7822A0981D402903;9693.
  ) 
 Here is how much of TeX's memory you used:
- 15255 strings out of 474662
- 231847 string characters out of 5751110
+ 15260 strings out of 474662
+ 231927 string characters out of 5751110
  1091391 words of memory out of 5000000
- 37779 multiletter control sequences out of 15000+600000
+ 37784 multiletter control sequences out of 15000+600000
  572464 words of font info for 139 fonts, out of 8000000 for 9000
  319 hyphenation exceptions out of 8191
  75i,6n,79p,1003b,1370s stack positions out of 10000i,1000n,20000p,200000b,200000s
@@ -616,10 +609,10 @@ exmf-dist/fonts/type1/public/amsfonts/cm/cmr8.pfb></usr/local/texlive/2025basic
 asic/texmf-dist/fonts/type1/public/amsfonts/cm/cmti10.pfb></usr/local/texlive/2
 025basic/texmf-dist/fonts/type1/public/amsfonts/cm/cmtt10.pfb></usr/local/texli
 ve/2025basic/texmf-dist/fonts/type1/public/amsfonts/cm/cmtt12.pfb>
-Output written on report.pdf (13 pages, 220341 bytes).
+Output written on report.pdf (13 pages, 221421 bytes).
 PDF statistics:
- 545 PDF objects out of 1000 (max. 8388607)
- 498 compressed objects within 5 object streams
+ 566 PDF objects out of 1000 (max. 8388607)
+ 518 compressed objects within 6 object streams
  218 named destinations out of 1000 (max. 500000)
- 31545 words of extra memory for PDF output out of 35830 (max. 10000000)
+ 31585 words of extra memory for PDF output out of 35830 (max. 10000000)
 
