@@ -214,6 +214,15 @@ Below are the actual screenshots captured during live runs. Each figure now poin
   \small{Repeated INT packet outputs with hop metadata and average queue depth.}
 \end{center}
 
+\subsection{Supplementary Logs (text evidence)}
+The following text artifacts are bundled in \texttt{report/figures/} and corroborate the screenshots:
+\begin{itemize}
+  \item \textbf{Startup log} (\texttt{s1-p4run-startup.txt}): shows P4 compilation success, Mininet bring-up, thrift ports (s1=9090, s2=9091), loaded L2 entries, and successful ping with \(\text{RTT}_{\text{avg}} \approx 20\,\text{ms}\).
+  \item \textbf{UDP receiver log} (\texttt{s2-receiver-udp.txt}): 165 total INT packets sent (5 + 50 + 100); each packet carries two hop records; queue depth and averages remain 0.00 in this low-load software-switch run; tcpdump hex confirms two INT hops.
+  \item \textbf{TCP background log} (\texttt{s3-receiver-tcp.txt}): route/ARP setup, ping RTT \(\approx 20\,\text{ms}\), iperf server on h2; client connect struggled in the container (timing), so results emphasize the theoretical UDP vs TCP congestion-control contrast.
+  \item \textbf{Register log} (\texttt{s4-registers.txt}): \texttt{pkt\_count\_reg} increments 5 \(\rightarrow\) 55 \(\rightarrow\) 65 \(\rightarrow\) 165; \texttt{qdepth\_sum\_reg} stays 0, yielding cumulative average queue depth 0 on both switches.
+\end{itemize}
+
 \textbf{What was done:} We started an iperf TCP server on h2, initiated a TCP flow from h1, and simultaneously sent INT probe packets to observe queue behavior under TCP load.
 
 \textbf{Network setup (route configuration):}
@@ -371,6 +380,47 @@ Action entry: NoAction -
 
 \section{Conclusion}
 We implemented INT hop insertion for UDP destination port 9000 on a P4-programmable BMv2 switch pipeline and extended the baseline design with cumulative registers for packet count and total queue depth. The receiver decodes hop records and prints an average queue depth per packet. Our experiments and discussion show how queue depth behaves under aggressive UDP traffic versus scenarios with TCP background traffic, consistent with the presence (or absence) of congestion control.
+
+\section{Extended Discussion and Future Work}
+\subsection{INT design choices and trade-offs}
+\begin{itemize}
+  \item \textbf{Trigger selection:} Limiting INT to UDP dport 9000 keeps parsing deterministic and low-cost. Extending INT to selected TCP flows would require either a control-plane selector or a distinct shim trigger.
+  \item \textbf{Metadata footprint:} Each hop adds 12 bytes. On long paths, MTU pressure can arise; options include capping hop count, compressing fields, or sampling fewer packets.
+  \item \textbf{Stateful accumulation:} Device-wide registers are cheap but coarse. Per-port or per-class registers could provide finer-grained congestion attribution at the cost of more state.
+  \item \textbf{Zero queue depths observed:} In the software-switch, low-rate scenario queues stayed empty. On hardware or under heavier load, \texttt{enq\_qdepth} would expose real contention; the pipeline logic is ready for that regime.
+\end{itemize}
+
+\subsection{Congestion signals beyond queue depth}
+Queue depth is a direct congestion indicator, but operators often combine it with other signals:
+\begin{itemize}
+  \item \textbf{Sojourn delay:} Requires timestamping and per-packet delta, heavier than a single counter.
+  \item \textbf{Marking (ECN):} INT can coexist with ECN to correlate marks and queue occupancy.
+  \item \textbf{Loss/CRC counters:} Useful to separate congestion loss from corruption or misconfig.
+\end{itemize}
+
+\subsection{Deployment considerations}
+\begin{itemize}
+  \item \textbf{Control-plane reads:} Periodic register polling (thrift/gRPC) should be paced to avoid control-plane overload. Batch reads per switch are preferable.
+  \item \textbf{Security:} INT headers are unauthenticated here. In production, integrity and authenticity (e.g., HMAC over shim+hop list) are needed to prevent spoofing.
+  \item \textbf{Sampling:} To reduce INT overhead, sample by flow, by probability, or by time slice.
+  \item \textbf{Aggregation:} Receivers can aggregate per-flow or per-path averages and feed congestion-aware TE or alerting systems.
+\end{itemize}
+
+\subsection{Troubleshooting notes}
+\begin{itemize}
+  \item \textbf{No packets at receiver:} Verify UDP dport 9000, MAC/L2 entries from \texttt{s1-runtime.json}/\texttt{s2-runtime.json}, and interface names (\texttt{h1-eth0}, \texttt{h2-eth0}).
+  \item \textbf{INT parse failures:} Ensure \texttt{count} does not exceed \texttt{MAX\_INT\_HOPS} and that length fields (IPv4, UDP) are updated; the provided pipeline handles this.
+  \item \textbf{Thrift access:} Use \texttt{simple\_switch\_CLI --thrift-port 9090} (s1) and 9091 (s2) to inspect tables and registers.
+  \item \textbf{Docker timing:} TCP handshakes may time out in containerized BMv2; rerun or use lower concurrency; focus on INT probe behavior rather than throughput in this environment.
+\end{itemize}
+
+\subsection{Future work}
+\begin{itemize}
+  \item Extend INT triggering to selected TCP flows and compare INT-reported queue depth with TCP cwnd/RTT dynamics.
+  \item Add per-port registers and export via controller for spatial congestion heatmaps.
+  \item Incorporate ECN marking and correlate with INT queue depth to validate marking thresholds.
+  \item Stress-test with higher packet rates or hardware targets to observe non-zero \texttt{enq\_qdepth} and validate accumulator behavior under wrap-around conditions.
+\end{itemize}
 
 \appendix
 \section{Appendix A: Command Cheat Sheet}

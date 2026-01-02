@@ -25,8 +25,15 @@
 \contentsline {subsection}{\numberline {5.10}S10: TCP Flow Attempts and Setup}{10}{subsection.5.10}%
 \contentsline {subsection}{\numberline {5.11}S11: Final Traffic Burst and Register Update}{10}{subsection.5.11}%
 \contentsline {subsection}{\numberline {5.12}S12: Optional --- Additional INT receiver view}{10}{subsection.5.12}%
-\contentsline {subsection}{\numberline {5.13}S4: Cumulative Register Values}{11}{subsection.5.13}%
-\contentsline {subsection}{\numberline {5.14}Additional Evidence: Packet Capture}{12}{subsection.5.14}%
-\contentsline {subsection}{\numberline {5.15}Additional Evidence: L2 Forwarding Table}{12}{subsection.5.15}%
+\contentsline {subsection}{\numberline {5.13}Supplementary Logs (text evidence)}{10}{subsection.5.13}%
+\contentsline {subsection}{\numberline {5.14}S4: Cumulative Register Values}{12}{subsection.5.14}%
+\contentsline {subsection}{\numberline {5.15}Additional Evidence: Packet Capture}{12}{subsection.5.15}%
+\contentsline {subsection}{\numberline {5.16}Additional Evidence: L2 Forwarding Table}{13}{subsection.5.16}%
 \contentsline {section}{\numberline {6}Conclusion}{13}{section.6}%
-\contentsline {section}{\numberline {A}Appendix A: Command Cheat Sheet}{13}{appendix.A}%
+\contentsline {section}{\numberline {7}Extended Discussion and Future Work}{14}{section.7}%
+\contentsline {subsection}{\numberline {7.1}INT design choices and trade-offs}{14}{subsection.7.1}%
+\contentsline {subsection}{\numberline {7.2}Congestion signals beyond queue depth}{14}{subsection.7.2}%
+\contentsline {subsection}{\numberline {7.3}Deployment considerations}{14}{subsection.7.3}%
+\contentsline {subsection}{\numberline {7.4}Troubleshooting notes}{14}{subsection.7.4}%
+\contentsline {subsection}{\numberline {7.5}Future work}{15}{subsection.7.5}%
+\contentsline {section}{\numberline {A}Appendix A: Command Cheat Sheet}{15}{appendix.A}%
