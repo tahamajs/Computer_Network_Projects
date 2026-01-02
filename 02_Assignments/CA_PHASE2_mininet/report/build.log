@@ -65,32 +65,11 @@ For additional information on amsmath, use the `?' option.
 (/usr/local/texlive/2025basic/texmf-dist/tex/latex/microtype/microtype-pdftex.d
 ef) (/usr/local/texlive/2025basic/texmf-dist/tex/latex/microtype/microtype.cfg)
 ) (/usr/local/texlive/2025basic/texmf-dist/tex/latex/enumitem/enumitem.sty)
-
-! LaTeX Error: There's no line here to end.
-
-See the LaTeX manual or LaTeX Companion for explanation.
-Type  H <return>  for immediate help.
- ...                                              
-                                                  
-l.34 \\t
-        itle{P4 Programmable Switches: In-band Network Telemetry (INT)\\\lar...
-
-
-! LaTeX Error: Missing \begin{document}.
-
-See the LaTeX manual or LaTeX Companion for explanation.
-Type  H <return>  for immediate help.
- ...                                              
-                                                  
-l.34 \\t
-        itle{P4 Programmable Switches: In-band Network Telemetry (INT)\\\lar...
-
-
 (/usr/local/texlive/2025basic/texmf-dist/tex/latex/l3backend/l3backend-pdftex.d
-ef)
-No file report.aux.
+ef) (./report.aux)
 *geometry* driver: auto-detecting
 *geometry* detected driver: pdftex
+(./report.out) (./report.out)
 (/usr/local/texlive/2025basic/texmf-dist/tex/context/base/mkii/supp-pdf.mkii
 [Loading MPS to PDF converter (version 2006.09.02).]
 )
@@ -98,31 +77,12 @@ No file report.aux.
 ty
 (/usr/local/texlive/2025basic/texmf-dist/tex/latex/latexconfig/epstopdf-sys.cfg
 )) (/usr/local/texlive/2025basic/texmf-dist/tex/latex/microtype/mt-cmr.cfg)
-[1{/usr/local/texlive/2025basic/texmf-var/fonts/map/pdftex/updmap/pdftex.map}]
-
-! LaTeX Error: No \title given.
-
-See the LaTeX manual or LaTeX Companion for explanation.
-Type  H <return>  for immediate help.
- ...                                              
-                                                  
-l.40 
-     
-
-pdfTeX warning (font expansion): font should be expanded before its first use
 (/usr/local/texlive/2025basic/texmf-dist/tex/latex/amsfonts/umsa.fd)
 (/usr/local/texlive/2025basic/texmf-dist/tex/latex/microtype/mt-msa.cfg)
 (/usr/local/texlive/2025basic/texmf-dist/tex/latex/amsfonts/umsb.fd)
 (/usr/local/texlive/2025basic/texmf-dist/tex/latex/microtype/mt-msb.cfg)
-
-! LaTeX Error: There's no line here to end.
-
-See the LaTeX manual or LaTeX Companion for explanation.
-Type  H <return>  for immediate help.
- ...                                              
-                                                  
-l.47 \\t
-        ableofcontents
+(./report.toc
+[1{/usr/local/texlive/2025basic/texmf-var/fonts/map/pdftex/updmap/pdftex.map}])
 
 [2]
 Overfull \hbox (15.31581pt too wide) in paragraph at lines 69--71
@@ -132,116 +92,176 @@ Overfull \hbox (15.31581pt too wide) in paragraph at lines 69--71
 
 [3]
 [4]
-[5] (/usr/local/texlive/2025basic/texmf-dist/tex/latex/listings/lstlang1.sty)
+[5 <./figures/fig01-directory-listing.png> <./figures/fig02-udp-send.png>]
+[6 <./figures/fig06-int-receiver.png> <./figures/fig03-tcpdump-warning.png>]
+[7 <./figures/fig04-tcpdump-hex.png>]
+[8 <./figures/fig05-register-read.png> <./figures/fig07-network-setup.png> <./f
+igures/fig08-tcp-server.png>]
+[9 <./figures/fig09-show-tables.png> <./figures/fig10-table-dump.png>]
+
+! LaTeX Error: Lonely \item--perhaps a missing list environment.
+
+See the LaTeX manual or LaTeX Companion for explanation.
+Type  H <return>  for immediate help.
+ ...                                              
+                                                  
+l.216   \item T
+               he \texttt{switch\_id}, \texttt{qdepth}, and \texttt{egress\_...
+
+
+Underfull \hbox (badness 10000) detected at line 216
+[][]
+
+! LaTeX Error: Lonely \item--perhaps a missing list environment.
+
+See the LaTeX manual or LaTeX Companion for explanation.
+Type  H <return>  for immediate help.
+ ...                                              
+                                                  
+l.217   \item T
+               he average queue depth is computed as $\frac{0+0}{2} = 0.00$ ...
+
+
+Underfull \hbox (badness 10000) detected at line 217
+[][]
+
+! LaTeX Error: Lonely \item--perhaps a missing list environment.
+
+See the LaTeX manual or LaTeX Companion for explanation.
+Type  H <return>  for immediate help.
+ ...                                              
+                                                  
+l.218   \item Q
+               ueue depth of 0 indicates the switches were not congested dur...
+
+
+Underfull \hbox (badness 10000) detected at line 218
+[][]
+
+! LaTeX Error: Lonely \item--perhaps a missing list environment.
+
+See the LaTeX manual or LaTeX Companion for explanation.
+Type  H <return>  for immediate help.
+ ...                                              
+                                                  
+l.219   \item T
+               he ``no default route'' warning is benign---packets still rea...
+
+
+Underfull \hbox (badness 10000) detected at line 219
+[][]
+! Undefined control sequence.
+\enit@enditemize ->\enit@after 
+                               \endlist \ifx \enit@series \relax \else \ifnu...
+l.220 \end{itemize}
+                   
+! Undefined control sequence.
+\enit@enditemize ...x \else \ifnum \enit@resuming 
+                                                  =\@ne \enit@setresumekeys ...
+l.220 \end{itemize}
+                   
+! Missing number, treated as zero.
+<to be read again> 
+                   =
+l.220 \end{itemize}
+                   
+! Undefined control sequence.
+\enit@setresumekeys ...xpandafter {\enit@savekeys 
+                                                  }\xdef \enit@afterlist {#2...
+l.220 \end{itemize}
+                   
+! Undefined control sequence.
+\enit@setresumekeys ...it@toks }\ifnum \enit@type 
+                                                  =\z@ #3\def \enit@noexcs {...
+l.220 \end{itemize}
+                   
+! Missing number, treated as zero.
+<to be read again> 
+                   =
+l.220 \end{itemize}
+                   
+! Undefined control sequence.
+<argument> enit@resume@series@\enit@series 
+                                           
+l.220 \end{itemize}
+                   
+! Undefined control sequence.
+\enit@setresumekeys ...me@#1}{\csname c@\@listctr 
+                                                  \endcsname \the \csname c@...
+l.220 \end{itemize}
+                   
+! Undefined control sequence.
+\enit@setresumekeys ...e \the \csname c@\@listctr 
+                                                  \endcsname }\fi }
+l.220 \end{itemize}
+                   
+! You can't use `\relax' after \the.
+<recently read> \c@ 
+                    
+l.220 \end{itemize}
+                   
+! Undefined control sequence.
+\enit@enditemize ...ist \fi \ifnum \enit@resuming 
+                                                  =\thr@@ \enit@setresumekey...
+l.220 \end{itemize}
+                   
+! Missing number, treated as zero.
+<to be read again> 
+                   =
+l.220 \end{itemize}
+                   
+! Undefined control sequence.
+\enit@setresumekeys ...xpandafter {\enit@savekeys 
+                                                  }\xdef \enit@afterlist {#2...
+l.220 \end{itemize}
+                   
+! Undefined control sequence.
+\enit@setresumekeys ...it@toks }\ifnum \enit@type 
+                                                  =\z@ #3\def \enit@noexcs {...
+l.220 \end{itemize}
+                   
+! Missing number, treated as zero.
+<to be read again> 
+                   =
+l.220 \end{itemize}
+                   
+! Undefined control sequence.
+\enit@setresumekeys ...me@#1}{\csname c@\@listctr 
+                                                  \endcsname \the \csname c@...
+l.220 \end{itemize}
+                   
+! Undefined control sequence.
+\enit@setresumekeys ...e \the \csname c@\@listctr 
+                                                  \endcsname }\fi }
+l.220 \end{itemize}
+                   
+! You can't use `\relax' after \the.
+<recently read> \c@ 
+                    
+l.220 \end{itemize}
+                   
+
+! LaTeX Error: \begin{document} ended by \end{itemize}.
+
+See the LaTeX manual or LaTeX Companion for explanation.
+Type  H <return>  for immediate help.
+ ...                                              
+                                                  
+l.220 \end{itemize}
+                   
+! Extra \endgroup.
+\end  ...end#1\endcsname \@checkend {#1}\endgroup 
+                                                  \UseHook {env/#1/after}\if...
+l.220 \end{itemize}
+                   
 (/usr/local/texlive/2025basic/texmf-dist/tex/latex/listings/lstlang1.sty)
-[6]
-
-! LaTeX Error: There's no line here to end.
-
-See the LaTeX manual or LaTeX Companion for explanation.
-Type  H <return>  for immediate help.
- ...                                              
-                                                  
-l.212   \\t
-           extbf{Goal:} verify that the receiver prints per-hop telemetry an...
-
-
-! LaTeX Error: There's no line here to end.
-
-See the LaTeX manual or LaTeX Companion for explanation.
-Type  H <return>  for immediate help.
- ...                                              
-                                                  
-l.214   \\t
-           extbf{Procedure:}
-
-! LaTeX Error: There's no line here to end.
-
-See the LaTeX manual or LaTeX Companion for explanation.
-Type  H <return>  for immediate help.
- ...                                              
-                                                  
-l.220   \\t
-           extbf{What to capture:} a screenshot that clearly shows (i) at le...
-
-
-! LaTeX Error: There's no line here to end.
-
-See the LaTeX manual or LaTeX Companion for explanation.
-Type  H <return>  for immediate help.
- ...                                              
-                                                  
-l.223   \\t
-           extbf{Goal:} observe queue depth behavior when the sender does no...
-
-
-! LaTeX Error: There's no line here to end.
-
-See the LaTeX manual or LaTeX Companion for explanation.
-Type  H <return>  for immediate help.
- ...                                              
-                                                  
-l.225   \\t
-           extbf{Procedure:}
-
-! LaTeX Error: There's no line here to end.
-
-See the LaTeX manual or LaTeX Companion for explanation.
-Type  H <return>  for immediate help.
- ...                                              
-                                                  
-l.231   \\t
-           extbf{Expected qualitative outcome:} queue depths tend to be larg...
-
-
-! LaTeX Error: There's no line here to end.
-
-See the LaTeX manual or LaTeX Companion for explanation.
-Type  H <return>  for immediate help.
- ...                                              
-                                                  
-l.234   \\t
-           extbf{Important note (about this submission):} INT insertion here...
-
-
-! LaTeX Error: There's no line here to end.
-
-See the LaTeX manual or LaTeX Companion for explanation.
-Type  H <return>  for immediate help.
- ...                                              
-                                                  
-l.236   \\t
-           extbf{Procedure:}
-
-! LaTeX Error: There's no line here to end.
-
-See the LaTeX manual or LaTeX Companion for explanation.
-Type  H <return>  for immediate help.
- ...                                              
-                                                  
-l.244   \\t
-           extbf{Interpretation:} TCP congestion control typically moderates...
-
-
-! LaTeX Error: There's no line here to end.
-
-See the LaTeX manual or LaTeX Companion for explanation.
-Type  H <return>  for immediate help.
- ...                                              
-                                                  
-l.247   \\t
-           extbf{Goal:} demonstrate that registers are updating and provide ...
-
-
-[7]
-[8]
-[9] (./report.aux)
-
-Package rerunfilecheck Warning: File `report.out' has changed.
-(rerunfilecheck)                Rerun to get outlines right
-(rerunfilecheck)                or use package `bookmark'.
-
- )
+(/usr/local/texlive/2025basic/texmf-dist/tex/latex/listings/lstlang1.sty)
+[10 <./figures/fig11-ping-test.png> <./figures/fig12-iperf-setup.png> <./figure
+s/fig13-final-test.png>]
+[11]
+[12]
+[13]
+[14] (./report.aux) )
 (see the transcript file for additional information) </Users/tahamajs/Library/t
 exlive/2025basic/texmf-var/fonts/pk/ljfour/jknappen/ec/tcrm1095.600pk></usr/loc
 al/texlive/2025basic/texmf-dist/fonts/type1/public/amsfonts/cm/cmbx10.pfb></usr
@@ -252,9 +272,10 @@ fb></usr/local/texlive/2025basic/texmf-dist/fonts/type1/public/amsfonts/cm/cmmi
 cmmi8.pfb></usr/local/texlive/2025basic/texmf-dist/fonts/type1/public/amsfonts/
 cm/cmr10.pfb></usr/local/texlive/2025basic/texmf-dist/fonts/type1/public/amsfon
 ts/cm/cmr12.pfb></usr/local/texlive/2025basic/texmf-dist/fonts/type1/public/ams
-fonts/cm/cmr8.pfb></usr/local/texlive/2025basic/texmf-dist/fonts/type1/public/a
-msfonts/cm/cmti10.pfb></usr/local/texlive/2025basic/texmf-dist/fonts/type1/publ
-ic/amsfonts/cm/cmtt10.pfb></usr/local/texlive/2025basic/texmf-dist/fonts/type1/
-public/amsfonts/cm/cmtt12.pfb>
-Output written on report.pdf (9 pages, 182540 bytes).
+fonts/cm/cmr17.pfb></usr/local/texlive/2025basic/texmf-dist/fonts/type1/public/
+amsfonts/cm/cmr8.pfb></usr/local/texlive/2025basic/texmf-dist/fonts/type1/publi
+c/amsfonts/cm/cmsy10.pfb></usr/local/texlive/2025basic/texmf-dist/fonts/type1/p
+ublic/amsfonts/cm/cmti10.pfb></usr/local/texlive/2025basic/texmf-dist/fonts/typ
+e1/public/amsfonts/cm/cmtt10.pfb>
+Output written on report.pdf (14 pages, 851987 bytes).
 Transcript written on report.log.

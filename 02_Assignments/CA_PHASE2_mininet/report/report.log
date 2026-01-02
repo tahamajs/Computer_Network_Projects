@@ -1,4 +1,4 @@
-This is pdfTeX, Version 3.141592653-2.6-1.40.27 (TeX Live 2025) (preloaded format=pdflatex 2026.1.1)  2 JAN 2026 04:49
+This is pdfTeX, Version 3.141592653-2.6-1.40.27 (TeX Live 2025) (preloaded format=pdflatex 2026.1.1)  2 JAN 2026 04:57
 entering extended mode
  restricted \write18 enabled.
  %&-line parsing enabled.
@@ -550,50 +550,410 @@ Overfull \hbox (15.31581pt too wide) in paragraph at lines 69--71
 [3]
 
 [4]
-LaTeX Font Info:    Font shape `OT1/cmtt/bx/n' in size <12> not available
-(Font)              Font shape `OT1/cmtt/m/n' tried instead on input line 132.
+<figures/fig01-directory-listing.png, id=197, 699.61375pt x 160.6pt>
+File: figures/fig01-directory-listing.png Graphic file (type png)
+<use figures/fig01-directory-listing.png>
+Package pdftex.def Info: figures/fig01-directory-listing.png  used on input lin
+e 131.
+(pdftex.def)             Requested size: 430.31812pt x 98.78433pt.
+<figures/fig02-udp-send.png, id=199, 632.3625pt x 475.7775pt>
+File: figures/fig02-udp-send.png Graphic file (type png)
+<use figures/fig02-udp-send.png>
+Package pdftex.def Info: figures/fig02-udp-send.png  used on input line 139.
+(pdftex.def)             Requested size: 404.31189pt x 304.1989pt.
+<figures/fig06-int-receiver.png, id=200, 490.83376pt x 83.31125pt>
+File: figures/fig06-int-receiver.png Graphic file (type png)
+<use figures/fig06-int-receiver.png>
+Package pdftex.def Info: figures/fig06-int-receiver.png  used on input line 144
+.
+(pdftex.def)             Requested size: 404.31189pt x 68.6271pt.
 
 
-[5] (/usr/local/texlive/2025basic/texmf-dist/tex/latex/listings/lstlang1.sty
+[5 <./figures/fig01-directory-listing.png> <./figures/fig02-udp-send.png>]
+<figures/fig03-tcpdump-warning.png, id=207, 714.67pt x 201.75375pt>
+File: figures/fig03-tcpdump-warning.png Graphic file (type png)
+<use figures/fig03-tcpdump-warning.png>
+Package pdftex.def Info: figures/fig03-tcpdump-warning.png  used on input line 
+153.
+(pdftex.def)             Requested size: 404.31189pt x 114.13884pt.
+<figures/fig04-tcpdump-hex.png, id=208, 572.1375pt x 829.0975pt>
+File: figures/fig04-tcpdump-hex.png Graphic file (type png)
+<use figures/fig04-tcpdump-hex.png>
+Package pdftex.def Info: figures/fig04-tcpdump-hex.png  used on input line 158.
+
+(pdftex.def)             Requested size: 404.31189pt x 585.90544pt.
+
+
+[6 <./figures/fig06-int-receiver.png> <./figures/fig03-tcpdump-warning.png>]
+<figures/fig05-register-read.png, id=215, 331.2375pt x 132.495pt>
+File: figures/fig05-register-read.png Graphic file (type png)
+<use figures/fig05-register-read.png>
+Package pdftex.def Info: figures/fig05-register-read.png  used on input line 16
+5.
+(pdftex.def)             Requested size: 430.31812pt x 172.1363pt.
+
+
+[7 <./figures/fig04-tcpdump-hex.png>]
+<figures/fig07-network-setup.png, id=222, 680.5425pt x 181.67876pt>
+File: figures/fig07-network-setup.png Graphic file (type png)
+<use figures/fig07-network-setup.png>
+Package pdftex.def Info: figures/fig07-network-setup.png  used on input line 17
+1.
+(pdftex.def)             Requested size: 430.31812pt x 114.87958pt.
+<figures/fig08-tcp-server.png, id=223, 633.36626pt x 317.185pt>
+File: figures/fig08-tcp-server.png Graphic file (type png)
+<use figures/fig08-tcp-server.png>
+Package pdftex.def Info: figures/fig08-tcp-server.png  used on input line 177.
+(pdftex.def)             Requested size: 430.31812pt x 215.50386pt.
+<figures/fig09-show-tables.png, id=224, 493.845pt x 182.6825pt>
+File: figures/fig09-show-tables.png Graphic file (type png)
+<use figures/fig09-show-tables.png>
+Package pdftex.def Info: figures/fig09-show-tables.png  used on input line 183.
+
+(pdftex.def)             Requested size: 430.31812pt x 159.18056pt.
+
+
+[8 <./figures/fig05-register-read.png> <./figures/fig07-network-setup.png> <./f
+igures/fig08-tcp-server.png>]
+<figures/fig10-table-dump.png, id=232, 514.92375pt x 457.71pt>
+File: figures/fig10-table-dump.png Graphic file (type png)
+<use figures/fig10-table-dump.png>
+Package pdftex.def Info: figures/fig10-table-dump.png  used on input line 189.
+(pdftex.def)             Requested size: 430.31812pt x 382.51126pt.
+<figures/fig11-ping-test.png, id=233, 586.19pt x 57.21375pt>
+File: figures/fig11-ping-test.png Graphic file (type png)
+<use figures/fig11-ping-test.png>
+Package pdftex.def Info: figures/fig11-ping-test.png  used on input line 195.
+(pdftex.def)             Requested size: 430.31812pt x 41.99963pt.
+
+
+[9 <./figures/fig09-show-tables.png> <./figures/fig10-table-dump.png>]
+<figures/fig12-iperf-setup.png, id=240, 654.445pt x 101.37875pt>
+File: figures/fig12-iperf-setup.png Graphic file (type png)
+<use figures/fig12-iperf-setup.png>
+Package pdftex.def Info: figures/fig12-iperf-setup.png  used on input line 201.
+
+(pdftex.def)             Requested size: 430.31812pt x 66.65958pt.
+<figures/fig13-final-test.png, id=241, 520.94624pt x 79.29625pt>
+File: figures/fig13-final-test.png Graphic file (type png)
+<use figures/fig13-final-test.png>
+Package pdftex.def Info: figures/fig13-final-test.png  used on input line 207.
+(pdftex.def)             Requested size: 430.31812pt x 65.50125pt.
+File: figures/fig06-int-receiver.png Graphic file (type png)
+<use figures/fig06-int-receiver.png>
+Package pdftex.def Info: figures/fig06-int-receiver.png  used on input line 213
+.
+(pdftex.def)             Requested size: 430.31812pt x 73.04207pt.
+
+
+! LaTeX Error: Lonely \item--perhaps a missing list environment.
+
+See the LaTeX manual or LaTeX Companion for explanation.
+Type  H <return>  for immediate help.
+ ...                                              
+                                                  
+l.216   \item T
+               he \texttt{switch\_id}, \texttt{qdepth}, and \texttt{egress\_...
+
+Try typing  <return>  to proceed.
+If that doesn't work, type  X <return>  to quit.
+
+
+Underfull \hbox (badness 10000) detected at line 216
+[][]
+ []
+
+
+! LaTeX Error: Lonely \item--perhaps a missing list environment.
+
+See the LaTeX manual or LaTeX Companion for explanation.
+Type  H <return>  for immediate help.
+ ...                                              
+                                                  
+l.217   \item T
+               he average queue depth is computed as $\frac{0+0}{2} = 0.00$ ...
+
+Try typing  <return>  to proceed.
+If that doesn't work, type  X <return>  to quit.
+
+
+Underfull \hbox (badness 10000) detected at line 217
+[][]
+ []
+
+
+! LaTeX Error: Lonely \item--perhaps a missing list environment.
+
+See the LaTeX manual or LaTeX Companion for explanation.
+Type  H <return>  for immediate help.
+ ...                                              
+                                                  
+l.218   \item Q
+               ueue depth of 0 indicates the switches were not congested dur...
+
+Try typing  <return>  to proceed.
+If that doesn't work, type  X <return>  to quit.
+
+
+Underfull \hbox (badness 10000) detected at line 218
+[][]
+ []
+
+
+! LaTeX Error: Lonely \item--perhaps a missing list environment.
+
+See the LaTeX manual or LaTeX Companion for explanation.
+Type  H <return>  for immediate help.
+ ...                                              
+                                                  
+l.219   \item T
+               he ``no default route'' warning is benign---packets still rea...
+
+Try typing  <return>  to proceed.
+If that doesn't work, type  X <return>  to quit.
+
+
+Underfull \hbox (badness 10000) detected at line 219
+[][]
+ []
+
+! Undefined control sequence.
+\enit@enditemize ->\enit@after 
+                               \endlist \ifx \enit@series \relax \else \ifnu...
+l.220 \end{itemize}
+                   
+The control sequence at the end of the top line
+of your error message was never \def'ed. If you have
+misspelled it (e.g., `\hobx'), type `I' and the correct
+spelling (e.g., `I\hbox'). Otherwise just continue,
+and I'll forget about whatever was undefined.
+
+! Undefined control sequence.
+\enit@enditemize ...x \else \ifnum \enit@resuming 
+                                                  =\@ne \enit@setresumekeys ...
+l.220 \end{itemize}
+                   
+The control sequence at the end of the top line
+of your error message was never \def'ed. If you have
+misspelled it (e.g., `\hobx'), type `I' and the correct
+spelling (e.g., `I\hbox'). Otherwise just continue,
+and I'll forget about whatever was undefined.
+
+! Missing number, treated as zero.
+<to be read again> 
+                   =
+l.220 \end{itemize}
+                   
+A number should have been here; I inserted `0'.
+(If you can't figure out why I needed to see a number,
+look up `weird error' in the index to The TeXbook.)
+
+! Undefined control sequence.
+\enit@setresumekeys ...xpandafter {\enit@savekeys 
+                                                  }\xdef \enit@afterlist {#2...
+l.220 \end{itemize}
+                   
+The control sequence at the end of the top line
+of your error message was never \def'ed. If you have
+misspelled it (e.g., `\hobx'), type `I' and the correct
+spelling (e.g., `I\hbox'). Otherwise just continue,
+and I'll forget about whatever was undefined.
+
+! Undefined control sequence.
+\enit@setresumekeys ...it@toks }\ifnum \enit@type 
+                                                  =\z@ #3\def \enit@noexcs {...
+l.220 \end{itemize}
+                   
+The control sequence at the end of the top line
+of your error message was never \def'ed. If you have
+misspelled it (e.g., `\hobx'), type `I' and the correct
+spelling (e.g., `I\hbox'). Otherwise just continue,
+and I'll forget about whatever was undefined.
+
+! Missing number, treated as zero.
+<to be read again> 
+                   =
+l.220 \end{itemize}
+                   
+A number should have been here; I inserted `0'.
+(If you can't figure out why I needed to see a number,
+look up `weird error' in the index to The TeXbook.)
+
+! Undefined control sequence.
+<argument> enit@resume@series@\enit@series 
+                                           
+l.220 \end{itemize}
+                   
+The control sequence at the end of the top line
+of your error message was never \def'ed. If you have
+misspelled it (e.g., `\hobx'), type `I' and the correct
+spelling (e.g., `I\hbox'). Otherwise just continue,
+and I'll forget about whatever was undefined.
+
+! Undefined control sequence.
+\enit@setresumekeys ...me@#1}{\csname c@\@listctr 
+                                                  \endcsname \the \csname c@...
+l.220 \end{itemize}
+                   
+The control sequence at the end of the top line
+of your error message was never \def'ed. If you have
+misspelled it (e.g., `\hobx'), type `I' and the correct
+spelling (e.g., `I\hbox'). Otherwise just continue,
+and I'll forget about whatever was undefined.
+
+! Undefined control sequence.
+\enit@setresumekeys ...e \the \csname c@\@listctr 
+                                                  \endcsname }\fi }
+l.220 \end{itemize}
+                   
+The control sequence at the end of the top line
+of your error message was never \def'ed. If you have
+misspelled it (e.g., `\hobx'), type `I' and the correct
+spelling (e.g., `I\hbox'). Otherwise just continue,
+and I'll forget about whatever was undefined.
+
+! You can't use `\relax' after \the.
+<recently read> \c@ 
+                    
+l.220 \end{itemize}
+                   
+I'm forgetting what you said and using zero instead.
+
+! Undefined control sequence.
+\enit@enditemize ...ist \fi \ifnum \enit@resuming 
+                                                  =\thr@@ \enit@setresumekey...
+l.220 \end{itemize}
+                   
+The control sequence at the end of the top line
+of your error message was never \def'ed. If you have
+misspelled it (e.g., `\hobx'), type `I' and the correct
+spelling (e.g., `I\hbox'). Otherwise just continue,
+and I'll forget about whatever was undefined.
+
+! Missing number, treated as zero.
+<to be read again> 
+                   =
+l.220 \end{itemize}
+                   
+A number should have been here; I inserted `0'.
+(If you can't figure out why I needed to see a number,
+look up `weird error' in the index to The TeXbook.)
+
+! Undefined control sequence.
+\enit@setresumekeys ...xpandafter {\enit@savekeys 
+                                                  }\xdef \enit@afterlist {#2...
+l.220 \end{itemize}
+                   
+The control sequence at the end of the top line
+of your error message was never \def'ed. If you have
+misspelled it (e.g., `\hobx'), type `I' and the correct
+spelling (e.g., `I\hbox'). Otherwise just continue,
+and I'll forget about whatever was undefined.
+
+! Undefined control sequence.
+\enit@setresumekeys ...it@toks }\ifnum \enit@type 
+                                                  =\z@ #3\def \enit@noexcs {...
+l.220 \end{itemize}
+                   
+The control sequence at the end of the top line
+of your error message was never \def'ed. If you have
+misspelled it (e.g., `\hobx'), type `I' and the correct
+spelling (e.g., `I\hbox'). Otherwise just continue,
+and I'll forget about whatever was undefined.
+
+! Missing number, treated as zero.
+<to be read again> 
+                   =
+l.220 \end{itemize}
+                   
+A number should have been here; I inserted `0'.
+(If you can't figure out why I needed to see a number,
+look up `weird error' in the index to The TeXbook.)
+
+! Undefined control sequence.
+\enit@setresumekeys ...me@#1}{\csname c@\@listctr 
+                                                  \endcsname \the \csname c@...
+l.220 \end{itemize}
+                   
+The control sequence at the end of the top line
+of your error message was never \def'ed. If you have
+misspelled it (e.g., `\hobx'), type `I' and the correct
+spelling (e.g., `I\hbox'). Otherwise just continue,
+and I'll forget about whatever was undefined.
+
+! Undefined control sequence.
+\enit@setresumekeys ...e \the \csname c@\@listctr 
+                                                  \endcsname }\fi }
+l.220 \end{itemize}
+                   
+The control sequence at the end of the top line
+of your error message was never \def'ed. If you have
+misspelled it (e.g., `\hobx'), type `I' and the correct
+spelling (e.g., `I\hbox'). Otherwise just continue,
+and I'll forget about whatever was undefined.
+
+! You can't use `\relax' after \the.
+<recently read> \c@ 
+                    
+l.220 \end{itemize}
+                   
+I'm forgetting what you said and using zero instead.
+
+
+! LaTeX Error: \begin{document} ended by \end{itemize}.
+
+See the LaTeX manual or LaTeX Companion for explanation.
+Type  H <return>  for immediate help.
+ ...                                              
+                                                  
+l.220 \end{itemize}
+                   
+Your command was ignored.
+Type  I <command> <return>  to replace it with another command,
+or  <return>  to continue without it.
+
+! Extra \endgroup.
+\end  ...end#1\endcsname \@checkend {#1}\endgroup 
+                                                  \UseHook {env/#1/after}\if...
+l.220 \end{itemize}
+                   
+Things are pretty mixed up, but I think the worst is over.
+
+(/usr/local/texlive/2025basic/texmf-dist/tex/latex/listings/lstlang1.sty
 File: lstlang1.sty 2024/09/23 1.10c listings language file
 )
 (/usr/local/texlive/2025basic/texmf-dist/tex/latex/listings/lstlang1.sty
 File: lstlang1.sty 2024/09/23 1.10c listings language file
 )
-
-[6]
-
-[7]
-
-[8]
 Package hyperref Info: bookmark level for unknown lstlisting defaults to 0 on i
-nput line 302.
+nput line 230.
 
 
-[9]
-
-[10]
+[10 <./figures/fig11-ping-test.png> <./figures/fig12-iperf-setup.png> <./figure
+s/fig13-final-test.png>]
 
 [11]
 
 [12]
 
-[13] (./report.aux)
+[13]
+
+[14] (./report.aux)
  ***********
 LaTeX2e <2024-11-01> patch level 2
 L3 programming layer <2025-01-18>
  ***********
 Package rerunfilecheck Info: File `report.out' has not changed.
-(rerunfilecheck)             Checksum: D329086FDB8EC92D7822A0981D402903;9693.
+(rerunfilecheck)             Checksum: 05D321C2DCC96E010CB3E5CD698F187E;7053.
  ) 
 Here is how much of TeX's memory you used:
- 15260 strings out of 474662
- 231927 string characters out of 5751110
- 1091391 words of memory out of 5000000
- 37784 multiletter control sequences out of 15000+600000
- 572464 words of font info for 139 fonts, out of 8000000 for 9000
+ 15212 strings out of 474662
+ 233507 string characters out of 5751110
+ 1074499 words of memory out of 5000000
+ 37843 multiletter control sequences out of 15000+600000
+ 571527 words of font info for 124 fonts, out of 8000000 for 9000
  319 hyphenation exceptions out of 8191
- 75i,6n,79p,1003b,1370s stack positions out of 10000i,1000n,20000p,200000b,200000s
+ 75i,6n,79p,1003b,2023s stack positions out of 10000i,1000n,20000p,200000b,200000s
  </Users/tahamajs/Library/texlive/2025basic/texmf-var/fonts/pk/ljfour/jknappe
 n/ec/tcrm1095.600pk></usr/local/texlive/2025basic/texmf-dist/fonts/type1/public
 /amsfonts/cm/cmbx10.pfb></usr/local/texlive/2025basic/texmf-dist/fonts/type1/pu
@@ -607,12 +967,11 @@ f-dist/fonts/type1/public/amsfonts/cm/cmr17.pfb></usr/local/texlive/2025basic/t
 exmf-dist/fonts/type1/public/amsfonts/cm/cmr8.pfb></usr/local/texlive/2025basic
 /texmf-dist/fonts/type1/public/amsfonts/cm/cmsy10.pfb></usr/local/texlive/2025b
 asic/texmf-dist/fonts/type1/public/amsfonts/cm/cmti10.pfb></usr/local/texlive/2
-025basic/texmf-dist/fonts/type1/public/amsfonts/cm/cmtt10.pfb></usr/local/texli
-ve/2025basic/texmf-dist/fonts/type1/public/amsfonts/cm/cmtt12.pfb>
-Output written on report.pdf (13 pages, 221421 bytes).
+025basic/texmf-dist/fonts/type1/public/amsfonts/cm/cmtt10.pfb>
+Output written on report.pdf (14 pages, 851987 bytes).
 PDF statistics:
- 566 PDF objects out of 1000 (max. 8388607)
- 518 compressed objects within 6 object streams
- 218 named destinations out of 1000 (max. 500000)
- 31585 words of extra memory for PDF output out of 35830 (max. 10000000)
+ 441 PDF objects out of 1000 (max. 8388607)
+ 370 compressed objects within 4 object streams
+ 140 named destinations out of 1000 (max. 500000)
+ 31034 words of extra memory for PDF output out of 35830 (max. 10000000)
 

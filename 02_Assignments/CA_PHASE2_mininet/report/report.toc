@@ -12,38 +12,22 @@
 \contentsline {paragraph}{INT shim header.}{4}{section*.2}%
 \contentsline {paragraph}{Hop record.}{4}{section*.3}%
 \contentsline {subsection}{\numberline {4.3}Trigger condition}{5}{subsection.4.3}%
-\contentsline {section}{\numberline {5}Implementation Details}{5}{section.5}%
-\contentsline {subsection}{\numberline {5.1}Data plane: \texttt {simple\_int.p4}}{5}{subsection.5.1}%
-\contentsline {subsubsection}{\numberline {5.1.1}Parser}{5}{subsubsection.5.1.1}%
-\contentsline {subsubsection}{\numberline {5.1.2}Ingress match-action and forwarding}{5}{subsubsection.5.1.2}%
-\contentsline {subsubsection}{\numberline {5.1.3}Task A: cumulative registers}{5}{subsubsection.5.1.3}%
-\contentsline {paragraph}{Why zero-extension matters.}{5}{section*.4}%
-\contentsline {subsubsection}{\numberline {5.1.4}INT hop insertion and length updates}{5}{subsubsection.5.1.4}%
-\contentsline {subsection}{\numberline {5.2}Receiver: \texttt {receive.py} (Task B)}{6}{subsection.5.2}%
-\contentsline {paragraph}{Protocol filter.}{6}{section*.5}%
-\contentsline {paragraph}{Average queue depth.}{6}{section*.6}%
-\contentsline {subsection}{\numberline {5.3}Sender: \texttt {send.py}}{6}{subsection.5.3}%
-\contentsline {section}{\numberline {6}How to Run (Reproducibility)}{6}{section.6}%
-\contentsline {subsection}{\numberline {6.1}Recommended: course P4 VM}{6}{subsection.6.1}%
-\contentsline {subsection}{\numberline {6.2}Docker notes (macOS host)}{6}{subsection.6.2}%
-\contentsline {subsection}{\numberline {6.3}Offline validation (no VM)}{6}{subsection.6.3}%
-\contentsline {section}{\numberline {7}Experiments}{7}{section.7}%
-\contentsline {subsection}{\numberline {7.1}Experiment 1: Baseline INT correctness}{7}{subsection.7.1}%
-\contentsline {subsection}{\numberline {7.2}Experiment 2: UDP stress / higher offered load}{7}{subsection.7.2}%
-\contentsline {subsection}{\numberline {7.3}Experiment 3: TCP background traffic with INT probing}{7}{subsection.7.3}%
-\contentsline {subsection}{\numberline {7.4}Optional: Reading cumulative registers}{7}{subsection.7.4}%
-\contentsline {section}{\numberline {8}Results and Discussion}{8}{section.8}%
-\contentsline {subsection}{\numberline {8.1}What to report (recommended structure)}{8}{subsection.8.1}%
-\contentsline {subsection}{\numberline {8.2}Example output (for formatting reference)}{8}{subsection.8.2}%
-\contentsline {subsection}{\numberline {8.3}Why UDP often shows higher queue depths}{8}{subsection.8.3}%
-\contentsline {subsection}{\numberline {8.4}Why TCP background traffic can look ``smoother''}{8}{subsection.8.4}%
-\contentsline {subsection}{\numberline {8.5}Limitations}{8}{subsection.8.5}%
-\contentsline {section}{\numberline {9}Evidence and Screenshots (Deliverables)}{8}{section.9}%
-\contentsline {subsection}{\numberline {9.1}S1: Environment Setup and P4run Startup}{9}{subsection.9.1}%
-\contentsline {subsection}{\numberline {9.2}S2: UDP INT Traffic --- Receiver Output}{9}{subsection.9.2}%
-\contentsline {subsection}{\numberline {9.3}S3: TCP Background Traffic with INT Probing}{10}{subsection.9.3}%
-\contentsline {subsection}{\numberline {9.4}S4: Cumulative Register Values}{11}{subsection.9.4}%
-\contentsline {subsection}{\numberline {9.5}Additional Evidence: Packet Capture}{11}{subsection.9.5}%
-\contentsline {subsection}{\numberline {9.6}Additional Evidence: L2 Forwarding Table}{12}{subsection.9.6}%
-\contentsline {section}{\numberline {10}Conclusion}{12}{section.10}%
+\contentsline {section}{\numberline {5}Evidence and Screenshots (Deliverables)}{5}{section.5}%
+\contentsline {subsection}{\numberline {5.1}S1: Environment Setup and P4run Startup}{5}{subsection.5.1}%
+\contentsline {subsection}{\numberline {5.2}S2: UDP INT Traffic --- Sender and Receiver}{5}{subsection.5.2}%
+\contentsline {subsection}{\numberline {5.3}S3: Packet Capture and Warnings}{6}{subsection.5.3}%
+\contentsline {subsection}{\numberline {5.4}S4: Cumulative Register Reads}{8}{subsection.5.4}%
+\contentsline {subsection}{\numberline {5.5}S5: Network Setup and Routing Steps}{8}{subsection.5.5}%
+\contentsline {subsection}{\numberline {5.6}S6: TCP Server and Background Flow}{8}{subsection.5.6}%
+\contentsline {subsection}{\numberline {5.7}S7: L2 Table Inspection}{9}{subsection.5.7}%
+\contentsline {subsection}{\numberline {5.8}S8: L2 Forwarding Entries Dump}{9}{subsection.5.8}%
+\contentsline {subsection}{\numberline {5.9}S9: Connectivity Tests}{10}{subsection.5.9}%
+\contentsline {subsection}{\numberline {5.10}S10: TCP Flow Attempts and Setup}{10}{subsection.5.10}%
+\contentsline {subsection}{\numberline {5.11}S11: Final Traffic Burst and Register Update}{10}{subsection.5.11}%
+\contentsline {subsection}{\numberline {5.12}S12: Optional --- Additional INT receiver view}{10}{subsection.5.12}%
+\contentsline {subsection}{\numberline {5.13}S3: TCP Background Traffic with INT Probing}{10}{subsection.5.13}%
+\contentsline {subsection}{\numberline {5.14}S4: Cumulative Register Values}{11}{subsection.5.14}%
+\contentsline {subsection}{\numberline {5.15}Additional Evidence: Packet Capture}{12}{subsection.5.15}%
+\contentsline {subsection}{\numberline {5.16}Additional Evidence: L2 Forwarding Table}{13}{subsection.5.16}%
+\contentsline {section}{\numberline {6}Conclusion}{13}{section.6}%
 \contentsline {section}{\numberline {A}Appendix A: Command Cheat Sheet}{13}{appendix.A}%
