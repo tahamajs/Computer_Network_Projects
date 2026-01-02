@@ -1,4 +1,4 @@
-This is XeTeX, Version 3.141592653-2.6-0.999997 (TeX Live 2025) (preloaded format=xelatex 2026.1.1)  2 JAN 2026 05:06
+This is XeTeX, Version 3.141592653-2.6-0.999997 (TeX Live 2025) (preloaded format=xelatex 2026.1.1)  2 JAN 2026 05:14
 entering extended mode
  restricted \write18 enabled.
  %&-line parsing enabled.
@@ -540,6 +540,34 @@ Package: amsthm 2020/05/29 v2.20.6
 \thm@headsep=\skip61
 \dth@everypar=\toks42
 )
+(/usr/local/texlive/2025basic/texmf-dist/tex/latex/listings/listings.sty
+\lst@mode=\count313
+\lst@gtempboxa=\box67
+\lst@token=\toks43
+\lst@length=\count314
+\lst@currlwidth=\dimen286
+\lst@column=\count315
+\lst@pos=\count316
+\lst@lostspace=\dimen287
+\lst@width=\dimen288
+\lst@newlines=\count317
+\lst@lineno=\count318
+\lst@maxwidth=\dimen289
+
+(/usr/local/texlive/2025basic/texmf-dist/tex/latex/listings/lstpatch.sty
+File: lstpatch.sty 2024/09/23 1.10c (Carsten Heinz)
+)
+(/usr/local/texlive/2025basic/texmf-dist/tex/latex/listings/lstmisc.sty
+File: lstmisc.sty 2024/09/23 1.10c (Carsten Heinz)
+\c@lstnumber=\count319
+\lst@skipnumbers=\count320
+\lst@framebox=\box68
+)
+(/usr/local/texlive/2025basic/texmf-dist/tex/latex/listings/listings.cfg
+File: listings.cfg 2024/09/23 1.10c listings configuration
+))
+Package: listings 2024/09/23 1.10c (Carsten Heinz)
+
 (/usr/local/texlive/2025basic/texmf-dist/tex/latex/hyperref/hyperref.sty
 Package: hyperref 2024-11-05 v7.01l Hypertext links for LaTeX
 
@@ -582,19 +610,19 @@ Package: gettitlestring 2019/12/15 v1.6 Cleanup title references (HO)
 (/usr/local/texlive/2025basic/texmf-dist/tex/latex/kvoptions/kvoptions.sty
 Package: kvoptions 2022-06-15 v3.15 Key value format for package options (HO)
 ))
-\c@section@level=\count313
+\c@section@level=\count321
 )
 (/usr/local/texlive/2025basic/texmf-dist/tex/latex/etoolbox/etoolbox.sty
 Package: etoolbox 2025/02/11 v2.5l e-TeX tools for LaTeX (JAW)
-\etb@tempcnta=\count314
+\etb@tempcnta=\count322
 )
 (/usr/local/texlive/2025basic/texmf-dist/tex/generic/stringenc/stringenc.sty
 Package: stringenc 2019/11/29 v1.12 Convert strings between diff. encodings (HO
 )
 )
-\@linkdim=\dimen286
-\Hy@linkcounter=\count315
-\Hy@pagecounter=\count316
+\@linkdim=\dimen290
+\Hy@linkcounter=\count323
+\Hy@pagecounter=\count324
 
 (/usr/local/texlive/2025basic/texmf-dist/tex/latex/hyperref/pd1enc.def
 File: pd1enc.def 2024-11-05 v7.01l Hyperref: PDFDocEncoding definition (HO)
@@ -602,7 +630,7 @@ File: pd1enc.def 2024-11-05 v7.01l Hyperref: PDFDocEncoding definition (HO)
 (/usr/local/texlive/2025basic/texmf-dist/tex/generic/intcalc/intcalc.sty
 Package: intcalc 2019/12/15 v1.3 Expandable calculations with integers (HO)
 )
-\Hy@SavedSpaceFactor=\count317
+\Hy@SavedSpaceFactor=\count325
 
 (/usr/local/texlive/2025basic/texmf-dist/tex/latex/hyperref/puenc.def
 File: puenc.def 2024-11-05 v7.01l Hyperref: PDF Unicode definition (HO)
@@ -615,14 +643,14 @@ Package hyperref Info: Plain pages OFF on input line 4172.
 Package hyperref Info: Backreferencing OFF on input line 4177.
 Package hyperref Info: Implicit mode ON; LaTeX internals redefined.
 Package hyperref Info: Bookmarks ON on input line 4424.
-\c@Hy@tempcnt=\count318
+\c@Hy@tempcnt=\count326
 
 (/usr/local/texlive/2025basic/texmf-dist/tex/latex/url/url.sty
 \Urlmuskip=\muskip18
 Package: url 2013/09/16  ver 3.4  Verb mode for urls, etc.
 )
 LaTeX Info: Redefining \url on input line 4763.
-\XeTeXLinkMargin=\dimen287
+\XeTeXLinkMargin=\dimen291
 
 (/usr/local/texlive/2025basic/texmf-dist/tex/generic/bitset/bitset.sty
 Package: bitset 2019/12/09 v1.3 Handle bit-vector datatype (HO)
@@ -631,9 +659,9 @@ Package: bitset 2019/12/09 v1.3 Handle bit-vector datatype (HO)
 Package: bigintcalc 2019/12/15 v1.5 Expandable calculations on big integers (HO
 )
 ))
-\Fld@menulength=\count319
-\Field@Width=\dimen288
-\Fld@charsize=\dimen289
+\Fld@menulength=\count327
+\Field@Width=\dimen292
+\Fld@charsize=\dimen293
 Package hyperref Info: Hyper figures OFF on input line 6042.
 Package hyperref Info: Link nesting OFF on input line 6047.
 Package hyperref Info: Hyper index ON on input line 6050.
@@ -645,19 +673,19 @@ Package hyperref Info: PDF/A mode OFF on input line 6072.
 Package: atbegshi-ltx 2021/01/10 v1.0c Emulation of the original atbegshi
 package with kernel methods
 )
-\Hy@abspage=\count320
-\c@Item=\count321
-\c@Hfootnote=\count322
+\Hy@abspage=\count328
+\c@Item=\count329
+\c@Hfootnote=\count330
 )
 Package hyperref Info: Driver (autodetected): hxetex.
 
 (/usr/local/texlive/2025basic/texmf-dist/tex/latex/hyperref/hxetex.def
 File: hxetex.def 2024-11-05 v7.01l Hyperref driver for XeTeX
-\pdfm@box=\box67
-\c@Hy@AnnotLevel=\count323
-\HyField@AnnotCount=\count324
-\Fld@listcount=\count325
-\c@bookmark@seq@number=\count326
+\pdfm@box=\box69
+\c@Hy@AnnotLevel=\count331
+\HyField@AnnotCount=\count332
+\Fld@listcount=\count333
+\c@bookmark@seq@number=\count334
 
 (/usr/local/texlive/2025basic/texmf-dist/tex/latex/rerunfilecheck/rerunfilechec
 k.sty
@@ -676,7 +704,7 @@ Package uniquecounter Info: New unique counter `rerunfilecheck' on input line 2
 )
 \Hy@SectionHShift=\skip62
 )
-Package hyperref Info: Option `colorlinks' set `true' on input line 24.
+Package hyperref Info: Option `colorlinks' set `true' on input line 26.
  (/usr/local/texlive/2025basic/texmf-dist/tex/latex/base/fontenc.sty
 Package: fontenc 2021/04/29 v2.0v Standard LaTeX package
 LaTeX Font Info:    Trying to load font information for T1+lmr on input line 11
@@ -695,10 +723,10 @@ Package: expl3 2025-01-18 L3 programming layer (loader)
 (/usr/local/texlive/2025basic/texmf-dist/tex/latex/l3backend/l3backend-xetex.de
 f
 File: l3backend-xetex.def 2024-05-08 L3 backend support: XeTeX
-\g__graphics_track_int=\count327
-\l__pdf_internal_box=\box68
-\g__pdf_backend_annotation_int=\count328
-\g__pdf_backend_link_int=\count329
+\g__graphics_track_int=\count335
+\l__pdf_internal_box=\box70
+\g__pdf_backend_annotation_int=\count336
+\g__pdf_backend_link_int=\count337
 ))
 Package: xparse 2024-08-16 L3 Experimental document command parser
 ) (/Users/tahamajs/Library/texmf/tex/latex/zref/zref-abspage.sty
@@ -717,14 +745,14 @@ Package zref Info: New property list: main on input line 767.
 Package zref Info: New property: default on input line 768.
 Package zref Info: New property: page on input line 769.
 )
-\c@abspage=\count330
+\c@abspage=\count338
 Package zref Info: New property: abspage on input line 67.
 )
 (/Users/tahamajs/Library/texmf/tex/latex/needspace/needspace.sty
 Package: needspace 2025/03/13 v1.3e reserve vertical space
 )
 \mdf@templength=\skip63
-\c@mdf@globalstyle@cnt=\count331
+\c@mdf@globalstyle@cnt=\count339
 \mdf@skipabove@length=\skip64
 \mdf@skipbelow@length=\skip65
 \mdf@leftmargin@length=\skip66
@@ -768,11 +796,11 @@ Package: needspace 2025/03/13 v1.3e reserve vertical space
 (/Users/tahamajs/Library/texmf/tex/latex/mdframed/md-frame-0.mdf
 File: md-frame-0.mdf 2013/07/01\ 1.9b: md-frame-0
 )
-\mdf@frametitlebox=\box69
-\mdf@footnotebox=\box70
-\mdf@splitbox@one=\box71
-\mdf@splitbox@two=\box72
-\mdf@splitbox@save=\box73
+\mdf@frametitlebox=\box71
+\mdf@footnotebox=\box72
+\mdf@splitbox@one=\box73
+\mdf@splitbox@two=\box74
+\mdf@splitbox@save=\box75
 \mdfsplitboxwidth=\skip103
 \mdfsplitboxtotalwidth=\skip104
 \mdfsplitboxheight=\skip105
@@ -800,16 +828,16 @@ File: md-frame-0.mdf 2013/07/01\ 1.9b: md-frame-0
 \mdf@horizontalspaceofbox=\skip127
 \mdfsubtitleheight=\skip128
 \mdfsubsubtitleheight=\skip129
-\c@mdfcountframes=\count332
+\c@mdfcountframes=\count340
 
 ****** mdframed patching \endmdf@trivlist
 
 ****** -- success******
 
-\mdf@envdepth=\count333
-\c@mdf@env@i=\count334
-\c@mdf@env@ii=\count335
-\c@mdf@zref@counter=\count336
+\mdf@envdepth=\count341
+\c@mdf@env@i=\count342
+\c@mdf@env@ii=\count343
+\c@mdf@zref@counter=\count344
 Package zref Info: New property: mdf@pagevalue on input line 895.
 )
 (/usr/local/texlive/2025basic/texmf-dist/tex/latex/fancyhdr/fancyhdr.sty
@@ -829,7 +857,7 @@ Package: fancyhdr 2025/02/07 v5.2 Extensive control of page headers and footers
 \f@nch@widthL=\skip141
 \f@nch@widthC=\skip142
 \f@nch@widthR=\skip143
-\@temptokenb=\toks43
+\@temptokenb=\toks44
 )
 (/Users/tahamajs/Library/texmf/tex/latex/xepersian/xepersian.sty
 Package: xepersian 2025/12/12 v25.12.12 (Release Iran) Persian typesetting in X
@@ -863,20 +891,20 @@ Package: fontspec 2024/05/11 v2.9e Font selection for XeLaTeX and LuaLaTeX
 (/usr/local/texlive/2025basic/texmf-dist/tex/latex/fontspec/fontspec-xetex.sty
 Package: fontspec-xetex 2024/05/11 v2.9e Font selection for XeLaTeX and LuaLaTe
 X
-\l__fontspec_script_int=\count337
-\l__fontspec_language_int=\count338
-\l__fontspec_strnum_int=\count339
-\l__fontspec_tmp_int=\count340
-\l__fontspec_tmpa_int=\count341
-\l__fontspec_tmpb_int=\count342
-\l__fontspec_tmpc_int=\count343
-\l__fontspec_em_int=\count344
-\l__fontspec_emdef_int=\count345
-\l__fontspec_strong_int=\count346
-\l__fontspec_strongdef_int=\count347
-\l__fontspec_tmpa_dim=\dimen290
-\l__fontspec_tmpb_dim=\dimen291
-\l__fontspec_tmpc_dim=\dimen292
+\l__fontspec_script_int=\count345
+\l__fontspec_language_int=\count346
+\l__fontspec_strnum_int=\count347
+\l__fontspec_tmp_int=\count348
+\l__fontspec_tmpa_int=\count349
+\l__fontspec_tmpb_int=\count350
+\l__fontspec_tmpc_int=\count351
+\l__fontspec_em_int=\count352
+\l__fontspec_emdef_int=\count353
+\l__fontspec_strong_int=\count354
+\l__fontspec_strongdef_int=\count355
+\l__fontspec_tmpa_dim=\dimen294
+\l__fontspec_tmpb_dim=\dimen295
+\l__fontspec_tmpc_dim=\dimen296
 
 (/usr/local/texlive/2025basic/texmf-dist/tex/latex/base/fontenc.sty
 Package: fontenc 2021/04/29 v2.0v Standard LaTeX package
@@ -884,43 +912,43 @@ Package: fontenc 2021/04/29 v2.0v Standard LaTeX package
 (/usr/local/texlive/2025basic/texmf-dist/tex/latex/fontspec/fontspec.cfg)))
 (/Users/tahamajs/Library/texmf/tex/latex/xepersian/unicode-persiancal.sty
 Package: unicode-persiancal 2025/01/01 v0.3 Unicode Persian calendar
-\XePersian@i=\count348
-\XePersian@y=\count349
-\XePersian@m=\count350
-\XePersian@d=\count351
-\XePersian@latini=\count352
-\XePersian@persiani=\count353
-\XePersian@latinii=\count354
-\XePersian@persianii=\count355
-\XePersian@latiniii=\count356
-\XePersian@persianiii=\count357
-\XePersian@latiniv=\count358
-\XePersian@persianiv=\count359
-\XePersian@latinv=\count360
-\XePersian@persianv=\count361
-\XePersian@latinvi=\count362
-\XePersian@persianvi=\count363
-\XePersian@latinvii=\count364
-\XePersian@persianvii=\count365
-\XePersian@latinviii=\count366
-\XePersian@persianviii=\count367
-\XePersian@latinix=\count368
-\XePersian@persianix=\count369
-\XePersian@latinx=\count370
-\XePersian@persianx=\count371
-\XePersian@latinxi=\count372
-\XePersian@persianxi=\count373
-\XePersian@latinxii=\count374
-\XePersian@persianxii=\count375
-\XePersian@persianxiii=\count376
-\XePersian@temp=\count377
-\XePersian@temptwo=\count378
-\XePersian@tempthree=\count379
-\XePersian@yModHundred=\count380
-\XePersian@thirtytwo=\count381
-\XePersian@dn=\count382
-\XePersian@sn=\count383
-\XePersian@mminusone=\count384
+\XePersian@i=\count356
+\XePersian@y=\count357
+\XePersian@m=\count358
+\XePersian@d=\count359
+\XePersian@latini=\count360
+\XePersian@persiani=\count361
+\XePersian@latinii=\count362
+\XePersian@persianii=\count363
+\XePersian@latiniii=\count364
+\XePersian@persianiii=\count365
+\XePersian@latiniv=\count366
+\XePersian@persianiv=\count367
+\XePersian@latinv=\count368
+\XePersian@persianv=\count369
+\XePersian@latinvi=\count370
+\XePersian@persianvi=\count371
+\XePersian@latinvii=\count372
+\XePersian@persianvii=\count373
+\XePersian@latinviii=\count374
+\XePersian@persianviii=\count375
+\XePersian@latinix=\count376
+\XePersian@persianix=\count377
+\XePersian@latinx=\count378
+\XePersian@persianx=\count379
+\XePersian@latinxi=\count380
+\XePersian@persianxi=\count381
+\XePersian@latinxii=\count382
+\XePersian@persianxii=\count383
+\XePersian@persianxiii=\count384
+\XePersian@temp=\count385
+\XePersian@temptwo=\count386
+\XePersian@tempthree=\count387
+\XePersian@yModHundred=\count388
+\XePersian@thirtytwo=\count389
+\XePersian@dn=\count390
+\XePersian@sn=\count391
+\XePersian@mminusone=\count392
 )
 (/Users/tahamajs/Library/texmf/tex/latex/xepersian/unicode-persianmath.sty
 Package: unicode-persianmath 2025/12/12 v1.2.5 Unicode Persian math
@@ -956,39 +984,39 @@ plain TeX and LaTeX
 ****************************************************
 (/Users/tahamajs/Library/texmf/tex/latex/bidi/biditools.sty
 Package: biditools 2025/12/19 v2.9 Programming tools for bidi package
-\@bidi@envbody=\toks44
-\@bidi@emptytoks=\toks45
-\bidi@poscount=\count385
-\bidi@tempcountb=\count386
-\bidi@temptoksa=\toks46
-\bidi@temptoksb=\toks47
-\bidi@dummies=\count387
-\bidi@are@these@correct=\toks48
-\bidi@toks@lista=\toks49
-\bidi@toks@listb=\toks50
-\bidi@stack@length=\count388
-\bidi@empty@stack=\toks51
-\bidi@looprepeat@depth=\count389
+\@bidi@envbody=\toks45
+\@bidi@emptytoks=\toks46
+\bidi@poscount=\count393
+\bidi@tempcountb=\count394
+\bidi@temptoksa=\toks47
+\bidi@temptoksb=\toks48
+\bidi@dummies=\count395
+\bidi@are@these@correct=\toks49
+\bidi@toks@lista=\toks50
+\bidi@toks@listb=\toks51
+\bidi@stack@length=\count396
+\bidi@empty@stack=\toks52
+\bidi@looprepeat@depth=\count397
 )
 \@bidi@copyins@=\insert252
-\bidi@typesethour=\count390
-\bidi@typesetminute=\count391
+\bidi@typesethour=\count398
+\bidi@typesetminute=\count399
 
 (/Users/tahamajs/Library/texmf/tex/latex/bidi/latex-xetex-bidi.def
 File: latex-xetex-bidi.def 2025/12/19 v1.5.6 bidi adaptations for `latex.ltx' f
 or XeTeX engine
-\bidi@n@everypar=\toks52
+\bidi@n@everypar=\toks53
 LaTeX Info: Redefining \centerline on input line 317.
 LaTeX Info: Redefining \leftline on input line 326.
 LaTeX Info: Redefining \rightline on input line 327.
 LaTeX Info: Redefining \underline on input line 335.
-\bidi@column@check@number=\count392
+\bidi@column@check@number=\count400
 
 (/Users/tahamajs/Library/texmf/tex/latex/bidi/footnote-xetex-bidi.def
 File: footnote-xetex-bidi.def 2025/09/30 v1.6 bidi footnote macros for XeTeX en
 gine
-\c@footdir@label=\count393
-\footdir@toks=\toks53
+\c@footdir@label=\count401
+\footdir@toks=\toks54
 )
 (/Users/tahamajs/Library/texmf/tex/latex/bidi/article-xetex-bidi.def
 File: article-xetex-bidi.def 2025/09/30 v1.2 bidi adaptations for standard arti
@@ -1035,6 +1063,10 @@ kage for XeTeX engine
 File: hyperref-xetex-bidi.def 2025/12/06 v1.5 bidi adaptations for hyperref pac
 kage for XeTeX engine
 )
+(/Users/tahamajs/Library/texmf/tex/latex/bidi/listings-xetex-bidi.def
+File: listings-xetex-bidi.def 2025/01/03 v1.6 bidi adaptations for listings pac
+kage for XeTeX engine
+)
 (/Users/tahamajs/Library/texmf/tex/latex/bidi/mathtools-xetex-bidi.def
 File: mathtools-xetex-bidi.def 2025/01/03 v0.2 bidi adaptations for mathtools p
 ackage for XeTeX engine
@@ -1057,13 +1089,13 @@ LaTeX Info: Redefining \bidicolor on input line 92.
 File: pgfcorescopes.code-xetex-bidi.def 2015/11/14 v0.1 bidi adaptations for pg
 f package for XeTeX engine
 ))
-\bidi@digits=\count394
+\bidi@digits=\count402
 \bidi@digits@charclass=\XeTeXcharclass1
 \bidi@sepmark@charclass=\XeTeXcharclass2
 )
-\xepersian@tcl=\count395
-\xepersian@ilg=\dimen293
-\xepersian@strutilg=\dimen294
+\xepersian@tcl=\count403
+\xepersian@ilg=\dimen297
+\xepersian@strutilg=\dimen298
 
 (/Users/tahamajs/Library/texmf/tex/latex/xepersian/footnote-xetex-bidi-xetex-xe
 persian.def
@@ -1081,11 +1113,15 @@ umitem package for XeTeX engine
 (/Users/tahamajs/Library/texmf/tex/latex/xepersian/hyperref-xetex-xepersian.def
 File: hyperref-xetex-xepersian.def 2022/10/30 v0.8 xepersian adaptations for hy
 perref package for XeTeX engine
+)
+(/Users/tahamajs/Library/texmf/tex/latex/xepersian/listings-xetex-xepersian.def
+File: listings-xetex-xepersian.def 2014/07/17 v0.3 xepersian adaptations for li
+stings package for XeTeX engine
 ) (/Users/tahamajs/Library/texmf/tex/latex/xepersian/url-xetex-xepersian.def
 File: url-xetex-xepersian.def 2025/09/03 v0.2 xepersian adaptations for url pac
 kage for XeTeX engine
 )
-\xepersian@toks=\toks54
+\xepersian@toks=\toks55
 )
 
 Package fontspec Info: 
@@ -1184,7 +1220,7 @@ Package fontspec Info:
 ;"
 
 LaTeX Font Info:    Font shape `TU/ArialUnicodeMS(0)/m/n' will be
-(Font)              scaled to size 13.20007pt on input line 62.
+(Font)              scaled to size 13.20007pt on input line 65.
 
 Package fontspec Info: 
 (fontspec)             Arial Unicode MS scale = 1.0.
@@ -1219,31 +1255,31 @@ Package fontspec Info:
 (fontspec)             - 'normal' (m/n) with NFSS spec.: <->s*[1.0]"Arial
 (fontspec)             Unicode MS/OT:language=dflt;mapping=tex-text;"
 
-LaTeX Info: Redefining \latinfont on input line 64.
+LaTeX Info: Redefining \latinfont on input line 67.
 
 (./Template.aux)
 \openout1 = `Template.aux'.
 
-LaTeX Font Info:    Checking defaults for OML/cmm/m/it on input line 73.
-LaTeX Font Info:    ... okay on input line 73.
-LaTeX Font Info:    Checking defaults for OMS/cmsy/m/n on input line 73.
-LaTeX Font Info:    ... okay on input line 73.
-LaTeX Font Info:    Checking defaults for OT1/cmr/m/n on input line 73.
-LaTeX Font Info:    ... okay on input line 73.
-LaTeX Font Info:    Checking defaults for T1/cmr/m/n on input line 73.
-LaTeX Font Info:    ... okay on input line 73.
-LaTeX Font Info:    Checking defaults for TS1/cmr/m/n on input line 73.
-LaTeX Font Info:    ... okay on input line 73.
-LaTeX Font Info:    Checking defaults for TU/lmr/m/n on input line 73.
-LaTeX Font Info:    ... okay on input line 73.
-LaTeX Font Info:    Checking defaults for OMX/cmex/m/n on input line 73.
-LaTeX Font Info:    ... okay on input line 73.
-LaTeX Font Info:    Checking defaults for U/cmr/m/n on input line 73.
-LaTeX Font Info:    ... okay on input line 73.
-LaTeX Font Info:    Checking defaults for PD1/pdf/m/n on input line 73.
-LaTeX Font Info:    ... okay on input line 73.
-LaTeX Font Info:    Checking defaults for PU/pdf/m/n on input line 73.
-LaTeX Font Info:    ... okay on input line 73.
+LaTeX Font Info:    Checking defaults for OML/cmm/m/it on input line 88.
+LaTeX Font Info:    ... okay on input line 88.
+LaTeX Font Info:    Checking defaults for OMS/cmsy/m/n on input line 88.
+LaTeX Font Info:    ... okay on input line 88.
+LaTeX Font Info:    Checking defaults for OT1/cmr/m/n on input line 88.
+LaTeX Font Info:    ... okay on input line 88.
+LaTeX Font Info:    Checking defaults for T1/cmr/m/n on input line 88.
+LaTeX Font Info:    ... okay on input line 88.
+LaTeX Font Info:    Checking defaults for TS1/cmr/m/n on input line 88.
+LaTeX Font Info:    ... okay on input line 88.
+LaTeX Font Info:    Checking defaults for TU/lmr/m/n on input line 88.
+LaTeX Font Info:    ... okay on input line 88.
+LaTeX Font Info:    Checking defaults for OMX/cmex/m/n on input line 88.
+LaTeX Font Info:    ... okay on input line 88.
+LaTeX Font Info:    Checking defaults for U/cmr/m/n on input line 88.
+LaTeX Font Info:    ... okay on input line 88.
+LaTeX Font Info:    Checking defaults for PD1/pdf/m/n on input line 88.
+LaTeX Font Info:    ... okay on input line 88.
+LaTeX Font Info:    Checking defaults for PU/pdf/m/n on input line 88.
+LaTeX Font Info:    ... okay on input line 88.
 
 *geometry* driver: auto-detecting
 *geometry* detected driver: xetex
@@ -1262,7 +1298,7 @@ LaTeX Font Info:    ... okay on input line 73.
 * \oddsidemargin=-15.36449pt
 * \evensidemargin=-15.36449pt
 * \topmargin=-38.1381pt
-* \headheight=12.0pt
+* \headheight=15.0pt
 * \headsep=25.0pt
 * \topskip=12.0pt
 * \footskip=30.0pt
@@ -1281,8 +1317,10 @@ LaTeX Font Info:    ... okay on input line 73.
 
 Package caption Info: Begin \AtBeginDocument code.
 Package caption Info: hyperref package is loaded.
+Package caption Info: listings package is loaded.
 Package caption Info: End \AtBeginDocument code.
-Package hyperref Info: Link coloring ON on input line 73.
+\c@lstlisting=\count404
+Package hyperref Info: Link coloring ON on input line 88.
 (./Template.out) (./Template.out)
 \@outlinefile=\write4
 \openout4 = `Template.out'.
@@ -1302,98 +1340,286 @@ LaTeX Font Info:    Font shape `TU/ArialUnicodeMS(0)/m/n' will be
 (Font)              scaled to size 19.0081pt on input line 1.
 LaTeX Font Info:    Font shape `TU/ArialUnicodeMS(0)/b/n' will be
 (Font)              scaled to size 19.0081pt on input line 1.
-LaTeX Font Info:    Font shape `TU/ArialUnicodeMS(1)/m/n' will be
-(Font)              scaled to size 12.0pt on input line 7.
-
-Overfull \hbox (34.39345pt too wide) in paragraph at lines 7--8
-[][][]\TU/ArialUnicodeMS(1)/m/n/12 BMv2 / Mininet[] \TU/ArialUnicodeMS(0)/m/n/1
-2 داخل کانتینر []\TU/ArialUnicodeMS(1)/m/n/12 p4-tutorial-local[]\TU/ArialUnico
-deMS(0)/m/n/12 ؛ کامپایل با []\TU/ArialUnicodeMS(1)/m/n/12 p4c-bm2-ss[] \TU/Ari
-alUnicodeMS(0)/m/n/12 موفق بوده است ([]\TU/ArialUnicodeMS(1)/m/n/12 simple_int.
-p4[]\TU/ArialUnicodeMS(0)/m/n/12 ). []
- []
-
 LaTeX Font Info:    Font shape `TU/ArialUnicodeMS(0)/m/n' will be
-(Font)              scaled to size 15.84007pt on input line 13.
+(Font)              scaled to size 15.84007pt on input line 3.
 LaTeX Font Info:    Font shape `TU/ArialUnicodeMS(0)/b/n' will be
-(Font)              scaled to size 15.84007pt on input line 13.
+(Font)              scaled to size 15.84007pt on input line 3.
 
-LaTeX Font Warning: Font shape `TU/ArialUnicodeMS(1)/b/n' undefined
-(Font)              using `TU/ArialUnicodeMS(1)/m/n' instead on input line 20.
-
+Missing character: There is no ‏ (U+200F) in font Arial Unicode MS/OT:language=
+dflt;script=arab;mapping=persian-tex-text;!
 LaTeX Font Info:    Font shape `TU/ArialUnicodeMS(1)/m/n' will be
-(Font)              scaled to size 14.4pt on input line 20.
-LaTeX Font Info:    Font shape `TU/ArialUnicodeMS(1)/b/n' will be
-(Font)              scaled to size 14.4pt on input line 20.
+(Font)              scaled to size 12.0pt on input line 4.
+Missing character: There is no ٔ (U+0654) in font Arial Unicode MS/OT:language=
+dflt;script=arab;mapping=persian-tex-text;!
+Missing character: There is no ٔ (U+0654) in font Arial Unicode MS/OT:language=
+dflt;script=arab;mapping=persian-tex-text;!
+Missing character: There is no ٔ (U+0654) in font Arial Unicode MS/OT:language=
+dflt;script=arab;mapping=persian-tex-text;!
+Missing character: There is no ٔ (U+0654) in font Arial Unicode MS/OT:language=
+dflt;script=arab;mapping=persian-tex-text;!
+Missing character: There is no ٔ (U+0654) in font Arial Unicode MS/OT:language=
+dflt;script=arab;mapping=persian-tex-text;!
 
 
 LaTeX Font Info:    Font shape `TU/ArialUnicodeMS(0)/m/n' will be
-(Font)              scaled to size 12.04506pt on input line 23.
-
-Package fancyhdr Warning: \headheight is too small (12.0pt): 
-(fancyhdr)                Make it at least 13.59999pt, for example:
-(fancyhdr)                \setlength{\headheight}{13.59999pt}.
-(fancyhdr)                You might also make \topmargin smaller:
-(fancyhdr)                \addtolength{\topmargin}{-1.59999pt}.
-
+(Font)              scaled to size 12.04506pt on input line 9.
 [1
 
 ]
 LaTeX Font Info:    Font shape `TU/ArialUnicodeMS(0)/b/n' will be
-(Font)              scaled to size 13.20007pt on input line 28.
+(Font)              scaled to size 13.20007pt on input line 13.
 
-Missing character: There is no ‏ (U+200F) in font Arial Unicode MS/OT:language=
+Missing character: There is no ٔ (U+0654) in font Arial Unicode MS/OT:language=
 dflt;script=arab;mapping=persian-tex-text;!
-LaTeX Font Info:    Trying to load font information for U+msa on input line 31.
+Missing character: There is no ٔ (U+0654) in font Arial Unicode MS/OT:language=
+dflt;script=arab;mapping=persian-tex-text;!
+Missing character: There is no ٔ (U+0654) in font Arial Unicode MS/OT:language=
+dflt;script=arab;mapping=persian-tex-text;!
+Missing character: There is no ٔ (U+0654) in font Arial Unicode MS/OT:language=
+dflt;script=arab;mapping=persian-tex-text;!
+LaTeX Font Info:    Trying to load font information for U+msa on input line 17.
 
 (/usr/local/texlive/2025basic/texmf-dist/tex/latex/amsfonts/umsa.fd
 File: umsa.fd 2013/01/14 v3.01 AMS symbols A
 )
-LaTeX Font Info:    Trying to load font information for U+msb on input line 31.
+LaTeX Font Info:    Trying to load font information for U+msb on input line 17.
 
 
 (/usr/local/texlive/2025basic/texmf-dist/tex/latex/amsfonts/umsb.fd
 File: umsb.fd 2013/01/14 v3.01 AMS symbols B
 )
+LaTeX Font Info:    Font shape `TU/ArialUnicodeMS(0)/m/n' will be
+(Font)              scaled to size 8.80005pt on input line 18.
+LaTeX Font Info:    Font shape `TU/ArialUnicodeMS(0)/m/n' will be
+(Font)              scaled to size 6.60004pt on input line 18.
+
+Missing character: There is no ٔ (U+0654) in font Arial Unicode MS/OT:language=
+dflt;script=arab;mapping=persian-tex-text;!
+Missing character: There is no ‏ (U+200F) in font Arial Unicode MS/OT:language=
+dflt;script=arab;mapping=persian-tex-text;!
+Missing character: There is no ٔ (U+0654) in font Arial Unicode MS/OT:language=
+dflt;script=arab;mapping=persian-tex-text;!
+Missing character: There is no ٔ (U+0654) in font Arial Unicode MS/OT:language=
+dflt;script=arab;mapping=persian-tex-text;!
+
+Overfull \hbox (7.73744pt too wide) in paragraph at lines 33--34
+[][][]\TU/ArialUnicodeMS(1)/m/n/12 Codes/p4app.json[] \TU/ArialUnicodeMS(0)/b/n
+/12 و []\TU/ArialUnicodeMS(1)/m/n/12 Codes/s1-runtime.json[] \TU/ArialUnicodeMS
+(0)/b/n/12 و []\TU/ArialUnicodeMS(1)/m/n/12 Codes/s2-runtime.json[]\TU/ArialUni
+codeMS(0)/b/n/12 : توپولوژی و ورود‌ی‌های[]
+ []
+
+
+
+[2]
+Missing character: There is no ‏ (U+200F) in font Arial Unicode MS/OT:language=
+dflt;script=arab;mapping=persian-tex-text;!
+Missing character: There is no ٔ (U+0654) in font Arial Unicode MS/OT:language=
+dflt;script=arab;mapping=persian-tex-text;!
+Missing character: There is no ٔ (U+0654) in font Arial Unicode MS/OT:language=
+dflt;script=arab;mapping=persian-tex-text;!
+Missing character: There is no ٔ (U+0654) in font Arial Unicode MS/OT:language=
+dflt;script=arab;mapping=persian-tex-text;!
+Missing character: There is no ‏ (U+200F) in font Arial Unicode MS/OT:language=
+dflt;script=arab;mapping=persian-tex-text;!
+Missing character: There is no ‏ (U+200F) in font Arial Unicode MS/OT:language=
+dflt;script=arab;mapping=persian-tex-text;!
+Missing character: There is no ‏ (U+200F) in font Arial Unicode MS/OT:language=
+dflt;script=arab;mapping=persian-tex-text;!
+Missing character: There is no ٔ (U+0654) in font Arial Unicode MS/OT:language=
+dflt;script=arab;mapping=persian-tex-text;!
+
+
+[3]
+Missing character: There is no ‏ (U+200F) in font Arial Unicode MS/OT:language=
+dflt;script=arab;mapping=persian-tex-text;!
+Missing character: There is no ٔ (U+0654) in font Arial Unicode MS/OT:language=
+dflt;script=arab;mapping=persian-tex-text;!
+Missing character: There is no ‏ (U+200F) in font Arial Unicode MS/OT:language=
+dflt;script=arab;mapping=persian-tex-text;!
+Missing character: There is no ‏ (U+200F) in font Arial Unicode MS/OT:language=
+dflt;script=arab;mapping=persian-tex-text;!
+Missing character: There is no ٔ (U+0654) in font Arial Unicode MS/OT:language=
+dflt;script=arab;mapping=persian-tex-text;!
+
+
+[4]
+Missing character: There is no ‏ (U+200F) in font Arial Unicode MS/OT:language=
+dflt;script=arab;mapping=persian-tex-text;!
+Missing character: There is no ‏ (U+200F) in font Arial Unicode MS/OT:language=
+dflt;script=arab;mapping=persian-tex-text;!
+Missing character: There is no ٔ (U+0654) in font Arial Unicode MS/OT:language=
+dflt;script=arab;mapping=persian-tex-text;!
+
+Overfull \hbox (5.56944pt too wide) in paragraph at lines 90--91
+[]\TU/ArialUnicodeMS(0)/b/n/12 فرستنده روی []\TU/ArialUnicodeMS(1)/m/n/12 h1[] 
+\TU/ArialUnicodeMS(0)/b/n/12 بستهٔ []\TU/ArialUnicodeMS(1)/m/n/12 Ether/IP/UDP[
+] \TU/ArialUnicodeMS(0)/b/n/12 را با پورت مقصد []\TU/ArialUnicodeMS(1)/m/n/12 9
+000[] \TU/ArialUnicodeMS(0)/b/n/12 روی []\TU/ArialUnicodeMS(1)/m/n/12 h1-eth0[]
+ \TU/ArialUnicodeMS(0)/b/n/12 می‌سازد و برای سناریوهای[]
+ []
+
+Missing character: There is no ‏ (U+200F) in font Arial Unicode MS/OT:language=
+dflt;script=arab;mapping=persian-tex-text;!
+Missing character: There is no ‏ (U+200F) in font Arial Unicode MS/OT:language=
+dflt;script=arab;mapping=persian-tex-text;!
+Missing character: There is no ‏ (U+200F) in font Arial Unicode MS/OT:language=
+dflt;script=arab;mapping=persian-tex-text;!
+Missing character: There is no ‏ (U+200F) in font Arial Unicode MS/OT:language=
+dflt;script=arab;mapping=persian-tex-text;!
+Missing character: There is no ٔ (U+0654) in font Arial Unicode MS/OT:language=
+dflt;script=arab;mapping=persian-tex-text;!
+
+
+[5]
+Missing character: There is no ‏ (U+200F) in font Arial Unicode MS/OT:language=
+dflt;script=arab;mapping=persian-tex-text;!
+Missing character: There is no ‏ (U+200F) in font Arial Unicode MS/OT:language=
+dflt;script=arab;mapping=persian-tex-text;!
+File: figures/fig01-directory-listing.png Graphic file (type bmp)
+<figures/fig01-directory-listing.png>
+LaTeX Font Info:    Font shape `TU/ArialUnicodeMS(1)/m/n' will be
+(Font)              scaled to size 10.95pt on input line 111.
+Missing character: There is no ‏ (U+200F) in font Arial Unicode MS/OT:language=
+dflt;script=arab;mapping=persian-tex-text;!
+File: figures/fig02-udp-send.png Graphic file (type bmp)
+<figures/fig02-udp-send.png>
+
+
+[6]
+Missing character: There is no ٔ (U+0654) in font Arial Unicode MS/OT:language=
+dflt;script=arab;mapping=persian-tex-text;!
+File: figures/fig06-int-receiver.png Graphic file (type bmp)
+<figures/fig06-int-receiver.png>
+Missing character: There is no ‏ (U+200F) in font Arial Unicode MS/OT:language=
+dflt;script=arab;mapping=persian-tex-text;!
+Missing character: There is no ٔ (U+0654) in font Arial Unicode MS/OT:language=
+dflt;script=arab;mapping=persian-tex-text;!
+File: figures/fig03-tcpdump-warning.png Graphic file (type bmp)
+<figures/fig03-tcpdump-warning.png>
+
+
+[7]
+File: figures/fig04-tcpdump-hex.png Graphic file (type bmp)
+<figures/fig04-tcpdump-hex.png>
+
+
+[8]
+Overfull \vbox (9.22104pt too high) has occurred while \output is active []
+
+
+
+[9]
+Missing character: There is no ‏ (U+200F) in font Arial Unicode MS/OT:language=
+dflt;script=arab;mapping=persian-tex-text;!
+File: figures/fig05-register-read.png Graphic file (type bmp)
+<figures/fig05-register-read.png>
+Missing character: There is no ‏ (U+200F) in font Arial Unicode MS/OT:language=
+dflt;script=arab;mapping=persian-tex-text;!
+File: figures/fig07-network-setup.png Graphic file (type bmp)
+<figures/fig07-network-setup.png>
+Missing character: There is no ‏ (U+200F) in font Arial Unicode MS/OT:language=
+dflt;script=arab;mapping=persian-tex-text;!
+File: figures/fig08-tcp-server.png Graphic file (type bmp)
+<figures/fig08-tcp-server.png>
+
+
+[10]
+Missing character: There is no ‏ (U+200F) in font Arial Unicode MS/OT:language=
+dflt;script=arab;mapping=persian-tex-text;!
+File: figures/fig09-show-tables.png Graphic file (type bmp)
+<figures/fig09-show-tables.png>
 Missing character: There is no ‏ (U+200F) in font Arial Unicode MS/OT:language=
 dflt;script=arab;mapping=persian-tex-text;!
 
-Overfull \hbox (1.49721pt too wide) in paragraph at lines 38--39
-[][]\TU/ArialUnicodeMS(0)/b/n/12 fig۰۳-tcpdump-warning و fig۰۴-tcpdump-hex: خرو
-جی []\TU/ArialUnicodeMS(1)/m/n/12 tcpdump[] \TU/ArialUnicodeMS(0)/b/n/12 و نمای
- هگز INT (نوع=۱،[]
+LaTeX Font Warning: Font shape `TU/ArialUnicodeMS(1)/b/n' undefined
+(Font)              using `TU/ArialUnicodeMS(1)/m/n' instead on input line 166.
+
+
+LaTeX Font Info:    Font shape `TU/ArialUnicodeMS(1)/m/n' will be
+(Font)              scaled to size 14.4pt on input line 166.
+LaTeX Font Info:    Font shape `TU/ArialUnicodeMS(1)/b/n' will be
+(Font)              scaled to size 14.4pt on input line 166.
+File: figures/fig10-table-dump.png Graphic file (type bmp)
+<figures/fig10-table-dump.png>
+
+
+[11]
+Missing character: There is no ‏ (U+200F) in font Arial Unicode MS/OT:language=
+dflt;script=arab;mapping=persian-tex-text;!
+File: figures/fig11-ping-test.png Graphic file (type bmp)
+<figures/fig11-ping-test.png>
+Missing character: There is no ‏ (U+200F) in font Arial Unicode MS/OT:language=
+dflt;script=arab;mapping=persian-tex-text;!
+File: figures/fig12-iperf-setup.png Graphic file (type bmp)
+<figures/fig12-iperf-setup.png>
+
+
+[12]
+Missing character: There is no ‏ (U+200F) in font Arial Unicode MS/OT:language=
+dflt;script=arab;mapping=persian-tex-text;!
+File: figures/fig13-final-test.png Graphic file (type bmp)
+<figures/fig13-final-test.png>
+Missing character: There is no ٔ (U+0654) in font Arial Unicode MS/OT:language=
+dflt;script=arab;mapping=persian-tex-text;!
+Missing character: There is no ٔ (U+0654) in font Arial Unicode MS/OT:language=
+dflt;script=arab;mapping=persian-tex-text;!
+Missing character: There is no ٔ (U+0654) in font Arial Unicode MS/OT:language=
+dflt;script=arab;mapping=persian-tex-text;!
+Missing character: There is no ‏ (U+200F) in font Arial Unicode MS/OT:language=
+dflt;script=arab;mapping=persian-tex-text;!
+Missing character: There is no ‏ (U+200F) in font Arial Unicode MS/OT:language=
+dflt;script=arab;mapping=persian-tex-text;!
+(/usr/local/texlive/2025basic/texmf-dist/tex/latex/listings/lstlang1.sty
+File: lstlang1.sty 2024/09/23 1.10c listings language file
+)
+(/usr/local/texlive/2025basic/texmf-dist/tex/latex/listings/lstlang1.sty
+File: lstlang1.sty 2024/09/23 1.10c listings language file
+)
+
+[13]
+\endL or \endR problem (0 missing, 1 extra) in paragraph at lines 203--204
+[][][][] 
  []
 
+Missing character: There is no ‏ (U+200F) in font Arial Unicode MS/OT:language=
+dflt;script=arab;mapping=persian-tex-text;!
+Missing character: There is no ‏ (U+200F) in font [lmmono10-regular]:!
+Missing character: There is no ‏ (U+200F) in font [lmmono10-regular]:!
+Missing character: There is no ‏ (U+200F) in font [lmmono10-regular]:!
 
-
-
-Package fancyhdr Warning: \headheight is too small (12.0pt): 
-(fancyhdr)                Make it at least 14.49998pt, for example:
-(fancyhdr)                \setlength{\headheight}{14.49998pt}.
-(fancyhdr)                You might also make \topmargin smaller:
-(fancyhdr)                \addtolength{\topmargin}{-2.49998pt}.
-
-[2]
-Overfull \hbox (3.65848pt too wide) in paragraph at lines 41--42
-[][]\TU/ArialUnicodeMS(0)/b/n/12 fig۰۹-show-tables، fig۱۰-table-dump: بررسی جدو
-ل []\TU/ArialUnicodeMS(1)/m/n/12 MyIngress.l2_fwd[] \TU/ArialUnicodeMS(0)/b/n/1
-2 و ورودی‌های مقصد[]
+\endL or \endR problem (0 missing, 1 extra) in paragraph at lines 209--210
+[][][][] 
  []
 
-) (./Template.bbl
+Missing character: There is no ‏ (U+200F) in font Arial Unicode MS/OT:language=
+dflt;script=arab;mapping=persian-tex-text;!
+Missing character: There is no ‏ (U+200F) in font [lmmono10-regular]:!
+Missing character: There is no ‏ (U+200F) in font [lmmono10-regular]:!
+Missing character: There is no ‏ (U+200F) in font [lmmono10-regular]:!
+Missing character: There is no ‏ (U+200F) in font [lmmono10-regular]:!
+Missing character: There is no ‏ (U+200F) in font [lmmono10-regular]:!
+Missing character: There is no ‏ (U+200F) in font [lmmono10-regular]:!
+
+\endL or \endR problem (0 missing, 1 extra) in paragraph at lines 216--217
+[][][][] 
+ []
+
+Missing character: There is no ٔ (U+0654) in font Arial Unicode MS/OT:language=
+dflt;script=arab;mapping=persian-tex-text;!
+Missing character: There is no ٔ (U+0654) in font Arial Unicode MS/OT:language=
+dflt;script=arab;mapping=persian-tex-text;!
+Missing character: There is no ٔ (U+0654) in font Arial Unicode MS/OT:language=
+dflt;script=arab;mapping=persian-tex-text;!
+
+
+[14]) (./Template.bbl
 
 LaTeX Warning: Empty `thebibliography' environment on input line 6.
 
 )
 
-
-Package fancyhdr Warning: \headheight is too small (12.0pt): 
-(fancyhdr)                Make it at least 14.49998pt, for example:
-(fancyhdr)                \setlength{\headheight}{14.49998pt}.
-(fancyhdr)                You might also make \topmargin smaller:
-(fancyhdr)                \addtolength{\topmargin}{-2.49998pt}.
-
-[3] (./Template.aux)
+[15] (./Template.aux)
  ***********
 LaTeX2e <2024-11-01> patch level 2
 L3 programming layer <2025-01-18>
@@ -1403,15 +1629,15 @@ L3 programming layer <2025-01-18>
 LaTeX Font Warning: Some font shapes were not available, defaults substituted.
 
 Package rerunfilecheck Info: File `Template.out' has not changed.
-(rerunfilecheck)             Checksum: D41D8CD98F00B204E9800998ECF8427E;0.
+(rerunfilecheck)             Checksum: AD3CCE634478F499AC963253D65E7751;9045.
  ) 
 Here is how much of TeX's memory you used:
- 28913 strings out of 475366
- 610365 string characters out of 5762340
- 1013913 words of memory out of 5000000
- 51360 multiletter control sequences out of 15000+600000
- 567009 words of font info for 77 fonts, out of 8000000 for 9000
+ 30446 strings out of 475366
+ 636374 string characters out of 5762340
+ 1252227 words of memory out of 5000000
+ 52849 multiletter control sequences out of 15000+600000
+ 567049 words of font info for 82 fonts, out of 8000000 for 9000
  319 hyphenation exceptions out of 8191
- 84i,11n,93p,1185b,455s stack positions out of 10000i,1000n,20000p,200000b,200000s
+ 84i,12n,93p,1185b,1099s stack positions out of 10000i,1000n,20000p,200000b,200000s
 
-Output written on Template.xdv (3 pages, 35384 bytes).
+Output written on Template.xdv (15 pages, 111816 bytes).

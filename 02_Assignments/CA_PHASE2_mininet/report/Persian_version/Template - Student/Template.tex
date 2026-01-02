@@ -9,11 +9,13 @@
 }
 \usepackage{graphicx}
 \usepackage{tikz}
+\usepackage{xcolor}
 \usepackage{amsmath,amssymb}
 \usepackage{enumitem}
 \usepackage{subcaption}
 \usepackage{mathtools}
 \usepackage{amsthm}
+\usepackage{listings}
 \makeatletter
 \def\verbatim@font{\linespread{1}\normalfont\ttfamily}
 \makeatother
@@ -35,6 +37,7 @@
 \chead{\courseName}
 \lhead{\thepage}  
 \rhead{\homeworkName}
+\setlength{\headheight}{15pt}
 \renewcommand{\headrulewidth}{1pt}
 \renewcommand{\footrulewidth}{0pt} 
 \fancypagestyle{first}{% 
@@ -70,8 +73,20 @@
 
 \renewcommand{\baselinestretch}{1.5} 
 
+% --- Listings style (Python/P4/CLI snippets) ---
+\lstset{
+	basicstyle=\ttfamily\small,
+	keywordstyle=\color{blue},
+	commentstyle=\color{gray},
+	stringstyle=\color{teal},
+	showstringspaces=false,
+	breaklines=true,
+	frame=single,
+	columns=fullflexible
+}
+
 \begin{document}
-	\graphicspath{{../LaTeX_Common/cover/},{img/}}
+	\graphicspath{{../LaTeX_Common/cover/},{figures/},{img/}}
 	\pagenumbering{gobble} 
 	\input{../LaTeX_Common/cover/hwcover.tex}
 
