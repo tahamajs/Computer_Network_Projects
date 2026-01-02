@@ -2,39 +2,23 @@
 % Overview: Routing families (LS vs DV)
 % ---------------------------------------------------------
 
-\subsection*{English — Complete Answer (clean + extended)}
-Routing is the art of choosing paths so packets can travel from a source to a destination. Two big families dominate the design space: \textbf{Link-State (LS)} and \textbf{Distance-Vector (DV)}.
 
-\paragraph{What each family really does.}
-\begin{itemize}
-    \item \textbf{Link-State (LS):} Every router floods compact link-state advertisements (LSAs) so that all routers reconstruct the same weighted graph (the LSDB). Each router then runs Dijkstra locally to derive its own forwarding table. Classical examples: OSPF, IS-IS.
-    \item \textbf{Distance-Vector (DV):} Routers only talk to direct neighbors, sharing their best-known costs to every destination. Updates follow Bellman–Ford: $d_x(y)=\min_{v\in N(x)}\{c(x,v)+d_v(y)\}$. Classical examples: RIP; BGP is a policy-rich path-vector cousin.
-\end{itemize}
-
-\paragraph{Complexity and scaling.} LS floods cost more messages ($O(N\times E)$) but converge fast and deterministically; DV is lighter per round (neighbor-only exchanges) but can need multiple rounds to settle. In very large domains, LS often wins on predictability, while DV wins on simplicity.
-
-\paragraph{Convergence and failure modes.} LS reacts quickly after one flood + one Dijkstra run. DV can suffer from slow bad-news propagation (\emph{count-to-infinity}); mitigations include split horizon, poisoned reverse, hold-down timers, and capped metrics (e.g., 16 in RIP).
-
-\paragraph{Policy and control.} LS is mostly about shortest paths on fixed metrics; policy is limited to cost tuning and areas. DV, especially BGP, is heavily policy-driven: import/export filters, local-pref, AS-PATH shaping, and communities shape end-to-end reachability beyond pure shortest-path thinking.
-
-\paragraph{When to use which.} Use LS inside an AS when you want fast, predictable convergence and uniform topology knowledge (data centers, campus cores). Use DV/path-vector when administrative autonomy and policy dominate (interdomain routing with BGP) or when the network is small/simple (RIP).
-
-\subsection*{فارسی — پاسخ کامل (تمیز و مفصل)}
-مسیریابی هنر انتخاب مسیر برای جابجایی بسته‌هاست. دو خانوادهٔ اصلی داریم: \textbf{حالت لینک (LS)} و \textbf{بردار فاصله (DV)}.
+\subsection*{نکات اولیه}
+مسیریابی هنر انتخاب مسیر برای جابجایی بسته‌هاست. دو خانوادهٔ اصلی داریم: \textbf{حالت لینک ($LS$)} و \textbf{بردار فاصله ($DV$)}.
 
 \paragraph{ماهیت هر خانواده}
 \begin{itemize}
-    \item \textbf{حالت لینک (LS):} هر روتر لینک‌های خودش را به‌صورت \lr{LSA} منتشر می‌کند تا همهٔ روترها یک گراف وزن‌دار یکسان (\lr{LSDB}) بسازند؛ سپس هر روتر به‌طور مستقل دایکسترا را اجرا می‌کند. نمونه‌ها: \lr{OSPF}، \lr{IS-IS}.
-    \item \textbf{بردار فاصله (DV):} هر روتر فقط با همسایهٔ مستقیم حرف می‌زند و بهترین هزینه‌هایش تا همهٔ مقاصد را می‌فرستد و دریافت می‌کند؛ به‌روزرسانی با فرمول بلمن–فورد انجام می‌شود: $d_x(y)=\min_{v\in N(x)}\{c(x,v)+d_v(y)\}$. نمونه‌ها: \lr{RIP}، و \lr{BGP} که نسخهٔ سیاست‌محورِ \lr{Path-Vector} است.
+    \item \textbf{حالت لینک ($LS$):} هر روتر لینک‌های خودش را به‌صورت \lr{LSA} منتشر می‌کند تا همهٔ روترها یک گراف وزن‌دار یکسان (\lr{LSDB}) بسازند؛ سپس هر روتر به‌طور مستقل دایکسترا را اجرا می‌کند. نمونه‌ها: \lr{OSPF}، \lr{IS-IS}.
+    \item \textbf{بردار فاصله ($DV$):} هر روتر فقط با همسایهٔ مستقیم حرف می‌زند و بهترین هزینه‌هایش تا همهٔ مقاصد را می‌فرستد و دریافت می‌کند؛ به‌روزرسانی با فرمول بلمن–فورد انجام می‌شود: $d_x(y)=\min_{v\in N(x)}\{c(x,v)+d_v(y)\}$. نمونه‌ها: \lr{RIP}، و \lr{BGP} که نسخهٔ سیاست‌محورِ \lr{Path-Vector} است.
 \end{itemize}
 
-\paragraph{پیچیدگی و مقیاس‌پذیری} در LS پیام‌رسانی بیشتر است (سیلابی)، اما همگرایی سریع و قابل پیش‌بینی است. در DV هر دور سبک‌تر است (فقط همسایه‌ها) ولی ممکن است دورهای بیشتری تا همگرایی طول بکشد. در شبکه‌های بسیار بزرگ، LS برای پیش‌بینی‌پذیری، DV برای سادگی امتیاز می‌گیرد.
+\paragraph{پیچیدگی و مقیاس‌پذیری} در $LS$ پیام‌رسانی بیشتر است (سیلابی)، اما همگرایی سریع و قابل پیش‌بینی است. در $DV$ هر دور سبک‌تر است (فقط همسایه‌ها) ولی ممکن است دورهای بیشتری تا همگرایی طول بکشد. در شبکه‌های بسیار بزرگ، $LS$ برای پیش‌بینی‌پذیری، $DV$ برای سادگی امتیاز می‌گیرد.
 
-\paragraph{همگرایی و خطاها} LS پس از یک دور \lr{Flooding} و یک دایکسترا پایدار می‌شود. DV ممکن است در خبر بد کند باشد و گرفتار \lr{Count-to-Infinity} شود؛ راهکارها: \lr{Split Horizon}، \lr{Poisoned Reverse}، \lr{Hold-Down} و سقف متریک (مثل ۱۶ در \lr{RIP}).
+\paragraph{همگرایی و خطاها} $LS$ پس از یک دور \lr{Flooding} و یک دایکسترا پایدار می‌شود. $DV$ ممکن است در خبر بد کند باشد و گرفتار \lr{Count-to-Infinity} شود؛ راهکارها: \lr{Split Horizon}، \lr{Poisoned Reverse}، \lr{Hold-Down} و سقف متریک (مثل ۱۶ در \lr{RIP}).
 
-\paragraph{سیاست و کنترل} LS بیشتر «کوتاه‌ترین مسیر بر اساس متریک» است؛ سیاست عمدتاً از طریق تنظیم هزینه و تقسیم به نواحی اعمال می‌شود. DV به‌ویژه \lr{BGP} سیاست‌محور است: فیلتر ورودی/خروجی، \lr{Local-Pref}، دستکاری \lr{AS-PATH} و \lr{Communities} می‌توانند دسترسی را به دلخواه تغییر دهند.
+\paragraph{سیاست و کنترل} $LS$ بیشتر «کوتاه‌ترین مسیر بر اساس متریک» است؛ سیاست عمدتاً از طریق تنظیم هزینه و تقسیم به نواحی اعمال می‌شود. $DV$ به‌ویژه \lr{BGP} سیاست‌محور است: فیلتر ورودی/خروجی، \lr{Local-Pref}، دستکاری \lr{AS-PATH} و \lr{Communities} می‌توانند دسترسی را به دلخواه تغییر دهند.
 
-\paragraph{چه زمانی کدام را انتخاب کنیم} برای داخل یک \lr{AS} با نیاز به همگرایی سریع و دید کامل توپولوژی (دیتاسنتر، هستهٔ پردیس) LS انتخاب بهتری است. وقتی استقلال مدیریتی و سیاست اولویت دارد (مسیریابی بین‌دامنه با \lr{BGP}) یا شبکه کوچک و ساده است (\lr{RIP})، DV/Path-Vector منطقی‌تر است.
+\paragraph{چه زمانی کدام را انتخاب کنیم} برای داخل یک \lr{AS} با نیاز به همگرایی سریع و دید کامل توپولوژی (دیتاسنتر، هستهٔ پردیس) $LS$ انتخاب بهتری است. وقتی استقلال مدیریتی و سیاست اولویت دارد (مسیریابی بین‌دامنه با \lr{BGP}) یا شبکه کوچک و ساده است (\lr{RIP})، $DV/Path-Vector$ منطقی‌تر است.
 
 \subsection{الگوریتم‌های حالت لینک (\lr{Link State}): دید سراسری}
 در این رویکرد، فرض بر این است که هر روتر پیش از شروع محاسبات مسیریابی، اطلاعات کامل و به‌روزی از توپولوژی شبکه و هزینه تمام لینک‌ها در اختیار دارد.
@@ -121,39 +105,39 @@ Routing is the art of choosing paths so packets can travel from a source to a de
 
 \section{سوال ۱: مقایسه الگوریتم‌های مسیریابی متمرکز و توزیع‌شده}
 
-	extbf{ایدهٔ اصلی سوال:} فرق اصلی این دو رویکرد این است که «تصمیم‌گیری و دید شبکه» کجا جمع می‌شود.
+	$extbf${ایدهٔ اصلی سوال:} فرق اصلی این دو رویکرد این است که «تصمیم‌گیری و دید شبکه» کجا جمع می‌شود.
 
-\subsection*{۱) مسیریابی متمرکز (Centralized) یعنی چی؟}
+\subsection*{۱) مسیریابی متمرکز ($Centralized$) یعنی چی؟}
 در مسیریابی متمرکز، یک «مغز منطقیِ مرکزی» (مثلاً یک \lr{SDN Controller} یا یک سامانهٔ \lr{PCE}) تلاش می‌کند نمای کلی شبکه (توپولوژی + متریک لینک‌ها + سیاست‌ها) را جمع کند و بعد مسیرها را محاسبه و به تجهیزات شبکه اعمال کند.
 
 \begin{itemize}
     \item \textbf{چرخهٔ کنترل:} جمع‌آوری اطلاعات \(\rightarrow\) محاسبهٔ مسیر \(\rightarrow\) اعمال/پیکربندی روی دیتاپلین.
     \item \textbf{مزیت مهم:} امکان \lr{Traffic Engineering} و اعمال سیاست‌های سراسری (مثلاً «این لینک برای بکاپ»، «این ترافیک اولویت بالاتر دارد»).
-    \item \textbf{چالش:} اگر طراحی افزونگی نداشته باشد، می‌تواند \textbf{نقطهٔ شکست واحد} شود؛ بنابراین معمولاً کنترلرها به صورت چند نمونه (HA/Cluster) اجرا می‌شوند.
+    \item \textbf{چالش:} اگر طراحی افزونگی نداشته باشد، می‌تواند \textbf{نقطهٔ شکست واحد} شود؛ بنابراین معمولاً کنترلرها به صورت چند نمونه ($HA/Cluster$) اجرا می‌شوند.
     \item \textbf{چالش دوم:} تصمیم‌ها اگر دیر برسند (تاخیر در تله‌متری یا اعمال تنظیمات)، ممکن است با وضعیت واقعی شبکه هم‌زمان نباشند.
 \end{itemize}
 
-\subsection*{۲) مسیریابی توزیع‌شده (Distributed) یعنی چی؟}
+\subsection*{۲) مسیریابی توزیع‌شده ($Distributed$) یعنی چی؟}
 در مسیریابی توزیع‌شده، هیچ «مرکز واحدی» وجود ندارد که همه چیز را ببیند. روترها با یکدیگر پیام رد و بدل می‌کنند و هر روتر \textbf{خودش} مسیرهایش را محاسبه می‌کند.
 
 \begin{itemize}
     \item \textbf{مزیت مهم:} تاب‌آوری ذاتی؛ خرابی یک روتر معمولاً کل شبکه را فلج نمی‌کند.
     \item \textbf{مدل‌های رایج:}
     \begin{itemize}
-        \item \textbf{Link-State (مثل \lr{OSPF}):} همه یک نقشه مشابه دارند و هرکس دایکسترا را محلی اجرا می‌کند.
-        \item \textbf{Distance-Vector/Path-Vector (مثل \lr{RIP}/\lr{BGP}):} تبادل اطلاعات با همسایه‌ها و تکرار تا همگرایی.
+        \item \textbf{$Link-State$ (مثل \lr{OSPF}):} همه یک نقشه مشابه دارند و هرکس دایکسترا را محلی اجرا می‌کند.
+        \item \textbf{$Distance-Vector/Path-Vector$ (مثل \lr{RIP}/\lr{BGP}):} تبادل اطلاعات با همسایه‌ها و تکرار تا همگرایی.
     \end{itemize}
     \item \textbf{چالش:} اعمال سیاست «سراسری» سخت‌تر است و گاهی باید با دستکاری متریک/پالیسی به نتیجه نزدیک شد.
 \end{itemize}
 
-\subsection*{جمع‌بندی خیلی کوتاه (اما کاربردی)}
+\subsection*{جمع‌بندی }
 \begin{itemize}
-    \item اگر \textbf{بهینگی سراسری + سیاست دقیق} مهم است $\rightarrow$ متمرکز/SDN یا رویکرد هیبرید.
-    \item اگر \textbf{سادگی، استقلال و تحمل‌پذیری خرابی} مهم‌تر است $\rightarrow$ توزیع‌شده (OSPF/RIP/BGP).
+    \item اگر \textbf{بهینگی سراسری + سیاست دقیق} مهم است $\rightarrow$ متمرکز/$SDN$ یا رویکرد هیبرید.
+    \item اگر \textbf{سادگی، استقلال و تحمل‌پذیری خرابی} مهم‌تر است $\rightarrow$ توزیع‌شده ($OSPF/RIP/BGP$).
 \end{itemize}
 
 \fcolorbox{black}{gray!10}{\parbox{\textwidth}{
-	extbf{یک مثال برای هر کدام:}
+	\textbf{یک مثال برای هر کدام:}
 \begin{itemize}
     \item \textbf{متمرکز:} \lr{SDN Controller}-محور (مثلاً محاسبه مسیر توسط کنترلر و اعمال با \lr{OpenFlow}/\lr{NETCONF}).
     \item \textbf{توزیع‌شده:} \lr{OSPF} (داخل یک \lr{AS}) یا \lr{BGP} (بین \lr{AS}ها).
@@ -162,28 +146,28 @@ Routing is the art of choosing paths so packets can travel from a source to a de
 
 \hrulefill
 
-\section{سوال ۲: آیا BGP همیشه مسیر را با افزودن هویت خود به همه همسایه‌ها می‌فرستد؟}
+\section{سوال ۲: آیا $BGP$ همیشه مسیر را با افزودن هویت خود به همه همسایه‌ها می‌فرستد؟}
 
-	extbf{پاسخ کوتاه:} \textbf{False (غلط)}.
+	\textbf{پاسخ کوتاه:} \textbf{$False$ (غلط)}.
 
 \subsection*{چرا غلط است؟ (با دلیل ساده و دقیق)}
 این جمله دو بخش دارد که هر دو در حالت کلی درست نیست:
 \begin{itemize}
-    \item \textbf{«باید هویت خود را append کند»} \; فقط در بعضی سناریوهای \lr{eBGP} به شکل استاندارد اتفاق می‌افتد (افزودن \lr{AS} به \lr{AS-PATH}). در \lr{iBGP} معمولاً \lr{AS-PATH} با \lr{AS} خودتان prepend نمی‌شود.
-    \item \textbf{«و به همه همسایه‌ها بفرستد»} \; در \lr{BGP} اصولاً همه چیز \textbf{policy-based} است. ممکن است مسیر را یاد بگیرید ولی به بعضی همسایه‌ها export نکنید (peer/provider/customer، فیلترها، \lr{communities} مثل \lr{NO\_EXPORT}، و ...).
+    \item \textbf{«باید هویت خود را $append$ کند»} \; فقط در بعضی سناریوهای \lr{eBGP} به شکل استاندارد اتفاق می‌افتد (افزودن \lr{AS} به \lr{AS-PATH}). در \lr{iBGP} معمولاً \lr{AS-PATH} با \lr{AS} خودتان $prepend$ نمی‌شود.
+    \item \textbf{«و به همه همسایه‌ها بفرستد»} \; در \lr{BGP} اصولاً همه چیز \textbf{$policy-based$} است. ممکن است مسیر را یاد بگیرید ولی به بعضی همسایه‌ها $export$ نکنید ($peer/provider/customer$، فیلترها، \lr{communities} مثل \lr{$NO\_EXPORT$}، و ...).
 \end{itemize}
 
-\subsection*{فرق eBGP و iBGP را یک‌بار برای همیشه شفاف کنیم}
+\subsection*{فرق $eBGP$ و $iBGP$ را یک‌بار برای همیشه شفاف کنیم}
 \begin{itemize}
-    \item \textbf{eBGP (بین دو AS):} هنگام تبلیغ یک مسیر به بیرونِ \lr{AS}، روترِ مرزی معمولاً \lr{AS} خودش را به ابتدای \lr{AS-PATH} اضافه می‌کند. این مکانیزم یکی از پایه‌های جلوگیری از حلقه در سطح بین‌دامنه است.
-    \item \textbf{iBGP (داخل یک AS):} هدف، پخش مسیرهای خارجی داخل \lr{AS} است، نه ساختن \lr{AS-PATH} جدید. برای همین prepend کردن \lr{AS} خودمان اینجا معنی ندارد و مدل‌های مقیاس‌پذیری مثل \lr{Route Reflector} مطرح می‌شوند.
+    \item \textbf{$eBGP$ (بین دو $AS$):} هنگام تبلیغ یک مسیر به بیرونِ \lr{AS}، روترِ مرزی معمولاً \lr{AS} خودش را به ابتدای \lr{AS-PATH} اضافه می‌کند. این مکانیزم یکی از پایه‌های جلوگیری از حلقه در سطح بین‌دامنه است.
+    \item \textbf{$iBGP$ (داخل یک $AS$):} هدف، پخش مسیرهای خارجی داخل \lr{AS} است، نه ساختن \lr{AS-PATH} جدید. برای همین $prepend$ کردن \lr{AS} خودمان اینجا معنی ندارد و مدل‌های مقیاس‌پذیری مثل \lr{Route Reflector} مطرح می‌شوند.
 \end{itemize}
 
-\subsection*{یک مثال خیلی کوتاه از «policy همه چیز را تغییر می‌دهد»}
-فرض کنید روتر شما یک prefix را از یک \lr{peer} گرفته است. طبق سیاست‌های رایج، شما حق ندارید آن را به یک \lr{peer} دیگر یا \lr{provider} دیگر بدهید (برای اینکه \textbf{ترانزیت رایگان} نشوید). پس حتی اگر مسیر را گرفتید، الزاماً به همه منتشر نمی‌کنید.
+\subsection*{یک مثال خیلی کوتاه از «$policy$ همه چیز را تغییر می‌دهد»}
+فرض کنید روتر شما یک $prefix$ را از یک \lr{peer} گرفته است. طبق سیاست‌های رایج، شما حق ندارید آن را به یک \lr{peer} دیگر یا \lr{provider} دیگر بدهید (برای اینکه \textbf{ترانزیت رایگان} نشوید). پس حتی اگر مسیر را گرفتید، الزاماً به همه منتشر نمی‌کنید.
 
 \fcolorbox{black}{blue!5}{\parbox{\textwidth}{
-	extbf{نتیجهٔ نهایی سوال ۲:} جملهٔ داده‌شده در حالت کلی غلط است؛ append/advertise در \lr{BGP} به \lr{eBGP vs iBGP} و مهم‌تر از آن \textbf{سیاست‌های import/export} وابسته است.
+	\textbf{نتیجهٔ نهایی سوال ۲:} جملهٔ داده‌شده در حالت کلی غلط است؛ $append/advertise$ در \lr{BGP} به \lr{eBGP vs iBGP} و مهم‌تر از آن \textbf{سیاست‌های $import/export$} وابسته است.
 }}
 
 \section{سوال ۳: مهندسی معکوس الگوریتم دایکسترا}
@@ -295,23 +279,23 @@ $$ c(W,X) = D(X) - D(W) = 6 - 4 = \fcolorbox{black}{green!10}{$\mathbf{2}$} $$
 
 \subsection{بخش (ج): مشکل افزایش هزینه لینک}
 
-عبارت \textit{«Good news travels fast»} در الگوریتم بردار فاصله به این اشاره دارد که کاهش هزینه‌ها به سرعت در شبکه منتشر می‌شود. اما وقتی هزینه لینک \textbf{افزایش} می‌یابد، مشکل معروفی به نام:
+عبارت \textit{«$Good news travels fast$»} در الگوریتم بردار فاصله به این اشاره دارد که کاهش هزینه‌ها به سرعت در شبکه منتشر می‌شود. اما وقتی هزینه لینک \textbf{افزایش} می‌یابد، مشکل معروفی به نام:
 
 \fcolorbox{black}{red!10}{
     \parbox{\textwidth}{
     \centering
-    \textbf{Count-to-Infinity} (شمارش تا بی‌نهایت)
+    \textbf{$Count-to-Infinity$} (شمارش تا بی‌نهایت)
     }
 }
 
-رخ می‌دهد. در این مشکل، روترها به تدریج هزینه‌های خود را افزایش می‌دهند (در هر iteration یک واحد) تا سرانجام به مقدار بی‌نهایت برسند. این فرآیند می‌تواند بسیار کند باشد و باعث ناپایداری موقت شبکه شود.
+رخ می‌دهد. در این مشکل، روترها به تدریج هزینه‌های خود را افزایش می‌دهند (در هر $iteration$ یک واحد) تا سرانجام به مقدار بی‌نهایت برسند. این فرآیند می‌تواند بسیار کند باشد و باعث ناپایداری موقت شبکه شود.
 
 \textbf{علت:} روترها اطلاعات قدیمی و نادرست را از همسایگان خود دریافت می‌کنند و بر اساس آن تصمیم‌گیری می‌کنند، بدون اینکه بدانند مسیر اعلام شده توسط همسایه در واقع از خودشان عبور می‌کند.
 
 \textbf{راهکارها:}
 \begin{itemize}
-    \item \textbf{Split Horizon:} مسیری که از همسایه‌ای یاد گرفته شده، به همان همسایه تبلیغ نمی‌شود.
-    \item \textbf{Poisoned Reverse:} مسیری که از همسایه‌ای یاد گرفته شده، با هزینه $\infty$ به آن همسایه اعلام می‌شود.
+    \item \textbf{$Split Horizon$:} مسیری که از همسایه‌ای یاد گرفته شده، به همان همسایه تبلیغ نمی‌شود.
+    \item \textbf{$Poisoned Reverse$:} مسیری که از همسایه‌ای یاد گرفته شده، با هزینه $\infty$ به آن همسایه اعلام می‌شود.
 \end{itemize}
 
 
@@ -402,7 +386,7 @@ $$ c(W,X) = D(X) - D(W) = 6 - 4 = \fcolorbox{black}{green!10}{$\mathbf{2}$} $$
 
 \hrulefill
 
-\subsection*{داده‌های مسئله}
+\section{سوال ۶}
 با توجه به شکل و توضیحات صورت سوال، اطلاعات اولیه شبکه به شرح زیر است:
 \begin{itemize}
     \item گره $x$ دارای دو همسایهٔ مستقیم $w$ و $y$ است.
@@ -483,7 +467,7 @@ $$ D^{new}_x(u) = \min \{ \underbrace{2 + 5}_{7}, \quad \underbrace{3 + 6}_{9} \
 
 \subsection*{بخش (ﺝ): تغییری که منجر به ارسال آپدیت نشود}
 
-	extbf{ایدهٔ کلیدی:} باید تغییری بدهیم که خروجی $\min(c_w+5,\;c_y+6)$ ثابت بماند.
+	\textbf{ایدهٔ کلیدی:} باید تغییری بدهیم که خروجی $\min(c_w+5,\;c_y+6)$ ثابت بماند.
 
 مثلاً اگر در وضعیت فعلی مسیر بهینه از طریق $w$ است ($c_w+5 \le c_y+6$)، کافی است $c_y$ را طوری تغییر دهیم که همچنان:
 $$ c_w+5 \le c_y'+6 $$
@@ -566,7 +550,7 @@ $$ D_{new}(u) = \min(2+5, 4+6) = \min(7, 10) = 7 $$
 \fcolorbox{black}{red!10}{
     \parbox{\textwidth}{
     \textbf{نتیجه‌گیری:} 
-    اگر تغییرات هزینه لینک بر روی مسیری اعمال شود که در حال حاضر \textbf{مسیر فعال (Active Route)} نیست و این تغییر آنقدر شدید نباشد که آن را تبدیل به مسیر فعال کند، مقدار $D_x(u)$ ثابت مانده و هیچ ترافیک کنترلی (آپدیت) تولید نمی‌شود.
+    اگر تغییرات هزینه لینک بر روی مسیری اعمال شود که در حال حاضر \textbf{مسیر فعال ($Active Route$)} نیست و این تغییر آنقدر شدید نباشد که آن را تبدیل به مسیر فعال کند، مقدار $D_x(u)$ ثابت مانده و هیچ ترافیک کنترلی (آپدیت) تولید نمی‌شود.
     }
 }
 
@@ -628,7 +612,7 @@ Algorithm Distance_Vector_Node_x:
 
 \subsection*{توپولوژی و فرضیات اولیه}
 شبکه‌ای متشکل از چهار گره $x, y, z, w$ را در نظر بگیرید که در آن $x$ مقصد نهایی است و \lr{Poisoned Reverse} فعال است.
-	extbf{هزینه‌ها (طبق شکل سوال):}
+	\textbf{هزینه‌ها (طبق شکل سوال):}
 \begin{itemize}
     \item \textbf{لینک اصلی:} $c(x,y) = 4$ (مسیر بهینه فعلی).
     \item \textbf{لینک پشتیبان:} $c(x,z) = 50$ (مسیر گران‌قیمت و غیرفعال).
@@ -642,7 +626,7 @@ Algorithm Distance_Vector_Node_x:
     \item $D_w(x)=1+4=5$ (از طریق $y$)
     \item $D_z(x)=1+4=5$ (از طریق $y$)
 \end{itemize}
-پس $y,w,z$ همین مقادیر را به یکدیگر اعلام می‌کنند (با این تفاوت که در poisoned reverse، $w$ و $z$ به خودِ $y$ مقدار $\infty$ می‌گویند چون next-hop آن‌ها برای $x$، $y$ است).
+پس $y,w,z$ همین مقادیر را به یکدیگر اعلام می‌کنند (با این تفاوت که در $poisoned reverse$، $w$ و $z$ به خودِ $y$ مقدار $\infty$ می‌گویند چون $next-hop$ آن‌ها برای $x$، $y$ است).
 
 \subsubsection{تحلیل وضعیت شبکه در حالت پایدار (\lr{$Steady\ State$})}
 قبل از وقوع هرگونه خرابی، شبکه همگرا شده و جداول مسیریابی به شرح زیر تثبیت شده‌اند:
@@ -690,7 +674,7 @@ Algorithm Distance_Vector_Node_x:
 
 \hrulefill
 
-\subsection*{بخش (ب): آیا با افزایش $c(x,y)$ به ۶۰ باز هم Count-to-Infinity رخ می‌دهد؟ چند دور؟}
+\subsection*{بخش (ب): آیا با افزایش $c(x,y)$ به ۶۰ باز هم $Count-to-Infinity$ رخ می‌دهد؟ چند دور؟}
 فرض کنید هزینه لینک اصلی $c(x,y)$ ناگهان از ۴ به \textbf{۶۰} افزایش یابد. بیایید ببینیم چگونه الگوریتم وارد فاز ناپایدار می‌شود.
 
 \subsubsection{گام ۱: شوک اولیه و تصمیم‌گیری \lr{$y$}}
@@ -749,9 +733,9 @@ $w$ مسیرش را روی $y$ نگه می‌دارد اما هزینه را ب�
 \end{itemize}
 این شمارش ($7, 8, 9, \dots$) آنقدر ادامه می‌یابد تا مقدار تخمینیِ مسیر حلقه برای $z$ از مسیر مستقیم $50$ بدتر شود؛ در آن لحظه $z$ مسیر مستقیم را انتخاب می‌کند و شبکه به حالت پایدار جدید می‌رسد.
 
-	extbf{تخمین تعداد دورها (همگام):}
-با توجه به الگوی جدول، مقدار $D_z(x)$ هر \textbf{۳ دور} یک‌بار یک واحد زیاد می‌شود (در دورهای 2،5،8،...). برای اینکه $z$ از مسیر غیرمستقیم منصرف شود باید به جایی برسد که مسیر از طریق $w$ حداقل ۵۱ شود (چون $50$ مسیر مستقیم است).
-در عمل، این اتفاق حدوداً حوالی \textbf{دور 47} رخ می‌دهد و یکی دو دور بعد شبکه تثبیت می‌شود.
+	\textbf{تخمین تعداد دورها (همگام):}
+با توجه به الگوی جدول، مقدار $D_z(x)$ هر \textbf{۳ دور} یک‌بار یک واحد زیاد می‌شود (در دورهای $2،5،8$،...). برای اینکه $z$ از مسیر غیرمستقیم منصرف شود باید به جایی برسد که مسیر از طریق $w$ حداقل ۵۱ شود (چون $50$ مسیر مستقیم است).
+در عمل، این اتفاق حدوداً حوالی \textbf{دور $47$} رخ می‌دهد و یکی دو دور بعد شبکه تثبیت می‌شود.
 
 \hrulefill
 
@@ -809,7 +793,7 @@ $w$ مسیرش را روی $y$ نگه می‌دارد اما هزینه را ب�
 \end{table}
 
 \fcolorbox{black}{green!10}{\parbox{\textwidth}{
-	extbf{پاسخ نهایی سوال ۷:}
+	\textbf{پاسخ نهایی سوال ۷:}
 \begin{itemize}
     \item (الف) $D_y(x)=4$، $D_w(x)=5$، $D_z(x)=5$.
     \item (ب) بله، با وجود \lr{Poisoned Reverse} در حلقهٔ ۳ نودی هنوز \lr{Count-to-Infinity} رخ می‌دهد؛ حدوداً تا حوالی دور 47 (و یکی دو دور بعدش برای تثبیت کامل) طول می‌کشد.
@@ -991,22 +975,22 @@ $z$ قطعاً مسیر ۱ را انتخاب می‌کند. چون به $w$ وا
         \textbf{مرحله} & \textbf{مجموعه $N'$ (گره‌های تثبیت شده)} & \textbf{$D(v),p(v)$} & \textbf{$D(u),p(u)$} & \textbf{$D(w),p(w)$} & \textbf{$D(y),p(y)$} & \textbf{$D(z),p(z)$} \\
         \hline
         % Step 0
-        0 & $\{x\}$ & \textcolor{blue}{\textbf{1, x}} & 3, x & 6, x & $\infty$ & $\infty$ \\
+        0 & $\{x\}$ & \textcolor{blue}{\textbf{$1, x$}} & $3, x $& $6, x $& $\infty$ & $\infty$ \\
         \hline
         % Step 1
-        1 & $\{x, \mathbf{v}\}$ & \cellcolor{green!10}1, x & \textcolor{blue}{\textbf{3, x}} & 4, v & $\infty$ & $\infty$ \\
+        1 & $\{x, \mathbf{v}\}$ & \cellcolor{green!10}$1, x$ & \textcolor{blue}{\textbf{$3, x$}} & $4, v$ & $\infty$ & $\infty$ \\
         \hline
         % Step 2
-        2 & $\{x, v, \mathbf{u}\}$ & \cellcolor{green!10}1, x & \cellcolor{green!10}3, x & \textcolor{blue}{\textbf{4, v}} & 4, u & $\infty$ \\
+        2 & $\{x, v, \mathbf{u}\}$ & \cellcolor{green!10}$1, x $& \cellcolor{green!10}$3, x$ & \textcolor{blue}{\textbf{$4, v$}} & $4, u$ & $\infty$ \\
         \hline
         % Step 3
-        3 & $\{x, v, u, \mathbf{w}\}$ & \cellcolor{green!10}1, x & \cellcolor{green!10}3, x & \cellcolor{green!10}4, v & \textcolor{blue}{\textbf{4, u}} & $\infty$ \\
+        3 & $\{x, v, u, \mathbf{w}\}$ & \cellcolor{green!10}$1, x$ & \cellcolor{green!10}$3, x$ & \cellcolor{green!10}$4, v$ & \textcolor{blue}{\textbf{$4, u$}} & $\infty$ \\
         \hline
         % Step 4
-        4 & $\{x, v, u, w, \mathbf{y}\}$ & \cellcolor{green!10}1, x & \cellcolor{green!10}3, x & \cellcolor{green!10}4, v & \cellcolor{green!10}4, u & \textcolor{blue}{\textbf{6, y}} \\
+        4 & $\{x, v, u, w, \mathbf{y}\}$ & \cellcolor{green!10}$1, x $& \cellcolor{green!10}$3, x $& \cellcolor{green!10}$4, v$ & \cellcolor{green!10}$4, u$ & \textcolor{blue}{\textbf{$6, y$}} \\
         \hline
         % Step 5
-        5 & $\{x, v, u, w, y, \mathbf{z}\}$ & \cellcolor{green!10}1, x & \cellcolor{green!10}3, x & \cellcolor{green!10}4, v & \cellcolor{green!10}4, u & \cellcolor{green!10}6, y \\
+        5 & $\{x, v, u, w, y, \mathbf{z}\}$ & \cellcolor{green!10}$1, x$ & \cellcolor{green!10}$3, x$ & \cellcolor{green!10}$4, v$ & \cellcolor{green!10}$4, u$ & \cellcolor{green!10}$6, y$ \\
         \hline
     \end{tabular}
     \label{tab:dijkstra}
@@ -1117,9 +1101,9 @@ $z$ قطعاً مسیر ۱ را انتخاب می‌کند. چون به $w$ وا
 
 در هر تکرار (\lr{Iteration})، الگوریتم مراحل زیر را طی می‌کند:
 \begin{itemize}
-    \item \textbf{انتخاب (Selection):} گره‌ای از خارج مجموعه $N'$ که کمترین هزینه ($D$) را دارد انتخاب کرده و به $N'$ اضافه می‌کند.
-    \item \textbf{آرام‌سازی (Relaxation):} همسایگان گره جدید را چک می‌کند تا ببیند آیا عبور از این گره جدید، مسیر رسیدن به آن‌ها را کوتاه‌تر می‌کند یا خیر. فرمول به‌روزرسانی:
-    $$ D(v) = \min( D(v), \quad D(new\_node) + c(new\_node, v) ) $$
+    \item \textbf{انتخاب ($Selection$):} گره‌ای از خارج مجموعه $N'$ که کمترین هزینه ($D$) را دارد انتخاب کرده و به $N'$ اضافه می‌کند.
+    \item \textbf{آرام‌سازی ($Relaxation$):} همسایگان گره جدید را چک می‌کند تا ببیند آیا عبور از این گره جدید، مسیر رسیدن به آن‌ها را کوتاه‌تر می‌کند یا خیر. فرمول به‌روزرسانی:
+    $$ D(v) = \min( D(v), \quad D(new_node) + c(new_node, v) ) $$
 \end{itemize}
 
 \noindent\rule{\textwidth}{1pt}
@@ -1166,7 +1150,7 @@ $z$ قطعاً مسیر ۱ را انتخاب می‌کند. چون به $w$ وا
 $$ c(x,v)=3, \quad c(x,w)=6, \quad c(x,y)=6, \quad c(x,z)=8 $$
 لینک مستقیم به $u$ وجود ندارد (پس $\infty$).
 
-\subsubsection*{تحلیل دقیق و گام‌به‌گام (Trace) بر اساس تصویر}
+\subsubsection*{تحلیل دقیق و گام‌به‌گام ($Trace$) بر اساس تصویر}
 
 \textbf{۱. مقداردهی اولیه ($Initialization$):}
 \begin{itemize}
@@ -1276,7 +1260,7 @@ $$ c(x,v)=3, \quad c(x,w)=6, \quad c(x,y)=6, \quad c(x,z)=8 $$
 \begin{itemize}
     \item \textbf{\lr{eBGP}:} برای تبادل مسیر بین \lr{AS}های مختلف (روترهای مرزی).
     \item \textbf{\lr{iBGP}:} برای توزیع مسیرهای خارجی درون یک \lr{AS} بین روترهای داخلی.
-    \item \textbf{\lr{OSPF/RIP}:} فقط برای مسیریابی داخلی استفاده می‌شوند و اطلاعاتی درباره پیشوندهای خارجی ندارند (مگر با redistribution).
+    \item \textbf{\lr{OSPF/RIP}:} فقط برای مسیریابی داخلی استفاده می‌شوند و اطلاعاتی درباره پیشوندهای خارجی ندارند (مگر با $redistribution$).
 \end{itemize}
 \section*{تحلیل دقیق و کامل پروتکل‌های مسیریابی در شبکه چند-\lr{AS}}
 
@@ -1349,8 +1333,8 @@ $$ c(x,v)=3, \quad c(x,w)=6, \quad c(x,y)=6, \quad c(x,z)=8 $$
 
 \subsection*{جمع‌بندی نهایی}
 \begin{itemize}
-    \item \textbf{یادگیری از همسایه خارجی (AS دیگر):} همیشه \textbf{\lr{eBGP}}.
-    \item \textbf{یادگیری پیشوند خارجی در داخل AS:} همیشه \textbf{\lr{iBGP}}.
+    \item \textbf{یادگیری از همسایه خارجی ($AS$ دیگر):} همیشه \textbf{\lr{eBGP}}.
+    \item \textbf{یادگیری پیشوند خارجی در داخل $AS$:} همیشه \textbf{\lr{iBGP}}.
     \item پروتکل‌های \textbf{\lr{RIP}} و \textbf{\lr{OSPF}} فقط زیرساخت ارتباطی داخلی را فراهم می‌کنند تا بسته‌های \lr{BGP} (که روی \lr{TCP} سوار هستند) بتوانند بین روترها جابجا شوند، اما خودشان مسیر $x$ را حمل نمی‌کنند.
 \end{itemize}
 \hrulefill
@@ -1421,21 +1405,21 @@ $Z$ از طریق $Y$ یاد می‌گیرد که شبکه $X$ وجود دارد
 \subsection*{ شبه‌کد پیاده‌سازی سیاست در روتر \lr{$Z$}}
 برای درک عملیاتی، منطق پیکربندی روتر $Z$ به صورت زیر خواهد بود:
 
-\begin{verbatim}
-! تعریف لیست دسترسی برای شناسایی شبکه X
+\begin{latin}
+\begin{lstlisting}[caption={پیکربندی فیلترینگ خروجی در سیسکو IOS}]
+! @\rl{تعریف لیست دسترسی برای شناسایی شبکه X}@
 ip prefix-list Network_X permit 100.1.0.0/16
 
-! تعریف نقشه مسیر (Route Map) برای همسایگان دیگر (مثلاً Provider_A)
+! @\rl{تعریف نقشه مسیر برای همسایگان دیگر (مثلاً Provider\_A)}@
 route-map TO_PROVIDER_A deny 10
  match ip address prefix-list Network_X
 !
 route-map TO_PROVIDER_A permit 20
  match ip address prefix-list My_Own_Prefixes
 
-! نتیجه: مسیر X فیلتر شده و به اینترنت تبلیغ نمی‌شود.
-\end{verbatim}
-
-
+! @\rl{نتیجه: مسیر X فیلتر شده و به اینترنت تبلیغ نمی‌شود.}@
+\end{lstlisting}
+\end{latin}
 \section*{تحلیل جامع سیاست‌های مسیریابی و کنترل ترانزیت در پروتکل \lr{BGP}}
 
 \begin{tcolorbox}[colback=blue!5, title=طرح مسئله و الزامات سناریو]
@@ -1497,28 +1481,29 @@ $Z$ از طریق $Y$ یاد می‌گیرد که شبکه $X$ وجود دارد
     \textit{«مسیری که از یک همتا (\lr{Peer}) یا فراهم‌کننده (\lr{Provider}) یاد گرفته می‌شود، تنها باید به مشتریان (\lr{Customers}) خودی تبلیغ شود و هرگز نباید به سایر همتاها یا فراهم‌کنندگان بازنشر گردد.»}
 \end{quote}
 
-این قانون تضمین می‌کند که هیچ‌کس به صورت رایگان ترافیک همتای خود را به همتای دیگر ترانزیت نکند (Free-Riding جلوگیری شود). بنابراین خواستهٔ $Z$ نه تنها شدنی است، بلکه رفتار نرمال و استاندارد در اینترنت محسوب می‌شود.
+این قانون تضمین می‌کند که هیچ‌کس به صورت رایگان ترافیک همتای خود را به همتای دیگر ترانزیت نکند ($Free-Riding$ جلوگیری شود). بنابراین خواستهٔ $Z$ نه تنها شدنی است، بلکه رفتار نرمال و استاندارد در اینترنت محسوب می‌شود.
 
 \subsection*{۱۰.۴. مثال عملی پیکربندی}
 برای درک بهتر، منطق پیکربندی در روتر $Z$ به صورت شبه‌کد زیر خواهد بود:
 
 \begin{latin}
-\begin{verbatim}
-! 1. Define prefix-list for Network X
-ip prefix-list NETWORK_X permit 100.1.0.0/16
+\begin{lstlisting}[caption={ $IOS$}]
+! @\rl{تعریف لیست دسترسی برای شناسایی شبکه $X$}@
+ip prefix-list Network_X permit 100.1.0.0/16
 
-! 2. Apply Route-Map to neighbor (e.g., Provider_A)
-router bgp 65003
- neighbor 203.0.113.1 route-map FILTER_TRANSIT out
-
-! 3. Route-Map Logic
-route-map FILTER_TRANSIT deny 10
- match ip address prefix-list NETWORK_X  ! Don't advertise X
+! @\rl{تعریف نقشه مسیر برای همسایگان دیگر (مثلاً $Provider\_A$)}@
+route-map TO_PROVIDER_A deny 10
+ match ip address prefix-list Network_X
 !
-route-map FILTER_TRANSIT permit 20
- match ip address prefix-list MY_PREFIXES ! Advertise my own IPs
-\end{verbatim}
+route-map TO_PROVIDER_A permit 20
+ match ip address prefix-list My_Own_Prefixes
+
+! @\rl{نتیجه: مسیر $X$ فیلتر شده و به اینترنت تبلیغ نمی‌شود.}@
+\end{lstlisting}
 \end{latin}
+
+
+
 
 \begin{tcolorbox}[colback=green!10, title=جمع‌بندی نهایی]
 بله، پروتکل \lr{BGP} به طور کامل به $Z$ اجازه می‌دهد تا این سیاست را پیاده‌سازی کند.
@@ -1533,137 +1518,161 @@ route-map FILTER_TRANSIT permit 20
 % Q11 — ICMP Ping/Traceroute write-up (expanded, still not too formal)
 % =========================================================
 
-\subsection{مقدمه و معماری سیستم}
-پروتکل \lr{$ICMP\ (Internet\ Control\ Message\ Protocol)$} ستون فقرات عیب‌یابی در لایه شبکه است. این پروژه شامل پیاده‌سازی دو ابزار اصلی با استفاده از «سوکت‌های خام» (\lr{$Raw\ Sockets$}) در پایتون است. هدف اصلی، درک نحوه ساخت بسته‌ها در سطح بایت، محاسبه چک‌سام (\lr{$Checksum$}) و مدیریت پیام‌های خطای شبکه است.
+\section{مقدمه و معماری پروژه}
+\begin{tcolorbox}[colback=blue!5, title=هدف پروژه]
+این پروژه با هدف پیاده‌سازی سطح پایین پروتکل \lr{ICMP (Internet Control Message Protocol)} انجام شده است. برخلاف ابزارهای آماده سیستم‌عامل، در اینجا با استفاده از \lr{Raw Sockets}، بسته‌ها بایت به بایت ساخته و مدیریت می‌شوند. این رویکرد به ما اجازه می‌دهد تا مکانیزم‌های دقیق \lr{Checksum}، کپسوله‌سازی بسته‌ها و مدیریت خطاهای لایه شبکه را درک کنیم.
+\end{tcolorbox}
 
-\subsubsection{ساختار بسته \lr{$ICMP$}}
-بسته‌های ساخته شده در این پروژه دقیقاً از ساختار استاندارد پیروی می‌کنند:
-\begin{table}[H]
-\centering
-\caption{ساختار بسته \lr{$ICMP$} پیاده‌سازی شده}
-\rowcolors{2}{gray!10}{white}
-\begin{tabular}{|c|c|l|}
-\hline
-\textbf{فیلد} & \textbf{اندازه} & \textbf{توضیحات} \\
-\hline
-\lr{$Type$} & $8$ بیت & نوع پیام (8 برای درخواست، 0 برای پاسخ) \\
-\lr{$Code$} & $8$ بیت & زیر‌نوع پیام (معمولاً 0) \\
-\lr{$Checksum$} & $16$ بیت & تشخیص خطا (طبق \lr{$RFC\ 1071$}) \\
-\lr{$ID$} & $16$ بیت & شناسه فرآیند برای انطباق پاسخ \\
-\lr{$Sequence$} & $16$ بیت & شماره سریال بسته \\
-\lr{$Data$} & متغیر & حامل برچسب زمانی برای محاسبه \lr{$RTT$} \\
-\hline
-\end{tabular}
-\end{table}
+پروتکل \lr{ICMP}، اگرچه اغلب به عنوان بخشی از لایه شبکه (\lr{Network Layer}) شناخته می‌شود، اما پیام‌های آن درون بسته‌های \lr{IP} کپسوله می‌شوند. این پروژه شامل دو بخش اصلی است:
+\begin{enumerate}
+    \item \textbf{\lr{ICMP Pinger}:} برای سنجش در دسترس بودن میزبان و اندازه‌گیری \lr{RTT}.
+    \item \textbf{\lr{Traceroute}:} برای کشف مسیر و شناسایی روترهای میانی با دستکاری فیلد \lr{TTL}.
+\end{enumerate}
 
+\newpage
+\section{تحلیل عمیق کد: بخش اول ($Pinger$)}
 
+\subsection{۱. تابع حیاتی محاسبه $Checksum$}
+تابع \lr{\texttt{$checksum$}} وظیفه تضمین یکپارچگی (\lr{Integrity}) هدر \lr{ICMP} را بر عهده دارد.
 
-\hrulefill
-
-\subsection{ تحلیل توابع کلیدی و محاسبات فنی}
-
-\subsubsection{۱. محاسبه چک‌سام (\lr{$Checksum\ Calculation$})}
-یکی از حساس‌ترین بخش‌ها، پیاده‌سازی تابع چک‌سام است. این تابع تمام کلمات ۱۶ بیتی بسته را جمع کرده و مکمل یک (\lr{$One's\ Complement$}) آن را محاسبه می‌کند.
-
-\begin{lstlisting}[caption=الگوریتم محاسبه $Checksum$ طبق $RFC 1071$]
+\begin{lstlisting}[language=Python, caption=الگوریتم محاسبه $Checksum$]
 def checksum(string):
     csum = 0
     countTo = (len(string) // 2) * 2
     count = 0
+
     while count < countTo:
-        thisVal = ord(string[count + 1]) * 256 + ord(string[count])
+        thisVal = string[count + 1] * 256 + string[count]
         csum = csum + thisVal
-        csum = csum & 0xFFFFFFFF
+        csum = csum & 0xFFFFFFFF # جلوگیری از سرریز 32 بیت
         count = count + 2
-    # مدیریت بایت باقی‌مانده در صورت فرد بودن طول
+
+    if countTo < len(string):
+        csum = csum + string[len(string) - 1]
+        csum = csum & 0xFFFFFFFF
+
     csum = (csum >> 16) + (csum & 0xFFFF)
     csum = csum + (csum >> 16)
+    
     answer = ~csum
-    return answer & 0xFFFF
+    answer = answer & 0xFFFF
+    
+    answer = answer >> 8 | (answer << 8 & 0xFF00)
+    return answer
 \end{lstlisting}
 
-\subsubsection{۲. مدیریت خطاهای \lr{$ICMP$}}
-مطابق با نیازمندی‌های امتیازی، تابعی برای تفسیر کدهای خطا طراحی شده است. این تابع اجازه می‌دهد به جای نمایش یک پیام ساده، دلیل دقیق عدم دسترسی مشخص شود.
+\textbf{تحلیل دقیق:}
 \begin{itemize}
-    \item \textbf{خطای نوع ۳ $(Destination\ Unreachable):$} شامل ۱۵ کد مختلف از جمله \lr{$Network\ Unreachable$} و \lr{$Host\ Unreachable$}.
-    \item \textbf{خطای نوع ۱۱ $(Time\ Exceeded):$} که نشان‌دهنده اتمام \lr{$TTL$} در طول مسیر است.
+    \item \textbf{چرا \lr{0xFFFFFFFF}؟} پایتون از اعداد صحیح با دقت نامحدود استفاده می‌کند. این ماسک بیتی شبیه‌سازی رفتار متغیرهای 32 بیتی در زبان C است.
+    \item \textbf{چرا \lr{$answer >> 8 | ...$}؟} پردازنده‌های معماری \lr{x86} (کامپیوترهای شخصی) داده‌ها را به صورت \lr{Little Endian} ذخیره می‌کنند (بایت کم‌ارزش اول). اما پروتکل‌های شبکه استاندارد \lr{Big Endian} دارند. این خط کد، بایت‌ها را برای ارسال در شبکه جابجا می‌کند.
 \end{itemize}
 
-\fcolorbox{black}{gray!10}{
-    \parbox{\textwidth}{
-    \textbf{تحلیل خودمانی:} 
-    بسیاری از پینگرهای آماتور فقط منتظر جواب می‌مانند، اما پینگر حرفه‌ای باید بفهمد «چرا» جواب نیامده. مثلاً اگر روتر میانی بگوید \lr{$Code\ 13\ (Communication\ Administratively\ Prohibited)$}: یعنی یک فایروال جلوی ما را گرفته است، نه اینکه لزوماً سرور خاموش باشد!
-    }
-}
+\subsection{۲. ساخت و ارسال بسته (\lr{sendOnePing})}
+این تابع هدر \lr{ICMP} را با استفاده از ماژول \lr{struct} بسته‌بندی می‌کند.
 
-\hrulefill
+\begin{lstlisting}[language=Python]
+# Type(1), Code(1), Checksum(2), ID(2), Sequence(2)
+header = struct.pack("bbHHh", ICMP_ECHO_REQUEST, 0, 0, ID, 1)
+data = struct.pack("d", time.time())
 
-\subsection{ تحلیل عملکرد ابزار \lr{$Traceroute$}}
+myChecksum = checksum(header + data)
 
-ابزار \lr{$Traceroute$} از ویژگی «اتمام زمان» (\lr{$Time\ Exceeded$}) برای کشف مسیر استفاده می‌کند. 
+if sys.platform == 'darwin':
+    myChecksum = htons(myChecksum) & 0xFFFF
+else:
+    myChecksum = htons(myChecksum)
 
-\subsubsection{مکانیزم کشف گام‌به‌گام (\lr{$TTL\ Manipulation$})}
-برنامه با تنظیم \lr{$TTL=1$} شروع کرده و در هر مرحله آن را افزایش می‌دهد. روترهای میانی با کاهش \lr{$TTL$} به صفر، هویت خود را فاش می‌کنند.
-
-
-\subsubsection{بخش امتیازی: حل نام میزبان (\lr{$Hostname\ Resolution$})}
-برای خروجی حرفه‌ای‌تر، از متد \texttt{$gethostbyaddr$} استفاده شد تا علاوه بر \lr{$IP$}، نامِ دامنه روترهای میانی نیز نمایش داده شود.
-
-\begin{lstlisting}[caption=بخشی از منطق اصلی $Traceroute$]
-for ttl in range(1, MAX_HOPS):
-    # تنظیم TTL روی سوکت خام
-    mySocket.setsockopt(IPPROTO_IP, IP_TTL, struct.pack('I', ttl))
-    # دریافت بسته و استخراج نام میزبان
-    try:
-        hostname_resolved = gethostbyaddr(addr[0])[0]
-    except:
-        hostname_resolved = addr[0] # در صورت عدم وجود DNS
+header = struct.pack("bbHHh", ICMP_ECHO_REQUEST, 0, myChecksum, ID, 1)
+packet = header + data
+mySocket.sendto(packet, (destAddr, 1))
 \end{lstlisting}
 
-\hrulefill
+\subsection{۳. دریافت و پردازش پاسخ (\lr{receiveOnePing})}
+این پیچیده‌ترین بخش است زیرا سوکت خام، کل بسته \lr{IP} را برمی‌گرداند و ما باید لایه‌ها را جدا کنیم.
 
-\subsection{ نتایج آزمایشگاهی و تحلیل تاخیر (\lr{$RTT$})}
+\begin{lstlisting}[language=Python]
+recPacket, addr = mySocket.recvfrom(1024)
 
-آزمایش‌ها بر روی سرورهایی در چهار قاره مختلف انجام شد تا پایداری الگوریتم سنجیده شود.
+icmpHeader = recPacket[20:28]
+type, code, checksum, packetID, sequence = struct.unpack("bbHHh", icmpHeader)
 
-\begin{table}[H]
-\centering
-\caption{تحلیل میانگین تاخیر در قاره‌های مختلف}
-\rowcolors{2}{gray!10}{white}
-\begin{tabular}{|l|c|c|c|}
-\hline
-\textbf{قاره} & \textbf{میانگین \lr{$RTT$}} & \textbf{نوسان (\lr{$Jitter$})} & \textbf{$Packet\ Loss$} \\
-\hline
-آمریکای شمالی & $15.04$ میلی‌ثانیه & $0.36$ $ms$ & $0$\% \\
-اروپا & $146.01$ میلی‌ثانیه & $2.23$ $ms$ & $0$\% \\
-آسیا & $280.37$ میلی‌ثانیه & $2.78$ $ms$ & $0$\% \\
-اقیانوسیه & $346.98$ میلی‌ثانیه & $1.56$ $ms$ & $0$\% \\
-\hline
-\end{tabular}
-\end{table}
+if type == 0: # Echo Reply
+    doubleBytes = struct.calcsize("d")
+    timeSent = struct.unpack("d", recPacket[28 : 28 + doubleBytes])[0]
+    
+    return (timeReceived - timeSent) * 1000
+\end{lstlisting}
 
-\subsubsection{تحلیل نتایج}
-۱. \textbf{همبستگی جغرافیایی:} تاخیر با فاصله فیزیکی رابطه مستقیم دارد.
-۲. \textbf{پایداری پروتکل:} با وجود فواصل بسیار زیاد (اقیانوسیه)، درصد گم‌شدن بسته‌ها صفر بود که نشان‌دهنده کیفیت بالای الگوریتم چک‌سام و مدیریت تایم‌اوت است.
+\begin{tcolorbox}[colback=red!5, title=مدیریت خطاهای $ICMP$]
+در کد پیاده‌سازی شده، اگر \lr{type} برابر ۰ نباشد (مثلاً ۳ برای \lr{Dest Unreachable})، برنامه با استفاده از تابع \lr{$get\_icmp\_error\_message$} کد خطا را ترجمه کرده و به کاربر نشان می‌دهد که چرا پینگ ناموفق بوده است (مثلاً پورت بسته است یا شبکه غیرقابل دسترس است).
+\end{tcolorbox}
 
-\fcolorbox{black}{blue!5}{
-    \parbox{\textwidth}{
-    \textbf{جمع‌بندی نهایی:} 
-    این پیاده‌سازی ثابت کرد که با استفاده از پایتون و سوکت‌های خام، می‌توان ابزارهای دقیقِ لایه شبکه ساخت که نه تنها با نسخه‌های استاندارد سیستم‌عامل رقابت می‌کنند، بلکه با قابلیت‌هایی مثل گزارش دقیق کدهای خطا و آمارگیری لحظه‌ای، دید بهتری از وضعیت شبکه به مهندس نرم‌افزار می‌دهند.
-    }
-}
+\newpage
+\section{تحلیل  کد: بخش دوم ($Traceroute$)}
 
-% =========================================================
-% پایان مستند فنی - جمع‌بندی، منابع و ضمیمه
-% =========================================================
+کد \lr{Traceroute} از یک حلقه هوشمندانه برای کشف مسیر استفاده می‌کند. تفاوت کلیدی آن با \lr{Ping} در دستکاری فیلد \lr{TTL} است.
 
-\clearpage
-\section*{نتیجه‌گیری کلی}
-در این تکلیف، مفاهیم نظری و عملی مهمی از حوزهٔ مسیریابی و عیب‌یابی شبکه پوشش داده شد. مشاهده کردیم که هر الگوریتم یا پروتکل، نقاط قوت و ضعف مشخصی دارد: الگوریتم‌های \lr{$Link\ State$} برای همگرایی سریع و پایداری مناسب‌اند، در حالی که \lr{$Distance\ Vector$} ساده‌تر و سبک‌تر اما آسیب‌پذیرتر در برابر حلقه‌ها هستند. در سطح بین‌$AS$، \lr{$BGP$} بیشتر تابع سیاست‌های تجاری است تا صرفاً فاصله‌محور؛ بنابراین انتخاب سیاست مناسب و اعمال فیلتر‌ها اهمیت حیاتی دارد.
+\subsection{۱. تنظیمات سوکت و $TTL$}
+\begin{lstlisting}[language=Python]
+icmp = getprotobyname("icmp")
+mySocket = socket(AF_INET, SOCK_RAW, icmp)
 
-\section*{پیشنهادات برای مطالعات بعدی}
+mySocket.setsockopt(IPPROTO_IP, IP_TTL, struct.pack("I", ttl))
+\end{lstlisting}
+دستور \lr{setsockopt} مستقیماً روی پشته شبکه سیستم‌عامل تأثیر می‌گذارد و باعث می‌شود بسته‌های خروجی با عمر محدود ارسال شوند.
+
+\subsection{۲. منطق تشخیص گره‌ها}
+در حلقه اصلی، سه حالت برای پاسخ دریافتی بررسی می‌شود:
+
 \begin{itemize}
-    \item شبیه‌سازی سناریوهای $Count-to-Infinity$ و $Poisoned\ Reverse$ در $ns-3$ و ثبت نتایج عددی برای تحلیل دوام خطا.
-    \item پیاده‌سازی حالت‌های تجارت پیشرفته در $BGP$ با استفاده از \lr{$route-maps$} و بررسی اثر آن‌ها بر مسیرهای انتخابی و میزان تراکنش.
-    \item مطالعه و پیاده‌سازی ایده‌های کنترل مسیریابی مبتنی بر نرم‌افزار (\lr{$SDN$}) و مقایسه عملکرد آن‌ها با پروتکل‌های سنتی.
+    \item \textbf{حالت اول ($Type 11 - Time Exceeded$):}
+    این یعنی بسته در میانه راه «مرده» است. آدرس فرستنده این پیام، همان روتر میانی است. برنامه نام و آدرس این روتر را چاپ کرده و به سراغ \lr{TTL} بعدی می‌رود.
+    
+    \item \textbf{حالت دوم ($Type 3 - Dest Unreachable$):}
+    این حالت خاص است. گاهی روتر مقصد به دلایل امنیتی پینگ را مسدود کرده اما پیام «غیرقابل دسترس» می‌دهد. این یعنی به مقصد رسیده‌ایم اما پاسخ \lr{Echo Reply} نگرفته‌ایم.
+    
+    \item \textbf{حالت سوم ($Type 0 - Echo Reply$):}
+    این یعنی بسته سالم به مقصد رسیده و پاسخ برگشته است. در این حالت حلقه \lr{Traceroute} با موفقیت پایان می‌یابد.
 \end{itemize}
+
+\subsection{۳. حل نام معکوس ($Reverse DNS$)}
+\begin{lstlisting}[language=Python]
+try:
+    curr_host = gethostbyaddr(addr[0])[0]
+except:
+    curr_host = addr[0]
+\end{lstlisting}
+این بخش تلاش می‌کند \lr{IP} روتر (مثلاً \lr{213.198.52.64}) را به نام دامنه (مثلاً \lr{ntt.net}) تبدیل کند. این کار برای فهمیدن موقعیت جغرافیایی و مالکیت روترها بسیار مفید است.
+
+\newpage
+\section{تحلیل نتایج و اسکرین‌شات‌ها}
+
+\subsection{۱. خروجی $Pinger$}
+\begin{center}
+\includegraphics[width=0.85\textwidth]{1111.png}
+\captionof{figure}{اجرای موفق $Ping$ روی $Localhost$ و $Google DNS$}
+\end{center}
+
+\textbf{تحلیل فنی تصویر:}
+\begin{itemize}
+    \item \textbf{$Localhost$:} زمان‌های پاسخ ($0.11ms$) نشان می‌دهد که پشته شبکه لوپ‌بک سیستم‌عامل بسیار بهینه است و هیچ تأخیر فیزیکی وجود ندارد.
+    \item \textbf{$8.8.8.8:$} میانگین زمان $77.65ms$ با انحراف معیار بسیار کم ($0.95ms$) نشان‌دهنده یک مسیر اینترنتی پایدار و بدون ازدحام (\lr{Congestion}) در لحظه تست است. هیچ بسته‌ای گم نشده (\lr{0\% Packet Loss}).
+\end{itemize}
+
+\subsection{۲. خروجی $Traceroute$}
+\begin{center}
+\includegraphics[width=0.85\textwidth]{2222.png}
+\captionof{figure}{مسیر یابی کامل از مبدأ تا $8.8.8.8$}
+\end{center}
+
+\textbf{تحلیل مسیر ($Hop-by-Hop Analysis$):}
+\begin{itemize}
+    \item \textbf{هاپ ۱ تا ۷ (شبکه خصوصی):} آدرس‌های $172.x$ و $192.168.x$ نشان می‌دهند که بسته ابتدا در شبکه داخلی سازمان/دانشگاه ($Intranet$) می‌چرخد. وجود چندین هاپ خصوصی نشان‌دهنده معماری امنیتی چندلایه (فایروال‌ها و گیت‌وی‌های داخلی) است.
+    \item \textbf{هاپ ۸ و ۹ (شبکه ملی):} نام دامنه \lr{ipm.edge-2.iranet.ir} نشان می‌دهد که ترافیک وارد شبکه زیرساخت فیزیک نظری ($IPM$) شده است. تاخیر هنوز بسیار پایین (حدود $5ms$) است.
+    \item \textbf{هاپ ۱۰ (جهش بزرگ):} ناگهان تاخیر از $5.90ms$ به $74.99ms$ می‌رسد. روتر \lr{ntt.net} در فرانکفورت قرار دارد. این نقطه دقیقا جایی است که ترافیک از مرز اینترنتی کشور خارج شده و وارد فیبر نوری بین‌المللی می‌شود.
+    \item \textbf{هاپ ۱۱ ($Request Timed Out$):} این سطر نشان می‌دهد یک روتر در مسیر (احتمالاً در لبه شبکه گوگل) طوری پیکربندی شده که بسته‌های \lr{ICMP} با \lr{TTL} صفر را نادیده می‌گیرد (Drop می‌کند) تا منابع پردازشی خود را حفظ کند. این یک رفتار امنیتی رایج است.
+    \item \textbf{هاپ ۱۷ (مقصد):} نهایتاً به \lr{dns.google} می‌رسیم.
+\end{itemize}
+
+\section{نتیجه‌گیری}
+این پروژه نشان داد که چگونه می‌توان با استفاده از امکانات سطح پایین سوکت‌ها، ابزارهای شبکه را بازسازی کرد. تحلیل کدها نشان داد که مدیریت دقیق بایت‌ها، تبدیل‌های \lr{Endianness} و درک ساختار هدرهای \lr{IP/ICMP} برای نوشتن برنامه‌های شبکه ضروری است. همچنین خروجی \lr{Traceroute} دید بسیار شفافی از توپولوژی شبکه و نقاط گلوگاه (مانند لینک‌های بین‌المللی) ارائه داد.
