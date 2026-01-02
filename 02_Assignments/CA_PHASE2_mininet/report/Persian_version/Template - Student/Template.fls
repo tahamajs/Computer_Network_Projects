@@ -375,10 +375,10 @@ INPUT ../LaTeX_Common/cover/fanni.jpg
 INPUT ./Content/1.tex
 INPUT ./Content/1.tex
 INPUT Content/1.tex
+OUTPUT Template.xdv
 INPUT ./Template.toc
 INPUT ./Template.toc
 INPUT Template.toc
-OUTPUT Template.xdv
 INPUT /usr/local/texlive/2025basic/texmf-dist/fonts/tfm/public/cm/cmr12.tfm
 INPUT /usr/local/texlive/2025basic/texmf-dist/fonts/tfm/public/cm/cmr8.tfm
 INPUT /usr/local/texlive/2025basic/texmf-dist/fonts/tfm/public/cm/cmr6.tfm
