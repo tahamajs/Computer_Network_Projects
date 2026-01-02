@@ -40,7 +40,7 @@
 \item \lr{Codes/p4app.json} و \lr{Codes/s1-runtime.json} و \lr{Codes/s2-runtime.json}: توپولوژی و ورود‌ی‌های \lr{runtime}.
 \end{itemize}
 
-	extbf{یادآوری محل شواهد}: همهٔ اسکرین‌شات‌ها در \lr{report/figures} و لاگ‌های متنی (\lr{startup} / \lr{receiver} / \lr{registers}) در همان پوشه ذخیره شده‌اند. برای سهولت ارجاع، نام هر فایل در متن ذکر شده و شمارهٔ شکل مطابق همان نام است.
+		extbf{یادآوری محل شواهد}: همهٔ اسکرین‌شات‌ها در \lr{report/figures} و لاگ‌های متنی (\lr{startup} / \lr{receiver} / \lr{registers}) در همان پوشه ذخیره شده‌اند. برای سهولت ارجاع، نام هر فایل در متن ذکر شده و شمارهٔ شکل مطابق همان نام است.
 
 \section{راهنمای بازتولید و پیش‌نیازها}
 برای آن‌که خروجی‌ها دقیقاً مطابق این گزارش باشند، مراحل زیر را پیش از اجرای آزمایش‌ها دنبال کنید:
@@ -122,7 +122,7 @@
 \item درج رکورد (\lr{switch\_id}, \lr{qdepth}, \lr{egress\_port}) تا سقف ۸ \lr{hop}. این محدودیت برای جلوگیری از بسته‌های خیلی بزرگ هست.
 \end{itemize}
 
-	extbf{مسیر پردازش بسته (\lr{ingress})}:
+		extbf{مسیر پردازش بسته (\lr{ingress})}:
 پردازش بسته در \lr{ingress} خیلی دقیق برنامه‌ریزی شد:
 \begin{enumerate}[leftmargin=*]
 	\item اول، تشخیص می‌دیم آیا بسته هدف هست یا نه: \lr{udp.dstPort == 9000}. اگر بود، ادامه می‌دیم.
@@ -133,7 +133,7 @@
 \end{enumerate}
 این مراحل باید دقیقاً به این ترتیب باشن تا بسته درست ساخته بشه.
 
-	extbf{کنترل‌پلن (\lr{runtime JSON})}:
+		extbf{کنترل‌پلن (\lr{runtime JSON})}:
 کنترل‌پلن هم مهمه. جدول \lr{MyIngress.l2\_fwd} رو با \lr{MAC}\rightarrow پورت بارگذاری کردیم از فایل‌های \lr{s1-runtime.json} و \lr{s2-runtime.json}. اندازه ثبات‌ها رو ۱ خانه گذاشتیم برای سادگی، چون انباشت کلی می‌خواستیم.
 
 \subsection{گیرنده (receive.py)}
