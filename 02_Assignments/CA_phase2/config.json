@@ -1,9 +1,0 @@
-{
-  "ns_path": "ns-allinone-2.36.rc2/ns-2.36/ns",
-  "code_dir": "code",
-  "report_dir": "report",
-  "plots_dir": "code/plots",
-  "logs_dir": "code/logs",
-  "results_dir": "code/results"
-}
-
