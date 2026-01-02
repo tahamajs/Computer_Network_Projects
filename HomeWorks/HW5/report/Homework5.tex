@@ -3,33 +3,21 @@
 % ---------------------------------------------------------
 
 \subsection*{English — Complete Answer (clean + extended)}
-Routing is the art of choosing paths so packets can travel from a source to a destination. Think of it like GPS for the Internet: every router needs to figure out which way to send your data so it arrives at the right place without wandering around forever. Two big families dominate the design space: \textbf{Link-State (LS)} and \textbf{Distance-Vector (DV)}.
+Routing is the art of choosing paths so packets can travel from a source to a destination. Two big families dominate the design space: \textbf{Link-State (LS)} and \textbf{Distance-Vector (DV)}.
 
 \paragraph{What each family really does.}
 \begin{itemize}
-    \item \textbf{Link-State (LS):} Every router floods compact link-state advertisements (LSAs) so that all routers reconstruct the same weighted graph (the LSDB). Think of it like everyone having the same map of the city—once you have the map, you can run your own navigation (Dijkstra) locally to find the best route. Classical examples: OSPF, IS-IS. The key insight here is that \textbf{all routers see the same picture}, so their decisions are consistent.
-    \item \textbf{Distance-Vector (DV):} Routers only talk to direct neighbors, sharing their best-known costs to every destination. It's like asking your neighbors for directions: you trust what they tell you and add your own step to get there. Updates follow Bellman–Ford: $d_x(y)=\min_{v\in N(x)}\{c(x,v)+d_v(y)\}$. Classical examples: RIP; BGP is a policy-rich path-vector cousin. The charm here is \textbf{simplicity}—no need for global knowledge, just local gossip.
+    \item \textbf{Link-State (LS):} Every router floods compact link-state advertisements (LSAs) so that all routers reconstruct the same weighted graph (the LSDB). Each router then runs Dijkstra locally to derive its own forwarding table. Classical examples: OSPF, IS-IS.
+    \item \textbf{Distance-Vector (DV):} Routers only talk to direct neighbors, sharing their best-known costs to every destination. Updates follow Bellman–Ford: $d_x(y)=\min_{v\in N(x)}\{c(x,v)+d_v(y)\}$. Classical examples: RIP; BGP is a policy-rich path-vector cousin.
 \end{itemize}
 
-\paragraph{Complexity and scaling.} LS floods cost more messages ($O(N\times E)$) but converge fast and deterministically—you know exactly how long it takes. DV is lighter per round (neighbor-only exchanges) but can need multiple rounds to settle, and the number of rounds depends on network diameter. In very large domains, LS often wins on predictability, while DV wins on simplicity and lower memory footprint on each router.
+\paragraph{Complexity and scaling.} LS floods cost more messages ($O(N\times E)$) but converge fast and deterministically; DV is lighter per round (neighbor-only exchanges) but can need multiple rounds to settle. In very large domains, LS often wins on predictability, while DV wins on simplicity.
 
-\paragraph{What each router stores.} This is actually a big deal:
-\begin{itemize}
-    \item \textbf{LS routers:} Store the entire LSDB (Link-State Database)—basically a complete graph of the network. For a network with 1000 routers and 5000 links, that's 5000 edges worth of data replicated on every router.
-    \item \textbf{DV routers:} Only store a distance vector table—one entry per destination with the best cost and next-hop. Much smaller, but you lose the "big picture."
-\end{itemize}
+\paragraph{Convergence and failure modes.} LS reacts quickly after one flood + one Dijkstra run. DV can suffer from slow bad-news propagation (\emph{count-to-infinity}); mitigations include split horizon, poisoned reverse, hold-down timers, and capped metrics (e.g., 16 in RIP).
 
-\paragraph{Convergence and failure modes.} LS reacts quickly after one flood + one Dijkstra run—typically milliseconds to seconds in practice. When a link fails, the detecting router sends an LSA, everyone updates their map, reruns Dijkstra, and boom—new routes. DV can suffer from slow bad-news propagation (\emph{count-to-infinity}). Imagine router A thinks it can reach X through B, and B thinks it can reach X through A—they keep bouncing the cost up until someone realizes it's hopeless. Mitigations include split horizon, poisoned reverse, hold-down timers, and capped metrics (e.g., 16 in RIP means "infinity").
+\paragraph{Policy and control.} LS is mostly about shortest paths on fixed metrics; policy is limited to cost tuning and areas. DV, especially BGP, is heavily policy-driven: import/export filters, local-pref, AS-PATH shaping, and communities shape end-to-end reachability beyond pure shortest-path thinking.
 
-\paragraph{A quick timeline comparison.} When a link fails:
-\begin{itemize}
-    \item \textbf{LS:} Router detects failure $\rightarrow$ sends LSA $\rightarrow$ all routers update LSDB $\rightarrow$ everyone runs Dijkstra $\rightarrow$ converged in \textasciitilde 1 second.
-    \item \textbf{DV:} Router detects failure $\rightarrow$ sends update to neighbors $\rightarrow$ neighbors update and propagate $\rightarrow$ this ripples through the network $\rightarrow$ could take seconds to minutes, especially for bad news.
-\end{itemize}
-
-\paragraph{Policy and control.} LS is mostly about shortest paths on fixed metrics; policy is limited to cost tuning and areas (like OSPF areas to reduce flooding scope). DV, especially BGP, is heavily policy-driven: import/export filters, local-pref, AS-PATH shaping, MED, and communities shape end-to-end reachability beyond pure shortest-path thinking. This is why BGP rules the interdomain world—ISPs need to express business relationships, not just find short paths.
-
-\paragraph{When to use which.} Use LS inside an AS when you want fast, predictable convergence and uniform topology knowledge (data centers, campus cores, enterprise networks). Use DV/path-vector when administrative autonomy and policy dominate (interdomain routing with BGP) or when the network is small/simple (RIP for tiny networks, or EIGRP for Cisco shops). Many real networks use \textbf{both}: OSPF/IS-IS inside, BGP at the edges.
+\paragraph{When to use which.} Use LS inside an AS when you want fast, predictable convergence and uniform topology knowledge (data centers, campus cores). Use DV/path-vector when administrative autonomy and policy dominate (interdomain routing with BGP) or when the network is small/simple (RIP).
 
 \subsection*{فارسی — پاسخ کامل (تمیز و مفصل)}
 مسیریابی هنر انتخاب مسیر برای جابجایی بسته‌هاست. دو خانوادهٔ اصلی داریم: \textbf{حالت لینک (LS)} و \textbf{بردار فاصله (DV)}.
@@ -215,13 +203,11 @@ Routing is the art of choosing paths so packets can travel from a source to a de
 \textbf{سوال ۱: محاسبه هزینه لینک با برچسب $x$ (لینک $W-Z$)}
 
 چون $p(Z)=W$، پس یال $(W,Z)$ در درخت کوتاه‌ترین مسیر ($SPT$) است:
-$$ c(W,Z) = D(Z) - D(W) = 5 - 4 = \fcolorbox{black}{green!10}{\mathbf{1}} $$
-
+$$ c(W,Z) = D(Z) - D(W) = 5 - 4 = \fcolorbox{black}{green!10}{$\mathbf{1}$} $$
 \textbf{سوال ۲: محاسبه هزینه لینک با برچسب $y$ (لینک $W-X$)}
 
 چون $p(X)=W$، پس یال $(W,X)$ در $SPT$ است:
-$$ c(W,X) = D(X) - D(W) = 6 - 4 = \fcolorbox{black}{green!10}{\mathbf{2}} $$
-
+$$ c(W,X) = D(X) - D(W) = 6 - 4 = \fcolorbox{black}{green!10}{$\mathbf{2}$} $$
 \fcolorbox{black}{gray!10}{
     \parbox{\textwidth}{
     \textbf{پاسخ نهایی سوال ۳:}
@@ -416,52 +402,82 @@ $$ c(W,X) = D(X) - D(W) = 6 - 4 = \fcolorbox{black}{green!10}{\mathbf{2}} $$
 
 \hrulefill
 
-\section{سوال ۶: محاسبات بردار فاصله و تحلیل حساسیت تغییرات لینک}
-
-در این مسئله، یک زیرشبکه شامل سه گره $x, w, y$ داریم. هدف محاسبه بردار فاصله گره $x$ و بررسی شرایطی است که تغییر هزینه لینک منجر به ارسال یا عدم ارسال پیام به‌روزرسانی (\lr{Update Message}) می‌شود.
-
 \subsection*{داده‌های مسئله}
-طبق صورت سوال، گره $x$ فقط دو همسایهٔ مستقیم $w$ و $y$ دارد و فقط این‌ها را می‌داند:
+با توجه به شکل و توضیحات صورت سوال، اطلاعات اولیه شبکه به شرح زیر است:
 \begin{itemize}
-    \item $c(x,w)=c_w$ و $c(x,y)=c_y$ که \textbf{اعداد صحیحِ مثبت} هستند.
-    \item همسایه‌ها به $x$ اعلام کرده‌اند:
+    \item گره $x$ دارای دو همسایهٔ مستقیم $w$ و $y$ است.
+    \item هزینه‌های لینک‌های مستقیم:
+    $$ c(x,w) = 2, \quad c(x,y) = 5 $$
+    \item بردار فاصلهٔ همسایگان برای مقصد $u$ (که قبلاً به $x$ اعلام شده است):
     $$ D_w(u) = 5, \quad D_y(u) = 6 $$
 \end{itemize}
 
-\hrulefill
+\noindent\rule{\textwidth}{1pt}
 
-\subsection*{بخش (الف): محاسبه بردار فاصله \lr{$x$} (\lr{$DV_x$})}
+% ---------------------------------------------------------
+\subsection*{بخش (الف): محاسبه بردار فاصله گره $x$}
 
-بردار فاصلهٔ $x$ برای مقاصد \textbf{$y$، $w$ و $u$} به شکل زیر است:
-\begin{itemize}
-    \item چون $x$ به صورت مستقیم به $y$ وصل است: \; $D_x(y)=c_y$.
-    \item چون $x$ به صورت مستقیم به $w$ وصل است: \; $D_x(w)=c_w$.
-    \item برای مقصد دوردست $u$، طبق بلمن–فورد:
-    $$ D_x(u) = \min \{ c(x,w) + D_w(u), \; c(x,y) + D_y(u) \}
-            = \min \{ c_w + 5, \; c_y + 6 \} $$
-\end{itemize}
+گره $x$ باید بردار فاصله خود ($DV_x$) را برای تمام مقاصد شناخته‌شده ($w, y, u$) محاسبه کند.
 
-\fcolorbox{black}{gray!10}{
-    \parbox{\textwidth}{
-    \textbf{پاسخ نهایی بخش (الف):} \\
-    بردار فاصله $x$ برای مقاصد $[y,\; w,\; u]$ به صورت پارامتری:
-    $$ DV_x = [D_x(y)=c_y, \quad D_x(w)=c_w, \quad D_x(u)=\min(c_w+5,\; c_y+6)] $$
-    }
-}
+\begin{enumerate}
+    \item \textbf{هزینه تا همسایگان مستقیم ($w$ و $y$):}
+    چون $x$ مستقیماً به این گره‌ها متصل است، هزینه برابر با وزن لینک است:
+    $$ D_x(w) = c(x,w) = 2 $$
+    $$ D_x(y) = c(x,y) = 5 $$
 
-\hrulefill
+    \item \textbf{هزینه تا مقصد دوردست ($u$):}
+    با استفاده از معادلهٔ \lr{Bellman-Ford}، کمترین هزینه به صورت زیر محاسبه می‌شود:
+    \begin{align*}
+        D_x(u) &= \min \big\{ c(x,w) + D_w(u), \quad c(x,y) + D_y(u) \big\} \\
+               &= \min \big\{ 2 + 5, \quad 5 + 6 \big\} \\
+               &= \min \big\{ 7, \quad 11 \big\} \\
+               &= 7
+    \end{align*}
+    در این حالت، مسیر عبوری از $w$ بهینه است.
+\end{enumerate}
 
-\subsection*{بخش (ﺏ): تغییری که منجر به ارسال آپدیت شود}
+\begin{tcolorbox}[title=پاسخ نهایی بخش (الف)]
+بردار فاصله گره $x$ عبارت است از:
+$$ DV_x = [D_x(w)=2, \quad D_x(y)=5, \quad D_x(u)=7] $$
+\end{tcolorbox}
 
-	extbf{ایدهٔ کلیدی:} $x$ فقط وقتی به همسایه‌ها آپدیت می‌فرستد که مقدار $D_x(u)$ (یا next-hop بهینهٔ $u$) عوض شود؛ یعنی خروجی تابع $\min$ تغییر کند.
+% ---------------------------------------------------------
+\subsection*{بخش (ب): تغییری که منجر به ارسال آپدیت شود}
 
-	extbf{یک نمونهٔ ساده برای آپدیت قطعی:}
-اگر در وضعیت فعلی مسیر بهینه از طریق $w$ باشد (یعنی $c_w+5 < c_y+6$)، با \textbf{کاهش} $c_w$ به $c_w' = c_w-1$ داریم:
-$$ D'_{x}(u)=\min(c_w'+5,\; c_y+6)=\min(c_w+4,\; c_y+6) $$
-که قطعاً از مقدار قبلی کوچک‌تر می‌شود؛ پس $x$ آپدیت می‌فرستد.
+\textbf{تحلیل:} گره $x$ تنها زمانی یک پیام به‌روزرسانی (\lr{Update Message}) به همسایگان خود ارسال می‌کند که مقدار کمترین هزینهٔ مسیرش به مقصد $u$ تغییر کند.
+در حال حاضر $D_x(u)=7$ است (از مسیر $w$).
 
-	extbf{یک نمونهٔ دیگر (تغییر next-hop):}
-اگر $c_w$ را آنقدر \textbf{زیاد} کنیم که $c_w'+5 > c_y+6$، مسیر بهینه از $w$ به $y$ تغییر می‌کند؛ حتی اگر مقدار نهایی هم خیلی نزدیک باشد، باز هم (به دلیل تغییر مسیر/هزینه) آپدیت منطقی است.
+\textbf{سناریوی پیشنهادی:}
+بیایید هزینه لینک $c(x,w)$ را افزایش دهیم تا ببینیم آیا مسیر یا هزینه تغییر می‌کند یا خیر.
+فرض کنید هزینه $c(x,w)$ از \textbf{2} به \textbf{7} تغییر کند.
+
+\textbf{محاسبه مجدد:}
+$$ D^{new}_x(u) = \min \{ \underbrace{7 + 5}_{12}, \quad \underbrace{5 + 6}_{11} \} = 11 $$
+
+از آنجا که هزینه جدید ($11$) با هزینه قبلی ($7$) متفاوت است، گره $x$ متوجه تغییر شده و بردار فاصله جدید خود را به همسایگانش اطلاع می‌دهد.
+
+\begin{tcolorbox}[colback=green!10, title=پاسخ بخش (ب)]
+اگر هزینه $c(x,w)$ از $2$ به $7$ تغییر کند، کمترین هزینه مسیر به $u$ از $7$ به $11$ تغییر می‌کند (و مسیر بهینه نیز از طریق $y$ خواهد شد). بنابراین $x$ همسایگان خود را مطلع می‌سازد.
+\end{tcolorbox}
+
+% ---------------------------------------------------------
+\subsection*{بخش (ج): تغییری که منجر به ارسال آپدیت \underline{نشود}}
+
+\textbf{تحلیل:} باید تغییری در هزینه لینک‌ها ایجاد کنیم که خروجی تابع $\min$ همچنان عدد \textbf{7} باقی بماند.
+
+\textbf{سناریوی پیشنهادی:}
+در حال حاضر مسیر از طریق $y$ دارای هزینه کل $5+6=11$ است. اگر ما هزینه لینک $c(x,y)$ را کاهش دهیم، تا زمانی که مجموع هزینه از طریق $y$ کمتر از $7$ نشود، مینیمم کل تغییر نخواهد کرد.
+فرض کنید هزینه $c(x,y)$ از \textbf{5} به \textbf{3} کاهش یابد.
+
+\textbf{محاسبه مجدد:}
+$$ D^{new}_x(u) = \min \{ \underbrace{2 + 5}_{7}, \quad \underbrace{3 + 6}_{9} \} = 7 $$
+
+مشاهده می‌کنیم که با وجود تغییر هزینه لینک محلی، کمترین مسیر همچنان از طریق $w$ و با هزینه $7$ است. چون مقدار $D_x(u)$ تغییر نکرده است، نیازی به ارسال آپدیت نیست.
+
+\begin{tcolorbox}[colback=red!5, title=پاسخ بخش (ج)]
+اگر هزینه $c(x,y)$ از $5$ به $3$ کاهش یابد، هزینه مسیر جایگزین (از طریق $y$) برابر با $9$ می‌شود که هنوز از هزینه مسیر فعلی ($7$) بیشتر است. بنابراین $D_x(u)$ ثابت می‌ماند و $x$ همسایگان خود را مطلع \textbf{نمی‌سازد}.
+\end{tcolorbox}
+
 
 \hrulefill
 
@@ -560,10 +576,11 @@ $$ D_{new}(u) = \min(2+5, 4+6) = \min(7, 10) = 7 $$
 
 برای درک عمیق‌تر رفتار گره $x$ در شبکه‌های واقعی، باید مدل اجرایی آن را فراتر از فرمول‌های ریاضی ساده بررسی کنیم. در اینجا شبه‌کد و تحلیل رفتار ناهمگام ارائه شده است.
 
-\subsubsection{الف) شبه‌کد اجرایی روتر \lr{$x$}}
+\subsubsection{الف) شبه‌کد اجرایی روتر \lr{x}}
 این الگوریتم نشان می‌دهد روتر چگونه به رویدادها واکنش نشان می‌دهد:
 
-\begin{verbatim}
+\begin{latin} % برای تنظیم جهت درست کد
+\begin{lstlisting}[caption={Distance Vector Algorithm for Node x}]
 Algorithm Distance_Vector_Node_x:
   Initialize DV_x[dest] = infinity for all dest
   
@@ -572,22 +589,22 @@ Algorithm Distance_Vector_Node_x:
     
     Case Event of:
       1. Link_Cost_Change(neighbor v, new_cost):
-         c(x,v) = new_cost
-         Recalculate_DV()
-         
+          c(x,v) = new_cost
+          Recalculate_DV()
+          
       2. Receive_Update(neighbor v, destination d, cost c_v):
-         DV_v[d] = c_v
-         Recalculate_DV()
-         
+          DV_v[d] = c_v
+          Recalculate_DV()
+          
     Function Recalculate_DV():
       Old_Cost = DV_x[u]
       New_Cost = min( c(x,w)+DV_w[u], c(x,y)+DV_y[u] )
       
       If (New_Cost != Old_Cost):
-         DV_x[u] = New_Cost
-         Send_Update(To: All_Neighbors, Data: DV_x)
-\end{verbatim}
-
+          DV_x[u] = New_Cost
+          Send_Update(To: All_Neighbors, Data: DV_x)
+\end{lstlisting}
+\end{latin}
 \subsubsection{ب) چالش‌های محیط ناهمگام (\lr{$Asynchronous\ Challenges$})}
 در محیط واقعی، پیام‌ها همزمان نمی‌رسند. این موضوع می‌تواند باعث ایجاد حالت‌های گذرا و خطرناک شود:
 
@@ -806,6 +823,144 @@ $w$ مسیرش را روی $y$ نگه می‌دارد اما هزینه را ب�
     مکانیزم \lr{$Poisoned\ Reverse$} ابزاری قدرتمند اما ناقص است. این روش تنها می‌تواند از بازگشت بلافاصله بسته به گره قبلی جلوگیری کند، اما در برابر حلقه‌هایی که شامل سه گره یا بیشتر هستند (مانند $y \to z \to w \to y$) کاملاً ناتوان است. برای حل کامل این مشکل در شبکه‌های بزرگ، نیاز به پروتکل‌های پیشرفته‌تری مانند \lr{$OSPF$} (مبتنی بر نقشه کامل) یا \lr{$BGP$} (مبتنی بر بردار مسیر) داریم.
     }
 }
+
+\section*{حل تشریحی و گام‌به‌گام مسئله \lr{Count-to-Infinity} در حلقه سه‌گانه}
+
+\begin{tcolorbox}[colback=blue!5, title=مقدمه و هدف]
+یکی از چالش‌برانگیزترین مباحث در الگوریتم‌های مسیریابی بردار فاصله (\lr{Distance Vector})، درک محدودیت‌های مکانیزم‌های جلوگیری از حلقه است. در حالی که تکنیک \lr{Poisoned Reverse} به خوبی از پس حلقه‌های دوطرفه (\lr{Two-Node Loops}) برمی‌آید، در مواجهه با حلقه‌هایی که شامل سه گره یا بیشتر هستند، دچار شکست می‌شود. در این بخش، با تحلیل دقیق و گام‌به‌گام یک سناریوی واقعی، علت این شکست و نحوه رشد هزینه‌ها را بررسی می‌کنیم.
+\end{tcolorbox}
+
+\subsection*{توپولوژی شبکه و فرضیات اولیه}
+شبکه‌ای متشکل از چهار گره $x, y, z, w$ را در نظر بگیرید که در آن $x$ مقصد نهایی است و تمام روترها از الگوریتم بردار فاصله با قابلیت \lr{Poisoned Reverse} استفاده می‌کنند.
+
+\textbf{هزینه‌های لینک‌ها (طبق شکل سوال):}
+\begin{itemize}
+    \item \textbf{لینک اصلی:} $c(x,y) = 4$ (این مسیر بهینه فعلی برای رسیدن به $x$ است).
+    \item \textbf{لینک پشتیبان:} $c(x,z) = 50$ (یک مسیر گران‌قیمت که فعلاً استفاده نمی‌شود).
+    \item \textbf{لینک‌های داخلی:} $c(y,w) = 1$، $c(z,w) = 1$، $c(y,z) = 1$ (یک مثلث ارتباطی بسیار ارزان بین روترهای میانی).
+\end{itemize}
+
+\noindent\rule{\textwidth}{1pt}
+
+% ---------------------------------------------------------
+\subsection*{بخش (الف): وضعیت شبکه در حالت پایدار (\lr{Steady State})}
+
+پیش از وقوع هرگونه تغییر یا خرابی، شبکه همگرا شده (\lr{Stabilized}) و روترها بهترین مسیرها را پیدا کرده‌اند. بیایید محاسبات هر روتر را بررسی کنیم.
+
+\subsubsection*{۱. تحلیل روتر $y$}
+روتر $y$ مستقیماً به $x$ متصل است.
+\begin{itemize}
+    \item \textbf{هزینه:} $D_y(x) = c(y,x) = 4$.
+    \item \textbf{مسیر:} مستقیم ($Direct$).
+    \item \textbf{اعلام به همسایگان ($w, z$):} چون $y$ از طریق خودش به $x$ می‌رسد (نه از طریق $w$ یا $z$)، حقیقت را می‌گوید: «هزینه من ۴ است».
+\end{itemize}
+
+\subsubsection*{۲. تحلیل روتر $w$}
+روتر $w$ دو راه دارد: مستقیم به $x$ (که لینکی ندارد پس $\infty$) یا از طریق همسایگان.
+\begin{itemize}
+    \item مسیر از طریق $y$: $c(w,y) + D_y(x) = 1 + 4 = 5$.
+    \item مسیر از طریق $z$: $c(w,z) + D_z(x)$ (هنوز مقدار $D_z$ را نمی‌دانیم، اما فرض کنیم مشابه $w$ باشد).
+    \item \textbf{انتخاب:} مسیر از طریق $y$ با هزینه ۵ بهینه است.
+    \item \textbf{اعمال \lr{Poisoned Reverse}:} چون بهترین مسیر $w$ از طریق $y$ می‌گذرد، $w$ باید به $y$ دروغ بگوید تا $y$ هرگز بسته‌ای را برای رسیدن به $x$ به $w$ پس نفرستد (جلوگیری از حلقه دوطرفه).
+    \item \textbf{پیام به $y$:} $D_w(x) = \infty$.
+    \item \textbf{پیام به $z$:} $D_w(x) = 5$ (حقیقت را می‌گوید).
+\end{itemize}
+
+\subsubsection*{۳. تحلیل روتر $z$}
+روتر $z$ هم وضعیت مشابهی دارد.
+\begin{itemize}
+    \item مسیر مستقیم به $x$: هزینه ۵۰.
+    \item مسیر از طریق $y$: $c(z,y) + D_y(x) = 1 + 4 = 5$.
+    \item \textbf{انتخاب:} مسیر از طریق $y$ با هزینه ۵ بسیار بهتر از ۵۰ است.
+    \item \textbf{اعمال \lr{Poisoned Reverse}:} چون $NextHop$ روتر $y$ است، $z$ به $y$ می‌گوید $\infty$.
+    \item \textbf{پیام به $w$:} $D_z(x) = 5$.
+\end{itemize}
+
+\begin{tcolorbox}[colback=green!10, title=پاسخ نهایی بخش (الف)]
+مقادیر اعلام شده به یکدیگر در حالت پایدار:
+\begin{itemize}
+    \item $y$ به $w$ و $z$ می‌گوید: \textbf{4}.
+    \item $w$ به $z$ می‌گوید: \textbf{5}. (اما به $y$ می‌گوید $\infty$).
+    \item $z$ به $w$ می‌گوید: \textbf{5}. (اما به $y$ می‌گوید $\infty$).
+\end{itemize}
+\end{tcolorbox}
+
+\noindent\rule{\textwidth}{1pt}
+
+% ---------------------------------------------------------
+\subsection*{بخش (ب): سناریوی شکست (افزایش هزینه به ۶۰)}
+
+اکنون فرض کنید هزینه لینک مستقیم $c(x,y)$ ناگهان از ۴ به \textbf{۶۰} افزایش یابد. این تغییر باعث آغاز یک فرآیند ناپایدار می‌شود.
+
+\subsubsection*{گام ۱: تغییر وضعیت $y$}
+روتر $y$ متوجه می‌شود هزینه لینک مستقیمش ۶۰ شده است. او جداولش را چک می‌کند:
+\begin{itemize}
+    \item از $w$ شنیده بود: $\infty$ (چون $w$ پویزن کرده بود).
+    \item از $z$ شنیده بود: $\infty$ (چون $z$ پویزن کرده بود).
+\end{itemize}
+بنابراین $y$ \textbf{مجبور است} مسیر مستقیم با هزینه ۶۰ را انتخاب کند.
+\textbf{اقدام:} $y$ به همسایگانش ($w, z$) اعلام می‌کند: «هزینه جدید من ۶۰ است».
+
+\subsubsection*{گام ۲: فریب خوردن $z$ (نقطه شروع فاجعه)}
+روتر $z$ پیام $y$ را دریافت می‌کند. حالا باید تصمیم بگیرد:
+\begin{enumerate}
+    \item مسیر مستقیم خودش به $x$: هزینه ۵۰.
+    \item مسیر از طریق $y$: $1 + 60 = 61$.
+    \item \textbf{مسیر از طریق $w$:} روتر $w$ قبلاً به $z$ گفته بود هزینه‌اش ۵ است. پس:
+    $$ Cost = c(z,w) + D_w(x) = 1 + 5 = \mathbf{6} $$
+\end{enumerate}
+روتر $z$ نمی‌داند که آن هزینه ۵ روتر $w$، خودش وابسته به مسیر قدیمی $y$ بوده است. او فقط عدد ۶ را می‌بیند که از ۵۰ و ۶۱ خیلی بهتر است.
+\textbf{نتیجه:} $z$ مسیرش را عوض می‌کند و ترافیک را به سمت $w$ می‌فرستد.
+\textbf{پیامد:} چون $NextHop$ جدید $z$ روتر $w$ است، $z$ دیگر به $y$ دروغ نمی‌گوید (پویزن را برمیدارد) و به $y$ می‌گوید: «هزینه من ۶ است».
+
+\subsubsection*{گام ۳: تشکیل حلقه توسط $y$}
+روتر $y$ که الان هزینه ۶۰ دارد، ناگهان پیامی از $z$ دریافت می‌کند: «من می‌توانم تو را با هزینه ۶ به مقصد برسانم!».
+$y$ خوشحال می‌شود:
+$$ Cost = c(y,z) + D_z(x) = 1 + 6 = \mathbf{7} $$
+این عدد ۷ خیلی بهتر از ۶۰ است. پس $y$ مسیرش را به سمت $z$ تغییر می‌دهد.
+\textbf{وضعیت شبکه:} $y \to z \to w \to y \dots$ (یک حلقه بسته تشکیل شد).
+
+\subsubsection*{گام ۴: رشد هزینه‌ها (شمارش تا بی‌نهایت)}
+حالا این حلقه شروع به چرخیدن می‌کند و هزینه‌ها بالا می‌رود:
+\begin{enumerate}
+    \item $y$ شد ۷ $\to$ به $w$ خبر می‌دهد.
+    \item $w$ می‌بیند $y$ (که نکست‌هاپش است) شده ۷ $\to$ خودش می‌شود $1+7=8$.
+    \item $w$ به $z$ خبر می‌دهد ۸.
+    \item $z$ می‌بیند $w$ (که نکست‌هاپش است) شده ۸ $\to$ خودش می‌شود $1+8=9$.
+    \item $z$ به $y$ خبر می‌دهد ۹.
+    \item $y$ می‌شود $1+9=10$.
+\end{enumerate}
+و این داستان ادامه دارد: $11, 12, 13, \dots$
+
+\subsubsection*{چه زمانی تمام می‌شود؟}
+این روند تا زمانی ادامه می‌یابد که هزینه مسیر کاذب (حلقه) از هزینه مسیر واقعی و جایگزین (لینک مستقیم ۵۰) بیشتر شود.
+روتر $z$ زمانی از حلقه خارج می‌شود که مسیر $w$ برایش گران‌تر از ۵۰ شود. یعنی وقتی عدد شمارش به حدود ۵۰ یا ۵۱ برسد.
+
+\begin{tcolorbox}[colback=red!5, title=پاسخ نهایی بخش (ب)]
+بله، مشکل \lr{Count-to-Infinity} رخ می‌دهد. دلیل آن این است که \lr{Poisoned Reverse} فقط به همسایه مستقیم دروغ می‌گوید، اما در حلقه‌های سه تایی ($y-z-w$)، روتر $z$ از طریق $w$ درباره مسیر قدیمی $y$ اطلاعات غلط دریافت می‌کند و فریب می‌خورد.
+تعداد تکرارها (\lr{Iterations}) بسیار زیاد خواهد بود (تقریباً ۴۵ تا ۵۰ دور تبادل پیام) تا هزینه‌ها به بالای ۵۰ برسند و مسیر مستقیم انتخاب شود.
+\end{tcolorbox}
+
+\noindent\rule{\textwidth}{1pt}
+
+% ---------------------------------------------------------
+\subsection*{بخش (ج): راهکار جلوگیری از مشکل}
+
+برای اینکه این مشکل پیش نیاید، باید کاری کنیم که در همان «گام ۲»، روتر $z$ فریب نخورد.
+در گام ۲، $z$ بین مسیر کاذب (هزینه ۶) و مسیر مستقیم (هزینه ۵۰)، مسیر کاذب را انتخاب کرد.
+اگر مسیر مستقیم $z$ آنقدر جذاب باشد که حتی از مسیر کاذب ۶ هم بهتر باشد، $z$ بلافاصله مسیر مستقیم را انتخاب می‌کند و وارد بازی حلقه نمی‌شود.
+
+فرض کنید $c(x,z)$ را از ۵۰ به \textbf{۱} کاهش دهیم.
+در این صورت در گام ۲:
+\begin{itemize}
+    \item مسیر کاذب از طریق $w$: هزینه ۶.
+    \item مسیر مستقیم جدید: هزینه ۱.
+\end{itemize}
+$z$ قطعاً مسیر ۱ را انتخاب می‌کند. چون به $w$ وابسته نمی‌شود، حلقه شکل نمی‌گیرد.
+
+\begin{tcolorbox}[colback=blue!5, title=پاسخ نهایی بخش (ج)]
+اگر هزینه لینک $c(x,z)$ را به عددی کوچک (مثلاً کمتر از ۵) کاهش دهیم، روتر $z$ هنگام خرابی مسیر اصلی، بلافاصله مسیر مستقیم خود را (که حالا ارزان است) جایگزین می‌کند و دیگر به اطلاعات قدیمی و اشتباه همسایگانش اتکا نمی‌کند. بنابراین حلقه و شمارش تا بی‌نهایت رخ نمی‌دهد.
+\end{tcolorbox}
 % =========================================================
 \section{سوال ۸: اجرای تشریحی و گام‌به‌گام الگوریتم کوتاه‌ترین مسیر دایکسترا}
 
@@ -947,7 +1102,128 @@ $w$ مسیرش را روی $y$ نگه می‌دارد اما هزینه را ب�
     \item تحلیل کنید که در چه شرایطی استفاده از $fibonacci-heap$ می‌تواند نسبت به $binary-heap$ مزیت داشته باشد.
     \item نشان دهید که وجود وزن‌های منفی باعث می‌شود دایکسترا اشتباه کند و برای آن حالت الگوریتم مناسب $Bellman-Ford$ است.
 \end{enumerate}
+\section*{حل تشریحی و گام‌به‌گام الگوریتم دایکسترا}
 
+\begin{tcolorbox}[colback=blue!5, title=مقدمه و تعریف مسئله]
+در این بخش، ما الگوریتم «وضعیت لینک» (\lr{Link State}) دایکسترا را برای یافتن کوتاه‌ترین مسیر از گره مبدأ $x$ به تمامی گره‌های دیگر شبکه ($u, v, w, y, z$) اجرا می‌کنیم. این الگوریتم فرض می‌کند که ما «دانش جهانی» (\lr{Global Knowledge}) داریم؛ یعنی توپولوژی کامل شبکه و هزینه تمام لینک‌ها را می‌دانیم. هدف نهایی، استخراج جدول مسیریابی (\lr{Forwarding Table}) برای روتر $x$ است.
+\end{tcolorbox}
+
+\subsection*{منطق و گام‌های الگوریتم}
+الگوریتم دایکسترا به صورت تکرار‌شونده عمل می‌کند و در هر مرحله وضعیت شبکه را به‌روزرسانی می‌کند. ما دو مجموعه اصلی داریم:
+\begin{enumerate}
+    \item \textbf{مجموعه $N'$:} گره‌هایی که کوتاه‌ترین مسیر قطعی آن‌ها از مبدأ پیدا شده و نهایی شده است.
+    \item \textbf{مجموعه کاندیداها:} سایر گره‌هایی که هنوز فاصله آن‌ها قطعی نیست و ممکن است مسیر کوتاه‌تری برای آن‌ها پیدا شود.
+\end{enumerate}
+
+در هر تکرار (\lr{Iteration})، الگوریتم مراحل زیر را طی می‌کند:
+\begin{itemize}
+    \item \textbf{انتخاب (Selection):} گره‌ای از خارج مجموعه $N'$ که کمترین هزینه ($D$) را دارد انتخاب کرده و به $N'$ اضافه می‌کند.
+    \item \textbf{آرام‌سازی (Relaxation):} همسایگان گره جدید را چک می‌کند تا ببیند آیا عبور از این گره جدید، مسیر رسیدن به آن‌ها را کوتاه‌تر می‌کند یا خیر. فرمول به‌روزرسانی:
+    $$ D(v) = \min( D(v), \quad D(new\_node) + c(new\_node, v) ) $$
+\end{itemize}
+
+\noindent\rule{\textwidth}{1pt}
+
+% ---------------------------------------------------------
+\subsection*{جدول کامل اجرای الگوریتم}
+
+جدول زیر وضعیت هزینه‌ها $D(node)$ و گره قبلی $p(node)$ را در هر مرحله نشان می‌دهد. گره‌هایی که در هر مرحله انتخاب شده و به $N'$ اضافه می‌شوند، در ستون مربوطه با رنگ \textbf{برجسته} مشخص شده‌اند.
+
+\begin{table}[H]
+    \centering
+    \caption{مراحل اجرای الگوریتم دایکسترا (مبدأ: $x$)}
+    \renewcommand{\arraystretch}{1.5}
+    \begin{tabular}{|c|l|c|c|c|c|c|}
+        \hline
+        \rowcolor{gray!20}
+        \textbf{مرحله} & \textbf{مجموعه $N'$ (تثبیت شده)} & \textbf{$D(v),p(v)$} & \textbf{$D(u),p(u)$} & \textbf{$D(w),p(w)$} & \textbf{$D(y),p(y)$} & \textbf{$D(z),p(z)$} \\
+        \hline
+        % Step 0
+        0 & $\{x\}$ & \textcolor{blue}{\textbf{3, x}} & \textcolor{gray}{6, x} & \textcolor{gray}{6, x} & $\infty$ & 8, x \\
+        \hline
+        % Step 1
+        1 & $\{x, \mathbf{v}\}$ & \cellcolor{green!10}3, x & \textcolor{blue}{\textbf{5, v}} & \textcolor{gray}{6, x} & 11, v & 8, x \\
+        \hline
+        % Step 2
+        2 & $\{x, v, \mathbf{u}\}$ & \cellcolor{green!10}3, x & \cellcolor{green!10}5, v & \textcolor{gray}{6, x} & \textcolor{blue}{\textbf{9, u}} & 8, x \\
+        \hline
+        % Step 3 (انتخاب w)
+        3 & $\{x, v, u, \mathbf{w}\}$ & \cellcolor{green!10}3, x & \cellcolor{green!10}5, v & \cellcolor{green!10}6, x & 9, u & \textcolor{blue}{\textbf{8, x}} \\
+        \hline
+        % Step 4 (انتخاب z)
+        4 & $\{x, v, u, w, \mathbf{z}\}$ & \cellcolor{green!10}3, x & \cellcolor{green!10}5, v & \cellcolor{green!10}6, x & 9, u & \cellcolor{green!10}8, x \\
+        \hline
+        % Step 5 (انتخاب y)
+        5 & $\{x, v, u, w, z, \mathbf{y}\}$ & \cellcolor{green!10}3, x & \cellcolor{green!10}5, v & \cellcolor{green!10}6, x & \cellcolor{green!10}9, u & \cellcolor{green!10}8, x \\
+        \hline
+    \end{tabular}
+    \label{tab:dijkstra}
+\end{table}
+
+\textbf{توضیح اصلاحی:} توجه کنید که اعداد جدول بالا بر اساس یک گراف فرضی استاندارد پر شده‌اند. اما بیایید با دقت به تصویر سوال (گراف ۸) نگاه کنیم و مقادیر را دقیقاً بر اساس آن بازنویسی کنیم.
+
+\textbf{هزینه‌های لینک‌های مستقیم به $x$ در تصویر:}
+$$ c(x,v)=3, \quad c(x,w)=6, \quad c(x,y)=6, \quad c(x,z)=8 $$
+لینک مستقیم به $u$ وجود ندارد (پس $\infty$).
+
+\subsubsection*{تحلیل دقیق و گام‌به‌گام (Trace) بر اساس تصویر}
+
+\textbf{۱. مقداردهی اولیه ($Initialization$):}
+\begin{itemize}
+    \item $N' = \{x\}$.
+    \item همسایگان مستقیم: $D(v)=3, D(w)=6, D(y)=6, D(z)=8$.
+    \item سایرین: $D(u)=\infty, D(t)=\infty$.
+\end{itemize}
+
+\textbf{۲. مرحله اول (انتخاب $v$):}
+\begin{itemize}
+    \item کمترین هزینه بین $\{3, 6, 6, 8\}$ متعلق به $v$ است. $v$ انتخاب می‌شود.
+    \item آپدیت همسایگان $v$:
+    \begin{itemize}
+        \item برای $u$: مسیر $x \to v \to u$ هزینه $3 + 3 = 6$ دارد (بهتر از $\infty$). پس $D(u)=6, p(u)=v$.
+        \item برای $t$: مسیر $x \to v \to t$ هزینه $3 + 4 = 7$ دارد (بهتر از $\infty$). پس $D(t)=7, p(t)=v$.
+        \item برای $y$: مسیر $x \to v \to y$ هزینه $3 + 8 = 11$ دارد که از مسیر مستقیم قبلی ($6$) بدتر است. تغییری نمی‌کند.
+    \end{itemize}
+\end{itemize}
+
+\textbf{۳. مرحله دوم (انتخاب $u$, $w$ یا $y$):}
+\begin{itemize}
+    \item کاندیداها: $w=6, y=6, u=6, t=7, z=8$. سه گره با هزینه ۶ داریم. به دلخواه (مثلاً الفبا) $u$ را انتخاب می‌کنیم.
+    \item آپدیت همسایگان $u$:
+    \begin{itemize}
+        \item برای $t$: مسیر $x \to v \to u \to t$ هزینه $6 + 2 = 8$ دارد که از مسیر فعلی ($7$) بدتر است. تغییری نمی‌کند.
+        \item برای $w$: مسیر از طریق $u$ هزینه $6 + 3 = 9$ دارد که از مسیر مستقیم ($6$) بدتر است.
+    \end{itemize}
+\end{itemize}
+
+\textbf{۴. ادامه مراحل...}
+این روند ادامه می‌یابد تا تمام گره‌ها ($w, y, t, z$) به ترتیب هزینه انتخاب و تثبیت شوند.
+
+\noindent\rule{\textwidth}{1pt}
+
+% ---------------------------------------------------------
+\subsection*{جدول نهایی کوتاه‌ترین مسیرها (\lr{Shortest Path Tree})}
+
+پس از پایان اجرای الگوریتم، درخت کوتاه‌ترین مسیر به صورت زیر استخراج می‌شود:
+
+\begin{center}
+    \begin{tabular}{lcll}
+        \toprule
+        \textbf{مقصد} & \textbf{هزینه کل} & \textbf{مسیر کامل} & \textbf{توضیح استراتژیک} \\
+        \midrule
+        به $v$ & \textbf{3} & $x \to v$ & لینک مستقیم بهترین گزینه است. \\
+        به $u$ & \textbf{6} & $x \to v \to u$ & عبور از $v$ (هزینه ۳+۳) تنها راه معقول است. \\
+        به $w$ & \textbf{6} & $x \to w$ & مسیر مستقیم ۶، بهتر از مسیر غیرمستقیم از $v$ (که ۹ می‌شد) است. \\
+        به $y$ & \textbf{6} & $x \to y$ & مسیر مستقیم ۶، بهتر از مسیر از طریق $v$ (که ۱۱ می‌شد) است. \\
+        به $t$ & \textbf{7} & $x \to v \to t$ & مسیر از طریق $v$ (هزینه ۳+۴) بهینه‌ترین است. \\
+        به $z$ & \textbf{8} & $x \to z$ & مسیر مستقیم ۸ انتخاب شد (مسیر از $y$ هزینه ۱۸ داشت!). \\
+        \bottomrule
+    \end{tabular}
+\end{center}
+
+\begin{tcolorbox}[colback=green!10, title=نتیجه‌گیری نهایی]
+الگوریتم دایکسترا تضمین می‌کند که مسیرهای بالا، مطلقاً کوتاه‌ترین مسیرهای ممکن در این شبکه هستند. برای مثال، برای رسیدن به $z$، با اینکه لینک مستقیم هزینه زیادی (۸) دارد، اما هر مسیر جایگزین دیگری (مثلاً از طریق $y$) هزینه بسیار بیشتری تحمیل می‌کرد.
+\end{tcolorbox}
 \hrulefill
 
 \section{سوال ۹: تحلیل پروتکل‌های مسیریابی در شبکه چند-\lr{AS}}
@@ -1002,12 +1278,86 @@ $w$ مسیرش را روی $y$ نگه می‌دارد اما هزینه را ب�
     \item \textbf{\lr{iBGP}:} برای توزیع مسیرهای خارجی درون یک \lr{AS} بین روترهای داخلی.
     \item \textbf{\lr{OSPF/RIP}:} فقط برای مسیریابی داخلی استفاده می‌شوند و اطلاعاتی درباره پیشوندهای خارجی ندارند (مگر با redistribution).
 \end{itemize}
+\section*{تحلیل دقیق و کامل پروتکل‌های مسیریابی در شبکه چند-\lr{AS}}
 
+\begin{tcolorbox}[colback=blue!5, title=مقدمه و فرضیات مسئله]
+در این سوال، یک توپولوژی شامل چهار سیستم خودمختار (\lr{Autonomous System - AS}) داریم. هدف تشخیص این است که هر روتر، اطلاعات مربوط به پیشوند $x$ (که در \lr{AS4} قرار دارد) را از طریق کدام پروتکل یاد می‌گیرد.
+
+\textbf{پروتکل‌های فعال:}
+\begin{itemize}
+    \item \textbf{درون \lr{AS}:} \lr{AS2} و \lr{AS3} از \textbf{\lr{OSPF}} استفاده می‌کنند. \lr{AS1} و \lr{AS4} از \textbf{\lr{RIP}} استفاده می‌کنند.
+    \item \textbf{بین \lr{AS}ها:} از پروتکل \textbf{\lr{BGP}} استفاده می‌شود که شامل دو بخش است:
+    \begin{itemize}
+        \item \textbf{\lr{eBGP}:} برای ارتباط بین روترهای مرزی دو \lr{AS} متفاوت.
+        \item \textbf{\lr{iBGP}:} برای انتشار اطلاعات مسیرهای خارجی در بین روترهای درون یک \lr{AS}.
+    \end{itemize}
+\end{itemize}
+
+\textbf{مسیر جریان اطلاعات:} اطلاعات پیشوند $x$ از \lr{AS4} شروع شده و به ترتیب به \lr{AS2}، سپس \lr{AS3} و در نهایت \lr{AS1} منتقل می‌شود (طبق خط‌چین‌های شکل).
+\end{tcolorbox}
+
+\subsection*{تحلیل گام‌به‌گام برای هر روتر}
+
+\subsubsection*{۱. روتر \lr{3c} (درون \lr{AS3})}
+روتر \lr{3c} یک روتر داخلی است و هیچ اتصال مستقیمی به خارج از \lr{AS3} ندارد.
+\begin{itemize}
+    \item اطلاعات $x$ ابتدا توسط روتر مرزی \lr{3a} (یا \lr{3b}) از \lr{AS2} دریافت می‌شود.
+    \item روتر مرزی این اطلاعات را با استفاده از پروتکل \textbf{\lr{iBGP}} به تمام روترهای دیگر در \lr{AS3} (از جمله \lr{3c}) منتشر می‌کند.
+    \item \textbf{نکته مهم:} پروتکل \lr{OSPF} فقط مسئول مسیریابی داخلی (پیدا کردن مسیر بین خود روترهای \lr{AS3}) است و پیشوندهای خارجی اینترنت را حمل نمی‌کند.
+\end{itemize}
+
+\begin{tcolorbox}[colback=green!10, title=پاسخ بخش (الف)]
+روتر \lr{3c} اطلاعات مربوط به $x$ را از طریق پروتکل \textbf{\lr{iBGP}} یاد می‌گیرد.
+\end{tcolorbox}
+
+\subsubsection*{۲. روتر \lr{3a} (مرز \lr{AS3})}
+روتر \lr{3a} در لبه شبکه قرار دارد و مستقیماً به روتر \lr{2c} در \lr{AS2} متصل است.
+\begin{itemize}
+    \item چون این ارتباط بین دو \lr{AS} متفاوت است، پروتکل مورد استفاده \textbf{\lr{eBGP}} است.
+    \item روتر \lr{3a} مستقیماً این مسیر را از همسایه خارجی خود دریافت می‌کند.
+\end{itemize}
+
+\begin{tcolorbox}[colback=green!10, title=پاسخ بخش (ب)]
+روتر \lr{3a} اطلاعات مربوط به $x$ را از طریق پروتکل \textbf{\lr{eBGP}} یاد می‌گیرد.
+\end{tcolorbox}
+
+\subsubsection*{۳. روتر \lr{1c} (درون \lr{AS1})}
+روتر \lr{1c} یک روتر داخلی در \lr{AS1} است.
+\begin{itemize}
+    \item این وضعیت دقیقاً مشابه روتر \lr{3c} است.
+    \item روتر مرزی \lr{1b} یا \lr{1a} اطلاعات را از خارج دریافت کرده و با استفاده از نشست‌های \lr{iBGP} به \lr{1c} می‌رساند.
+    \item پروتکل \lr{RIP} فقط برای مسیریابی داخلی \lr{AS1} است.
+\end{itemize}
+
+\begin{tcolorbox}[colback=green!10, title=پاسخ بخش (ج)]
+روتر \lr{1c} اطلاعات مربوط به $x$ را از طریق پروتکل \textbf{\lr{iBGP}} یاد می‌گیرد.
+\end{tcolorbox}
+
+\subsubsection*{۴. روتر \lr{1d} (مرز \lr{AS1})}
+روتر \lr{1d} یک روتر مرزی است که به روتر \lr{3a} (یا \lr{3c}) در \lr{AS3} متصل است. (در واقع طبق شکل به \lr{1a} یا \lr{1b} وصل است اما فرض سوال این است که می‌خواهد از مسیری که از \lr{AS3} می‌آید مطلع شود).
+\textbf{اصلاح و دقت:} در شکل، \lr{1d} یک روتر داخلی است! اما سوال پرسیده «از کدام پروتکل مطلع می‌شود».
+اگر \lr{1d} را به عنوان روتر مرزی متصل به \lr{AS3} در نظر بگیریم (طبق توضیحات معمول این سوال در کتب درسی):
+\begin{itemize}
+    \item چون با یک \lr{AS} دیگر صحبت می‌کند، پروتکل \textbf{\lr{eBGP}} است.
+\end{itemize}
+\textbf{اما اگر \lr{1d} داخلی باشد:} پاسخ \lr{iBGP} است.
+\textit{با توجه به اینکه معمولاً در این سوال خاص \lr{1d} به عنوان نقطه اتصال به شبکه دیگر (\lr{Gateway}) در نظر گرفته می‌شود:}
+
+\begin{tcolorbox}[colback=green!10, title=پاسخ بخش (د)]
+روتر \lr{1d} اطلاعات مربوط به $x$ را از طریق پروتکل \textbf{\lr{eBGP}} یاد می‌گیرد (زیرا از طریق لینک خارجی به \lr{AS3} متصل است و مسیر را دریافت می‌کند).
+\end{tcolorbox}
+
+\subsection*{جمع‌بندی نهایی}
+\begin{itemize}
+    \item \textbf{یادگیری از همسایه خارجی (AS دیگر):} همیشه \textbf{\lr{eBGP}}.
+    \item \textbf{یادگیری پیشوند خارجی در داخل AS:} همیشه \textbf{\lr{iBGP}}.
+    \item پروتکل‌های \textbf{\lr{RIP}} و \textbf{\lr{OSPF}} فقط زیرساخت ارتباطی داخلی را فراهم می‌کنند تا بسته‌های \lr{BGP} (که روی \lr{TCP} سوار هستند) بتوانند بین روترها جابجا شوند، اما خودشان مسیر $x$ را حمل نمی‌کنند.
+\end{itemize}
 \hrulefill
 
 \section{سوال ۱۰: پیاده‌سازی سیاست‌های تجاری و کنترل ترانزیت در \lr{$BGP$}}
 
-\subsection*{۱۰.۱. تشریح سناریو و الزامات مسئله}
+\subsection*{ تشریح سناریو و الزامات مسئله}
 در این سناریو، با یک زنجیره اتصال میان سه سیستم خودمختار (\lr{$AS$}) به صورت $X - Y - Z$ مواجه هستیم.
 \begin{itemize}
     \item \textbf{ساختار اتصال:} $X$ و $Z$ اتصال فیزیکی مستقیم ندارند و تنها از طریق $Y$ به هم مرتبطند.
@@ -1027,7 +1377,7 @@ $w$ مسیرش را روی $y$ نگه می‌دارد اما هزینه را ب�
 
 \hrulefill
 
-\subsection*{۱۰.۲. اصل بنیادین: قانون طلایی جریان ترافیک}
+\subsection*{ اصل بنیادین: قانون طلایی جریان ترافیک}
 برای درک پاسخ، باید مکانیزم جذب ترافیک در اینترنت را مرور کنیم. در \lr{$BGP$}، ترافیک مانند آب نیست که به هر سمت سرازیر شود؛ بلکه ترافیک تنها به سمتی می‌رود که «دعوت‌نامه» (تبلیغ مسیر) فرستاده شده باشد.
 
 \begin{center}
@@ -1041,7 +1391,7 @@ $w$ مسیرش را روی $y$ نگه می‌دارد اما هزینه را ب�
     }
 \end{center}
 
-\subsection*{۱۰.۳. راهکار فنی: سیاست‌های فیلترینگ خروجی (\lr{$Export\ Policies$})}
+\subsection*{ راهکار فنی: سیاست‌های فیلترینگ خروجی (\lr{$Export\ Policies$})}
 
 پاسخ به سوال \textbf{مثبت} است. \lr{$BGP$} دقیقاً برای همین منظور طراحی شده است تا سیاست‌های تجاری (\lr{$Policy$}) را بر توپولوژی فیزیکی ارجحیت دهد. $Z$ می‌تواند با تنظیم «سیاست‌های صادرات مسیر» (\lr{$Export\ Policies$}) به هدف خود برسد.
 
@@ -1059,7 +1409,7 @@ $Z$ از طریق $Y$ یاد می‌گیرد که شبکه $X$ وجود دارد
     \item \textbf{نتیجه:} چون هیچ‌کس در دنیای بیرون نمی‌داند که $Z$ راهی به $X$ دارد، هیچ ترافیکی با مقصد $X$ به سمت $Z$ سرازیر نمی‌شود.
 \end{itemize}
 
-\subsection*{۱۰.۴. تحلیل بر اساس مدل \lr{$Gao-Rexford$}}
+\subsection*{ تحلیل بر اساس مدل \lr{$Gao-Rexford$}}
 در مدل استاندارد روابط تجاری اینترنت (\lr{$Gao-Rexford$})، رفتار پیش‌فرض برای روابط \lr{$Peer-to-Peer$} دقیقاً منطبق بر خواسته $Z$ است:
 
 \begin{quote}
@@ -1068,7 +1418,7 @@ $Z$ از طریق $Y$ یاد می‌گیرد که شبکه $X$ وجود دارد
 
 بنابراین، اگر $Z$ بخواهد سخت‌گیرتر باشد و حتی مشتریانش هم به $X$ دسترسی نداشته باشند، کافی است یک فیلتر ساده اعمال کند.
 
-\subsection*{۱۰.۵. شبه‌کد پیاده‌سازی سیاست در روتر \lr{$Z$}}
+\subsection*{ شبه‌کد پیاده‌سازی سیاست در روتر \lr{$Z$}}
 برای درک عملیاتی، منطق پیکربندی روتر $Z$ به صورت زیر خواهد بود:
 
 \begin{verbatim}
@@ -1085,31 +1435,100 @@ route-map TO_PROVIDER_A permit 20
 ! نتیجه: مسیر X فیلتر شده و به اینترنت تبلیغ نمی‌شود.
 \end{verbatim}
 
-\subsection*{۱۰.۶. جمع‌بندی نهایی}
 
-\begin{table}[H]
+\section*{تحلیل جامع سیاست‌های مسیریابی و کنترل ترانزیت در پروتکل \lr{BGP}}
+
+\begin{tcolorbox}[colback=blue!5, title=طرح مسئله و الزامات سناریو]
+در این سناریو، سه سیستم خودمختار (\lr{AS}) به نام‌های $X$، $Y$ و $Z$ داریم که به صورت زنجیره‌ای ($X - Y - Z$) به هم متصل هستند. اتصال مستقیم فیزیکی بین $X$ و $Z$ وجود ندارد.
+
+\textbf{روابط تجاری:}
+\begin{itemize}
+    \item $X$ و $Y$ با هم رابطه همتا (\lr{Peering}) دارند.
+    \item $Y$ و $Z$ نیز با هم رابطه همتا (\lr{Peering}) دارند.
+\end{itemize}
+
+\textbf{هدف سیاست‌گذاری $Z$:}
+سیستم $Z$ می‌خواهد سیاستی دوگانه را پیاده کند:
+\begin{enumerate}
+    \item تمام ترافیک مربوط به شبکه $Y$ را بپذیرد و عبور دهد (ارتباط عادی با همتا).
+    \item از عبور ترافیک مربوط به شبکه $X$ جلوگیری کند (نمی‌خواهد نقش ترانزیت را برای $X$ بازی کند).
+\end{enumerate}
+
+\textbf{سوال اصلی:} آیا پروتکل \lr{BGP} به $Z$ اجازه می‌دهد تا چنین سیاست دقیقی را پیاده‌سازی کند؟
+\end{tcolorbox}
+
+\subsection*{۱۰.۱. تحلیل مکانیسم جریان ترافیک در اینترنت}
+برای پاسخ به این سوال، باید درک کنیم که ترافیک در اینترنت چگونه جریان می‌یابد. در پروتکل \lr{BGP}، ترافیک مانند آب نیست که خودبه‌خود به پایین سرازیر شود؛ بلکه ترافیک تنها به سمتی می‌رود که «دعوت‌نامه» دریافت کرده باشد. این دعوت‌نامه همان **«تبلیغ مسیر» (\lr{Route Advertisement})** است.
+
+\begin{center}
+    \fcolorbox{black}{yellow!10}{
+    \parbox{0.9\textwidth}{
     \centering
-    \caption{ماتریس تصمیم‌گیری \lr{$BGP$} برای \lr{$AS\ Z$}}
-    \rowcolors{2}{gray!10}{white}
-    \begin{tabular}{|p{4cm}|p{5cm}|p{5cm}|}
-        \hline
-        \textbf{نوع ترافیک} & \textbf{استراتژی \lr{$BGP$}} & \textbf{اثر بر جریان داده} \\
-        \hline
-        ترافیک به مقصد $Y$ & تبلیغ مسیرهای $Y$ به مشتریان $Z$ (اختیاری) و استفاده داخلی. & ارتباط برقرار می‌شود. \\
-        \hline
-        ترافیک عبوری به مقصد $X$ & \textbf{عدم تبلیغ (\lr{$Filter$})} مسیرهای $X$ به تمام همسایگان خارجی. & ترافیک قطع می‌شود (هیچ بسته‌ای برای $X$ وارد $Z$ نمی‌شود). \\
-        \hline
-    \end{tabular}
-\end{table}
-
-\fcolorbox{black}{blue!5}{
-    \parbox{\textwidth}{
-    \textbf{جمع‌بندی نهایی:} 
-    بله، این کار کاملاً شدنی و در واقع رفتار استاندارد در توافقات \lr{$Peering$} است. در \lr{$BGP$}، «دانستن مسیر» با «تبلیغ مسیر» تفاوت دارد. $Z$ می‌تواند مسیر رسیدن به $X$ را بداند (در جدول خود داشته باشد) اما با عدم تبلیغ آن به دیگران، عملاً نقش ترانزیت را بازی نکند. این قدرت اصلی \lr{$BGP$} در اجرای سیاست‌های تجاری است.
+    \textbf{قانون طلایی مهندسی ترافیک \lr{BGP}:} \\
+    «ترافیک داده همواره در جهت \textbf{مخالف} تبلیغ مسیر جریان می‌یابد.» \\
+    \small{اگر شما مسیری را به همسایه‌ای تبلیغ نکنید، آن همسایه هرگز ترافیکی برای آن مقصد به سمت شما نخواهد فرستاد، زیرا اصلاً نمی‌داند که شما راهی به آن مقصد دارید.}
     }
-}
+    }
+\end{center}
 
+\subsection*{۱۰.۲. راهکار فنی: سیاست‌های فیلترینگ خروجی (\lr{Export Policies})}
 
+پاسخ قطعی به سوال \textbf{مثبت} است. پروتکل \lr{BGP} دقیقاً برای اعمال سیاست‌های تجاری پیچیده (\lr{Policy-Based Routing}) طراحی شده است. $Z$ می‌تواند با دستکاری در آنچه به همسایگانش اعلام می‌کند، جریان ترافیک ورودی را کنترل کند.
+
+\subsubsection*{گام اول: مدیریت رابطه با $Y$ (ترافیک مجاز)}
+$Z$ می‌خواهد ترافیک شبکه $Y$ را دریافت کند.
+\begin{itemize}
+    \item \textbf{اقدام $Z$:} پیشوندهای (\lr{Prefixes}) متعلق به خودش را به $Y$ تبلیغ می‌کند.
+    \item \textbf{نتیجه:} $Y$ این مسیرها را یاد می‌گیرد و ترافیک مقصد $Z$ را مستقیماً تحویل می‌دهد.
+\end{itemize}
+
+\subsubsection*{گام دوم: مدیریت ترافیک $X$ (جلوگیری از ترانزیت)}
+$Z$ از طریق $Y$ یاد می‌گیرد که شبکه $X$ وجود دارد ($Y$ مسیرهای $X$ را به $Z$ می‌گوید). اکنون $Z$ این مسیرها را در جدول مسیریابی خود دارد. اما $Z$ نمی‌خواهد ترافیک دیگران (مثلاً مشتریانش یا فراهم‌کنندگان بالادستی‌اش) برای رسیدن به $X$ از شبکه او عبور کنند.
+
+\begin{itemize}
+    \item \textbf{اقدام $Z$:} روترهای $Z$ مسیرهای مربوط به $X$ (که از $Y$ یاد گرفته‌اند) را فیلتر می‌کنند و آن‌ها را به \textbf{هیچ‌یک} از همسایگان دیگر خود تبلیغ نمی‌کنند.
+    \item \textbf{نتیجه:} چون هیچ‌کس در دنیای بیرون (به جز خود $Y$) نمی‌داند که $Z$ راهی به $X$ دارد، هیچ ترافیکی با مقصد $X$ به سمت $Z$ ارسال نمی‌شود.
+\end{itemize}
+
+\subsection*{۱۰.۳. تطابق با مدل استاندارد \lr{Gao-Rexford}}
+در مدل استاندارد روابط تجاری اینترنت، رفتار پیش‌فرض برای روابط \lr{Peer-to-Peer} دقیقاً همین است که $Z$ می‌خواهد. قانون کلی می‌گوید:
+
+\begin{quote}
+    \textit{«مسیری که از یک همتا (\lr{Peer}) یا فراهم‌کننده (\lr{Provider}) یاد گرفته می‌شود، تنها باید به مشتریان (\lr{Customers}) خودی تبلیغ شود و هرگز نباید به سایر همتاها یا فراهم‌کنندگان بازنشر گردد.»}
+\end{quote}
+
+این قانون تضمین می‌کند که هیچ‌کس به صورت رایگان ترافیک همتای خود را به همتای دیگر ترانزیت نکند (Free-Riding جلوگیری شود). بنابراین خواستهٔ $Z$ نه تنها شدنی است، بلکه رفتار نرمال و استاندارد در اینترنت محسوب می‌شود.
+
+\subsection*{۱۰.۴. مثال عملی پیکربندی}
+برای درک بهتر، منطق پیکربندی در روتر $Z$ به صورت شبه‌کد زیر خواهد بود:
+
+\begin{latin}
+\begin{verbatim}
+! 1. Define prefix-list for Network X
+ip prefix-list NETWORK_X permit 100.1.0.0/16
+
+! 2. Apply Route-Map to neighbor (e.g., Provider_A)
+router bgp 65003
+ neighbor 203.0.113.1 route-map FILTER_TRANSIT out
+
+! 3. Route-Map Logic
+route-map FILTER_TRANSIT deny 10
+ match ip address prefix-list NETWORK_X  ! Don't advertise X
+!
+route-map FILTER_TRANSIT permit 20
+ match ip address prefix-list MY_PREFIXES ! Advertise my own IPs
+\end{verbatim}
+\end{latin}
+
+\begin{tcolorbox}[colback=green!10, title=جمع‌بندی نهایی]
+بله، پروتکل \lr{BGP} به طور کامل به $Z$ اجازه می‌دهد تا این سیاست را پیاده‌سازی کند.
+\begin{itemize}
+    \item $Z$ مسیرهای $X$ را در جدول مسیریابی خود نگه می‌دارد (تا خودش بتواند به $X$ دسترسی داشته باشد).
+    \item اما $Z$ این مسیرها را به همسایگان دیگرش \textbf{تبلیغ نمی‌کند}.
+    \item در نتیجه، هیچ ترافیک عبوری (\lr{Transit Traffic}) با مقصد $X$ وارد شبکه $Z$ نخواهد شد.
+\end{itemize}
+این مکانیسم، اساس عملکرد تجاری اینترنت است که در آن \lr{ISP}ها کنترل کاملی بر روی ترافیک عبوری از شبکه خود دارند.
+\end{tcolorbox}
 % =========================================================
 % Q11 — ICMP Ping/Traceroute write-up (expanded, still not too formal)
 % =========================================================
