@@ -11,10 +11,10 @@
     },
     "switches": {
         "s1": {
-            "runtime_json": "s1-runtime.json"
+            "cli_input": "s1-commands.txt"
         },
         "s2": {
-            "runtime_json": "s2-runtime.json"
+            "cli_input": "s2-commands.txt"
         }
     },
     "links": [
