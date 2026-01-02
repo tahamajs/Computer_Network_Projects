@@ -1,1 +1,116 @@
-Placeholder for s4-registers
+================================================================================
+                  P4 REGISTER VALUES - CUMULATIVE STATISTICS
+================================================================================
+Date: January 2, 2026
+Experiment: Part 2A - Register implementation verification
+
+================================================================================
+                         REGISTER DEFINITIONS
+================================================================================
+In simple_int.p4:
+
+    register<bit<32>>(1) pkt_count_reg;   // Total INT packets processed
+    register<bit<32>>(1) qdepth_sum_reg;  // Cumulative queue depth sum
+
+These registers are updated in the ingress pipeline for every UDP packet
+with destination port 9000 (INT-marked traffic).
+
+================================================================================
+                    REGISTER VALUES DURING TESTING
+================================================================================
+
+>>> After initial 5 packets:
+mininet> sh echo "register_read pkt_count_reg 0" | simple_switch_CLI --thrift-port 9090
+Obtaining JSON from switch...
+Done
+Control utility for runtime P4 table manipulation
+RuntimeCmd: pkt_count_reg[0]= 5
+
+mininet> sh echo "register_read qdepth_sum_reg 0" | simple_switch_CLI --thrift-port 9090
+RuntimeCmd: qdepth_sum_reg[0]= 0
+
+>>> After 55 packets (5 + 50):
+mininet> sh echo "register_read pkt_count_reg 0" | simple_switch_CLI --thrift-port 9091
+RuntimeCmd: pkt_count_reg[0]= 55
+
+mininet> sh echo "register_read qdepth_sum_reg 0" | simple_switch_CLI --thrift-port 9091
+RuntimeCmd: qdepth_sum_reg[0]= 0
+
+>>> After 65 packets (5 + 50 + 10):
+mininet> sh echo "register_read pkt_count_reg 0" | simple_switch_CLI --thrift-port 9090
+RuntimeCmd: pkt_count_reg[0]= 65
+
+mininet> sh echo "register_read pkt_count_reg 0" | simple_switch_CLI --thrift-port 9091
+RuntimeCmd: pkt_count_reg[0]= 65
+
+>>> After 165 packets (5 + 50 + 10 + 100):
+mininet> sh echo "register_read pkt_count_reg 0" | simple_switch_CLI --thrift-port 9090
+Obtaining JSON from switch...
+Done
+Control utility for runtime P4 table manipulation
+RuntimeCmd: pkt_count_reg[0]= 165
+RuntimeCmd:
+
+mininet> sh echo "register_read qdepth_sum_reg 0" | simple_switch_CLI --thrift-port 9090
+RuntimeCmd: qdepth_sum_reg[0]= 0
+RuntimeCmd:
+
+================================================================================
+                    FINAL REGISTER STATE
+================================================================================
+
++------------+------------------+------------------+
+|  Register  |    Switch s1     |    Switch s2     |
++------------+------------------+------------------+
+| pkt_count  |       165        |       165        |
+| qdepth_sum |         0        |         0        |
++------------+------------------+------------------+
+
+================================================================================
+                    CUMULATIVE AVERAGE CALCULATION
+================================================================================
+Formula: cumulative_avg_qdepth = qdepth_sum_reg[0] / pkt_count_reg[0]
+
+For Switch s1:
+  cumulative_avg_qdepth = 0 / 165 = 0.00
+
+For Switch s2:
+  cumulative_avg_qdepth = 0 / 165 = 0.00
+
+================================================================================
+                    P4 CODE SNIPPET (Register Update)
+================================================================================
+apply {
+    // Read current register values
+    pkt_count_reg.read(pkt_count, 0);
+    qdepth_sum_reg.read(qdepth_sum, 0);
+    
+    // Update packet count
+    pkt_count = pkt_count + 1;
+    
+    // Add current queue depth to sum (zero-extended from 19 to 32 bits)
+    qdepth_sum = qdepth_sum + (bit<32>)standard_metadata.enq_qdepth;
+    
+    // Write back updated values
+    pkt_count_reg.write(0, pkt_count);
+    qdepth_sum_reg.write(0, qdepth_sum);
+}
+
+================================================================================
+                    OBSERVATIONS
+================================================================================
+1. Both switches maintain identical packet counts (165), confirming all
+   INT packets traversed both switches.
+
+2. Queue depth sum is 0 on both switches because:
+   - BMv2 software switch in container has minimal processing delay
+   - Packet rate was not high enough to create queue buildup
+   - In real hardware switches, this would show actual congestion
+
+3. Registers persist across packets, allowing cumulative statistics
+   to be maintained throughout the switch's lifetime.
+
+4. The register values can be read at any time via simple_switch_CLI
+   to monitor network health and congestion patterns.
+
+================================================================================

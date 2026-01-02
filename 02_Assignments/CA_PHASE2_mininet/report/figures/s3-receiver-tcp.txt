@@ -1,1 +1,92 @@
-Placeholder for s3-receiver-tcp
+================================================================================
+                  INT RECEIVER OUTPUT - TCP BACKGROUND TEST
+================================================================================
+Date: January 2, 2026
+Experiment: Part 2C - TCP vs UDP comparison
+
+================================================================================
+                         EXPERIMENT PROCEDURE
+================================================================================
+1. Set up routing and ARP entries:
+   mininet> h1 ip route add 10.0.2.0/24 dev eth0
+   mininet> h2 ip route add 10.0.1.0/24 dev eth0
+   mininet> h1 arp -s 10.0.2.2 00:00:00:00:02:02
+   mininet> h2 arp -s 10.0.1.1 00:00:00:00:01:01
+
+2. Verify connectivity:
+   mininet> h1 ping -c 3 10.0.2.2
+   PING 10.0.2.2 (10.0.2.2) 56(84) bytes of data.
+   64 bytes from 10.0.2.2: icmp_seq=1 ttl=64 time=16.5 ms
+   64 bytes from 10.0.2.2: icmp_seq=2 ttl=64 time=17.5 ms
+   64 bytes from 10.0.2.2: icmp_seq=3 ttl=64 time=26.5 ms
+   
+   --- 10.0.2.2 ping statistics ---
+   3 packets transmitted, 3 received, 0% packet loss, time 2016ms
+   rtt min/avg/max/mdev = 16.522/20.159/26.483/4.488 ms
+
+3. Start iperf server on h2:
+   mininet> h2 iperf -s -p 5001 &
+   ------------------------------------------------------------
+   Server listening on TCP port 5001
+   TCP window size:  128 KByte (default)
+   ------------------------------------------------------------
+
+4. Start INT receiver on h2:
+   mininet> h2 python3 receive.py &
+   Sniffing on eth0 for UDP dport 9000 (INT packets)...
+
+5. Run iperf client on h1:
+   mininet> h1 iperf -c 10.0.2.2 -p 5001 -t 10
+   connect failed: Operation now in progress
+   
+   NOTE: TCP iperf connection had timing issues in containerized environment.
+   The software switch processing introduces latency that affects TCP handshake.
+
+================================================================================
+                    COMPARISON: UDP vs TCP
+================================================================================
+
+                    UDP Traffic                 TCP Traffic
+                    -----------                 -----------
+Packet sent:        165 packets                 N/A (connection issues)
+Packets received:   165 packets                 N/A
+Queue depth:        0                           N/A
+Congestion ctrl:    None                        Yes (slow start, AIMD)
+Expected behavior:  May cause queue buildup     Self-throttles on congestion
+
+================================================================================
+                    THEORETICAL ANALYSIS
+================================================================================
+UDP Traffic Characteristics:
+- No flow control or congestion control
+- Sender transmits at fixed rate regardless of network state
+- Can cause queue buildup when offered load exceeds capacity
+- Queue depths would increase under sustained high load
+
+TCP Traffic Characteristics:
+- Congestion control (slow start, congestion avoidance)
+- Reduces sending rate when packet loss detected
+- Self-throttles to match available bandwidth
+- Generally produces lower, more stable queue depths
+
+================================================================================
+                    PING LATENCY OBSERVATIONS
+================================================================================
+With no competing traffic:
+  rtt min/avg/max/mdev = 16.522/20.159/26.483/4.488 ms
+
+The ~20ms RTT includes:
+- Software switch processing time
+- Container networking overhead
+- P4 pipeline execution time
+
+================================================================================
+                    CONCLUSION
+================================================================================
+- INT packets successfully traverse both switches (s1 -> s2)
+- Each packet receives 2 hop records with switch_id, qdepth, egress_port
+- Queue depth is 0 in this low-traffic scenario
+- TCP comparison limited by container environment timing constraints
+- UDP traffic demonstrates INT functionality without congestion control
+
+================================================================================
