@@ -1,3 +1,52 @@
-محل درج گزارش تمرین به همراه مراجع \cite{1}
+\section*{گزارش پروژه: تله‌متری درون‌مسیر (INT) روی سوییچ‌های P4}
 
-\textbf{تست بولد}
+این گزارش پیاده‌سازی و آزمایش تله‌متری درون‌مسیر (INT) بر بستر سوییچ نرم‌افزاری BMv2 و زبان P4 را خلاصه می‌کند. هدف، الصاق اطلاعات صف و شناسه سوییچ به بسته‌های UDP، نگه‌داری آمار تجمعی در ثبات‌ها، و تحلیل رفتار صف در ترافیک‌های UDP و TCP است.
+
+\section*{محیط و فایل‌های کلیدی}
+\begin{itemize}
+	\item \lr{BMv2 / Mininet} داخل کانتینر \lr{p4-tutorial-local}؛ کامپایل با \lr{p4c-bm2-ss} موفق بوده است (\lr{simple\_int.p4}).
+	\item ساختار اصلی در \lr{Codes/}: فایل‌های \lr{simple\_int.p4}، اسکریپت‌های \lr{send.py} و \lr{receive.py}، و پیکربندی‌های \lr{s1-runtime.json} و \lr{s2-runtime.json}.
+	\item تصاویر و لاگ‌ها در \lr{report/figures/} با نام‌های \lr{fig01} تا \lr{fig13} ذخیره شده‌اند.
+\end{itemize}
+
+\section*{طراحی و پیاده‌سازی}
+\subsection*{داده‌مسیر P4}
+\begin{itemize}
+	\item ترایگر INT فقط روی بسته‌های \lr{UDP} با پورت مقصد \lr{9000}. 
+	\item دو ثبات ۳۲ بیتی (اندیس ۰) برای شمارش کل بسته‌های INT (\lr{pkt\_count\_reg}) و جمع عمق صف (\lr{qdepth\_sum\_reg}).
+	\item صفرـگسترش \lr{enq\_qdepth} از ۱۹ بیت به ۳۲ بیت، افزایش طول \lr{IPv4/UDP} به اندازه ۱۲ بایت برای هر \lr{hop}، و درج رکورد \lr{(switch\_id, qdepth, egress\_port)} تا سقف ۸ گام.
+\end{itemize}
+
+\subsection*{گیرنده (\lr{receive.py})}
+شنود \lr{UDP dport 9000}، پارس \lr{INT shim/hop} با \lr{Scapy}، چاپ رکوردها و محاسبه میانگین عمق صف هر بسته.
+
+\subsection*{فرستنده (\lr{send.py})}
+ساخت \lr{Ether/IP/UDP} با پورت مقصد 9000 روی \lr{h1-eth0} و ارسال پشت‌سرهم برای سناریوهای پایه، \lr{burst} و آزمایش TCP.
+
+\section*{آزمایش‌ها و مشاهدات}
+\begin{itemize}
+	\item \textbf{پایه:} ارسال ۵ بسته؛ هر بسته دو رکورد INT (سوییچ ۱ و ۲) و میانگین صف ۰.۰۰.
+	\item \textbf{UDP burst (۵۰ + ۱۰۰ بسته):} هشدار \lr{no default route} بی‌اثر؛ همه بسته‌ها رسیدند؛ عمق صف در محیط نرم‌افزاری صفر ماند.
+	\item \textbf{پس‌زمینه TCP:} راه‌اندازی \lr{iperf} روی \lr{h2}، پیکربندی \lr{route/ARP}، \lr{ping \approx 20 ms}. اتصال \lr{iperf} در کانتینر ناپایدار بود؛ INT همچنان صفر صف را نشان داد. تحلیل تئوریک تفاوت UDP (بدون کنترل ازدحام) و TCP (خودتنظیم).
+	\item \textbf{ثبات‌ها:} \lr{pkt\_count\_reg} از ۵ \lr{$\rightarrow$} ۵۵ \lr{$\rightarrow$} ۶۵ \lr{$\rightarrow$} ۱۶۵ افزایش یافت؛ \lr{qdepth\_sum\_reg} صفر ماند، بنابراین میانگین تجمعی صف نیز ۰ است.
+\end{itemize}
+
+\section*{شواهد تصویری (مسیر: ../figures/)}
+\begin{itemize}
+	\item \textbf{fig01-directory-listing:} نمایش همه فایل‌های لازم در \lr{simple\_int}.
+	\item \textbf{fig02-udp-send} و \textbf{fig06-int-receiver}: ارسال ۵۰ بسته UDP و خروجی گیرنده با دو \lr{hop} و میانگین ۰.۰۰.
+	\item \textbf{fig03-tcpdump-warning} و \textbf{fig04-tcpdump-hex}: خروجی \lr{tcpdump} و نمای هگز INT (نوع=۱، شمارش=۲، دو رکورد).
+	\item \textbf{fig05-register-read}: خواندن \lr{pkt\_count\_reg} روی هر دو سوییچ (افزایش شمارنده).
+	\item \textbf{fig07-network-setup}, \textbf{fig08-tcp-server}: پیکربندی مسیر/ARP و راه‌اندازی \lr{iperf}.
+	\item \textbf{fig09-show-tables}, \textbf{fig10-table-dump}: بررسی جدول \lr{MyIngress.l2\_fwd} و ورودی‌های مقصد MAC.
+	\item \textbf{fig11-ping-test}: \lr{ping} موفق با \lr{RTT} حدود ۲۰ms.
+	\item \textbf{fig12-iperf-setup}: تلاش‌های برقراری اتصال TCP در کانتینر.
+	\item \textbf{fig13-final-test}: ارسال ۱۰۰ بسته پایانی و قرائت افزایش شمارنده.
+\end{itemize}
+
+\section*{جمع‌بندی و پیشنهادها}
+\begin{itemize}
+	\item پیاده‌سازی INT برای UDP dport 9000 تکمیل شد؛ ثبات‌های تجمعی و محاسبه میانگین صف در گیرنده مطابق نیازهای تمرین کار می‌کنند.
+	\item در محیط نرم‌افزاری و نرخ کم، عمق صف صفر است؛ برای مشاهده ازدحام واقعی باید نرخ بالاتر یا سخت‌افزار/\lr{bmv2} سریع‌تر آزموده شود.
+	\item گسترش‌های پیشنهادی: افزودن انتخابگر کنترل‌صف برای TCP، نمونه‌برداری یا محدودکردن شمار \lr{hop}، امضای امنیتی برای INT، و خواندن دوره‌ای ثبات‌ها از کنترل‌پلن.
+\end{itemize}
