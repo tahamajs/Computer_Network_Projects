@@ -1,4 +1,4 @@
-This is XeTeX, Version 3.141592653-2.6-0.999997 (TeX Live 2025) (preloaded format=xelatex 2026.1.1)  2 JAN 2026 06:00
+This is XeTeX, Version 3.141592653-2.6-0.999997 (TeX Live 2025) (preloaded format=xelatex 2026.1.1)  2 JAN 2026 06:05
 entering extended mode
  restricted \write18 enabled.
  %&-line parsing enabled.
@@ -1360,82 +1360,7 @@ LaTeX Font Info:    Font shape `TU/BNazanin(0)/m/n' will be
 (Font)              scaled to size 13.13995pt on input line 11.
 [1
 
-]
-Missing character: There is no p (U+0070) in font B Nazanin/OT:language=dflt;sc
-ript=arab;mapping=persian-tex-text;!
-Missing character: There is no a (U+0061) in font B Nazanin/OT:language=dflt;sc
-ript=arab;mapping=persian-tex-text;!
-Missing character: There is no r (U+0072) in font B Nazanin/OT:language=dflt;sc
-ript=arab;mapping=persian-tex-text;!
-Missing character: There is no s (U+0073) in font B Nazanin/OT:language=dflt;sc
-ript=arab;mapping=persian-tex-text;!
-Missing character: There is no e (U+0065) in font B Nazanin/OT:language=dflt;sc
-ript=arab;mapping=persian-tex-text;!
-Missing character: There is no r (U+0072) in font B Nazanin/OT:language=dflt;sc
-ript=arab;mapping=persian-tex-text;!
-Missing character: There is no d (U+0064) in font B Nazanin/OT:language=dflt;sc
-ript=arab;mapping=persian-tex-text;!
-Missing character: There is no e (U+0065) in font B Nazanin/OT:language=dflt;sc
-ript=arab;mapping=persian-tex-text;!
-Missing character: There is no p (U+0070) in font B Nazanin/OT:language=dflt;sc
-ript=arab;mapping=persian-tex-text;!
-Missing character: There is no a (U+0061) in font B Nazanin/OT:language=dflt;sc
-ript=arab;mapping=persian-tex-text;!
-Missing character: There is no r (U+0072) in font B Nazanin/OT:language=dflt;sc
-ript=arab;mapping=persian-tex-text;!
-Missing character: There is no s (U+0073) in font B Nazanin/OT:language=dflt;sc
-ript=arab;mapping=persian-tex-text;!
-Missing character: There is no e (U+0065) in font B Nazanin/OT:language=dflt;sc
-ript=arab;mapping=persian-tex-text;!
-Missing character: There is no r (U+0072) in font B Nazanin/OT:language=dflt;sc
-ript=arab;mapping=persian-tex-text;!
-Missing character: There is no U (U+0055) in font B Nazanin/OT:language=dflt;sc
-ript=arab;mapping=persian-tex-text;!
-Missing character: There is no D (U+0044) in font B Nazanin/OT:language=dflt;sc
-ript=arab;mapping=persian-tex-text;!
-Missing character: There is no P (U+0050) in font B Nazanin/OT:language=dflt;sc
-ript=arab;mapping=persian-tex-text;!
-Missing character: There is no T (U+0054) in font B Nazanin/OT:language=dflt;sc
-ript=arab;mapping=persian-tex-text;!
-Missing character: There is no C (U+0043) in font B Nazanin/OT:language=dflt;sc
-ript=arab;mapping=persian-tex-text;!
-Missing character: There is no P (U+0050) in font B Nazanin/OT:language=dflt;sc
-ript=arab;mapping=persian-tex-text;!
-Missing character: There is no U (U+0055) in font B Nazanin/OT:language=dflt;sc
-ript=arab;mapping=persian-tex-text;!
-Missing character: There is no D (U+0044) in font B Nazanin/OT:language=dflt;sc
-ript=arab;mapping=persian-tex-text;!
-Missing character: There is no P (U+0050) in font B Nazanin/OT:language=dflt;sc
-ript=arab;mapping=persian-tex-text;!
-Missing character: There is no n (U+006E) in font B Nazanin/OT:language=dflt;sc
-ript=arab;mapping=persian-tex-text;!
-Missing character: There is no o (U+006F) in font B Nazanin/OT:language=dflt;sc
-ript=arab;mapping=persian-tex-text;!
-Missing character: There is no d (U+0064) in font B Nazanin/OT:language=dflt;sc
-ript=arab;mapping=persian-tex-text;!
-Missing character: There is no e (U+0065) in font B Nazanin/OT:language=dflt;sc
-ript=arab;mapping=persian-tex-text;!
-Missing character: There is no f (U+0066) in font B Nazanin/OT:language=dflt;sc
-ript=arab;mapping=persian-tex-text;!
-Missing character: There is no a (U+0061) in font B Nazanin/OT:language=dflt;sc
-ript=arab;mapping=persian-tex-text;!
-Missing character: There is no u (U+0075) in font B Nazanin/OT:language=dflt;sc
-ript=arab;mapping=persian-tex-text;!
-Missing character: There is no l (U+006C) in font B Nazanin/OT:language=dflt;sc
-ript=arab;mapping=persian-tex-text;!
-Missing character: There is no t (U+0074) in font B Nazanin/OT:language=dflt;sc
-ript=arab;mapping=persian-tex-text;!
-Missing character: There is no r (U+0072) in font B Nazanin/OT:language=dflt;sc
-ript=arab;mapping=persian-tex-text;!
-Missing character: There is no o (U+006F) in font B Nazanin/OT:language=dflt;sc
-ript=arab;mapping=persian-tex-text;!
-Missing character: There is no u (U+0075) in font B Nazanin/OT:language=dflt;sc
-ript=arab;mapping=persian-tex-text;!
-Missing character: There is no t (U+0074) in font B Nazanin/OT:language=dflt;sc
-ript=arab;mapping=persian-tex-text;!
-Missing character: There is no e (U+0065) in font B Nazanin/OT:language=dflt;sc
-ript=arab;mapping=persian-tex-text;!
-(./Template.toc
+] (./Template.toc
 LaTeX Font Info:    Font shape `TU/BNazanin(0)/b/n' will be
 (Font)              scaled to size 14.39996pt on input line 1.
 LaTeX Font Info:    Trying to load font information for U+msa on input line 2.
@@ -1574,8 +1499,6 @@ ript=arab;mapping=persian-tex-text;!
 [3]
 
 [4]
-Missing character: There is no P (U+0050) in font B Nazanin/OT:language=dflt;sc
-ript=arab;mapping=persian-tex-text;!
 Missing character: There is no ٔ (U+0654) in font B Nazanin/OT:language=dflt;sc
 ript=arab;mapping=persian-tex-text;!
 Missing character: There is no ٔ (U+0654) in font B Nazanin/OT:language=dflt;sc
@@ -1583,46 +1506,6 @@ ript=arab;mapping=persian-tex-text;!
 Missing character: There is no ٔ (U+0654) in font B Nazanin/OT:language=dflt;sc
 ript=arab;mapping=persian-tex-text;!
 Missing character: There is no • (U+2022) in font B Nazanin/OT:language=dflt;sc
-ript=arab;mapping=persian-tex-text;!
-Missing character: There is no p (U+0070) in font B Nazanin/OT:language=dflt;sc
-ript=arab;mapping=persian-tex-text;!
-Missing character: There is no a (U+0061) in font B Nazanin/OT:language=dflt;sc
-ript=arab;mapping=persian-tex-text;!
-Missing character: There is no r (U+0072) in font B Nazanin/OT:language=dflt;sc
-ript=arab;mapping=persian-tex-text;!
-Missing character: There is no s (U+0073) in font B Nazanin/OT:language=dflt;sc
-ript=arab;mapping=persian-tex-text;!
-Missing character: There is no e (U+0065) in font B Nazanin/OT:language=dflt;sc
-ript=arab;mapping=persian-tex-text;!
-Missing character: There is no r (U+0072) in font B Nazanin/OT:language=dflt;sc
-ript=arab;mapping=persian-tex-text;!
-Missing character: There is no m (U+006D) in font B Nazanin/OT:language=dflt;sc
-ript=arab;mapping=persian-tex-text;!
-Missing character: There is no a (U+0061) in font B Nazanin/OT:language=dflt;sc
-ript=arab;mapping=persian-tex-text;!
-Missing character: There is no t (U+0074) in font B Nazanin/OT:language=dflt;sc
-ript=arab;mapping=persian-tex-text;!
-Missing character: There is no c (U+0063) in font B Nazanin/OT:language=dflt;sc
-ript=arab;mapping=persian-tex-text;!
-Missing character: There is no h (U+0068) in font B Nazanin/OT:language=dflt;sc
-ript=arab;mapping=persian-tex-text;!
-Missing character: There is no a (U+0061) in font B Nazanin/OT:language=dflt;sc
-ript=arab;mapping=persian-tex-text;!
-Missing character: There is no c (U+0063) in font B Nazanin/OT:language=dflt;sc
-ript=arab;mapping=persian-tex-text;!
-Missing character: There is no t (U+0074) in font B Nazanin/OT:language=dflt;sc
-ript=arab;mapping=persian-tex-text;!
-Missing character: There is no i (U+0069) in font B Nazanin/OT:language=dflt;sc
-ript=arab;mapping=persian-tex-text;!
-Missing character: There is no o (U+006F) in font B Nazanin/OT:language=dflt;sc
-ript=arab;mapping=persian-tex-text;!
-Missing character: There is no n (U+006E) in font B Nazanin/OT:language=dflt;sc
-ript=arab;mapping=persian-tex-text;!
-Missing character: There is no h (U+0068) in font B Nazanin/OT:language=dflt;sc
-ript=arab;mapping=persian-tex-text;!
-Missing character: There is no o (U+006F) in font B Nazanin/OT:language=dflt;sc
-ript=arab;mapping=persian-tex-text;!
-Missing character: There is no p (U+0070) in font B Nazanin/OT:language=dflt;sc
 ript=arab;mapping=persian-tex-text;!
 Missing character: There is no • (U+2022) in font B Nazanin/OT:language=dflt;sc
 ript=arab;mapping=persian-tex-text;!
@@ -1637,69 +1520,17 @@ ript=arab;mapping=persian-tex-text;!
 [5]
 Missing character: There is no • (U+2022) in font B Nazanin/OT:language=dflt;sc
 ript=arab;mapping=persian-tex-text;!
-Missing character: There is no r (U+0072) in font B Nazanin/OT:language=dflt;sc
+Missing character: There is no e (U+0065) in font B Nazanin/OT:language=dflt;sc
 ript=arab;mapping=persian-tex-text;!
-Missing character: There is no u (U+0075) in font B Nazanin/OT:language=dflt;sc
-ript=arab;mapping=persian-tex-text;!
-Missing character: There is no n (U+006E) in font B Nazanin/OT:language=dflt;sc
+Missing character: There is no x (U+0078) in font B Nazanin/OT:language=dflt;sc
 ript=arab;mapping=persian-tex-text;!
 Missing character: There is no t (U+0074) in font B Nazanin/OT:language=dflt;sc
 ript=arab;mapping=persian-tex-text;!
-Missing character: There is no i (U+0069) in font B Nazanin/OT:language=dflt;sc
+Missing character: There is no b (U+0062) in font B Nazanin/OT:language=dflt;sc
 ript=arab;mapping=persian-tex-text;!
-Missing character: There is no m (U+006D) in font B Nazanin/OT:language=dflt;sc
-ript=arab;mapping=persian-tex-text;!
-Missing character: There is no e (U+0065) in font B Nazanin/OT:language=dflt;sc
+Missing character: There is no f (U+0066) in font B Nazanin/OT:language=dflt;sc
 ript=arab;mapping=persian-tex-text;!
 Missing character: There is no ٔ (U+0654) in font B Nazanin/OT:language=dflt;sc
-ript=arab;mapping=persian-tex-text;!
-Missing character: There is no s (U+0073) in font B Nazanin/OT:language=dflt;sc
-ript=arab;mapping=persian-tex-text;!
-Missing character: There is no t (U+0074) in font B Nazanin/OT:language=dflt;sc
-ript=arab;mapping=persian-tex-text;!
-Missing character: There is no a (U+0061) in font B Nazanin/OT:language=dflt;sc
-ript=arab;mapping=persian-tex-text;!
-Missing character: There is no r (U+0072) in font B Nazanin/OT:language=dflt;sc
-ript=arab;mapping=persian-tex-text;!
-Missing character: There is no t (U+0074) in font B Nazanin/OT:language=dflt;sc
-ript=arab;mapping=persian-tex-text;!
-Missing character: There is no u (U+0075) in font B Nazanin/OT:language=dflt;sc
-ript=arab;mapping=persian-tex-text;!
-Missing character: There is no p (U+0070) in font B Nazanin/OT:language=dflt;sc
-ript=arab;mapping=persian-tex-text;!
-Missing character: There is no r (U+0072) in font B Nazanin/OT:language=dflt;sc
-ript=arab;mapping=persian-tex-text;!
-Missing character: There is no e (U+0065) in font B Nazanin/OT:language=dflt;sc
-ript=arab;mapping=persian-tex-text;!
-Missing character: There is no c (U+0063) in font B Nazanin/OT:language=dflt;sc
-ript=arab;mapping=persian-tex-text;!
-Missing character: There is no e (U+0065) in font B Nazanin/OT:language=dflt;sc
-ript=arab;mapping=persian-tex-text;!
-Missing character: There is no i (U+0069) in font B Nazanin/OT:language=dflt;sc
-ript=arab;mapping=persian-tex-text;!
-Missing character: There is no v (U+0076) in font B Nazanin/OT:language=dflt;sc
-ript=arab;mapping=persian-tex-text;!
-Missing character: There is no e (U+0065) in font B Nazanin/OT:language=dflt;sc
-ript=arab;mapping=persian-tex-text;!
-Missing character: There is no r (U+0072) in font B Nazanin/OT:language=dflt;sc
-ript=arab;mapping=persian-tex-text;!
-Missing character: There is no r (U+0072) in font B Nazanin/OT:language=dflt;sc
-ript=arab;mapping=persian-tex-text;!
-Missing character: There is no e (U+0065) in font B Nazanin/OT:language=dflt;sc
-ript=arab;mapping=persian-tex-text;!
-Missing character: There is no g (U+0067) in font B Nazanin/OT:language=dflt;sc
-ript=arab;mapping=persian-tex-text;!
-Missing character: There is no i (U+0069) in font B Nazanin/OT:language=dflt;sc
-ript=arab;mapping=persian-tex-text;!
-Missing character: There is no s (U+0073) in font B Nazanin/OT:language=dflt;sc
-ript=arab;mapping=persian-tex-text;!
-Missing character: There is no t (U+0074) in font B Nazanin/OT:language=dflt;sc
-ript=arab;mapping=persian-tex-text;!
-Missing character: There is no e (U+0065) in font B Nazanin/OT:language=dflt;sc
-ript=arab;mapping=persian-tex-text;!
-Missing character: There is no r (U+0072) in font B Nazanin/OT:language=dflt;sc
-ript=arab;mapping=persian-tex-text;!
-Missing character: There is no s (U+0073) in font B Nazanin/OT:language=dflt;sc
 ript=arab;mapping=persian-tex-text;!
 Missing character: There is no ٔ (U+0654) in font B Nazanin/OT:language=dflt;sc
 ript=arab;mapping=persian-tex-text;!
@@ -1755,8 +1586,18 @@ dflt;script=arab;mapping=persian-tex-text;!
 
 
 [8]
-Missing character: There is no ٔ (U+0654) in font Arial Unicode MS/OT:language=
-dflt;script=arab;mapping=persian-tex-text;!
+Missing character: There is no e (U+0065) in font B Nazanin/OT:language=dflt;sc
+ript=arab;mapping=persian-tex-text;!
+Missing character: There is no x (U+0078) in font B Nazanin/OT:language=dflt;sc
+ript=arab;mapping=persian-tex-text;!
+Missing character: There is no t (U+0074) in font B Nazanin/OT:language=dflt;sc
+ript=arab;mapping=persian-tex-text;!
+Missing character: There is no b (U+0062) in font B Nazanin/OT:language=dflt;sc
+ript=arab;mapping=persian-tex-text;!
+Missing character: There is no f (U+0066) in font B Nazanin/OT:language=dflt;sc
+ript=arab;mapping=persian-tex-text;!
+Missing character: There is no ٔ (U+0654) in font B Nazanin/OT:language=dflt;sc
+ript=arab;mapping=persian-tex-text;!
 Missing character: There is no • (U+2022) in font B Nazanin/OT:language=dflt;sc
 ript=arab;mapping=persian-tex-text;!
 Missing character: There is no • (U+2022) in font B Nazanin/OT:language=dflt;sc
@@ -1773,8 +1614,8 @@ Missing character: There is no ‏ (U+200F) in font Arial Unicode MS/OT:language
 dflt;script=arab;mapping=persian-tex-text;!
 Missing character: There is no ‏ (U+200F) in font Arial Unicode MS/OT:language=
 dflt;script=arab;mapping=persian-tex-text;!
-Missing character: There is no P (U+0050) in font B Nazanin/OT:language=dflt;sc
-ript=arab;mapping=persian-tex-text;!
+LaTeX Font Info:    Font shape `TU/ArialUnicodeMS(0)/b/n' will be
+(Font)              scaled to size 14.4pt on input line 111.
 
 
 [9]
@@ -1806,121 +1647,138 @@ Missing character: There is no b (U+0062) in font B Nazanin/OT:language=dflt;sc
 ript=arab;mapping=persian-tex-text;!
 Missing character: There is no f (U+0066) in font B Nazanin/OT:language=dflt;sc
 ript=arab;mapping=persian-tex-text;!
-Missing character: There is no → (U+2192) in font B Nazanin/OT:language=dflt;sc
-ript=arab;mapping=persian-tex-text;!
-Missing character: There is no ‏ (U+200F) in font Arial Unicode MS/OT:language=
-dflt;script=arab;mapping=persian-tex-text;!
+! Missing $ inserted.
+<inserted text> 
+                $
+l.137 ...ngress.l2\_fwd} رو با \lr{MAC}\rightarrow
+                                                   پورت بارگذاری کردیم از فا...
+I've inserted a begin-math/end-math symbol since I think
+you left one out. Proceed, with fingers crossed.
+
+! Missing $ inserted.
+<inserted text> 
+                $
+l.137 ...ری کردیم از فایل‌های \lr{s1-runtime.json}
+                                                   و \lr{s2-runtime.json}. ا...
+I've inserted a begin-math/end-math symbol since I think
+you left one out. Proceed, with fingers crossed.
+
+! Missing } inserted.
+<inserted text> 
+                }
+l.137 ...ری کردیم از فایل‌های \lr{s1-runtime.json}
+                                                   و \lr{s2-runtime.json}. ا...
+I've inserted something that you may have forgotten.
+(See the <inserted text> above.)
+With luck, this will get me unwedged. But if you
+really didn't forget anything, try typing `2' now; then
+my insertion and my current dilemma will both disappear.
+
+! Missing $ inserted.
+<inserted text> 
+                $
+l.137 ...ری کردیم از فایل‌های \lr{s1-runtime.json}
+                                                   و \lr{s2-runtime.json}. ا...
+I've inserted a begin-math/end-math symbol since I think
+you left one out. Proceed, with fingers crossed.
+
+Missing character: There is no پ ("67E) in font cmmi12!
+Missing character: There is no و ("648) in font cmmi12!
+Missing character: There is no ر ("631) in font cmmi12!
+Missing character: There is no ت ("62A) in font cmmi12!
+Missing character: There is no ب ("628) in font cmmi12!
+Missing character: There is no ا ("627) in font cmmi12!
+Missing character: There is no ر ("631) in font cmmi12!
+Missing character: There is no گ ("6AF) in font cmmi12!
+Missing character: There is no ذ ("630) in font cmmi12!
+Missing character: There is no ا ("627) in font cmmi12!
+Missing character: There is no ر ("631) in font cmmi12!
+Missing character: There is no ی ("6CC) in font cmmi12!
+Missing character: There is no ک ("6A9) in font cmmi12!
+Missing character: There is no ر ("631) in font cmmi12!
+Missing character: There is no د ("62F) in font cmmi12!
+Missing character: There is no ی ("6CC) in font cmmi12!
+Missing character: There is no م ("645) in font cmmi12!
+Missing character: There is no ا ("627) in font cmmi12!
+Missing character: There is no ز ("632) in font cmmi12!
+Missing character: There is no ف ("641) in font cmmi12!
+Missing character: There is no ا ("627) in font cmmi12!
+Missing character: There is no ی ("6CC) in font cmmi12!
+Missing character: There is no ل ("644) in font cmmi12!
+Missing character: There is no ‌ ("200C) in font cmr12!
+Missing character: There is no ه ("647) in font cmmi12!
+Missing character: There is no ا ("627) in font cmmi12!
+Missing character: There is no ی ("6CC) in font cmmi12!
+! Missing $ inserted.
+<inserted text> 
+                $
+l.137 ...ری کردیم از فایل‌های \lr{s1-runtime.json}
+                                                   و \lr{s2-runtime.json}. ا...
+I've inserted a begin-math/end-math symbol since I think
+you left one out. Proceed, with fingers crossed.
+
+! Too many }'s.
+\lr #1->\LRE {\resetlatinfont #1}
+                                 
+l.137 ...ری کردیم از فایل‌های \lr{s1-runtime.json}
+                                                   و \lr{s2-runtime.json}. ا...
+You've closed more groups than you opened.
+Such booboos are generally harmless, so keep going.
+
+
+\endL or \endR problem (0 missing, 1 extra) in paragraph at lines 136--138
+[][]\TU/BNazanin(0)/m/n/12 extbfکنترل‌پلن ([]\TU/ArialUnicodeMS(0)/b/n/12 runti
+me JSON[]\TU/BNazanin(0)/m/n/12 ): کنترل‌پلن هم مهمه. جدول []\TU/ArialUnicodeMS
+(0)/b/n/12 MyIngress.l2_fwd[] \TU/BNazanin(0)/m/n/12 رو با []\TU/ArialUnicodeMS
+(0)/b/n/12 MAC[]$\OMS/cmsy/m/n/12 ! []$$$[]\TU/ArialUnicodeMS(0)/b/n/12 s1-[][]
+
+ []
+
+
+Overfull \hbox (1.82135pt too wide) in paragraph at lines 136--138
+[][]\TU/ArialUnicodeMS(0)/b/n/12 runtime.json و []s2-runtime.json[]. اندازه ثبا
+ت‌ها رو ۱ خانه گذاشتیم برای سادگی، چون انباشت کلی می‌خواستیم. [][]
+ []
+
+LaTeX Font Info:    Font shape `TU/ArialUnicodeMS(0)/m/n' will be
+(Font)              scaled to size 14.4pt on input line 139.
 
 
 [10]
-Missing character: There is no ‏ (U+200F) in font Arial Unicode MS/OT:language=
-dflt;script=arab;mapping=persian-tex-text;!
-Missing character: There is no ٔ (U+0654) in font B Nazanin/OT:language=dflt;sc
-ript=arab;mapping=persian-tex-text;!
-Missing character: There is no • (U+2022) in font B Nazanin/OT:language=dflt;sc
-ript=arab;mapping=persian-tex-text;!
-Missing character: There is no • (U+2022) in font B Nazanin/OT:language=dflt;sc
-ript=arab;mapping=persian-tex-text;!
-Missing character: There is no • (U+2022) in font B Nazanin/OT:language=dflt;sc
-ript=arab;mapping=persian-tex-text;!
-Missing character: There is no U (U+0055) in font B Nazanin/OT:language=dflt;sc
-ript=arab;mapping=persian-tex-text;!
-Missing character: There is no D (U+0044) in font B Nazanin/OT:language=dflt;sc
-ript=arab;mapping=persian-tex-text;!
-Missing character: There is no P (U+0050) in font B Nazanin/OT:language=dflt;sc
-ript=arab;mapping=persian-tex-text;!
-Missing character: There is no T (U+0054) in font B Nazanin/OT:language=dflt;sc
-ript=arab;mapping=persian-tex-text;!
-Missing character: There is no C (U+0043) in font B Nazanin/OT:language=dflt;sc
-ript=arab;mapping=persian-tex-text;!
-Missing character: There is no P (U+0050) in font B Nazanin/OT:language=dflt;sc
-ript=arab;mapping=persian-tex-text;!
-Missing character: There is no ‏ (U+200F) in font Arial Unicode MS/OT:language=
-dflt;script=arab;mapping=persian-tex-text;!
-Missing character: There is no • (U+2022) in font B Nazanin/OT:language=dflt;sc
-ript=arab;mapping=persian-tex-text;!
+Missing character: There is no ٔ (U+0654) in font Arial Unicode MS/OT:language=
+dflt;mapping=tex-text;!
+LaTeX Font Info:    Font shape `TU/ArialUnicodeMS(0)/m/n' will be
+(Font)              scaled to size 17.28pt on input line 162.
+LaTeX Font Info:    Font shape `TU/ArialUnicodeMS(0)/b/n' will be
+(Font)              scaled to size 17.28pt on input line 162.
 
 
 [11]
-Missing character: There is no • (U+2022) in font B Nazanin/OT:language=dflt;sc
-ript=arab;mapping=persian-tex-text;!
-Missing character: There is no • (U+2022) in font B Nazanin/OT:language=dflt;sc
-ript=arab;mapping=persian-tex-text;!
-Missing character: There is no ‏ (U+200F) in font Arial Unicode MS/OT:language=
-dflt;script=arab;mapping=persian-tex-text;!
-LaTeX Font Info:    Font shape `TU/ArialUnicodeMS(0)/b/n' will be
-(Font)              scaled to size 14.4pt on input line 174.
-Missing character: There is no • (U+2022) in font B Nazanin/OT:language=dflt;sc
-ript=arab;mapping=persian-tex-text;!
-Missing character: There is no • (U+2022) in font B Nazanin/OT:language=dflt;sc
-ript=arab;mapping=persian-tex-text;!
-Missing character: There is no • (U+2022) in font B Nazanin/OT:language=dflt;sc
-ript=arab;mapping=persian-tex-text;!
-Missing character: There is no ‏ (U+200F) in font Arial Unicode MS/OT:language=
-dflt;script=arab;mapping=persian-tex-text;!
 Missing character: There is no ٔ (U+0654) in font Arial Unicode MS/OT:language=
-dflt;script=arab;mapping=persian-tex-text;!
-Missing character: There is no • (U+2022) in font B Nazanin/OT:language=dflt;sc
-ript=arab;mapping=persian-tex-text;!
-Missing character: There is no • (U+2022) in font B Nazanin/OT:language=dflt;sc
-ript=arab;mapping=persian-tex-text;!
-Missing character: There is no • (U+2022) in font B Nazanin/OT:language=dflt;sc
-ript=arab;mapping=persian-tex-text;!
-Missing character: There is no m (U+006D) in font B Nazanin/OT:language=dflt;sc
-ript=arab;mapping=persian-tex-text;!
-Missing character: There is no s (U+0073) in font B Nazanin/OT:language=dflt;sc
-ript=arab;mapping=persian-tex-text;!
+dflt;mapping=tex-text;!
 
 
 [12]
-Missing character: There is no ‏ (U+200F) in font Arial Unicode MS/OT:language=
-dflt;script=arab;mapping=persian-tex-text;!
-Missing character: There is no • (U+2022) in font B Nazanin/OT:language=dflt;sc
-ript=arab;mapping=persian-tex-text;!
-Missing character: There is no • (U+2022) in font B Nazanin/OT:language=dflt;sc
-ript=arab;mapping=persian-tex-text;!
-Missing character: There is no • (U+2022) in font B Nazanin/OT:language=dflt;sc
-ript=arab;mapping=persian-tex-text;!
-Missing character: There is no → (U+2192) in font B Nazanin/OT:language=dflt;sc
-ript=arab;mapping=persian-tex-text;!
-Missing character: There is no → (U+2192) in font B Nazanin/OT:language=dflt;sc
-ript=arab;mapping=persian-tex-text;!
-Missing character: There is no → (U+2192) in font B Nazanin/OT:language=dflt;sc
-ript=arab;mapping=persian-tex-text;!
-Missing character: There is no ‏ (U+200F) in font Arial Unicode MS/OT:language=
-dflt;script=arab;mapping=persian-tex-text;!
 File: figures/fig01-directory-listing.png Graphic file (type bmp)
 <figures/fig01-directory-listing.png>
 LaTeX Font Info:    Font shape `TU/ArialUnicodeMS(0)/m/n' will be
 (Font)              scaled to size 10.95pt on input line 207.
-Missing character: There is no ‏ (U+200F) in font Arial Unicode MS/OT:language=
-dflt;script=arab;mapping=persian-tex-text;!
-Missing character: There is no • (U+2022) in font B Nazanin/OT:language=dflt;sc
-ript=arab;mapping=persian-tex-text;!
 File: figures/fig02-udp-send.png Graphic file (type bmp)
 <figures/fig02-udp-send.png>
 
 
 [13]
-Missing character: There is no ٔ (U+0654) in font B Nazanin/OT:language=dflt;sc
-ript=arab;mapping=persian-tex-text;!
-Missing character: There is no • (U+2022) in font B Nazanin/OT:language=dflt;sc
-ript=arab;mapping=persian-tex-text;!
+Missing character: There is no ٔ (U+0654) in font Arial Unicode MS/OT:language=
+dflt;mapping=tex-text;!
 File: figures/fig06-int-receiver.png Graphic file (type bmp)
 <figures/fig06-int-receiver.png>
-Missing character: There is no ‏ (U+200F) in font Arial Unicode MS/OT:language=
-dflt;script=arab;mapping=persian-tex-text;!
 Missing character: There is no ٔ (U+0654) in font Arial Unicode MS/OT:language=
-dflt;script=arab;mapping=persian-tex-text;!
-Missing character: There is no • (U+2022) in font B Nazanin/OT:language=dflt;sc
-ript=arab;mapping=persian-tex-text;!
+dflt;mapping=tex-text;!
 File: figures/fig03-tcpdump-warning.png Graphic file (type bmp)
 <figures/fig03-tcpdump-warning.png>
 
 
 [14]
-Missing character: There is no • (U+2022) in font B Nazanin/OT:language=dflt;sc
-ript=arab;mapping=persian-tex-text;!
 File: figures/fig04-tcpdump-hex.png Graphic file (type bmp)
 <figures/fig04-tcpdump-hex.png>
 
@@ -1931,71 +1789,38 @@ Overfull \vbox (9.22104pt too high) has occurred while \output is active []
 
 
 [16]
-Missing character: There is no ‏ (U+200F) in font Arial Unicode MS/OT:language=
-dflt;script=arab;mapping=persian-tex-text;!
 File: figures/fig05-register-read.png Graphic file (type bmp)
 <figures/fig05-register-read.png>
-Missing character: There is no ‏ (U+200F) in font Arial Unicode MS/OT:language=
-dflt;script=arab;mapping=persian-tex-text;!
 File: figures/fig07-network-setup.png Graphic file (type bmp)
 <figures/fig07-network-setup.png>
-Missing character: There is no ‏ (U+200F) in font Arial Unicode MS/OT:language=
-dflt;script=arab;mapping=persian-tex-text;!
 File: figures/fig08-tcp-server.png Graphic file (type bmp)
 <figures/fig08-tcp-server.png>
 
 
 [17]
-Missing character: There is no ‏ (U+200F) in font Arial Unicode MS/OT:language=
-dflt;script=arab;mapping=persian-tex-text;!
 File: figures/fig09-show-tables.png Graphic file (type bmp)
 <figures/fig09-show-tables.png>
-Missing character: There is no ‏ (U+200F) in font Arial Unicode MS/OT:language=
-dflt;script=arab;mapping=persian-tex-text;!
 File: figures/fig10-table-dump.png Graphic file (type bmp)
 <figures/fig10-table-dump.png>
 
 
 [18]
-Missing character: There is no ‏ (U+200F) in font Arial Unicode MS/OT:language=
-dflt;script=arab;mapping=persian-tex-text;!
 File: figures/fig11-ping-test.png Graphic file (type bmp)
 <figures/fig11-ping-test.png>
-Missing character: There is no m (U+006D) in font B Nazanin/OT:language=dflt;sc
-ript=arab;mapping=persian-tex-text;!
-Missing character: There is no s (U+0073) in font B Nazanin/OT:language=dflt;sc
-ript=arab;mapping=persian-tex-text;!
-Missing character: There is no ‏ (U+200F) in font Arial Unicode MS/OT:language=
-dflt;script=arab;mapping=persian-tex-text;!
 File: figures/fig12-iperf-setup.png Graphic file (type bmp)
 <figures/fig12-iperf-setup.png>
 
 
 [19]
-Missing character: There is no ‏ (U+200F) in font Arial Unicode MS/OT:language=
-dflt;script=arab;mapping=persian-tex-text;!
 File: figures/fig13-final-test.png Graphic file (type bmp)
 <figures/fig13-final-test.png>
-Missing character: There is no ٔ (U+0654) in font B Nazanin/OT:language=dflt;sc
-ript=arab;mapping=persian-tex-text;!
-Missing character: There is no ٔ (U+0654) in font B Nazanin/OT:language=dflt;sc
-ript=arab;mapping=persian-tex-text;!
-Missing character: There is no • (U+2022) in font B Nazanin/OT:language=dflt;sc
-ript=arab;mapping=persian-tex-text;!
-Missing character: There is no m (U+006D) in font B Nazanin/OT:language=dflt;sc
-ript=arab;mapping=persian-tex-text;!
-Missing character: There is no s (U+0073) in font B Nazanin/OT:language=dflt;sc
-ript=arab;mapping=persian-tex-text;!
-Missing character: There is no • (U+2022) in font B Nazanin/OT:language=dflt;sc
-ript=arab;mapping=persian-tex-text;!
-Missing character: There is no ٔ (U+0654) in font B Nazanin/OT:language=dflt;sc
-ript=arab;mapping=persian-tex-text;!
-Missing character: There is no • (U+2022) in font B Nazanin/OT:language=dflt;sc
-ript=arab;mapping=persian-tex-text;!
-Missing character: There is no • (U+2022) in font B Nazanin/OT:language=dflt;sc
-ript=arab;mapping=persian-tex-text;!
-Missing character: There is no ‏ (U+200F) in font Arial Unicode MS/OT:language=
-dflt;script=arab;mapping=persian-tex-text;!
+
+Missing character: There is no ٔ (U+0654) in font Arial Unicode MS/OT:language=
+dflt;mapping=tex-text;!
+Missing character: There is no ٔ (U+0654) in font Arial Unicode MS/OT:language=
+dflt;mapping=tex-text;!
+Missing character: There is no ٔ (U+0654) in font Arial Unicode MS/OT:language=
+dflt;mapping=tex-text;!
 (/usr/local/texlive/2025basic/texmf-dist/tex/latex/listings/lstlang1.sty
 File: lstlang1.sty 2024/09/23 1.10c listings language file
 )
@@ -2004,47 +1829,12 @@ File: lstlang1.sty 2024/09/23 1.10c listings language file
 )
 
 [20]
-\endL or \endR problem (0 missing, 1 extra) in paragraph at lines 299--300
-[][][][] 
- []
-
-Missing character: There is no ‏ (U+200F) in font Arial Unicode MS/OT:language=
-dflt;script=arab;mapping=persian-tex-text;!
-Missing character: There is no ‏ (U+200F) in font [lmmono10-regular]:!
-Missing character: There is no ‏ (U+200F) in font [lmmono10-regular]:!
-Missing character: There is no ‏ (U+200F) in font [lmmono10-regular]:!
-
-\endL or \endR problem (0 missing, 1 extra) in paragraph at lines 305--306
-[][][][] 
- []
-
-Missing character: There is no ‏ (U+200F) in font Arial Unicode MS/OT:language=
-dflt;script=arab;mapping=persian-tex-text;!
-Missing character: There is no ‏ (U+200F) in font [lmmono10-regular]:!
-Missing character: There is no ‏ (U+200F) in font [lmmono10-regular]:!
-Missing character: There is no ‏ (U+200F) in font [lmmono10-regular]:!
-Missing character: There is no ‏ (U+200F) in font [lmmono10-regular]:!
-Missing character: There is no ‏ (U+200F) in font [lmmono10-regular]:!
-Missing character: There is no ‏ (U+200F) in font [lmmono10-regular]:!
-
-\endL or \endR problem (0 missing, 1 extra) in paragraph at lines 312--313
-[][][][] 
- []
-
-Missing character: There is no ٔ (U+0654) in font B Nazanin/OT:language=dflt;sc
-ript=arab;mapping=persian-tex-text;!
-Missing character: There is no • (U+2022) in font B Nazanin/OT:language=dflt;sc
-ript=arab;mapping=persian-tex-text;!
-Missing character: There is no ٔ (U+0654) in font B Nazanin/OT:language=dflt;sc
-ript=arab;mapping=persian-tex-text;!
-Missing character: There is no • (U+2022) in font B Nazanin/OT:language=dflt;sc
-ript=arab;mapping=persian-tex-text;!
-Missing character: There is no ٔ (U+0654) in font B Nazanin/OT:language=dflt;sc
-ript=arab;mapping=persian-tex-text;!
-Missing character: There is no • (U+2022) in font B Nazanin/OT:language=dflt;sc
-ript=arab;mapping=persian-tex-text;!
-Missing character: There is no • (U+2022) in font B Nazanin/OT:language=dflt;sc
-ript=arab;mapping=persian-tex-text;!
+Missing character: There is no ٔ (U+0654) in font Arial Unicode MS/OT:language=
+dflt;mapping=tex-text;!
+Missing character: There is no ٔ (U+0654) in font Arial Unicode MS/OT:language=
+dflt;mapping=tex-text;!
+Missing character: There is no ٔ (U+0654) in font Arial Unicode MS/OT:language=
+dflt;mapping=tex-text;!
 ) (./Template.bbl
 
 LaTeX Warning: Empty `thebibliography' environment on input line 6.
@@ -2066,12 +1856,12 @@ Package rerunfilecheck Info: File `Template.out' has not changed.
 (rerunfilecheck)             Checksum: D46D7C859D522EDF362279D762D37DB0;9479.
  ) 
 Here is how much of TeX's memory you used:
- 30458 strings out of 475366
- 636506 string characters out of 5762340
- 1252262 words of memory out of 5000000
- 52849 multiletter control sequences out of 15000+600000
- 567089 words of font info for 87 fonts, out of 8000000 for 9000
+ 30464 strings out of 475366
+ 636668 string characters out of 5762340
+ 1252263 words of memory out of 5000000
+ 52854 multiletter control sequences out of 15000+600000
+ 567097 words of font info for 88 fonts, out of 8000000 for 9000
  319 hyphenation exceptions out of 8191
- 84i,12n,93p,1185b,1099s stack positions out of 10000i,1000n,20000p,200000b,200000s
+ 84i,12n,93p,1185b,1101s stack positions out of 10000i,1000n,20000p,200000b,200000s
 
-Output written on Template.xdv (22 pages, 265504 bytes).
+Output written on Template.xdv (22 pages, 264400 bytes).

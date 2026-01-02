@@ -13,7 +13,7 @@
 \contentsline {subsection}{\numberline {6.3}شرط فعال‌سازی (Trigger)}{9}{subsection.6.3}%
 \contentsline {section}{\numberline {7}پیاده‌سازی}{9}{section.7}%
 \contentsline {section}{\numberline {8}پیاده‌سازی}{9}{section.8}%
-\contentsline {subsection}{\numberline {8.1}تغییرات داده‌مسیر P4}{10}{subsection.8.1}%
+\contentsline {subsection}{\numberline {8.1}تغییرات داده‌مسیر \lr {P4}}{10}{subsection.8.1}%
 \contentsline {subsection}{\numberline {8.2}گیرنده (receive.py)}{11}{subsection.8.2}%
 \contentsline {subsection}{\numberline {8.3}فرستنده (send.py)}{11}{subsection.8.3}%
 \contentsline {section}{\numberline {9}آزمایش‌ها و نتایج}{11}{section.9}%
@@ -23,7 +23,7 @@
 \contentsline {subsection}{\numberline {9.4}بررسی و خواندن ثبات‌ها}{13}{subsection.9.4}%
 \contentsline {section}{\numberline {10}شواهد و اسکرین‌شات‌ها}{13}{section.10}%
 \contentsline {subsection}{\numberline {10.1}S1: آماده‌سازی محیط و شروع \lr {p4run}}{13}{subsection.10.1}%
-\contentsline {subsection}{\numberline {10.2}S2: ترافیک \lr {UDP} \lr {INT} (فرستنده و گیرنده)}{13}{subsection.10.2}%
+\contentsline {subsection}{\numberline {10.2}S2: ترافیک \lr {UDP} \lr {INT} (فرستنده و گیرنده)}{14}{subsection.10.2}%
 \contentsline {subsection}{\numberline {10.3}S3: کپچر بسته و مشاهدهٔ هگز \lr {INT}}{14}{subsection.10.3}%
 \contentsline {subsection}{\numberline {10.4}S4: خواندن ثبات‌های تجمعی}{17}{subsection.10.4}%
 \contentsline {subsection}{\numberline {10.5}S5: تنظیمات شبکه و روتینگ}{17}{subsection.10.5}%
@@ -34,8 +34,8 @@
 \contentsline {subsection}{\numberline {10.10}S10: تلاش‌های راه‌اندازی \lr {TCP} و هم‌زمانی با \lr {INT}}{20}{subsection.10.10}%
 \contentsline {subsection}{\numberline {10.11}S11: ارسال نهایی و به‌روزرسانی ثبات‌ها}{20}{subsection.10.11}%
 \contentsline {section}{\numberline {11}لاگ‌های مکمل (متنی)}{20}{section.11}%
-\contentsline {section}{\numberline {12}دستورات کلیدی (نمونه)}{20}{section.12}%
-\contentsline {subsection}{\numberline {12.1}اجرای توپولوژی}{20}{subsection.12.1}%
+\contentsline {section}{\numberline {12}دستورات کلیدی (نمونه)}{21}{section.12}%
+\contentsline {subsection}{\numberline {12.1}اجرای توپولوژی}{21}{subsection.12.1}%
 \contentsline {subsection}{\numberline {12.2}ارسال و دریافت}{21}{subsection.12.2}%
 \contentsline {subsection}{\numberline {12.3}\lr {TCP} پس‌زمینه + \lr {INT probing}}{21}{subsection.12.3}%
 \contentsline {section}{\numberline {13}جمع‌بندی و کارهای آینده}{21}{section.13}%
