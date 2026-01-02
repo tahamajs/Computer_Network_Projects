@@ -1,0 +1,18 @@
+# Generated: 2026-01-02 22:20:41
+ping booking.com (count=4) | use_sudo=True | rc=0
+
+--- STDOUT ---
+Pinging 13.35.182.122 using Python:
+
+Reply from 13.35.182.122: time=191.59ms
+Reply from 13.35.182.122: time=202.75ms
+Reply from 13.35.182.122: time=187.43ms
+Reply from 13.35.182.122: time=195.80ms
+
+Ping statistics for 13.35.182.122:
+    Packets: Sent = 4, Received = 4, Lost = 0 (0% loss)
+Approximate round trip times in milli-seconds:
+    Minimum = 187.43ms, Maximum = 202.75ms, Average = 194.39ms
+
+--- STDERR ---
+

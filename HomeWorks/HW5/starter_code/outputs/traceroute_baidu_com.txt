@@ -1,44 +1,11 @@
-# Generated: 2026-01-02 20:12:53
+# Generated: 2026-01-02 22:13:49
 traceroute baidu.com | use_sudo=True | rc=0
 
 --- STDOUT ---
-traceroute to baidu.com (111.63.65.247), 30 hops max, 16 byte packets
+traceroute to baidu.com (124.237.177.164), 30 hops max, 16 byte packets
 
- 1  172.30.96.1 (172.30.96.1)  4.70 ms
- 2  172.16.81.1 (172.16.81.1)  4.25 ms
- 3  192.168.40.1 (192.168.40.1)  5.47 ms
- 4  192.168.32.3 (192.168.32.3)  5.36 ms
- 5  172.17.49.17 (172.17.49.17)  5.33 ms
- 6  172.17.49.98 (172.17.49.98)  5.66 ms
- 7  192.168.61.209 (192.168.61.209)  5.42 ms
- 8  nia-sw-150-20.ipm.edge-2.iranet.ir (194.225.150.20)  5.84 ms
- 9  l-2-v102.lct-ro-151-5.ipm.edge-2.iranet.ir (194.225.151.5)  6.33 ms
- 10  xe-0-4-2-1.a03.frnkge07.de.bb.gin.ntt.net (213.198.52.64)  76.24 ms
- * * * Request timed out.
- * * * Request timed out.
- * * * Request timed out.
- * * * Request timed out.
- * * * Request timed out.
- * * * Request timed out.
- 14  223.120.22.110 (223.120.22.110)  312.56 ms
- 15  localhost (127.0.0.1)  739.19 ms
- 16  localhost (127.0.0.1)  204.48 ms
- 17  221.183.89.33 (221.183.89.33)  118.68 ms
- * * * Request timed out.
- * * * Request timed out.
- 19  221.183.134.189 (221.183.134.189)  364.92 ms
- * * * Request timed out.
- * * * Request timed out.
- 21  112.54.105.110 (112.54.105.110)  370.88 ms
- * * * Request timed out.
- * * * Request timed out.
- * * * Request timed out.
- * * * Request timed out.
- * * * Request timed out.
- * * * Request timed out.
- * * * Request timed out.
- * * * Request timed out.
- 26  111.63.65.247 (111.63.65.247)  388.56 ms
+ 1  192.168.191.83 (192.168.191.83)  4.71 ms
+ 2  192.168.191.83 (192.168.191.83)  1767379429817.55 ms
 
 --- STDERR ---
 

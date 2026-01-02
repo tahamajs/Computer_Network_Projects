@@ -1,8 +1,28 @@
-# Generated: 2026-01-02 20:12:02
+# Generated: 2026-01-02 22:13:35
 traceroute google.com | use_sudo=True | rc=0
 
 --- STDOUT ---
-ERROR: cannot resolve hostname 'google.com': [Errno 8] nodename nor servname provided, or not known
+traceroute to google.com (216.239.38.120), 30 hops max, 16 byte packets
+
+ 1  192.168.191.83 (192.168.191.83)  6.09 ms
+ * * * Request timed out.
+ * * * Request timed out.
+ 3  10.218.211.65 (10.218.211.65)  34.02 ms
+ 4  10.218.212.9 (10.218.212.9)  24.60 ms
+ * * * Request timed out.
+ * * * Request timed out.
+ 6  10.218.212.65 (10.218.212.65)  38.07 ms
+ 7  10.219.103.142 (10.219.103.142)  46.88 ms
+ 8  10.220.57.142 (10.220.57.142)  28.38 ms
+ 9  10.220.58.130 (10.220.58.130)  36.57 ms
+ 10  10.21.251.222 (10.21.251.222)  27.06 ms
+ 11  10.21.212.10 (10.21.212.10)  29.63 ms
+ 12  134.0.220.186 (134.0.220.186)  72.53 ms
+ * * * Request timed out.
+ 13  213.202.5.239 (213.202.5.239)  105.29 ms
+ 14  216.239.48.87 (216.239.48.87)  67.65 ms
+ 15  142.251.64.133 (142.251.64.133)  55.57 ms
+ 16  any-in-2678.1e100.net (216.239.38.120)  61.04 ms
 
 --- STDERR ---
 

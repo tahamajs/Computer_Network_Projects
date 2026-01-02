@@ -1,14 +1,18 @@
-# Generated: 2026-01-02 20:11:41
-ping google.com (count=4) | use_sudo=True | rc=1
+# Generated: 2026-01-02 22:13:01
+ping google.com (count=4) | use_sudo=True | rc=0
 
 --- STDOUT ---
+Pinging 216.239.38.120 using Python:
+
+Reply from 216.239.38.120: time=54.51ms
+Reply from 216.239.38.120: time=60.24ms
+Reply from 216.239.38.120: time=53.24ms
+Reply from 216.239.38.120: time=82.19ms
+
+Ping statistics for 216.239.38.120:
+    Packets: Sent = 4, Received = 4, Lost = 0 (0% loss)
+Approximate round trip times in milli-seconds:
+    Minimum = 53.24ms, Maximum = 82.19ms, Average = 62.54ms
 
 --- STDERR ---
-Traceback (most recent call last):
-  File "<string>", line 1, in <module>
-    from starter_code_p1 import ping; ping('google.com', count=4)
-                                      ~~~~^^^^^^^^^^^^^^^^^^^^^^^
-  File "/Users/tahamajs/Documents/uni/CN/HomeWorks/HW5/starter_code/starter_code_p1.py", line 153, in ping
-    dest = gethostbyname(host)
-socket.gaierror: [Errno 8] nodename nor servname provided, or not known
 

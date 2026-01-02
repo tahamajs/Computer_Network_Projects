@@ -26,12 +26,12 @@ OUTDIR = ROOT / "outputs"
 OUTDIR.mkdir(exist_ok=True)
 
 PING_HOSTS = [
-    ("google.com", 4),
-    ("bbc.co.uk", 4),
-    ("baidu.com", 4),
-    ("anz.com", 4),
+    ("stackoverflow.com", 4),
+    ("cam.ac.uk", 4),
+    ("github.com", 4),
+    ("booking.com", 4),
 ]
-TR_HOSTS = ["google.com", "bbc.co.uk", "baidu.com", "github.com"]
+TR_HOSTS = ["stackoverflow.com", "cam.ac.uk", "github.com", "booking.com"]
 
 
 def run_command(cmd, use_sudo=False):
