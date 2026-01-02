@@ -54,8 +54,8 @@ def handle(pkt):
 
 
 def main():
-    print(f"Sniffing on UDP dport {DST_PORT} (INT packets)...")
-    sniff(filter=f"udp and dst port {DST_PORT}", prn=handle, store=False)
+    print(f"Sniffing on eth0 for UDP dport {DST_PORT} (INT packets)...")
+    sniff(iface="eth0", filter=f"udp and dst port {DST_PORT}", prn=handle, store=False)
 
 
 if __name__ == "__main__":

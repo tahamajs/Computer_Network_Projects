@@ -1,3 +1,3 @@
 table_set_default MyIngress.switch_id_table MyIngress.set_switch_id 2
-table_add MyIngress.l2_fwd MyIngress.set_egress 00:00:00:00:02:02 => 1 00:00:00:00:02:02 00:00:00:00:01:01
-table_add MyIngress.l2_fwd MyIngress.set_egress 00:00:00:00:01:01 => 2 00:00:00:00:01:01 00:00:00:00:02:02
+table_add MyIngress.l2_fwd MyIngress.set_egress 00:00:00:00:02:02 => 2 00:00:00:00:02:02 00:00:00:00:01:01
+table_add MyIngress.l2_fwd MyIngress.set_egress 00:00:00:00:01:01 => 1 00:00:00:00:01:01 00:00:00:00:02:02

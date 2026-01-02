@@ -4,6 +4,8 @@ from scapy.all import Ether, IP, UDP, Raw, sendp
 
 DST_PORT = 9000
 
+# MAC addresses from topology
+H2_MAC = "00:00:00:00:02:02"
 
 def main():
     if len(sys.argv) < 3:
@@ -15,8 +17,8 @@ def main():
     count = int(sys.argv[3]) if len(sys.argv) > 3 else 5
 
     payload = Raw(load=message.encode())
-    pkt = Ether()/IP(dst=dst_ip)/UDP(dport=DST_PORT, sport=12345)/payload
-    sendp(pkt, iface="h1-eth0", count=count, inter=0.1, verbose=False)
+    pkt = Ether(dst=H2_MAC)/IP(dst=dst_ip)/UDP(dport=DST_PORT, sport=12345)/payload
+    sendp(pkt, iface="eth0", count=count, inter=0.1, verbose=False)
     print(f"Sent {count} packets to {dst_ip}:{DST_PORT}")
 
 
