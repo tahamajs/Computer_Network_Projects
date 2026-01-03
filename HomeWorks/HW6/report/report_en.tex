@@ -105,11 +105,9 @@ Based on the provided diagram, we identify the following critical addresses:
 \textbf{Answer:} \textbf{No.}
 
 
-\section*{Question 2: Aloha Efficiency}
-
 \section*{Question 2: Slotted ALOHA Efficiency}
 
-\textbf{Problem Statement:} \\
+        extbf{Problem Statement:} \\
 Suppose there are 2 active nodes ($N=2$), each having an infinite supply of frames to send. These frames have a fixed size of $L$ bits. If two or more frames collide, all nodes detect the collision.
 
 We examine the efficiency of the \textbf{Slotted ALOHA} protocol. In this case:
@@ -166,60 +164,58 @@ $$ E = 0.495 $$
 $$ E \approx \mathbf{0.50} $$
 
 \section*{Question 3: CSMA/CD Collision and Retransmission}
+	extbf{Problem Statement:} \\
+Suppose nodes A and B are on a 10 Mbps broadcast channel, and the propagation delay between the two nodes is equal to 245 bit times. Suppose A and B send an Ethernet frame simultaneously. The frames collide, and then A and B choose different values for $K$ in the CSMA/CD algorithm. Assuming no other node is active, can the retransmissions of A and B collide with each other?
 
-\textbf{Problem Statement:} \\
-[cite_start]Suppose nodes A and B are on a 10 Mbps broadcast channel [cite: 3][cite_start], and the propagation delay between the two nodes is equal to 245 bit times[cite: 3]. [cite_start]Suppose A and B send an Ethernet frame simultaneously[cite: 3]. [cite_start]The frames collide, and then A and B choose different values for $K$ in the CSMA/CD algorithm[cite: 3]. [cite_start]Assuming no other node is active, can the retransmissions of A and B collide with each other? [cite: 3]
+To answer, it is sufficient to examine the following example. Suppose A and B start transmitting at time $t=0$ bit times. Both detect the collision at time $t=245$ bit times. Suppose $K_A = 0$ and $K_B = 1$.
 
-To answer, it is sufficient to examine the following example. [cite_start]Suppose A and B start transmitting at time $t=0$ bit times[cite: 3]. [cite_start]Both detect the collision at time $t=245$ bit times[cite: 3]. [cite_start]Suppose $K_A = 0$ and $K_B = 1$[cite: 3].
-
-\textit{Note: The standard Ethernet slot time is 512 bit times. Nodes wait $K \times 512$ bit times before attempting retransmission.}
+	extit{Note: The standard Ethernet slot time is 512 bit times. Nodes wait $K \times 512$ bit times before attempting retransmission.}
 
 \hrulefill
 
 \subsection*{Part (a)}
-[cite_start]\textbf{Question:} At what time does B schedule its retransmission? [cite: 3]
+	extbf{Question:} At what time does B schedule its retransmission?
 
-\textbf{Solution:} \\
-[cite_start]Node B chooses $K_B = 1$[cite: 3].
+	extbf{Solution:} \\
+Node B chooses $K_B = 1$.
 The backoff wait time is calculated as $K \times \text{Slot Time}$.
 $$ \text{Wait Time}_B = 1 \times 512 \text{ bit times} = 512 \text{ bit times} $$
-[cite_start]Node B detected the collision at $t=245$[cite: 3]. It starts waiting from this point.
+Node B detected the collision at $t=245$. It starts waiting from this point.
 $$ t_{\text{schedule\_B}} = t_{\text{collision}} + \text{Wait Time}_B $$
 $$ t_{\text{schedule\_B}} = 245 + 512 = 757 $$
-\textbf{Answer:} \textbf{t = 757 bit times}
+	extbf{Answer:} \textbf{t = 757 bit times}
 
 \hrulefill
 
 \subsection*{Part (b)}
-[cite_start]\textbf{Question:} At what time does A start transmitting? [cite: 3]
-[cite_start](\textit{Note: Nodes must wait for an idle channel after returning to Step 2 according to the protocol[cite: 3].})
+	extbf{Question:} At what time does A start transmitting? (Nodes must wait for an idle channel after returning to Step 2.)
 
-\textbf{Solution:} \\
-[cite_start]Node A chooses $K_A = 0$[cite: 3].
+	extbf{Solution:} \\
+Node A chooses $K_A = 0$.
 $$ \text{Wait Time}_A = 0 \times 512 \text{ bit times} = 0 \text{ bit times} $$
 Node A is ready to retransmit immediately after handling the collision (jamming signal + interframe gap).
 For the purpose of this calculation, assuming ideal conditions where A attempts immediately after the collision event at $t=245$ (or very shortly thereafter, effectively $t \approx 245$).
-Since the channel is technically "idle" at A's location (B's signal has passed, and A stopped transmitting), A starts transmitting.
-\textbf{Answer:} \textbf{t $\approx$ 245 bit times}
+Since the channel is technically idle at A's location (B's signal has passed, and A stopped transmitting), A starts transmitting.
+	extbf{Answer:} \textbf{t $\approx$ 245 bit times}
 
 \hrulefill
 
 \subsection*{Part (c)}
-[cite_start]\textbf{Question:} At what time does A's signal reach B? [cite: 3]
+	extbf{Question:} At what time does A's signal reach B?
 
-\textbf{Solution:} \\
-[cite_start]The signal travels from A to B. The propagation delay is given as $d_{prop} = 245$ bit times[cite: 3].
+	extbf{Solution:} \\
+The signal travels from A to B. The propagation delay is given as $d_{prop} = 245$ bit times.
 If A starts transmitting at $t=245$:
 $$ t_{\text{arrival\_at\_B}} = t_{\text{start\_A}} + d_{prop} $$
 $$ t_{\text{arrival\_at\_B}} = 245 + 245 = 490 $$
-\textbf{Answer:} \textbf{t = 490 bit times}
+	extbf{Answer:} \textbf{t = 490 bit times}
 
 \hrulefill
 
 \subsection*{Part (d)}
-[cite_start]\textbf{Question:} Does B refrain from transmitting at its scheduled time? [cite: 3]
+	extbf{Question:} Does B refrain from transmitting at its scheduled time?
 
-\textbf{Solution:} \\
+	extbf{Solution:} \\
 Node B is scheduled to transmit at $t=757$ (from Part a).
 Before transmitting, CSMA/CD requires the node to sense the carrier (Carrier Sense).
 Node A's retransmission signal arrives at Node B at $t=490$ (from Part c).
@@ -229,11 +225,7 @@ B checks the channel at $t=757$.
 Since $490 \le 757 \le 1002$, the channel is \textbf{busy} at $t=757$.
 Consequently, B detects the carrier and defers transmission.
 
-\textbf{Answer:} \textbf{Yes, B refrains from transmitting because it senses the channel is busy.}
-
-
-
-
+	extbf{Answer:} \textbf{Yes, B refrains from transmitting because it senses the channel is busy.}
 
 \hrulefill
 \section*{Question 4: Slotted ALOHA with 4 Nodes}
@@ -468,19 +460,20 @@ TCP provides reliability at the Transport layer, ensuring the complete reconstru
     \item \textbf{Average Throughput for A ($S_A$):} \\
     A succeeds if A transmits and B does not.
     $$ S_A = p_A (1 - p_B) $$
-    \textbf{Total Efficiency:} $S_{total} = S_A + S_B = p_A(1 - p_B) + p_B(1 - p_A)$.
+    B succeeds if B transmits and A does not.
+    $$ S_B = p_B (1 - p_A) $$
+    	extbf{Total Efficiency:} $S_{total} = S_A + S_B = p_A(1 - p_B) + p_B(1 - p_A)$.
 
     \item \textbf{Is $S_A = 2 S_B$ if $p_A = 2 p_B$?} \\
-    $$ S_A = 2 p_B (1 - p_B) $$
-    $$ S_B = p_B (1 - 2 p_B) $$
-    Ratio $\frac{S_A}{S_B} = \frac{2(1-p_B)}{1-2p_B}$. This is not generally 2.
-    \textbf{Answer:} \textbf{No.}
-    To achieve $S_A = 2 S_B$, we need $p_A (1-p_B) = 2 p_B (1-p_A)$. Solving for $p_A$:
-    $$ p_A = \frac{2p_B}{1+p_B} $$
+    Substituting $p_A = 2 p_B$ gives $\frac{S_A}{S_B} = \frac{2(1-p_B)}{1-2p_B}$, which is not always 2.
+    	extbf{Answer:} \textbf{No.}
+    To achieve $S_A = 2 S_B$, set $p_A (1-p_B) = 2 p_B (1-p_A)$, yielding
+    $$ p_A = \frac{2p_B}{1+p_B}. $$
 
-    \item \textbf{Throughput with N nodes ($A=2p$, others=$p$):} \\
-    $$ S_A = 2p (1-p)^{N-1} $$
-    $$ S_{other} = p (1-2p) (1-p)^{N-2} $$
+    \item \textbf{Throughput with N nodes (A uses $p_A$, others use $p$):} \\
+    $$ S_A = p_A (1-p)^{N-1} $$
+    $$ S_{other} = p (1-p_A)(1-p)^{N-2} $$
+    	extbf{Total Efficiency:} $S_{total} = S_A + (N-1) S_{other}$.
 \end{enumerate}
 
 \hrulefill
@@ -491,29 +484,33 @@ TCP provides reliability at the Transport layer, ensuring the complete reconstru
 
 \begin{enumerate}[label=(\alph*)]
     \item \textbf{E sends to F (Same Subnet 3):} \\
-    \textbf{Does E ask R1?} No, F is on the same subnet.
-    \textbf{Addresses:}
+    	extbf{Does E ask R1?} No. E and F share Subnet 3, so the frame is switched locally.
+    	extbf{Addresses on the frame:}
     \begin{itemize}
         \item Src IP: $IP_E$, Dst IP: $IP_F$
-        \item Src MAC: $MAC_E$, Dst MAC: $MAC_F$
+        \item Src MAC: $MAC_E$, Dst MAC: $MAC_F$ (learned via ARP within Subnet 3)
     \end{itemize}
 
     \item \textbf{E sends to B (Subnet 1 via R1):} \\
-    \textbf{ARP Query?} E checks ARP for the Gateway (R1), not B. If R1 is not in cache, E sends ARP query for R1.
-    \textbf{Addresses (Frame to R1):}
+    	extbf{ARP Query?} E performs ARP for the gateway on Subnet 3 (R1's Subnet 3 interface). It does not ARP for B directly.
+    	extbf{Addresses on the first hop (E to R1):}
     \begin{itemize}
         \item Src IP: $IP_E$, Dst IP: $IP_B$
-        \item Src MAC: $MAC_E$, Dst MAC: $MAC_{R1\_Right}$
+        \item Src MAC: $MAC_E$, Dst MAC: $MAC_{R1,3}$ (R1 interface on Subnet 3)
+    \end{itemize}
+    	extbf{Addresses on the second hop (R1 to S1/Subnet 1):}
+    \begin{itemize}
+        \item Src IP: $IP_E$, Dst IP: $IP_B$ (unchanged)
+        \item Src MAC: $MAC_{R1,1}$ (R1 interface on Subnet 1), Dst MAC: $MAC_B$
     \end{itemize}
 
     \item \textbf{A sends to B (Subnet 1 via Switch S1):} \\
-    A broadcasts ARP Request.
+    A broadcasts an ARP Request for B's MAC.
     \begin{itemize}
-        \item \textbf{S1 Action:} Broadcasts (floods) the ARP request to all ports (including towards R1).
-        \item \textbf{R1 Recieves?} Yes.
-        \item \textbf{R1 Fwd?} No, routers do not forward link-layer broadcasts.
-        \item \textbf{B sends ARP Request for A?} No. B learns A's MAC from the incoming ARP Request packet headers and caches it immediately.
-        \item \textbf{S1 Action on Reply:} S1 learns B's MAC from the reply frame. Since S1 already learned A's MAC from the request, it forwards the reply unicast to A.
+        \item \textbf{S1 action on ARP request:} Floods the frame to all ports, including the uplink toward R1. Learns $(MAC_A \rightarrow \text{A's port})$ from the source field.
+        \item \textbf{R1 receives?} Yes, because ARP is broadcast on Subnet 1. \textbf{R1 forwards?} No; routers do not forward link-layer broadcasts across subnets.
+        \item \textbf{B sends ARP request for A?} No. B learns $MAC_A$ from the incoming ARP request and replies directly with an ARP response.
+        \item \textbf{S1 action on ARP reply:} Learns $(MAC_B \rightarrow \text{B's port})$ and forwards the unicast reply only to A's port. Subsequent data frames use Src MAC $MAC_A$, Dst MAC $MAC_B$.
     \end{itemize}
 \end{enumerate}
 
