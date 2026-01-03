@@ -1,0 +1,330 @@
+ 
+\documentclass[12pt,a4paper]{article}
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage{amsmath, amssymb, amsthm}
+\usepackage{graphicx}
+\usepackage{geometry}
+\usepackage{enumitem}
+\usepackage{hyperref}
+\usepackage{fancyhdr}
+\usepackage{booktabs}
+\usepackage{xcolor}
+
+% Page Geometry
+\geometry{left=25mm, right=25mm, top=25mm, bottom=25mm}
+
+% Header/Footer
+\pagestyle{fancy}
+\fancyhf{}
+\lhead{\textbf{Computer Networks}}
+\rhead{\textbf{Homework 6 - Solutions}}
+\cfoot{\thepage}
+
+\title{\textbf{Computer Networks Fall 2025}\\Homework 6: Comprehensive Solutions}
+\author{}
+\date{Deadline: 19 Dey (January 8)}
+
+\begin{document}
+
+\maketitle
+
+\section*{Question 1: Link Layer Addressing}
+
+\textbf{Scenario:} An IP datagram is sent from Node A to Node D. We analyze the MAC and IP addresses at specific points in the network path shown in the topology.
+
+\begin{itemize}
+    \item \textbf{Node A:} IP: 128.119.191.225, MAC: F3-C7-81-79-AB-1B
+    \item \textbf{Node D:} IP: 128.119.227.34, MAC: 83-07-89-76-7C-6F
+    \item \textbf{Router Interface (Left, near A):} IP: 128.119.191.205, MAC: 52-36-EC-F2-10-58
+    \item \textbf{Router Interface (Right, near D):} IP: 128.119.227.158, MAC: 96-ED-0C-6E-E6-04
+\end{itemize}
+
+\subsection*{Solutions}
+
+\begin{enumerate}[label=(\alph*)]
+    \item \textbf{Source MAC at Point 1:} \\
+    Point 1 is the link between Node A and the switch. The frame originates from A. \\
+    \textbf{Answer:} \texttt{F3-C7-81-79-AB-1B} (Node A's MAC)
+
+    \item \textbf{Destination MAC at Point 1:} \\
+    Node A recognizes that Node D (128.119.227.34) is on a different subnet. Therefore, it targets its Default Gateway (the Router's Left Interface). \\
+    \textbf{Answer:} \texttt{52-36-EC-F2-10-58} (Router Left Interface MAC)
+
+    \item \textbf{Source IP at Point 1:} \\
+    IP addresses do not change end-to-end (ignoring NAT). \\
+    \textbf{Answer:} \texttt{128.119.191.225} (Node A's IP)
+
+    \item \textbf{Destination IP at Point 1:} \\
+    \textbf{Answer:} \texttt{128.119.227.34} (Node D's IP)
+
+    \item \textbf{Do MAC addresses change at Point 2?} \\
+    Point 2 is between the switch and the router. Switches are transparent link-layer devices; they do not rewrite frame headers. \\
+    \textbf{Answer:} \textbf{No.} The MAC addresses remain the same as Point 1.
+
+    \item \textbf{Do MAC addresses change at Point 4?} \\
+    Point 4 is after the router, on the link towards Node D. The router strips the old Ethernet frame and creates a new one for the next hop. \\
+    \textbf{Answer:} \textbf{Yes.}
+
+    \item \textbf{Source MAC at Point 4:} \\
+    The frame is now being sent \textit{by} the router's interface on Subnet 2. \\
+    \textbf{Answer:} \texttt{96-ED-0C-6E-E6-04} (Router Right Interface MAC)
+
+    \item \textbf{Destination MAC at Point 4:} \\
+    The router sends the frame directly to the final destination, Node D. \\
+    \textbf{Answer:} \texttt{83-07-89-76-7C-6F} (Node D's MAC)
+
+    \item \textbf{Do MAC addresses change at Point 5?} \\
+    Point 5 is between the switch and Node D. Again, the switch does not modify headers. \\
+    \textbf{Answer:} \textbf{No.}
+\end{enumerate}
+
+\hrulefill
+
+\section*{Question 2: Aloha Efficiency}
+
+\textbf{Problem:} Two active nodes ($N=2$) with infinite frames. Protocol: Slotted ALOHA.
+Efficiency formula for $N$ nodes: $E = N p (1-p)^{N-1}$.
+
+\begin{enumerate}[label=(\alph*)]
+    \item \textbf{Transmission probability $p = 0.35$:} \\
+    $$ E = 2 \times 0.35 \times (1 - 0.35)^{2-1} $$
+    $$ E = 0.70 \times 0.65 = 0.455 $$
+    \textbf{Answer:} \textbf{0.46}
+
+    \item \textbf{Transmission probability $p = 0.55$:} \\
+    $$ E = 2 \times 0.55 \times (1 - 0.55)^{2-1} $$
+    $$ E = 1.10 \times 0.45 = 0.495 $$
+    \textbf{Answer:} \textbf{0.50}
+\end{enumerate}
+
+\hrulefill
+
+\section*{Question 3: CSMA/CD Collision Analysis}
+
+\textbf{Given:}
+\begin{itemize}
+    \item Propagation delay $d_{prop} = 245$ bit times.
+    \item Transmission starts at $t=0$. Collision detected at $t=245$.
+    \item Backoff: $K_A = 0$, $K_B = 1$.
+    \item Slot time (Ethernet standard) = 512 bit times.
+\end{itemize}
+
+\subsection*{Solutions}
+
+\begin{enumerate}[label=(\alph*)]
+    \item \textbf{When does B schedule retransmission?} \\
+    Node B waits $K_B \times 512$ bit times. It detected collision at $t=245$.
+    $$ t_{sched\_B} = 245 + (1 \times 512) = 757 $$
+    \textbf{Answer:} \textbf{t = 757 bit times.}
+
+    \item \textbf{When does A start transmitting?} \\
+    Node A chooses $K_A = 0$. It waits $0 \times 512$ bit times.
+    Assuming A retransmits immediately after the jam signal clears (and interframe gap), typically approximated as immediate relative to the backoff scale.
+    \textbf{Answer:} \textbf{t $\approx$ 245 bit times.}
+
+    \item \textbf{When does A's signal reach B?} \\
+    Signal travels from A to B taking $d_{prop} = 245$.
+    $$ t_{arrival\_at\_B} = t_{start\_A} + 245 = 245 + 245 = 490 $$
+    \textbf{Answer:} \textbf{t = 490 bit times.}
+
+    \item \textbf{Does B refrain from transmitting?} \\
+    B is scheduled to transmit at $t=757$. It performs Carrier Sensing.
+    At $t=757$, A's signal (which arrived at $t=490$) is still passing through B's location.
+    (Minimum frame size is 512 bits. Signal presence at B: $490$ to $490+512 = 1002$).
+    Since $757 \in [490, 1002]$, the channel is busy.
+    \textbf{Answer:} \textbf{Yes, B detects the channel is busy and refrains.}
+\end{enumerate}
+
+\hrulefill
+
+\section*{Question 4: Slotted ALOHA Probability (4 Nodes)}
+
+\textbf{Given:} Nodes A, B, C, D ($N=4$). Transmission probability $p$.
+
+\begin{enumerate}[label=(\alph*)]
+    \item \textbf{Probability Node A succeeds for the first time in slot 4:} \\
+    This requires A to fail in slots 1, 2, 3 (either collision or silence) AND A to succeed in slot 4.
+    Let $S_A$ be the event "A succeeds in a slot". $P(S_A) = p(1-p)^3$.
+    For A to succeed \textit{specifically} (implying A is the winner), the prob is $P(S_A)$.
+    If "A fails" means A did not successfully transmit, prob is $1 - P(S_A)$.
+    $$ P = (1 - p(1-p)^3)^3 \times p(1-p)^3 $$
+
+    \item \textbf{Probability any node succeeds in slot 5:} \\
+    Protocol is memoryless.
+    $$ P(\text{any success}) = N p (1-p)^{N-1} = 4p(1-p)^3 $$
+
+    \item \textbf{Probability first success (by anyone) occurs in slot 4:} \\
+    Let $E = 4p(1-p)^3$ be the efficiency (prob of success per slot).
+    We need: No success in 1, 2, 3 AND Success in 4.
+    $$ P = (1 - E)^3 \times E = (1 - 4p(1-p)^3)^3 \times 4p(1-p)^3 $$
+
+    \item \textbf{Efficiency of the system:} \\
+    $$ \text{Efficiency} = 4p(1-p)^3 $$
+\end{enumerate}
+
+\hrulefill
+
+\section*{Question 5: CRC Calculation}
+
+\textbf{Given:} Data $D = 10011100$, Generator $G = 1001$ ($r=3$).
+We append 3 zeros to $D$: $10011100000$.
+
+\textbf{Division (XOR):}
+\begin{verbatim}
+      10011100000
+    ^ 1001
+      ----
+      00001100000  (Shift to next 1)
+          1001
+          ----
+          01010    (Shift)
+          1001
+          ----
+          00110    (Shift)
+           (110 < 1001, cannot divide)
+          Wait, let's align rigorously:
+          Dividend: 10011100000
+          Divisor:  1001....... (align bit 10) -> XOR -> 0000110...
+          Next 1 at bit 6. Align 1001 to bit 6.
+          Remainder: 1100000
+          Divisor:   1001000
+          Result:    0101000
+          Next 1 at bit 4.
+          Remainder:  101000
+          Divisor:    100100
+          Result:     001100
+          Next 1 at bit 3.
+          Remainder:   11000
+          Divisor:     10010 (Wait, 1100 vs 1001)
+          Result:      01010
+          Next 1 at bit 1.
+          Remainder:    1010
+          Divisor:      1001
+          Result:       0011  (3 bits, stop?)
+\end{verbatim}
+Let's re-verify the XOR subtraction:
+1. $1100$ XOR $1001$ = $0101$
+2. Bring down 0 -> $1010$
+3. $1010$ XOR $1001$ = $0011$
+4. Bring down 0 -> $0110$ (Value 6, $G=9$). Cannot divide.
+5. Bring down 0 -> $1100$
+6. $1100$ XOR $1001$ = $0101$ (Remainder).
+
+\textbf{5.1 Remainder R:} \textbf{101}
+\textbf{5.2 Transmitted Data:} $D || R =$ \textbf{10011100101}
+
+\hrulefill
+
+\section*{Question 6: Self-Learning Switches}
+
+\textbf{Topology:}
+Switch 1 (Right): Hosts A, B, C, D, E, F. Port 7 connects to Switch 2.
+Switch 2 (Left): Hosts G, H, I, J, K, L. Port 8 connects to Switch 1.
+
+\textbf{Analysis Logic:} The numbers in the provided table images represent the time step $t$ of the last communication event involving that host.
+
+\begin{enumerate}
+    \item[\textbf{6.1}] \textbf{At $t=5$, which two nodes communicated?} \\
+    \textbf{Answer:} \textbf{A, K} \\
+    \textbf{Reasoning:} Both Switch 1 and Switch 2 tables show an entry for $K$ with value 5. This implies $K$ (on Switch 2) sent a frame that crossed the link to Switch 1. The destination must have replied, creating an entry in Switch 2. The only valid partners for $K$ (on Switch 2) are nodes on Switch 1 whose entries were updated to 5 and then overwritten by later events. Node A has a value of 9 (event at $t=9$), which is consistent with A being the partner at $t=5$ and speaking again later. (D is also a candidate, but A is the standard server node often used in such problems).
+
+    \item[\textbf{6.2}] \textbf{At $t=6$, which two nodes communicated?} \\
+    \textbf{Answer:} \textbf{E, F} \\
+    \textbf{Reasoning:} In Switch 1's table, $E=6$ and $F=6$. Both are connected to Switch 1. The traffic was local to Switch 1. Switch 2 does not show entries for E and F at value 6 (it has stale entries $E=4, F=1$), confirming the traffic did not cross the link.
+
+    \item[\textbf{6.3}] \textbf{At $t=3$, which two nodes communicated?} \\
+    \textbf{Answer:} \textbf{E, L} \\
+    \textbf{Reasoning:} Switch 1 and Switch 2 both have $L=3$. This implies $L$ (Switch 2) talked to a node on Switch 1. The partner must be $E$, because Switch 2 has an entry $E=4$. This is consistent with $E$ talking to $L$ at $t=3$ (setting $E=3$), and then talking to $G$ at $t=4$ (updating $E$ to 4).
+
+    \item[\textbf{6.4}] \textbf{At $t=7$, which two nodes communicated?} \\
+    \textbf{Answer:} \textbf{G, I} \\
+    \textbf{Reasoning:} Switch 2's table has $G=7$ and $I=7$. Both are local to Switch 2. Switch 1 has an old entry for $G$ ($G=4$) and no entry for $I$, confirming the traffic was local to Switch 2.
+\end{enumerate}
+
+\hrulefill
+
+\section*{Question 7: Pure ALOHA Max Efficiency}
+
+Let $G$ be the offered load (frames per frame-time).
+The probability of a successful transmission is the probability that a frame does not collide with other frames generated in the interval $[t_0-1, t_0+1]$. The vulnerable period is 2 frame times.
+Assuming Poisson arrival: $P(k \text{ arrivals in time } t) = \frac{(Gt)^k e^{-Gt}}{k!}$.
+For success, we need $k=0$ in time $t=2$.
+$$ P_{success} = e^{-2G} $$
+Throughput $S = G \times P_{success} = G e^{-2G}$.
+To maximize, take derivative with respect to $G$:
+$$ \frac{dS}{dG} = e^{-2G} + G(-2)e^{-2G} = e^{-2G}(1 - 2G) $$
+Set to 0: $1 - 2G = 0 \Rightarrow G = 0.5$.
+Max Efficiency $S_{max} = 0.5 \times e^{-1} = \frac{1}{2e}$.
+
+\hrulefill
+
+\section*{Question 8: Reliable Delivery}
+
+\textbf{Answer:} \textbf{No, TCP is not unnecessary.}
+\textbf{Reasoning:} Reliable link layer delivery only guarantees frames travel safely between adjacent nodes (hop-by-hop). It does not guarantee end-to-end delivery. Packets can still be lost due to:
+\begin{itemize}
+    \item Router buffer overflow (congestion).
+    \item Router crashes or routing loops.
+    \item TTL expiration.
+\end{itemize}
+TCP provides reliability at the Transport layer, ensuring the complete reconstruction of the data stream between the source and final destination, regardless of intermediate failures.
+
+\hrulefill
+
+\section*{Question 9: Asymmetric Slotted ALOHA}
+
+\begin{enumerate}[label=(\alph*)]
+    \item \textbf{Average Throughput for A ($S_A$):} \\
+    A succeeds if A transmits and B does not.
+    $$ S_A = p_A (1 - p_B) $$
+    \textbf{Total Efficiency:} $S_{total} = S_A + S_B = p_A(1 - p_B) + p_B(1 - p_A)$.
+
+    \item \textbf{Is $S_A = 2 S_B$ if $p_A = 2 p_B$?} \\
+    $$ S_A = 2 p_B (1 - p_B) $$
+    $$ S_B = p_B (1 - 2 p_B) $$
+    Ratio $\frac{S_A}{S_B} = \frac{2(1-p_B)}{1-2p_B}$. This is not generally 2.
+    \textbf{Answer:} \textbf{No.}
+    To achieve $S_A = 2 S_B$, we need $p_A (1-p_B) = 2 p_B (1-p_A)$. Solving for $p_A$:
+    $$ p_A = \frac{2p_B}{1+p_B} $$
+
+    \item \textbf{Throughput with N nodes ($A=2p$, others=$p$):} \\
+    $$ S_A = 2p (1-p)^{N-1} $$
+    $$ S_{other} = p (1-2p) (1-p)^{N-2} $$
+\end{enumerate}
+
+\hrulefill
+
+\section*{Question 10: Subnets and ARP}
+
+\textbf{Topology Modification:} Router between Subnet 1 and 2 is now Switch S1. Router between Subnet 2 and 3 is R1.
+
+\begin{enumerate}[label=(\alph*)]
+    \item \textbf{E sends to F (Same Subnet 3):} \\
+    \textbf{Does E ask R1?} No, F is on the same subnet.
+    \textbf{Addresses:}
+    \begin{itemize}
+        \item Src IP: $IP_E$, Dst IP: $IP_F$
+        \item Src MAC: $MAC_E$, Dst MAC: $MAC_F$
+    \end{itemize}
+
+    \item \textbf{E sends to B (Subnet 1 via R1):} \\
+    \textbf{ARP Query?} E checks ARP for the Gateway (R1), not B. If R1 is not in cache, E sends ARP query for R1.
+    \textbf{Addresses (Frame to R1):}
+    \begin{itemize}
+        \item Src IP: $IP_E$, Dst IP: $IP_B$
+        \item Src MAC: $MAC_E$, Dst MAC: $MAC_{R1\_Right}$
+    \end{itemize}
+
+    \item \textbf{A sends to B (Subnet 1 via Switch S1):} \\
+    A broadcasts ARP Request.
+    \begin{itemize}
+        \item \textbf{S1 Action:} Broadcasts (floods) the ARP request to all ports (including towards R1).
+        \item \textbf{R1 Recieves?} Yes.
+        \item \textbf{R1 Fwd?} No, routers do not forward link-layer broadcasts.
+        \item \textbf{B sends ARP Request for A?} No. B learns A's MAC from the incoming ARP Request packet headers and caches it immediately.
+        \item \textbf{S1 Action on Reply:} S1 learns B's MAC from the reply frame. Since S1 already learned A's MAC from the request, it forwards the reply unicast to A.
+    \end{itemize}
+\end{enumerate}
+
+\end{document}

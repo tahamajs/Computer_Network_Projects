@@ -129,11 +129,11 @@ An Ethernet frame has a minimum size of 64 bytes (512 bits) and a maximum of 151
 
 The duration of A's transmission at any point on the wire is at least 512 bit times.
 
-Signal A' is present at Node B during the interval $$.
+Signal A' is present at Node B during the interval $$[490, 1002]$$.
 
 Minimum end time at B =490+512=1002.
 
-Since 757 falls within the interval $$, the channel is BUSY at t=757.
+Since 757 falls within the interval $$[490, 1002]$$, the channel is BUSY at t=757.
 
 Conclusion: Node B schedules its retransmission for 757 bit times. However, upon sensing the channel at that time, it detects Node A's ongoing transmission. Consequently, Node B refrains from transmitting and enters a deferral state, waiting for the channel to become idle.   
 
