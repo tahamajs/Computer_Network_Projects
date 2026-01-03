@@ -25,8 +25,13 @@
 \author{}
 \date{Deadline: 19 Dey (January 8)}
 
-\section*{Question 1: Link Layer Addressing}
+ \section*{Question 1: Link Layer Addressing}
 We are analyzing an IP datagram traveling from \textbf{Node A} to \textbf{Node D}. The network consists of three subnets interconnected by a central router and switches. We must track the Data Link Layer (MAC) and Network Layer (IP) addresses at various points in the path.
+
+\subsection*{Conceptual Background}
+In the Internet architecture, each interface has both an IP address (Layer 3) and a MAC address (Layer 2). The IP address identifies the \emph{endpoint host} in the global Internet, while the MAC address is meaningful only within one local link and is used by switches to forward Ethernet frames. When a host sends an IP datagram, it keeps the source and destination IP addresses fixed from the source all the way to the destination; however, the link-layer (MAC) addresses can change at every hop. This is because every router discards the old Ethernet header and creates a new one for the next link.
+
+If the destination IP is on a different subnet, the source host cannot send an Ethernet frame directly to the destination host. Instead, it sends the datagram to its \textbf{default gateway} (a router interface on its own subnet). In that case, the destination IP in the IP header is still the remote host, but the destination MAC in the Ethernet frame is the router’s interface MAC. The mapping from IP address to MAC address on a given subnet is provided by the Address Resolution Protocol (ARP).
 
 \subsection*{Extracted Network Configuration}
 Based on the provided diagram, we identify the following critical addresses:
@@ -60,54 +65,65 @@ Based on the provided diagram, we identify the following critical addresses:
 \section*{Detailed Solutions}
 
 \subsection*{Part (a/$\overline{\text{I}}$): Source MAC at Point 1}
-\textbf{Question:} What is the source MAC address at point 1? \\
-\textbf{Analysis:} Point 1 is on the link leaving Node A. The frame is constructed by Node A's Network Interface Card (NIC). Therefore, the source MAC is Node A's physical address. \\
+    extbf{Question:} What is the source MAC address at point 1? \\
+    extbf{Analysis:} Point 1 is on the link leaving Node A. The Ethernet frame observed there has just been created by A's Network Interface Card (NIC), which always writes its own hardware address into the source-MAC field. Therefore, the source MAC must be Node A's physical address and will stay so for the entire first hop from A to the router.
+\\
 \textbf{Answer:} \texttt{F3-C7-81-79-AB-1B}
 
 \subsection*{Part (b/$\text{u}$): Destination MAC at Point 1}
-\textbf{Question:} What is the destination MAC address at point 1? \\
-\textbf{Analysis:} Node A compares its IP subnet with Node D's IP address. Since they are on different networks ($191.x$ vs $227.x$), Node A cannot send the frame directly to D. It must send the frame to its \textbf{Default Gateway}, which is the router interface attached to its subnet. \\
+    extbf{Question:} What is the destination MAC address at point 1? \\
+    extbf{Analysis:} Node A compares its own IP subnet with Node D's IP address. Since they are on different networks ($191.x$ vs $227.x$), Node A knows that D is not reachable directly on the local link. Instead of sending to D's MAC, A sends the frame to its \textbf{default gateway}, namely the router interface on its subnet. Using ARP, A learns that interface's MAC and puts it into the destination-MAC field of the frame.
+\\
 \textbf{Answer:} \texttt{52-36-EC-F2-10-58} (Router's Left Interface)
 
 \subsection*{Part (c/$\text{?}$): Source IP at Point 1}
-\textbf{Question:} What is the source IP address at point 1? \\
-\textbf{Analysis:} The IP header is created at the source (Node A) and remains constant throughout the journey (assuming no NAT is performed). \\
+    extbf{Question:} What is the source IP address at point 1? \\
+    extbf{Analysis:} The IP header is created once at the source (Node A). The source IP address written there is A's own IP and, in standard routing without NAT, routers do not modify this field. Thus, at point 1 and at every later point on the path, the source IP remains Node A's IP address.
+\\
 \textbf{Answer:} \texttt{128.119.191.225}
 
 \subsection*{Part (d/$\text{>}$): Destination IP at Point 1}
-\textbf{Question:} What is the destination IP address at point 1? \\
-\textbf{Analysis:} The destination IP address in the packet header always identifies the ultimate recipient, not the intermediate hops. \\
+    extbf{Question:} What is the destination IP address at point 1? \\
+    extbf{Analysis:} The destination IP field always identifies the \emph{ultimate} receiver of the datagram, not the next router. Even though the first Ethernet frame is going only as far as the router, the router is an intermediate hop and not the final destination, so its IP does not appear as the destination in the IP header. Consequently, right from point 1 the destination IP is already set to Node D's IP and never changes en route.
+\\
 \textbf{Answer:} \texttt{128.119.227.34}
 
 \subsection*{Part (e/$\text{o}$): MAC Changes at Point 2}
 \textbf{Question:} Do the source and destination MAC addresses change at point 2? \\
-\textbf{Analysis:} Point 2 is located after the switch but before the router. Ethernet switches are \textbf{Layer 2 transparent devices}. They inspect MAC addresses to forward frames but do not modify the frame headers. \\
+	extbf{Analysis:} Point 2 is located after the first switch but before the router. A self-learning Ethernet switch operates purely at Layer 2: it learns which MAC addresses reside on which ports and then forwards or floods frames based on the destination MAC, but it never rewrites the header fields. Therefore, the frame observed at point 2 has the same source and destination MAC addresses as the frame that left A at point 1.
+\\
 \textbf{Answer:} \textbf{No.} The addresses remain exactly the same as at Point 1.
 
 \subsection*{Part (f/$\text{9}$): MAC Changes at Point 4}
 \textbf{Question:} Do the source and destination MAC addresses change at point 4? \\
-\textbf{Analysis:} Point 4 is located after the router. Routers operate at \textbf{Layer 3}. When the router receives the frame at the left interface, it strips off the Ethernet header. It then determines the next hop and encapsulates the IP packet into a \textbf{new Ethernet frame} for the outgoing link. \\
+        extbf{Analysis:} Point 2 is located after the first switch but before the router. A self-learning Ethernet switch operates purely at Layer 2: it learns which MAC addresses reside on which ports and then forwards or floods frames based on the destination MAC, but it never rewrites the header fields. Therefore, the frame observed at point 2 has the same source and destination MAC addresses as the frame that left A at point 1.
+\\
 \textbf{Answer:} \textbf{Yes.} Both source and destination MAC addresses change.
 
-\subsection*{Part (g/$\text{j}$): Source MAC at Point 4}
+        extbf{Analysis:} Point 4 is located after the router, on the router's right-hand outgoing interface. Routers operate at \textbf{Layer 3}. When the router receives the frame, it checks the frame checksum and then discards the entire Ethernet header and trailer. It forwards only the IP datagram, which it encapsulates in a \textbf{brand-new Ethernet frame} suitable for the outgoing link. This new frame has the router's right-interface MAC as source and Node D's MAC as destination, so both MAC addresses change at this point.
 \textbf{Question:} What is the source MAC address at point 4? \\
-\textbf{Analysis:} The new frame is being transmitted by the router's interface on the destination subnet (the Right Interface). \\
-\textbf{Answer:} \texttt{96-ED-0C-6E-E6-04}
+	extbf{Analysis:} The new frame at point 4 is transmitted by the router's interface on the destination subnet (the right interface). In Ethernet, the interface that sends a frame always inserts its own hardware address into the source-MAC field. Thus, the source MAC at point 4 must equal the MAC of the router's right interface.
+\\
+        extbf{Analysis:} The new frame at point 4 is transmitted by the router's interface on the destination subnet (the right interface). In Ethernet, the interface that sends a frame always inserts its own hardware address into the source-MAC field. Thus, the source MAC at point 4 must equal the MAC of the router's right interface.
 
 \subsection*{Part (h/$\text{C}$): Destination MAC at Point 4}
 \textbf{Question:} What is the destination MAC address at point 4? \\
-\textbf{Analysis:} The router sees that the destination IP ($128.119.227.34$) is on the local subnet connected to its right interface. It uses ARP (Address Resolution Protocol) to find the MAC address of Node D and sets that as the destination. \\
+        extbf{Analysis:} The router sees that the destination IP ($128.119.227.34$) lies in the subnet connected to its right interface. For directly attached destinations, the router must know the host's MAC before sending. If it does not already know D's MAC, it broadcasts an ARP request on that subnet and receives an ARP reply from D containing D's MAC. The router then uses that MAC as the destination-MAC field in the outgoing frame.
+\\
 \textbf{Answer:} \texttt{83-07-89-76-7C-6F} (Node D's MAC)
 
-\subsection*{Part (i/$\text{b}$): MAC Changes at Point 5}
+        extbf{Analysis:} Point 5 is after the second switch on the link directly to Node D. As with the first switch, this second switch is also a self-learning Ethernet switch that forwards frames but does not rewrite headers. Therefore, between the router and D, the source MAC stays equal to the router's right-interface MAC and the destination MAC stays equal to D's MAC.
+\\
+    extbf{Answer:} \textbf{No.}
 \textbf{Question:} Do the source and destination MAC addresses change at point 5? \\
-\textbf{Analysis:} Point 5 is after the second switch. Just like in Part (e), switches do not rewrite headers. The frame traveling from the router to Node D passes through the switch unchanged. \\
-\textbf{Answer:} \textbf{No.}
+	extbf{Analysis:} Point 5 is after the second switch on the link directly to Node D. As with the first switch, this second switch is also a self-learning Ethernet switch that forwards frames but does not rewrite headers. Therefore, between the router and D, the source MAC stays equal to the router's right-interface MAC and the destination MAC stays equal to D's MAC.
+\\
+	extbf{Answer:} \textbf{No.}
 
 
 \section*{Question 2: Slotted ALOHA Efficiency}
 
-        extbf{Problem Statement:} \\
+	extbf{Problem Statement:} \\
 Suppose there are 2 active nodes ($N=2$), each having an infinite supply of frames to send. These frames have a fixed size of $L$ bits. If two or more frames collide, all nodes detect the collision.
 
 We examine the efficiency of the \textbf{Slotted ALOHA} protocol. In this case:
@@ -119,7 +135,13 @@ We examine the efficiency of the \textbf{Slotted ALOHA} protocol. In this case:
 \textit{Please round your answers to two decimal places.}
 
 \subsection*{Theoretical Framework}
-The efficiency ($E$) of Slotted ALOHA with $N$ active nodes, where each node transmits with probability $p$ in a given slot, is defined as the probability that exactly one node transmits in that slot.
+Slotted ALOHA is a random-access protocol for a shared channel. Time is divided into equal-length slots, each long enough to send exactly one frame. In each slot and for each node independently:
+\begin{itemize}
+    \item With probability $p$, the node attempts a transmission.
+    \item With probability $1-p$, the node stays silent in that slot.
+\end{itemize}
+
+The efficiency ($E$) of Slotted ALOHA with $N$ active nodes, where each node transmits with probability $p$ in a given slot, is defined as the probability that exactly one node transmits in that slot (so the frame is received successfully without collision).
 
 The formula is given by:
 $$ E = N \times p \times (1-p)^{N-1} $$
@@ -132,6 +154,8 @@ Where:
 \end{itemize}
 Substituting $N=2$, the formula simplifies to:
 $$ E = 2p(1-p) $$
+
+This function is a concave parabola in $p$ and is maximized when $p = 0.5$; in that case $E_{\max} = 2 \times 0.5 \times 0.5 = 0.5$. In the following parts we are not optimizing $p$ but simply evaluating $E$ at two specific values of $p$.
 
 \hrulefill
 
@@ -164,19 +188,29 @@ $$ E = 0.495 $$
 $$ E \approx \mathbf{0.50} $$
 
 \section*{Question 3: CSMA/CD Collision and Retransmission}
-	extbf{Problem Statement:} \\
+    extbf{Problem Statement:} \\
 Suppose nodes A and B are on a 10 Mbps broadcast channel, and the propagation delay between the two nodes is equal to 245 bit times. Suppose A and B send an Ethernet frame simultaneously. The frames collide, and then A and B choose different values for $K$ in the CSMA/CD algorithm. Assuming no other node is active, can the retransmissions of A and B collide with each other?
 
 To answer, it is sufficient to examine the following example. Suppose A and B start transmitting at time $t=0$ bit times. Both detect the collision at time $t=245$ bit times. Suppose $K_A = 0$ and $K_B = 1$.
 
 	extit{Note: The standard Ethernet slot time is 512 bit times. Nodes wait $K \times 512$ bit times before attempting retransmission.}
 
+\subsection*{Conceptual Background}
+Ethernet with CSMA/CD (Carrier Sense Multiple Access with Collision Detection) works as follows:
+\begin{itemize}
+    \item Before sending, a node \emph{listens} to the channel (carrier sense). If busy, it defers; if idle for a short inter-frame gap, it starts transmitting.
+    \item Multiple nodes share the medium (multiple access), so two nodes may start transmitting almost at the same time and their signals may interfere.
+    \item While transmitting, each node also listens to the medium (collision detection). If the signal on the wire does not match what it is sending, a collision is assumed. The node then sends a short jam signal so that all nodes detect the collision, aborts the frame, and schedules a retransmission using the binary exponential backoff algorithm.
+\end{itemize}
+
+The Ethernet \emph{slot time} (512 bit times) is chosen to be larger than the maximum round-trip propagation delay on a valid Ethernet segment. That guarantees that if a collision can occur, it will be detected within the first 512 bits of the frame. After a collision, during the $i$-th attempt, each node picks a random integer $K$ in $[0,2^i-1]$ and waits $K$ slots before trying again, which greatly reduces the probability of repeated collisions.
+
 \hrulefill
 
 \subsection*{Part (a)}
-	extbf{Question:} At what time does B schedule its retransmission?
+    extbf{Question:} At what time does B schedule its retransmission?
 
-	extbf{Solution:} \\
+    extbf{Solution:} \\
 Node B chooses $K_B = 1$.
 The backoff wait time is calculated as $K \times \text{Slot Time}$.
 $$ \text{Wait Time}_B = 1 \times 512 \text{ bit times} = 512 \text{ bit times} $$
@@ -188,22 +222,21 @@ $$ t_{\text{schedule\_B}} = 245 + 512 = 757 $$
 \hrulefill
 
 \subsection*{Part (b)}
-	extbf{Question:} At what time does A start transmitting? (Nodes must wait for an idle channel after returning to Step 2.)
+    extbf{Question:} At what time does A start transmitting? (Nodes must wait for an idle channel after returning to Step 2.)
 
-	extbf{Solution:} \\
+    extbf{Solution:} \\
 Node A chooses $K_A = 0$.
 $$ \text{Wait Time}_A = 0 \times 512 \text{ bit times} = 0 \text{ bit times} $$
-Node A is ready to retransmit immediately after handling the collision (jamming signal + interframe gap).
-For the purpose of this calculation, assuming ideal conditions where A attempts immediately after the collision event at $t=245$ (or very shortly thereafter, effectively $t \approx 245$).
-Since the channel is technically idle at A's location (B's signal has passed, and A stopped transmitting), A starts transmitting.
+Node A is ready to retransmit immediately after handling the collision (jamming signal + interframe gap). For the purposes of this numerical question, we idealize these overheads and consider that A attempts again essentially at the collision-detection time $t=245$.
+Since the channel is now sensed idle at A's location (its own previous transmission has stopped and B is also backing off), A begins transmitting a new copy of the frame.
 	extbf{Answer:} \textbf{t $\approx$ 245 bit times}
 
 \hrulefill
 
 \subsection*{Part (c)}
-	extbf{Question:} At what time does A's signal reach B?
+    extbf{Question:} At what time does A's signal reach B?
 
-	extbf{Solution:} \\
+    extbf{Solution:} \\
 The signal travels from A to B. The propagation delay is given as $d_{prop} = 245$ bit times.
 If A starts transmitting at $t=245$:
 $$ t_{\text{arrival\_at\_B}} = t_{\text{start\_A}} + d_{prop} $$
@@ -213,9 +246,9 @@ $$ t_{\text{arrival\_at\_B}} = 245 + 245 = 490 $$
 \hrulefill
 
 \subsection*{Part (d)}
-	extbf{Question:} Does B refrain from transmitting at its scheduled time?
+    extbf{Question:} Does B refrain from transmitting at its scheduled time?
 
-	extbf{Solution:} \\
+    extbf{Solution:} \\
 Node B is scheduled to transmit at $t=757$ (from Part a).
 Before transmitting, CSMA/CD requires the node to sense the carrier (Carrier Sense).
 Node A's retransmission signal arrives at Node B at $t=490$ (from Part c).
@@ -223,9 +256,9 @@ An Ethernet frame is at least 512 bits long (64 bytes).
 Therefore, Node A's signal will occupy the channel at Node B's location from $t=490$ until at least $t=490 + 512 = 1002$.
 B checks the channel at $t=757$.
 Since $490 \le 757 \le 1002$, the channel is \textbf{busy} at $t=757$.
-Consequently, B detects the carrier and defers transmission.
+Consequently, B detects the carrier and defers transmission instead of causing a new collision. This example shows how the combination of carrier sensing, collision detection, and randomized backoff prevents repeated collisions even in worst-case propagation scenarios.
 
-	extbf{Answer:} \textbf{Yes, B refrains from transmitting because it senses the channel is busy.}
+    extbf{Answer:} \textbf{Yes, B refrains from transmitting because it senses the channel is busy.}
 
 \hrulefill
 \section*{Question 4: Slotted ALOHA with 4 Nodes}
@@ -248,6 +281,8 @@ $$ P(S_{any}) = N \times p(1-p)^{N-1} = 4p(1-p)^3 $$
 
 Let $P(E)$ be the probability of a successful slot (Efficiency). Thus, $P(E) = 4p(1-p)^3$.
 
+Note that in Slotted ALOHA, each slot is independent: what happens in one slot does not affect the probabilities in future slots, because every node makes a fresh, independent transmit/no-transmit decision in every slot based only on $p$.
+
 \hrulefill
 
 \subsection*{Part (a)}
@@ -260,7 +295,7 @@ The outcome of each slot is independent.
 Let $F_A$ be the event that Node A does \textit{not} succeed in a slot.
 $$ P(F_A) = 1 - P(S_A) = 1 - p(1-p)^3 $$
 
-The probability is:
+The probability that all of these independent conditions hold is:
 $$ P = P(F_A) \times P(F_A) \times P(F_A) \times P(S_A) $$
 $$ P = \left( 1 - p(1-p)^3 \right)^3 \times p(1-p)^3 $$
 
@@ -290,7 +325,7 @@ This requires that there are \textbf{no successes} (by anyone) in slots 1, 2, an
 Let $P(Fail)$ be the probability that a slot is not successful (either it is idle or a collision occurs).
 $$ P(Fail) = 1 - P(S_{any}) = 1 - 4p(1-p)^3 $$
 
-The required probability is:
+Again, we use independence across slots. The required probability is:
 $$ P = P(Fail)^3 \times P(S_{any}) $$
 $$ P = \left( 1 - 4p(1-p)^3 \right)^3 \times 4p(1-p)^3 $$
 
@@ -326,6 +361,11 @@ Consider the Cyclic Redundancy Check (CRC) algorithm. Suppose the 4-bit generato
 \end{enumerate}
 
 \hrulefill
+
+\subsection*{Conceptual Background}
+CRC treats bit strings as coefficients of polynomials over the field GF(2), where addition and subtraction are both XOR. For example, $1001$ corresponds to the polynomial $x^3 + 1$. The generator $G$ is a polynomial that both the sender and receiver agree on in advance.
+
+The sender appends $r$ zero bits (where $r$ is the degree of $G$) to the original data $D$ and then divides this extended bit string by $G$ using modulo-2 division. The remainder $R$ (of length $r$ bits) is chosen such that the transmitted frame $D||R$ is exactly divisible by $G$. At the receiver, the same division is performed; if the remainder is nonzero, an error is detected. Because CRC polynomials are carefully chosen, this scheme can detect many common error patterns (single-bit errors, burst errors up to a certain length, etc.) with very high probability.
 
 \subsection*{5.1 Calculation of Remainder ($R$)}
 
@@ -404,7 +444,14 @@ $$ T = 10011100101 $$
 Switch 1 (Right): Hosts A, B, C, D, E, F. Port 7 connects to Switch 2.
 Switch 2 (Left): Hosts G, H, I, J, K, L. Port 8 connects to Switch 1.
 
-\textbf{Analysis Logic:} The numbers in the provided table images represent the time step $t$ of the last communication event involving that host.
+	extbf{Conceptual Background:} A self-learning (transparent) Ethernet switch maintains a \emph{forwarding table} that maps observed source MAC addresses to ingress ports. When a frame with source MAC $M$ arrives on port $p$, the switch stores the entry $(M \rightarrow p)$, possibly overwriting an older mapping. When forwarding a frame, the switch looks up the destination MAC:
+\begin{itemize}
+    \item If the destination MAC is in the table, the frame is sent only out the corresponding port (filtering).
+    \item If the destination MAC is unknown, the switch floods the frame out all ports except the incoming one.
+\end{itemize}
+Many textbook problems also associate a ``time'' with each table entry that indicates when that MAC address was last seen. This allows us to reason backwards about which hosts must have sent frames at particular time steps.
+
+In this question, the numbers in the provided table images represent the time step $t$ of the last communication event involving that host.
 
 \begin{enumerate}
     \item[\textbf{6.1}] \textbf{At $t=5$, which two nodes communicated?} \\
@@ -429,52 +476,167 @@ Switch 2 (Left): Hosts G, H, I, J, K, L. Port 8 connects to Switch 1.
 \section*{Question 7: Pure ALOHA Max Efficiency}
 
 Let $G$ be the offered load (frames per frame-time).
-The probability of a successful transmission is the probability that a frame does not collide with other frames generated in the interval $[t_0-1, t_0+1]$. The vulnerable period is 2 frame times.
-Assuming Poisson arrival: $P(k \text{ arrivals in time } t) = \frac{(Gt)^k e^{-Gt}}{k!}$.
-For success, we need $k=0$ in time $t=2$.
-$$ P_{success} = e^{-2G} $$
-Throughput $S = G \times P_{success} = G e^{-2G}$.
-To maximize, take derivative with respect to $G$:
-$$ \frac{dS}{dG} = e^{-2G} + G(-2)e^{-2G} = e^{-2G}(1 - 2G) $$
-Set to 0: $1 - 2G = 0 \Rightarrow G = 0.5$.
-Max Efficiency $S_{max} = 0.5 \times e^{-1} = \frac{1}{2e}$.
+In \textbf{Pure ALOHA}, nodes are allowed to start transmitting at any instant in time (there is no slotting). As a result, the time interval during which another frame can cause a collision with a given frame is longer than in Slotted ALOHA.
+
+Let $G$ be the offered load measured in ``frames per frame-time'' (i.e., the average number of transmission attempts per frame duration, including retransmissions). Assume new transmission attempts follow a Poisson process with rate $G$.
+
+Consider a particular frame that starts at time $t_0$. Any other frame that starts in the interval $[t_0-1, t_0+1]$ (measured in frame times) will overlap in time with this frame and cause a collision. Therefore, the \textbf{vulnerable period} is 2 frame times.
+
+With Poisson arrivals, the probability of observing $k$ transmission attempts in an interval of length $t$ is
+$$ P(k \text{ arrivals in time } t) = \frac{(Gt)^k e^{-Gt}}{k!}. $$
+For our tagged frame to be successful, there must be \emph{zero} other attempts in the 2-frame-time vulnerable period:
+$$ P_{\text{success}} = P(k=0 \text{ in time } 2) = e^{-G \cdot 2} = e^{-2G}. $$
+
+The throughput $S$ (successful frames per frame-time) is the offered load times the success probability:
+$$ S = G \times P_{\text{success}} = G e^{-2G}. $$
+
+To find the maximum efficiency, differentiate with respect to $G$ and set the derivative to zero:
+$$ \frac{dS}{dG} = e^{-2G} + G(-2)e^{-2G} = e^{-2G}(1 - 2G). $$
+Setting $\frac{dS}{dG} = 0$ gives
+$$ 1 - 2G = 0 \quad \Rightarrow \quad G = 0.5. $$
+
+Substituting back into $S$:
+$$ S_{\max} = 0.5 \cdot e^{-2 \cdot 0.5} = 0.5 e^{-1} = \frac{1}{2e}. $$
+
+Thus, the maximum efficiency of Pure ALOHA is $\boxed{\tfrac{1}{2e}}$, which is approximately $18.4\%$.
 
 \hrulefill
 
 \section*{Question 8: Reliable Delivery}
 
-\textbf{Answer:} \textbf{No, TCP is not unnecessary.}
-\textbf{Reasoning:} Reliable link layer delivery only guarantees frames travel safely between adjacent nodes (hop-by-hop). It does not guarantee end-to-end delivery. Packets can still be lost due to:
+	extbf{Answer:} \textbf{No, TCP is not unnecessary.}
+
+	extbf{Reasoning:} Reliable link-layer delivery only guarantees that frames travel safely between \emph{adjacent} nodes (hop-by-hop). It does not guarantee end-to-end delivery between applications. Even if every point-to-point link were perfectly reliable (no bit errors, no frame loss on that link), packets can still be lost or corrupted from an end-to-end perspective due to higher-layer phenomena such as:
 \begin{itemize}
     \item Router buffer overflow (congestion).
     \item Router crashes or routing loops.
     \item TTL expiration.
 \end{itemize}
-TCP provides reliability at the Transport layer, ensuring the complete reconstruction of the data stream between the source and final destination, regardless of intermediate failures.
+Furthermore, the link layer has no concept of \emph{in-order delivery} of a byte stream between two processes, or of \emph{flow control} and \emph{congestion control} across the entire path. TCP, running at the transport layer, adds exactly these end-to-end properties: sequence numbers, acknowledgments, retransmissions, sliding-window flow control, and congestion-control algorithms (e.g., slow start, congestion avoidance). These mechanisms operate over the entire multi-hop path, not just a single link.
+
+Therefore, even in a hypothetical Internet where all links are perfectly reliable, we would still need TCP (or some other transport protocol) to provide ordered, reliable delivery of a stream between the two endpoints, and to react to congestion in the network. Link-layer reliability is a useful \emph{local} optimization, but it does not replace end-to-end transport-layer reliability.
 
 \hrulefill
 
-\section*{Question 9: Asymmetric Slotted ALOHA}
+\subsection*{Question 9: Slotted ALOHA}
+
+\textbf{Question:}
+Consider two nodes, A and B, using the \textbf{slotted ALOHA} protocol to contend for a channel. Suppose node A has more data to transmit than node B, and node A's retransmission probability, $p_A$, is greater than node B's, $p_B$.
 
 \begin{enumerate}[label=(\alph*)]
-    \item \textbf{Average Throughput for A ($S_A$):} \\
-    A succeeds if A transmits and B does not.
-    $$ S_A = p_A (1 - p_B) $$
-    B succeeds if B transmits and A does not.
-    $$ S_B = p_B (1 - p_A) $$
-    	extbf{Total Efficiency:} $S_{total} = S_A + S_B = p_A(1 - p_B) + p_B(1 - p_A)$.
-
-    \item \textbf{Is $S_A = 2 S_B$ if $p_A = 2 p_B$?} \\
-    Substituting $p_A = 2 p_B$ gives $\frac{S_A}{S_B} = \frac{2(1-p_B)}{1-2p_B}$, which is not always 2.
-    	extbf{Answer:} \textbf{No.}
-    To achieve $S_A = 2 S_B$, set $p_A (1-p_B) = 2 p_B (1-p_A)$, yielding
-    $$ p_A = \frac{2p_B}{1+p_B}. $$
-
-    \item \textbf{Throughput with N nodes (A uses $p_A$, others use $p$):} \\
-    $$ S_A = p_A (1-p)^{N-1} $$
-    $$ S_{other} = p (1-p_A)(1-p)^{N-2} $$
-    	extbf{Total Efficiency:} $S_{total} = S_A + (N-1) S_{other}$.
+    \item Provide a formula for node A's \textbf{average throughput}. What is the \textbf{total efficiency} of the protocol with these two nodes?
+    \item If $p_A = 2p_B$, is node A's average throughput twice that of node B? Why or why not? If not, how can you choose $p_A$ and $p_B$ to make this happen?
+    \item In general, suppose there are $N$ nodes, among which node A has retransmission probability $2p$ and all other nodes have retransmission probability $p$. Provide expressions for the \textbf{average throughputs} of node A and any other node.
 \end{enumerate}
+
+\hrulefill
+
+\textbf{Solution:}
+
+\textbf{(a) Throughput Formulas}
+\begin{itemize}
+    \item A node is successful if it transmits and no other node transmits in the same slot.
+    \item \textbf{Throughput of A ($S_A$):} Probability A transmits ($p_A$) AND B does not ($1-p_B$).
+    \[ S_A = p_A(1 - p_B) \]
+    \item \textbf{Total Efficiency ($S_{total}$):} The sum of individual throughputs.
+    \[ S_{total} = S_A + S_B = p_A(1 - p_B) + p_B(1 - p_A) \]
+\end{itemize}
+
+\textbf{(b) Case where $p_A = 2p_B$}
+\begin{itemize}
+    \item \textbf{Is $S_A = 2S_B$?}
+    Let's calculate the ratio:
+    \[ S_A = 2p_B(1 - p_B) \]
+    \[ S_B = p_B(1 - 2p_B) \]
+    \[ \frac{S_A}{S_B} = \frac{2p_B(1 - p_B)}{p_B(1 - 2p_B)} = \frac{2(1 - p_B)}{1 - 2p_B} \]
+    For $S_A$ to be exactly twice $S_B$, this ratio must equal 2.
+    \[ \frac{2(1 - p_B)}{1 - 2p_B} = 2 \implies 1 - p_B = 1 - 2p_B \implies p_B = 0 \]
+    Since $p_B$ must be non-zero for any throughput, \textbf{No, $S_A$ is not generally twice $S_B$.} (In fact, since $1-p_B > 1-2p_B$, A's throughput is \textit{more} than twice B's).
+    
+    \item \textbf{How to choose $p_A$ and $p_B$ for $S_A = 2S_B$?}
+    We need $p_A(1 - p_B) = 2 \times p_B(1 - p_A)$.
+    \[ p_A - p_A p_B = 2p_B - 2p_A p_B \]
+    \[ p_A + p_A p_B = 2p_B \]
+    \[ p_A(1 + p_B) = 2p_B \implies \mathbf{p_A = \frac{2p_B}{1 + p_B}} \]
+\end{itemize}
+
+\textbf{(c) General Case ($N$ nodes)}
+\begin{itemize}
+    \item Node A transmits with prob $2p$. The other $N-1$ nodes transmit with prob $p$.
+    \item \textbf{Throughput of Node A ($S_A$):} A transmits ($2p$) AND all others are silent ($(1-p)^{N-1}$).
+    \[ S_A = 2p(1 - p)^{N-1} \]
+    \item \textbf{Throughput of any other node ($S_{other}$):} The node transmits ($p$) AND A is silent ($1-2p$) AND the remaining $N-2$ nodes are silent ($(1-p)^{N-2}$).
+    \[ S_{other} = p(1 - 2p)(1 - p)^{N-2} \]
+\end{itemize}
+
+\newpage
+
+\subsection*{Question 10: Local Area Networks (ARP, Switching, Routing)}
+
+\textbf{Question Setup:}
+Consider the network diagram (assumed from context: Subnet 1 with Hosts A, B connected via Switch S1 to Router R1. Subnet 2 is a transit link. Subnet 3 has Hosts E, F connected via Router R1).
+\textit{Note: Based on the text, Subnet 1 and 2 were joined by a switch, and R1 sits between this segment and Subnet 3.}
+
+\begin{enumerate}[label=(\alph*)]
+    \item Consider sending an IP datagram from Host E to Host F. Will Host E ask Router R1 to help? Why? In the Ethernet frame, what are the source and destination IP and MAC addresses?
+    \item Host E sends an IP datagram to Host B. Assume E's ARP cache is empty of B's MAC. Will E perform an ARP query to find B's MAC? Why? In the Ethernet frame delivered to Router R1, what are the IP and MAC addresses?
+    \item Host A sends an IP datagram to Host B. Neither has the other's MAC in their ARP cache. Switch S1's forwarding table only knows B and R1. Host A broadcasts an ARP Request.
+    \begin{itemize}
+        \item What does S1 do upon receiving the ARP Request? Does R1 receive it? Does R1 forward it to Subnet 3?
+        \item When B receives the ARP Request, it sends an ARP Response to A. Will B send its own ARP Request for A? Why?
+        \item What does S1 do when it receives the ARP Response from B?
+    \end{itemize}
+\end{enumerate}
+
+\hrulefill
+
+\textbf{Solution:}
+
+\textbf{(a) E sends to F (Same Subnet)}
+\begin{itemize}
+    \item \textbf{Router Help:} \textbf{No.} E checks the destination IP (F) and sees it is on the same subnet (based on the subnet mask). It delivers the frame directly.
+    \item \textbf{Addresses:}
+    \begin{itemize}
+        \item Source IP: IP of E
+        \item Destination IP: IP of F
+        \item Source MAC: MAC of E
+        \item Destination MAC: MAC of F
+    \end{itemize}
+\end{itemize}
+
+\textbf{(b) E sends to B (Different Subnet)}
+\begin{itemize}
+    \item \textbf{ARP Query:} \textbf{No.} E determines B is on a different subnet. Therefore, E must send the frame to its Default Gateway (Router R1). E will ARP for R1's MAC, not B's MAC.
+    \item \textbf{Addresses (Frame sent to R1):}
+    \begin{itemize}
+        \item Source IP: IP of E
+        \item Destination IP: IP of B (IP addresses never change end-to-end)
+        \item Source MAC: MAC of E
+        \item Destination MAC: MAC of R1 (Interface facing Subnet 3)
+    \end{itemize}
+\end{itemize}
+
+\textbf{(c) A sends to B (Switched Network)}
+\begin{itemize}
+    \item \textbf{S1 and R1 Behavior:}
+    \begin{itemize}
+        \item S1 receives the broadcast ARP Request (Destination MAC: FF:FF:FF:FF:FF:FF). S1 \textbf{floods} this frame out of all ports (except the incoming one).
+        \item \textbf{Does R1 receive it?} Yes, because R1 is connected to S1.
+        \item \textbf{Does R1 forward it?} \textbf{No.} Routers do not forward link-layer broadcast frames to other subnets. The broadcast stays within the local LAN.
+    \end{itemize}
+    
+    \item \textbf{Does B ARP for A?}
+    \begin{itemize}
+        \item \textbf{No.} The ARP Request packet from A contains A's IP and A's MAC address inside the payload. When B receives the request, it automatically adds A's mapping to its ARP cache. It does not need to send a separate query.
+    \end{itemize}
+    
+    \item \textbf{S1 Handling ARP Response:}
+    \begin{itemize}
+        \item S1 receives the unicast ARP Response from B destined for A.
+        \item S1 updates its forwarding table (associating B's MAC with the port the response came from, if not already known/refreshed).
+        \item Because S1 "learned" A's location (port) when A sent the initial broadcast Request, S1 \textbf{forwards the frame directly} to A's port (unicast), rather than flooding it.
+    \end{itemize}
+\end{itemize}
 
 \hrulefill
 
@@ -484,21 +646,21 @@ TCP provides reliability at the Transport layer, ensuring the complete reconstru
 
 \begin{enumerate}[label=(\alph*)]
     \item \textbf{E sends to F (Same Subnet 3):} \\
-    	extbf{Does E ask R1?} No. E and F share Subnet 3, so the frame is switched locally.
-    	extbf{Addresses on the frame:}
+        extbf{Does E ask R1?} No. E and F share Subnet 3, so from the IP layer's point of view, they are on the same local network and no router assistance is needed. E will perform an ARP query on Subnet 3 to learn F's MAC, then send frames directly to that MAC; the switch simply forwards those frames based on its MAC table.
+        extbf{Addresses on the frame:}
     \begin{itemize}
         \item Src IP: $IP_E$, Dst IP: $IP_F$
         \item Src MAC: $MAC_E$, Dst MAC: $MAC_F$ (learned via ARP within Subnet 3)
     \end{itemize}
 
     \item \textbf{E sends to B (Subnet 1 via R1):} \\
-    	extbf{ARP Query?} E performs ARP for the gateway on Subnet 3 (R1's Subnet 3 interface). It does not ARP for B directly.
-    	extbf{Addresses on the first hop (E to R1):}
+        extbf{ARP Query?} E performs ARP only for the default gateway on Subnet 3 (R1's Subnet 3 interface). It does not ARP for B directly, because B's IP address lies on a remote subnet. The destination IP in the IP header is still B's IP, but the destination MAC on the first hop is R1's Subnet 3 MAC.
+        extbf{Addresses on the first hop (E to R1):}
     \begin{itemize}
         \item Src IP: $IP_E$, Dst IP: $IP_B$
         \item Src MAC: $MAC_E$, Dst MAC: $MAC_{R1,3}$ (R1 interface on Subnet 3)
     \end{itemize}
-    	extbf{Addresses on the second hop (R1 to S1/Subnet 1):}
+        extbf{Addresses on the second hop (R1 to S1/Subnet 1):}
     \begin{itemize}
         \item Src IP: $IP_E$, Dst IP: $IP_B$ (unchanged)
         \item Src MAC: $MAC_{R1,1}$ (R1 interface on Subnet 1), Dst MAC: $MAC_B$
