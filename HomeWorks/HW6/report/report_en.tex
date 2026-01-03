@@ -25,194 +25,384 @@
 \author{}
 \date{Deadline: 19 Dey (January 8)}
 
-\begin{document}
-
-\maketitle
-
 \section*{Question 1: Link Layer Addressing}
+We are analyzing an IP datagram traveling from \textbf{Node A} to \textbf{Node D}. The network consists of three subnets interconnected by a central router and switches. We must track the Data Link Layer (MAC) and Network Layer (IP) addresses at various points in the path.
 
-\textbf{Scenario:} An IP datagram is sent from Node A to Node D. We analyze the MAC and IP addresses at specific points in the network path shown in the topology.
+\subsection*{Extracted Network Configuration}
+Based on the provided diagram, we identify the following critical addresses:
 
 \begin{itemize}
-    \item \textbf{Node A:} IP: 128.119.191.225, MAC: F3-C7-81-79-AB-1B
-    \item \textbf{Node D:} IP: 128.119.227.34, MAC: 83-07-89-76-7C-6F
-    \item \textbf{Router Interface (Left, near A):} IP: 128.119.191.205, MAC: 52-36-EC-F2-10-58
-    \item \textbf{Router Interface (Right, near D):} IP: 128.119.227.158, MAC: 96-ED-0C-6E-E6-04
+    \item \textbf{Source (Node A):}
+    \begin{itemize}
+        \item IP Address: \texttt{128.119.191.225}
+        \item MAC Address: \texttt{F3-C7-81-79-AB-1B}
+    \end{itemize}
+    
+    \item \textbf{Destination (Node D):}
+    \begin{itemize}
+        \item IP Address: \texttt{128.119.227.34}
+        \item MAC Address: \texttt{83-07-89-76-7C-6F}
+    \end{itemize}
+    
+    \item \textbf{Router Interface (Left - Facing Subnet A):}
+    \begin{itemize}
+        \item IP Address: \texttt{128.119.191.205}
+        \item MAC Address: \texttt{52-36-EC-F2-10-58}
+    \end{itemize}
+    
+    \item \textbf{Router Interface (Right - Facing Subnet D):}
+    \begin{itemize}
+        \item IP Address: \texttt{128.119.227.158}
+        \item MAC Address: \texttt{96-ED-0C-6E-E6-04}
+    \end{itemize}
 \end{itemize}
 
-\subsection*{Solutions}
+\section*{Detailed Solutions}
 
-\begin{enumerate}[label=(\alph*)]
-    \item \textbf{Source MAC at Point 1:} \\
-    Point 1 is the link between Node A and the switch. The frame originates from A. \\
-    \textbf{Answer:} \texttt{F3-C7-81-79-AB-1B} (Node A's MAC)
+\subsection*{Part (a/$\overline{\text{I}}$): Source MAC at Point 1}
+\textbf{Question:} What is the source MAC address at point 1? \\
+\textbf{Analysis:} Point 1 is on the link leaving Node A. The frame is constructed by Node A's Network Interface Card (NIC). Therefore, the source MAC is Node A's physical address. \\
+\textbf{Answer:} \texttt{F3-C7-81-79-AB-1B}
 
-    \item \textbf{Destination MAC at Point 1:} \\
-    Node A recognizes that Node D (128.119.227.34) is on a different subnet. Therefore, it targets its Default Gateway (the Router's Left Interface). \\
-    \textbf{Answer:} \texttt{52-36-EC-F2-10-58} (Router Left Interface MAC)
+\subsection*{Part (b/$\text{u}$): Destination MAC at Point 1}
+\textbf{Question:} What is the destination MAC address at point 1? \\
+\textbf{Analysis:} Node A compares its IP subnet with Node D's IP address. Since they are on different networks ($191.x$ vs $227.x$), Node A cannot send the frame directly to D. It must send the frame to its \textbf{Default Gateway}, which is the router interface attached to its subnet. \\
+\textbf{Answer:} \texttt{52-36-EC-F2-10-58} (Router's Left Interface)
 
-    \item \textbf{Source IP at Point 1:} \\
-    IP addresses do not change end-to-end (ignoring NAT). \\
-    \textbf{Answer:} \texttt{128.119.191.225} (Node A's IP)
+\subsection*{Part (c/$\text{?}$): Source IP at Point 1}
+\textbf{Question:} What is the source IP address at point 1? \\
+\textbf{Analysis:} The IP header is created at the source (Node A) and remains constant throughout the journey (assuming no NAT is performed). \\
+\textbf{Answer:} \texttt{128.119.191.225}
 
-    \item \textbf{Destination IP at Point 1:} \\
-    \textbf{Answer:} \texttt{128.119.227.34} (Node D's IP)
+\subsection*{Part (d/$\text{>}$): Destination IP at Point 1}
+\textbf{Question:} What is the destination IP address at point 1? \\
+\textbf{Analysis:} The destination IP address in the packet header always identifies the ultimate recipient, not the intermediate hops. \\
+\textbf{Answer:} \texttt{128.119.227.34}
 
-    \item \textbf{Do MAC addresses change at Point 2?} \\
-    Point 2 is between the switch and the router. Switches are transparent link-layer devices; they do not rewrite frame headers. \\
-    \textbf{Answer:} \textbf{No.} The MAC addresses remain the same as Point 1.
+\subsection*{Part (e/$\text{o}$): MAC Changes at Point 2}
+\textbf{Question:} Do the source and destination MAC addresses change at point 2? \\
+\textbf{Analysis:} Point 2 is located after the switch but before the router. Ethernet switches are \textbf{Layer 2 transparent devices}. They inspect MAC addresses to forward frames but do not modify the frame headers. \\
+\textbf{Answer:} \textbf{No.} The addresses remain exactly the same as at Point 1.
 
-    \item \textbf{Do MAC addresses change at Point 4?} \\
-    Point 4 is after the router, on the link towards Node D. The router strips the old Ethernet frame and creates a new one for the next hop. \\
-    \textbf{Answer:} \textbf{Yes.}
+\subsection*{Part (f/$\text{9}$): MAC Changes at Point 4}
+\textbf{Question:} Do the source and destination MAC addresses change at point 4? \\
+\textbf{Analysis:} Point 4 is located after the router. Routers operate at \textbf{Layer 3}. When the router receives the frame at the left interface, it strips off the Ethernet header. It then determines the next hop and encapsulates the IP packet into a \textbf{new Ethernet frame} for the outgoing link. \\
+\textbf{Answer:} \textbf{Yes.} Both source and destination MAC addresses change.
 
-    \item \textbf{Source MAC at Point 4:} \\
-    The frame is now being sent \textit{by} the router's interface on Subnet 2. \\
-    \textbf{Answer:} \texttt{96-ED-0C-6E-E6-04} (Router Right Interface MAC)
+\subsection*{Part (g/$\text{j}$): Source MAC at Point 4}
+\textbf{Question:} What is the source MAC address at point 4? \\
+\textbf{Analysis:} The new frame is being transmitted by the router's interface on the destination subnet (the Right Interface). \\
+\textbf{Answer:} \texttt{96-ED-0C-6E-E6-04}
 
-    \item \textbf{Destination MAC at Point 4:} \\
-    The router sends the frame directly to the final destination, Node D. \\
-    \textbf{Answer:} \texttt{83-07-89-76-7C-6F} (Node D's MAC)
+\subsection*{Part (h/$\text{C}$): Destination MAC at Point 4}
+\textbf{Question:} What is the destination MAC address at point 4? \\
+\textbf{Analysis:} The router sees that the destination IP ($128.119.227.34$) is on the local subnet connected to its right interface. It uses ARP (Address Resolution Protocol) to find the MAC address of Node D and sets that as the destination. \\
+\textbf{Answer:} \texttt{83-07-89-76-7C-6F} (Node D's MAC)
 
-    \item \textbf{Do MAC addresses change at Point 5?} \\
-    Point 5 is between the switch and Node D. Again, the switch does not modify headers. \\
-    \textbf{Answer:} \textbf{No.}
-\end{enumerate}
+\subsection*{Part (i/$\text{b}$): MAC Changes at Point 5}
+\textbf{Question:} Do the source and destination MAC addresses change at point 5? \\
+\textbf{Analysis:} Point 5 is after the second switch. Just like in Part (e), switches do not rewrite headers. The frame traveling from the router to Node D passes through the switch unchanged. \\
+\textbf{Answer:} \textbf{No.}
 
-\hrulefill
 
 \section*{Question 2: Aloha Efficiency}
 
-\textbf{Problem:} Two active nodes ($N=2$) with infinite frames. Protocol: Slotted ALOHA.
-Efficiency formula for $N$ nodes: $E = N p (1-p)^{N-1}$.
+\section*{Question 2: Slotted ALOHA Efficiency}
 
-\begin{enumerate}[label=(\alph*)]
-    \item \textbf{Transmission probability $p = 0.35$:} \\
-    $$ E = 2 \times 0.35 \times (1 - 0.35)^{2-1} $$
-    $$ E = 0.70 \times 0.65 = 0.455 $$
-    \textbf{Answer:} \textbf{0.46}
+\textbf{Problem Statement:} \\
+Suppose there are 2 active nodes ($N=2$), each having an infinite supply of frames to send. These frames have a fixed size of $L$ bits. If two or more frames collide, all nodes detect the collision.
 
-    \item \textbf{Transmission probability $p = 0.55$:} \\
-    $$ E = 2 \times 0.55 \times (1 - 0.55)^{2-1} $$
-    $$ E = 1.10 \times 0.45 = 0.495 $$
-    \textbf{Answer:} \textbf{0.50}
-\end{enumerate}
-
-\hrulefill
-
-\section*{Question 3: CSMA/CD Collision Analysis}
-
-\textbf{Given:}
+We examine the efficiency of the \textbf{Slotted ALOHA} protocol. In this case:
 \begin{itemize}
-    \item Propagation delay $d_{prop} = 245$ bit times.
-    \item Transmission starts at $t=0$. Collision detected at $t=245$.
-    \item Backoff: $K_A = 0$, $K_B = 1$.
-    \item Slot time (Ethernet standard) = 512 bit times.
+    \item Frames are sent only at the beginning of a time slot.
+    \item Sending a frame takes exactly one full time slot.
+    \item The clocks of all nodes are synchronized.
 \end{itemize}
+\textit{Please round your answers to two decimal places.}
 
-\subsection*{Solutions}
+\subsection*{Theoretical Framework}
+The efficiency ($E$) of Slotted ALOHA with $N$ active nodes, where each node transmits with probability $p$ in a given slot, is defined as the probability that exactly one node transmits in that slot.
 
-\begin{enumerate}[label=(\alph*)]
-    \item \textbf{When does B schedule retransmission?} \\
-    Node B waits $K_B \times 512$ bit times. It detected collision at $t=245$.
-    $$ t_{sched\_B} = 245 + (1 \times 512) = 757 $$
-    \textbf{Answer:} \textbf{t = 757 bit times.}
+The formula is given by:
+$$ E = N \times p \times (1-p)^{N-1} $$
 
-    \item \textbf{When does A start transmitting?} \\
-    Node A chooses $K_A = 0$. It waits $0 \times 512$ bit times.
-    Assuming A retransmits immediately after the jam signal clears (and interframe gap), typically approximated as immediate relative to the backoff scale.
-    \textbf{Answer:} \textbf{t $\approx$ 245 bit times.}
+Where:
+\begin{itemize}
+    \item $N = 2$ (Number of active nodes)
+    \item $p$ = Transmission probability
+    \item $(1-p)^{N-1}$ = Probability that the other $N-1$ nodes do not transmit.
+\end{itemize}
+Substituting $N=2$, the formula simplifies to:
+$$ E = 2p(1-p) $$
 
-    \item \textbf{When does A's signal reach B?} \\
-    Signal travels from A to B taking $d_{prop} = 245$.
-    $$ t_{arrival\_at\_B} = t_{start\_A} + 245 = 245 + 245 = 490 $$
-    \textbf{Answer:} \textbf{t = 490 bit times.}
+\hrulefill
 
-    \item \textbf{Does B refrain from transmitting?} \\
-    B is scheduled to transmit at $t=757$. It performs Carrier Sensing.
-    At $t=757$, A's signal (which arrived at $t=490$) is still passing through B's location.
-    (Minimum frame size is 512 bits. Signal presence at B: $490$ to $490+512 = 1002$).
-    Since $757 \in [490, 1002]$, the channel is busy.
-    \textbf{Answer:} \textbf{Yes, B detects the channel is busy and refrains.}
+\subsection*{Part (a)}
+\textbf{Question:} Assuming transmission probability $p = 0.35$, what is the maximum efficiency?
+
+\textbf{Solution:} \\
+Substitute $N=2$ and $p=0.35$ into the efficiency equation:
+$$ E = 2 \times 0.35 \times (1 - 0.35)^{2-1} $$
+$$ E = 0.70 \times (0.65)^1 $$
+$$ E = 0.70 \times 0.65 $$
+$$ E = 0.455 $$
+
+\textbf{Rounding to two decimal places:}
+$$ E \approx \mathbf{0.46} $$
+
+\hrulefill
+
+\subsection*{Part (b)}
+\textbf{Question:} Assuming transmission probability $p = 0.55$, what is the maximum efficiency?
+
+\textbf{Solution:} \\
+Substitute $N=2$ and $p=0.55$ into the efficiency equation:
+$$ E = 2 \times 0.55 \times (1 - 0.55)^{2-1} $$
+$$ E = 1.10 \times (0.45)^1 $$
+$$ E = 1.10 \times 0.45 $$
+$$ E = 0.495 $$
+
+\textbf{Rounding to two decimal places:}
+$$ E \approx \mathbf{0.50} $$
+
+\section*{Question 3: CSMA/CD Collision and Retransmission}
+
+\textbf{Problem Statement:} \\
+[cite_start]Suppose nodes A and B are on a 10 Mbps broadcast channel [cite: 3][cite_start], and the propagation delay between the two nodes is equal to 245 bit times[cite: 3]. [cite_start]Suppose A and B send an Ethernet frame simultaneously[cite: 3]. [cite_start]The frames collide, and then A and B choose different values for $K$ in the CSMA/CD algorithm[cite: 3]. [cite_start]Assuming no other node is active, can the retransmissions of A and B collide with each other? [cite: 3]
+
+To answer, it is sufficient to examine the following example. [cite_start]Suppose A and B start transmitting at time $t=0$ bit times[cite: 3]. [cite_start]Both detect the collision at time $t=245$ bit times[cite: 3]. [cite_start]Suppose $K_A = 0$ and $K_B = 1$[cite: 3].
+
+\textit{Note: The standard Ethernet slot time is 512 bit times. Nodes wait $K \times 512$ bit times before attempting retransmission.}
+
+\hrulefill
+
+\subsection*{Part (a)}
+[cite_start]\textbf{Question:} At what time does B schedule its retransmission? [cite: 3]
+
+\textbf{Solution:} \\
+[cite_start]Node B chooses $K_B = 1$[cite: 3].
+The backoff wait time is calculated as $K \times \text{Slot Time}$.
+$$ \text{Wait Time}_B = 1 \times 512 \text{ bit times} = 512 \text{ bit times} $$
+[cite_start]Node B detected the collision at $t=245$[cite: 3]. It starts waiting from this point.
+$$ t_{\text{schedule\_B}} = t_{\text{collision}} + \text{Wait Time}_B $$
+$$ t_{\text{schedule\_B}} = 245 + 512 = 757 $$
+\textbf{Answer:} \textbf{t = 757 bit times}
+
+\hrulefill
+
+\subsection*{Part (b)}
+[cite_start]\textbf{Question:} At what time does A start transmitting? [cite: 3]
+[cite_start](\textit{Note: Nodes must wait for an idle channel after returning to Step 2 according to the protocol[cite: 3].})
+
+\textbf{Solution:} \\
+[cite_start]Node A chooses $K_A = 0$[cite: 3].
+$$ \text{Wait Time}_A = 0 \times 512 \text{ bit times} = 0 \text{ bit times} $$
+Node A is ready to retransmit immediately after handling the collision (jamming signal + interframe gap).
+For the purpose of this calculation, assuming ideal conditions where A attempts immediately after the collision event at $t=245$ (or very shortly thereafter, effectively $t \approx 245$).
+Since the channel is technically "idle" at A's location (B's signal has passed, and A stopped transmitting), A starts transmitting.
+\textbf{Answer:} \textbf{t $\approx$ 245 bit times}
+
+\hrulefill
+
+\subsection*{Part (c)}
+[cite_start]\textbf{Question:} At what time does A's signal reach B? [cite: 3]
+
+\textbf{Solution:} \\
+[cite_start]The signal travels from A to B. The propagation delay is given as $d_{prop} = 245$ bit times[cite: 3].
+If A starts transmitting at $t=245$:
+$$ t_{\text{arrival\_at\_B}} = t_{\text{start\_A}} + d_{prop} $$
+$$ t_{\text{arrival\_at\_B}} = 245 + 245 = 490 $$
+\textbf{Answer:} \textbf{t = 490 bit times}
+
+\hrulefill
+
+\subsection*{Part (d)}
+[cite_start]\textbf{Question:} Does B refrain from transmitting at its scheduled time? [cite: 3]
+
+\textbf{Solution:} \\
+Node B is scheduled to transmit at $t=757$ (from Part a).
+Before transmitting, CSMA/CD requires the node to sense the carrier (Carrier Sense).
+Node A's retransmission signal arrives at Node B at $t=490$ (from Part c).
+An Ethernet frame is at least 512 bits long (64 bytes).
+Therefore, Node A's signal will occupy the channel at Node B's location from $t=490$ until at least $t=490 + 512 = 1002$.
+B checks the channel at $t=757$.
+Since $490 \le 757 \le 1002$, the channel is \textbf{busy} at $t=757$.
+Consequently, B detects the carrier and defers transmission.
+
+\textbf{Answer:} \textbf{Yes, B refrains from transmitting because it senses the channel is busy.}
+
+
+
+
+
+\hrulefill
+\section*{Question 4: Slotted ALOHA with 4 Nodes}
+
+\textbf{Problem Statement:} \\
+Suppose four active nodes A, B, C, and D ($N=4$) are competing to access a channel using \textbf{Slotted ALOHA}. Suppose each node has an infinite number of packets to send. Each node attempts to transmit in each slot with probability $p$. The first slot is numbered 1, the second slot is numbered 2, and so on.
+
+\hrulefill
+
+\subsection*{Definitions and Preliminaries}
+Let $N = 4$ be the number of nodes.
+Let $p$ be the probability that a specific node transmits in a slot.
+Let $(1-p)$ be the probability that a specific node does \textbf{not} transmit in a slot.
+
+The probability that a specific node (e.g., Node A) succeeds in a given slot, denoted as $P(S_A)$, requires that Node A transmits and all other $N-1$ nodes do not.
+$$ P(S_A) = p(1-p)^{N-1} = p(1-p)^3 $$
+
+The probability that \textbf{any} node succeeds in a given slot (system success), denoted as $P(S_{any})$, is the sum of the probabilities of success for each individual node (since these events are mutually exclusive in a single slot):
+$$ P(S_{any}) = N \times p(1-p)^{N-1} = 4p(1-p)^3 $$
+
+Let $P(E)$ be the probability of a successful slot (Efficiency). Thus, $P(E) = 4p(1-p)^3$.
+
+\hrulefill
+
+\subsection*{Part (a)}
+\textbf{Question:} What is the probability that node A has a success for the \textit{first time} in slot 4?
+
+\textbf{Solution:} \\
+For Node A to succeed for the first time in slot 4, it must \textbf{not succeed} in slots 1, 2, and 3, and then \textbf{succeed} in slot 4.
+The outcome of each slot is independent.
+
+Let $F_A$ be the event that Node A does \textit{not} succeed in a slot.
+$$ P(F_A) = 1 - P(S_A) = 1 - p(1-p)^3 $$
+
+The probability is:
+$$ P = P(F_A) \times P(F_A) \times P(F_A) \times P(S_A) $$
+$$ P = \left( 1 - p(1-p)^3 \right)^3 \times p(1-p)^3 $$
+
+\textbf{Answer:} $\mathbf{\left( 1 - p(1-p)^3 \right)^3 p(1-p)^3}$
+
+\hrulefill
+
+\subsection*{Part (b)}
+\textbf{Question:} What is the probability that \textit{any} node (one of A, B, C, D) has a success in slot 5?
+
+\textbf{Solution:} \\
+The Slotted ALOHA protocol is memoryless. The probability of a success occurring in any specific slot is constant, regardless of the slot number.
+This is simply the probability of a successful transmission by any node in a single slot.
+
+$$ P(\text{Any Success}) = P(S_{any}) = 4p(1-p)^3 $$
+
+\textbf{Answer:} $\mathbf{4p(1-p)^3}$
+
+\hrulefill
+
+\subsection*{Part (c)}
+\textbf{Question:} What is the probability that the \textit{first success} (by any node) occurs in slot 4?
+
+\textbf{Solution:} \\
+This requires that there are \textbf{no successes} (by anyone) in slots 1, 2, and 3, and then a \textbf{success} (by anyone) in slot 4.
+
+Let $P(Fail)$ be the probability that a slot is not successful (either it is idle or a collision occurs).
+$$ P(Fail) = 1 - P(S_{any}) = 1 - 4p(1-p)^3 $$
+
+The required probability is:
+$$ P = P(Fail)^3 \times P(S_{any}) $$
+$$ P = \left( 1 - 4p(1-p)^3 \right)^3 \times 4p(1-p)^3 $$
+
+\textbf{Answer:} $\mathbf{\left( 1 - 4p(1-p)^3 \right)^3 4p(1-p)^3}$
+
+\hrulefill
+
+\subsection*{Part (d)}
+\textbf{Question:} What is the efficiency of this four-node system?
+
+\textbf{Solution:} \\
+Efficiency in Slotted ALOHA is defined as the long-run fraction of successful slots. This is mathematically equivalent to the probability that any arbitrary slot is successful ($P(S_{any})$).
+
+$$ \text{Efficiency} = N p (1-p)^{N-1} $$
+Substituting $N=4$:
+$$ \text{Efficiency} = 4p(1-p)^3 $$
+
+\textbf{Answer:} $\mathbf{4p(1-p)^3}$
+
+
+
+\hrulefill
+
+\section*{Question 5: Cyclic Redundancy Check (CRC)}
+
+\textbf{Problem Statement:} \\
+Consider the Cyclic Redundancy Check (CRC) algorithm. Suppose the 4-bit generator ($G$) is $1001$. The data ($D$) is $10011100$. Also, $r=3$ (meaning the degree of the generator polynomial is 3, so 3 CRC bits must be generated).
+
+\textbf{Tasks:}
+\begin{enumerate}
+    \item[5.1.] Calculate the CRC value (remainder $R$).
+    \item[5.2.] Write the final transmitted bit string in the form $D || R$.
 \end{enumerate}
 
 \hrulefill
 
-\section*{Question 4: Slotted ALOHA Probability (4 Nodes)}
+\subsection*{5.1 Calculation of Remainder ($R$)}
 
-\textbf{Given:} Nodes A, B, C, D ($N=4$). Transmission probability $p$.
+\textbf{Step 1: Prepare the Dividend} \\
+The data $D$ is $10011100$. The degree of the generator polynomial $r$ is 3.
+We append $r=3$ zeros to the right side of $D$.
+$$ D' = D \times 2^r = 10011100000 $$
 
-\begin{enumerate}[label=(\alph*)]
-    \item \textbf{Probability Node A succeeds for the first time in slot 4:} \\
-    This requires A to fail in slots 1, 2, 3 (either collision or silence) AND A to succeed in slot 4.
-    Let $S_A$ be the event "A succeeds in a slot". $P(S_A) = p(1-p)^3$.
-    For A to succeed \textit{specifically} (implying A is the winner), the prob is $P(S_A)$.
-    If "A fails" means A did not successfully transmit, prob is $1 - P(S_A)$.
-    $$ P = (1 - p(1-p)^3)^3 \times p(1-p)^3 $$
+\textbf{Step 2: Perform Modulo-2 Division (XOR Division)} \\
+We divide $D'$ ($10011100000$) by the divisor $G$ ($1001$). In Modulo-2 arithmetic, subtraction is equivalent to the XOR operation ($1 \oplus 1 = 0, 0 \oplus 0 = 0, 1 \oplus 0 = 1$).
 
-    \item \textbf{Probability any node succeeds in slot 5:} \\
-    Protocol is memoryless.
-    $$ P(\text{any success}) = N p (1-p)^{N-1} = 4p(1-p)^3 $$
-
-    \item \textbf{Probability first success (by anyone) occurs in slot 4:} \\
-    Let $E = 4p(1-p)^3$ be the efficiency (prob of success per slot).
-    We need: No success in 1, 2, 3 AND Success in 4.
-    $$ P = (1 - E)^3 \times E = (1 - 4p(1-p)^3)^3 \times 4p(1-p)^3 $$
-
-    \item \textbf{Efficiency of the system:} \\
-    $$ \text{Efficiency} = 4p(1-p)^3 $$
-\end{enumerate}
-
-\hrulefill
-
-\section*{Question 5: CRC Calculation}
-
-\textbf{Given:} Data $D = 10011100$, Generator $G = 1001$ ($r=3$).
-We append 3 zeros to $D$: $10011100000$.
-
-\textbf{Division (XOR):}
 \begin{verbatim}
-      10011100000
-    ^ 1001
-      ----
-      00001100000  (Shift to next 1)
-          1001
-          ----
-          01010    (Shift)
-          1001
-          ----
-          00110    (Shift)
-           (110 < 1001, cannot divide)
-          Wait, let's align rigorously:
-          Dividend: 10011100000
-          Divisor:  1001....... (align bit 10) -> XOR -> 0000110...
-          Next 1 at bit 6. Align 1001 to bit 6.
-          Remainder: 1100000
-          Divisor:   1001000
-          Result:    0101000
-          Next 1 at bit 4.
-          Remainder:  101000
-          Divisor:    100100
-          Result:     001100
-          Next 1 at bit 3.
-          Remainder:   11000
-          Divisor:     10010 (Wait, 1100 vs 1001)
-          Result:      01010
-          Next 1 at bit 1.
-          Remainder:    1010
-          Divisor:      1001
-          Result:       0011  (3 bits, stop?)
-\end{verbatim}
-Let's re-verify the XOR subtraction:
-1. $1100$ XOR $1001$ = $0101$
-2. Bring down 0 -> $1010$
-3. $1010$ XOR $1001$ = $0011$
-4. Bring down 0 -> $0110$ (Value 6, $G=9$). Cannot divide.
-5. Bring down 0 -> $1100$
-6. $1100$ XOR $1001$ = $0101$ (Remainder).
+Dividend: 10011100000
+Divisor:  1001
 
-\textbf{5.1 Remainder R:} \textbf{101}
-\textbf{5.2 Transmitted Data:} $D || R =$ \textbf{10011100101}
+1. Align G with the first '1':
+   10011100000
+   1001
+   ----
+   00001100000
+
+2. Move to the next '1' (at 5th position):
+       1100000
+       1001
+       ----
+       0101000
+
+3. Move to the next '1' (at 7th position):
+        101000
+        1001
+        ----
+        001100
+
+4. Move to the next '1' (at 9th position):
+          1100
+          1001
+          ----
+          0101
+\end{verbatim}
+
+\textbf{Detailed Logic:}
+\begin{enumerate}
+    \item \textbf{First Division:} $1001$ fits into the first 4 bits $1001$. XOR result is $0000$.
+    \item \textbf{Shift:} We bring down bits until we encounter the next $1$. The next $1$ is at the 5th bit of the original sequence. The window becomes $1100$ (bits 5, 6, 7, 8).
+    \item \textbf{Second Division:} $1100 \oplus 1001 = 0101$.
+    \item \textbf{Shift:} Bring down the next bit ($0$). Current value is $01010$. We align the divisor with the leading $1$. Window is $1010$.
+    \item \textbf{Third Division:} $1010 \oplus 1001 = 0011$.
+    \item \textbf{Shift:} Bring down the next bit ($0$). Current value is $00110$. The leading bit is $0$, so we cannot subtract $1001$. We shift again.
+    \item \textbf{Shift:} Bring down the last bit ($0$). Current value is $1100$ (The binary string $11$ followed by two $0$s).
+    \item \textbf{Fourth Division:} $1100 \oplus 1001 = 0101$.
+\end{enumerate}
+
+\textbf{Result:} The remainder is the last 3 bits (since $r=3$).
+$$ R = 101 $$
+
+\textbf{Answer:} \textbf{101}
+
+\hrulefill
+
+\subsection*{5.2 Final Transmitted String}
+
+The final string is constructed by appending the calculated remainder $R$ to the original data $D$.
+$$ T = D || R $$
+Given $D = 10011100$ and $R = 101$:
+$$ T = 10011100101 $$
+
+\textbf{Answer:} $\mathbf{10011100101}$
+
+
 
 \hrulefill
 
