@@ -1,0 +1,42 @@
+\contentsline {section}{\numberline {1}Question 1: Link Layer Addressing}{4}{section.1}%
+\contentsline {subsection}{\numberline {1.1}Conceptual Background}{4}{subsection.1.1}%
+\contentsline {subsection}{\numberline {1.2}Extracted Network Configuration}{4}{subsection.1.2}%
+\contentsline {subsection}{\numberline {1.3}Detailed Solutions}{5}{subsection.1.3}%
+\contentsline {subsection}{\numberline {1.4}Part (a/$\overline {\text {I}}$): Source MAC at Point 1}{5}{subsection.1.4}%
+\contentsline {subsection}{\numberline {1.5}Part (b/$\text {u}$): Destination MAC at Point 1}{5}{subsection.1.5}%
+\contentsline {subsection}{\numberline {1.6}Part (c/$\text {?}$): Source IP at Point 1}{5}{subsection.1.6}%
+\contentsline {subsection}{\numberline {1.7}Part (d/$\text {>}$): Destination IP at Point 1}{5}{subsection.1.7}%
+\contentsline {subsection}{\numberline {1.8}Part (e/$\text {o}$): MAC Changes at Point 2}{5}{subsection.1.8}%
+\contentsline {subsection}{\numberline {1.9}Part (f/$\text {9}$): MAC Changes at Point 4}{6}{subsection.1.9}%
+\contentsline {subsection}{\numberline {1.10}Part (g/$\text {j}$): Source MAC at Point 4}{6}{subsection.1.10}%
+\contentsline {subsection}{\numberline {1.11}Part (h/$\text {C}$): Destination MAC at Point 4}{6}{subsection.1.11}%
+\contentsline {subsection}{\numberline {1.12}Part (i/$\text {b}$): MAC Changes at Point 5}{6}{subsection.1.12}%
+\contentsline {section}{\numberline {2}Question 2: Slotted ALOHA Efficiency}{7}{section.2}%
+\contentsline {subsection}{\numberline {2.1}Theoretical Framework}{7}{subsection.2.1}%
+\contentsline {subsection}{\numberline {2.2}Intuitive View (Small Example)}{8}{subsection.2.2}%
+\contentsline {subsection}{\numberline {2.3}Part (a)}{8}{subsection.2.3}%
+\contentsline {subsection}{\numberline {2.4}Part (b)}{9}{subsection.2.4}%
+\contentsline {section}{\numberline {3}Question 3: CSMA/CD Collision and Backoff}{9}{section.3}%
+\contentsline {subsection}{\numberline {3.1}Conceptual Background: CSMA/CD and Slot Time}{10}{subsection.3.1}%
+\contentsline {subsection}{\numberline {3.2}Part (a): Time B Schedules Its Retransmission}{10}{subsection.3.2}%
+\contentsline {subsection}{\numberline {3.3}Part (b): Time A Starts Transmitting Again}{11}{subsection.3.3}%
+\contentsline {subsection}{\numberline {3.4}Part (c): Time A's Signal Reaches B}{11}{subsection.3.4}%
+\contentsline {subsection}{\numberline {3.5}Part (d): Will B Transmit at Its Scheduled Time?}{11}{subsection.3.5}%
+\contentsline {section}{\numberline {4}Question 4: Slotted ALOHA with 4 Nodes}{12}{section.4}%
+\contentsline {section}{\numberline {5}Question 5: Cyclic Redundancy Check (CRC)}{13}{section.5}%
+\contentsline {subsection}{\numberline {5.1}Conceptual Background}{13}{subsection.5.1}%
+\contentsline {subsection}{\numberline {5.2}5.1 Calculation of Remainder ($R$)}{14}{subsection.5.2}%
+\contentsline {subsection}{\numberline {5.3}5.2 Final Transmitted String}{15}{subsection.5.3}%
+\contentsline {section}{\numberline {6}Question 6: Self-Learning Switches}{15}{section.6}%
+\contentsline {section}{\numberline {7}Question 7: Pure ALOHA Max Efficiency}{19}{section.7}%
+\contentsline {subsection}{\numberline {7.1}Numerical Illustration}{19}{subsection.7.1}%
+\contentsline {section}{\numberline {8}Conclusion}{20}{section.8}%
+\contentsline {section}{\numberline {9}References}{20}{section.9}%
+\contentsline {section}{\numberline {10}Question 8: Reliable Delivery}{23}{section.10}%
+\contentsline {subsection}{\numberline {10.1}Why Link-Layer Reliability Is Only Hop-by-Hop}{23}{subsection.10.1}%
+\contentsline {subsection}{\numberline {10.2}Concrete Example: Multi-Hop Path}{24}{subsection.10.2}%
+\contentsline {subsection}{\numberline {10.3}What TCP Adds Beyond Link-Layer Reliability}{24}{subsection.10.3}%
+\contentsline {subsection}{\numberline {10.4}Thought Experiment: ``Perfect'' Links Without TCP}{24}{subsection.10.4}%
+\contentsline {subsection}{\numberline {10.5}End-to-End Argument}{25}{subsection.10.5}%
+\contentsline {section}{\numberline {11}Question 9: Slotted ALOHA}{25}{section.11}%
+\contentsline {section}{\numberline {12}Question 10: Advanced Analysis of LAN Switching, ARP, and Multi-Subnet Routing}{28}{section.12}%

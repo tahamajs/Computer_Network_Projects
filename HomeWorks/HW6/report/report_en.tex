@@ -10,7 +10,6 @@
 \usepackage{fancyhdr}
 \usepackage{booktabs}
 \usepackage{xcolor}
-\usepackage{tcolorbox}
 
 \geometry{left=25mm, right=25mm, top=25mm, bottom=25mm}
 
@@ -696,9 +695,9 @@ Substituting $G = 0.5$ back into the throughput formula:
 \[ S_{\max} = 0.5 \cdot e^{-2(0.5)} = 0.5 \cdot e^{-1} = \frac{1}{2e} \]
 \[ S_{\max} \approx \frac{1}{2 \times 2.71828} \approx \mathbf{0.184} \]
 
-\begin{tcolorbox}[colback=green!5,colframe=green!40!black,title=Final Result]
+\begin{center}\fbox{\begin{minipage}{0.95\linewidth}\textbf{Final Result:}\\
 The maximum efficiency of the Pure ALOHA protocol is exactly $\frac{1}{2e}$, or approximately \textbf{18.4\%}.
-\end{tcolorbox}
+\end{minipage}}\end{center}
 
 \subsection*{6. Numerical Illustration and Trade-offs}
 
@@ -893,13 +892,13 @@ so $S_A = 3 S_B$, not $2 S_B$. The multiplicative term $(1-p_{\text{other}})$ am
 
 \section{Question 10: Advanced Analysis of LAN Switching, ARP, and Multi-Subnet Routing}
 
-\begin{tcolorbox}[colback=blue!5, colframe=blue!70!black, title=\textbf{Network Environment \& Topology Modification}]
+\begin{center}\fbox{\begin{minipage}{0.95\linewidth}\textbf{Network Environment \& Topology Modification}\\
 The architecture consists of three distinct subnets. Following the latest topology update:
 \begin{itemize}
     \item \textbf{Subnet 1 \& 2 Integration}: The previously existing router between Subnet 1 and Subnet 2 has been replaced by \textbf{Switch S1}, effectively merging them into a single Layer 2 broadcast domain.
     \item \textbf{Subnet 3 Isolation}: Router \textbf{R1} serves as the default gateway between the merged Subnet 1/2 segment and Subnet 3.
 \end{itemize}
-\end{tcolorbox}
+\end{minipage}}\end{center}
 
 
 
@@ -942,7 +941,7 @@ The architecture consists of three distinct subnets. Following the latest topolo
             \item \textbf{Flooding}: Because the destination is a broadcast, S1 floods the frame to every active port, reaching both Host B and Router R1.
         \end{itemize}
         \item \textbf{Router R1 Behavior}: R1 receives the broadcast but will \textbf{not} forward it to Subnet 3. Routers strictly terminate Layer 2 broadcast domains to prevent network-wide "broadcast storms".
-        \item \textbf{Host B Response & Optimization}: 
+        \item \textbf{Host B Response \& Optimization}: 
         \begin{itemize}
             \item B extracts $MAC_A$ from the ARP Request payload to update its own ARP cache. Consequently, B does \textbf{not} need to perform its own ARP query for A.
             \item B sends a unicast \textbf{ARP Reply} ($MAC_B \to MAC_A$).
