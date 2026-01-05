@@ -626,10 +626,10 @@ This small table of values shows the intuitive tradeoff in Pure ALOHA: too littl
 
 
 
-\section{Conclusion}
+\subsection{Conclusion}
 In this homework we provided complete, step-by-step solutions for ten problems covering link-layer addressing, random-access protocols (Pure and Slotted ALOHA), CSMA/CD backoff behavior, CRC computation, self-learning switches, and routing/ARP interactions. Calculations were made explicit and final numerical answers were rounded as requested. The report also includes compact summaries and timelines for quick grading.
 
-\section{References}
+\subsection{References}
 \begin{itemize}
     \item J. Kurose and K. Ross, \textit{Computer Networking: A Top-Down Approach}, 8th ed., Pearson, 2020.
     \item D. Bertsekas and R. Gallager, \textit{Data Networks}, 2nd ed., Prentice Hall, 1992.
@@ -727,8 +727,12 @@ In \textbf{Slotted ALOHA}, synchronization forces nodes to transmit only at slot
     \item \textbf{Slotted ALOHA:} $P_{\text{success}} = e^{-G} \implies S_{\max} = \frac{1}{e} \approx 36.8\%$.
 \end{itemize}
 
+\subsection*{Additional parts (Question 7)}
+\subsubsection*{(b) Numeric table for $S(G)$}
+A short numeric table for Pure ALOHA throughputs was shown earlier; for completeness, one can compute $S(G)=G e^{-2G}$ for a fine grid of $G$ values and plot it to show the maximum at $G=0.5$.
 
-Adding slots exactly doubles the potential efficiency of the system.
+\subsubsection*{(c) Non-Poisson and capture effects}
+Real systems sometimes show capture (one transmitter holds the medium) or non-Poisson attempt processes; these effects change the vulnerable-window analysis but the basic insight stands: reducing the vulnerable period (slotting) or reducing overlap reduces collisions.
 
 \subsection*{8. Multi-Node Efficiency Example}
 
@@ -806,6 +810,13 @@ Thus, even if every link in the network is made highly reliable, we still need T
     \item Deliver bytes in order, without duplication, to the receiving process.
     \item Match the sending rate both to the receiver's capacity and to the network's available bandwidth.
 \end{itemize}
+
+\subsection*{Additional parts (Question 8)}
+\subsubsection*{(a) Alternatives to TCP}
+Other transport-layer protocols (e.g., SCTP, QUIC) also provide reliability and congestion control; they differ primarily in connection semantics, multipath support, or integration into user-space. The end-to-end problems that TCP solves are still necessary for these alternatives.
+
+\subsubsection*{(b) Security and middleboxes}
+End-to-end semantics are also important for security: encryption and authentication are most effective when applied end to end (application-layer or transport-layer TLS). Middleboxes that modify packets or terminate connections (e.g., SSL proxy) change the reliability/security model and often require explicit design trade-offs.
 
 Link-layer reliability is therefore a useful local optimization (fewer retransmissions at higher layers, better performance on noisy links), but it \textbf{does not} make an end-to-end reliable transport protocol like TCP unnecessary.
 
@@ -887,6 +898,19 @@ so $S_A = 3 S_B$, not $2 S_B$. The multiplicative term $(1-p_{\text{other}})$ am
     \]
     Here A gets more than twice the throughput of a typical other node, illustrating how increasing A's transmission probability biases the channel in its favor.
 \end{itemize}
+
+\subsection*{Additional parts (Question 9)}
+\subsubsection*{(d) Fairness (Jain's index)}
+With two nodes A and B, Jain's fairness index is
+\[ J = \frac{(S_A+S_B)^2}{2(S_A^2+S_B^2)}. \]
+Plugging $S_A$ and $S_B$ yields a measure of how unequal throughput is when $p_A \ne p_B$.
+
+\subsubsection*{(e) Choosing $p_A$ and $p_B$ to give a desired ratio}
+To achieve $S_A = r \cdot S_B$ solve
+\[ p_A(1-p_B) = r p_B(1-p_A) \]
+for $p_A$ given $p_B$ (or vice versa). The algebra gives
+\[ p_A = \frac{r p_B}{1 - p_B + r p_B}. \]
+This general formula produces the desired throughput ratio for any positive $r$ (within feasible probability bounds).
 
 \newpage
 
