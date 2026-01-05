@@ -159,27 +159,29 @@ We examine the efficiency of the \textbf{Slotted ALOHA} protocol. In this case:
 \textit{Please round your answers to two decimal places.}
 
 \subsection{Theoretical Framework}
-Slotted ALOHA is a random-access protocol for a shared channel. Time is divided into equal-length slots, each long enough to send exactly one frame. In each slot and for each node independently:
+Slotted ALOHA is a random-access protocol where time is divided into discrete slots and all nodes are synchronized to slot boundaries. Each node independently decides whether to transmit in each slot with probability $p$. A slot is successfully used if exactly one node transmits in it.
+
+General expression and optimization:
 \begin{itemize}
-    \item With probability $p$, the node attempts a transmission.
-    \item With probability $1-p$, the node stays silent in that slot.
+    \item For $N$ active nodes, the probability that a particular node transmits while the other $N-1$ remain silent is
+    \[ p (1-p)^{N-1}. \]
+    \item The probability that \emph{any} node succeeds in a slot (the slot efficiency) is therefore
+    \[ E(p) = N p (1-p)^{N-1}. \]
 \end{itemize}
 
-The efficiency ($E$) of Slotted ALOHA with $N$ active nodes, where each node transmits with probability $p$ in a given slot, is defined as the probability that exactly one node transmits in that slot (so the frame is received successfully without collision).
+Maximizing $E(p)$ with respect to $p$ gives useful design intuition. Differentiating and setting to zero:
+\begin{align*}
+\frac{dE}{dp} &= N (1-p)^{N-1} + N p (N-1)(1-p)^{N-2}(-1) \\
+&= N(1-p)^{N-2}\bigl[(1-p) - p(N-1)\bigr] \\
+&= N(1-p)^{N-2}(1 - pN).
+\end{align*}
+Setting $\frac{dE}{dp}=0$ (ignoring the trivial $(1-p)^{N-2}=0$ case) gives
+\[ 1 - pN = 0 \quad\Rightarrow\quad p^* = \frac{1}{N}. \]
+Substituting back yields the maximum efficiency
+\[ E_{\max} = N \cdot \frac{1}{N} \cdot \Bigl(1 - \frac{1}{N} \Bigr)^{N-1} = \Bigl(1 - \frac{1}{N}\Bigr)^{N-1}. \]
+For $N=2$, this reduces to $p^*=1/2$ and $E_{\max}=(1/2)^{1}=1/2$ as used earlier. For larger $N$, $E_{\max}$ approaches $1/e$ as $N\to\infty$ with $p=1/N$, explaining the classical Slotted ALOHA limit of about $0.37$ (or $1/e$) for large populations.
 
-The formula is given by:
-$$ E = N \times p \times (1-p)^{N-1} $$
-
-Where:
-\begin{itemize}
-    \item $N = 2$ (Number of active nodes)
-    \item $p$ = Transmission probability
-    \item $(1-p)^{N-1}$ = Probability that the other $N-1$ nodes do not transmit.
-\end{itemize}
-Substituting $N=2$, the formula simplifies to:
-$$ E = 2p(1-p) $$
-
-This function is a concave parabola in $p$ and is maximized when $p = 0.5$; in that case $E_{\max} = 2 \times 0.5 \times 0.5 = 0.5$. In the following parts we are not optimizing $p$ but simply evaluating $E$ at two specific values of $p$.
+Remark: In this homework we mainly evaluate $E$ at the given $p$ values (parts a and b), but the above derivation provides useful context about optimal choices of $p$ and their dependence on $N$.
 
 \subsection{Intuitive View (Small Example)}
 For two nodes A and B, in any slot there are four possible combinations of actions:
@@ -263,17 +265,16 @@ We are asked:
 \end{enumerate}
 
 \subsection{Conceptual Background: CSMA/CD and Slot Time}
-In Ethernet with CSMA/CD (Carrier Sense Multiple Access with Collision Detection):
+Ethernet's CSMA/CD is a practical MAC protocol for shared broadcast media (historically for coax and early shared media). Key operational details that impact timing and collision behavior are:
 \begin{itemize}
-    \item All nodes \emph{listen} to the channel before and while transmitting.
-    \item If a node hears another transmission while it is sending, it detects a collision, sends a jam signal, and stops transmitting.
-    \item After each collision, the node chooses a random backoff time of $K$ \emph{slots}, where each slot is 512 bit times in classic 10 Mbps Ethernet.
-    \item The backoff time is $K \times 512$ bit times. A smaller $K$ means the node will attempt to retransmit sooner.
+    \item \textbf{Carrier sense:} A node listens to the channel (carrier) before attempting to transmit and continues to sense while transmitting.
+    \item \textbf{Collision detection and jam:} If a transmitting node detects energy from another transmitter (signal different from its own), it concludes a collision occurred, transmits a short "jam" signal to ensure other nodes also detect the collision, and then aborts the frame.
+    \item \textbf{Minimum frame size and slot time:} To ensure collisions are detected by all transmitters, Ethernet enforces a minimum frame size. For 10 Mbps Ethernet the slot time is 512 bit-times (corresponding to 51.2 µs); a transmitter must occupy the channel for at least this duration so that a far-end transmitter can detect the collision and send a jam before the frame ends.
+    \item \textbf{Interframe gaps:} After finishing a frame or aborting due to a collision, a node waits for a specified interframe gap before attempting new transmissions.
+    \item \textbf{Binary exponential backoff (BEB):} After the $i$-th collision (starting with $i=1$), a node chooses a random integer $K$ uniformly from $\{0,1,...,2^i-1\}$ (up to a maximum) and waits $K$ slot-times before attempting to retransmit. This exponentially widens the contention window and reduces repeated collisions under heavy load.
 \end{itemize}
 
-The key idea of binary exponential backoff is that different random $K$ values reduce the chance that the \emph{retransmissions} collide again. In this example, A and B happen to choose \emph{different} values ($K_A = 0$, $K_B = 1$), so one node will try again immediately, while the other waits an extra slot.
-
-The one-way propagation delay between A and B is 245 bit times. This means that if A starts transmitting at time $t$, B will sense A's signal at time $t + 245$ bit times.
+In timing problems like Question 3, these quantities combine: the propagation delay (245 bit times here), the slot time (512 bit times), and the chosen backoff values determine whether retransmissions collide again. The BEB ensures that when two nodes choose different $K$ values, they typically avoid synchronized retransmission attempts.
 
 \subsection{Part (a): Time B Schedules Its Retransmission}
 	\textbf{Question:} At what time does B schedule its retransmission?
@@ -366,11 +367,17 @@ Let $q = 4 p (1-p)^{3}$ be the probability a given slot contains a success (any 
 \[ \boxed{\;P = (1-q)^{3} \cdot q = \bigl(1 - 4 p (1-p)^{3}\bigr)^{3} \cdot 4 p (1-p)^{3} \;}. \]
 
 \subsection*{(d) Efficiency of the 4-node system}
-The slot efficiency (throughput) is the probability a slot contains exactly one transmission:
+The slot efficiency (throughput) is
 \[ S(p) = 4 p (1-p)^{3}. \]
-This function is maximized at $p^* = 1/4$ (solve $dS/dp = 0$), yielding
+To find the maximizing $p^*$, differentiate:
+\begin{align*}
+\frac{dS}{dp} &= 4(1-p)^{3} + 4p\cdot 3(1-p)^{2}(-1) \\
+&= 4(1-p)^{2}\bigl[(1-p) - 3p\bigr] \\
+&= 4(1-p)^{2}(1 - 4p).
+\end{align*}
+Set $\frac{dS}{dp}=0$ (ignoring $(1-p)^{2}=0$), so $1 - 4p = 0$ and hence $p^*=1/4$. Substituting into $S(p)$ yields
 \[ S_{\max} = 4 \cdot \frac{1}{4} \cdot \Bigl(1 - \frac{1}{4}\Bigr)^{3} = \Bigl(\frac{3}{4}\Bigr)^{3} = \frac{27}{64} \approx 0.4219. \]
-Rounded to two decimals: $\boxed{0.42}$. For arbitrary $p$, report the exact expression $S(p)=4p(1-p)^3$.
+Thus the maximum efficiency is approximately $0.42$ (rounded to two decimals). This derivation follows the same pattern as the general $N$-node result where $p^*=1/N$.
 \hrulefill
 \section{Question 5: Cyclic Redundancy Check (CRC)}
 
@@ -474,15 +481,24 @@ In many textbook problems, each forwarding-table entry is annotated with a ``tim
 
 In this question, the numbers in the provided table images represent the time step $t$ of the last communication event involving that host as a source. By comparing the tables of Switch 1 and Switch 2 at different times, we can infer which side initiated a frame and whether that frame crossed the inter-switch link (ports 7 and 8) or stayed local.
 
-	\textbf{High-Level Strategy for These Questions:}
+	\textbf{High-Level Strategy (expanded):}
+To infer which nodes communicated at time $t$ from switch forwarding tables, apply these precise steps:
 \begin{enumerate}
-    \item Look at which hosts have the same timestamp $t$ on one or both switches.
-    \item If a host on Switch 1 and a host on Switch 2 both have timestamp $t$, then at time $t$ there must have been communication that crossed the inter-switch link.
-    \item If only hosts on a single switch have timestamp $t$, then the communication was local to that switch (no frame crossed the link).
-    \item Remember that a reply often updates the table on the \emph{other} side (the side where the replying host resides), so some timestamps reflect request--reply exchanges, not just a single frame.
+    \item Identify all hosts whose \emph{last-seen-as-source} timestamp equals $t$ on either switch.
+    \item If a host on Switch 2 and a host on Switch 1 both show the same timestamp $t$, the only way this can happen is if a frame with that source MAC crossed the inter-switch link at time $t$ (because switches only learn sources they physically saw on an ingress port).
+    \item If only hosts on one switch show timestamp $t$, then the exchange was local to that switch and did not cross the uplink.
+    \item Remember request--reply symmetry: a single two-way exchange (A sends to B and B replies) will typically update tables on both switches at times corresponding to each frame's send time (often the same $t$ if replies were immediate). Thus, identical timestamps on both switches might indicate either a single crossing frame or a rapid request--reply pair.
+    \item Use elimination: check for consistency with neighboring timestamps (e.g., if a node later appears with a higher timestamp, it may have also participated in subsequent events but that does not invalidate earlier interactions).
 \end{enumerate}
 
-With this strategy in mind, we can interpret the timestamps as a kind of ``crime scene'' reconstruction: each $t$ tells us who must have spoken most recently.
+\textbf{Walkthrough example (time $t=3$):}
+\begin{enumerate}
+    \item Suppose Switch 2 shows $L=3$ and Switch 1 shows $L=3$. This indicates L sent a frame that crossed the link to Switch 1 at time 3.
+    \item On arrival at Switch 1, the frame is forwarded to target host E, which receives it and (immediately) replies. The reply might update E's entry on Switch 2 at time 4 (after it traverses back), which matches the table's $E=4$ entry.
+    \item This sequence explains having $L=3$ on both switches and $E$ being updated shortly after.
+\end{enumerate}
+
+Using this algorithmic process for each timestamp produces the concise answers given earlier, and makes the reasoning behind each inference transparent and reproducible.
 
 \begin{enumerate}
     \item[\textbf{6.1}] \textbf{At $t=5$, which two nodes communicated?} \\
@@ -812,13 +828,19 @@ Consider two nodes, A and B, using the \textbf{slotted ALOHA} protocol to conten
 \textbf{Solution:}
 
 \textbf{(a) Throughput Formulas}
+A node succeeds in a slot if it transmits and the other node(s) remain silent in that slot. For two nodes A and B with different retransmission probabilities $p_A$ and $p_B$:
 \begin{itemize}
-    \item A node is successful if it transmits and no other node transmits in the same slot.
-    \item \textbf{Throughput of A ($S_A$):} Probability A transmits ($p_A$) AND B does not ($1-p_B$).
-    \[ S_A = p_A(1 - p_B) \]
-    \item \textbf{Total Efficiency ($S_{total}$):} The sum of individual throughputs.
-    \[ S_{total} = S_A + S_B = p_A(1 - p_B) + p_B(1 - p_A) \]
+    \item \textbf{Throughput of A ($S_A$):} A transmits and B does not:
+    \[ S_A = p_A (1 - p_B). \]
+    \item \textbf{Throughput of B ($S_B$):} B transmits and A does not:
+    \[ S_B = p_B (1 - p_A). \]
+    \item \textbf{Total system efficiency:}
+    \[ S_{total} = S_A + S_B = p_A(1 - p_B) + p_B(1 - p_A). \]
 \end{itemize}
+
+\textbf{Note on bias:} If $p_A > p_B$, then A gets a larger fraction of the successful slots, but the relationship is nonlinear because each throughput term multiplies by the other's silence probability. For example, if $p_A = 2 p_B$ with $p_B=0.25$, then $p_A=0.5$ and
+\[ S_A = 0.5(1-0.25)=0.375, \quad S_B = 0.25(1-0.5)=0.125, \]
+so $S_A = 3 S_B$, not $2 S_B$. The multiplicative term $(1-p_{\text{other}})$ amplifies the advantage of the more aggressive node.
 
 \textbf{(b) Case where $p_A = 2p_B$}
 \begin{itemize}
