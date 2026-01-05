@@ -463,6 +463,22 @@ $$ T = 10011100101 $$
 
 \textbf{Answer:} $\mathbf{10011100101}$
 
+\subsection*{5.3 Error detection guarantees (single-bit and burst errors)}
+We now show why the chosen generator $G(x)=x^{3}+1$ detects common error types.
+
+\paragraph{Single-bit errors} A single-bit error affecting bit position $i$ can be represented by the polynomial $E(x)=x^{i}$. The receiver will not detect the error only if $G(x)$ divides $E(x)$, i.e., $x^{i}$ is a multiple of $G(x)$. Since $G(x)$ has degree 3 and is not a pure power of $x$ (it has at least two nonzero terms), $G(x)\nmid x^{i}$ for any $i$. Therefore, any single-bit error yields a nonzero remainder and is \emph{always} detected.
+
+\paragraph{Burst errors of length $\le r$} A burst error of length at most $r$ can be expressed as an error polynomial $E(x)$ with degree at most $r-1$. Since $\deg E(x) < \deg G(x)$, $G(x)$ cannot divide $E(x)$ (unless $E(x)=0$), so such bursts are always detected. Because our $r=3$, any burst of length 3 bits or fewer will be detected with certainty.
+
+\paragraph{Longer bursts and counterexamples} For bursts longer than $r$, detection is not guaranteed for every pattern: if $E(x)$ happens to be a multiple of $G(x)$, it will not be detected. For example, if the error pattern equals $G(x)$ itself (shifted), the remainder will be zero. However, well-chosen CRC polynomials make such coincidences rare for randomly occurring errors.
+
+\subsection*{5.4 Polynomial viewpoint and verification}
+Interpreting bit strings as polynomials over GF(2), our data corresponds to
+\[ D(x)=x^{7}+x^{4}+x^{3}+x^{2}, \quad G(x)=x^{3}+1. \]
+We compute the remainder $R(x)$ of $D(x)\cdot x^{3}$ divided by $G(x)$; the algebraic remainder we obtain is $R(x)=x^{2}+1$ (binary 101), which agrees with the bitwise division shown earlier. As a final verification, dividing $T(x)=D(x)x^{3}+R(x)$ by $G(x)$ yields zero remainder, confirming correct CRC construction.
+
+\hrulefill
+
 \section{Question 6: Self-Learning Switches}
 
 	\textbf{Topology:}
@@ -638,7 +654,6 @@ In this homework we provided complete, step-by-step solutions for ten problems c
 
 \bigskip
 
-% (followed by the Pure ALOHA section continuing)
 \section*{Question 7: Comprehensive Efficiency Analysis of the Pure ALOHA Protocol}
 
 \subsection*{1. Introduction and Protocol Fundamentals}
@@ -908,10 +923,31 @@ Plugging $S_A$ and $S_B$ yields a measure of how unequal throughput is when $p_A
 \subsubsection*{(e) Choosing $p_A$ and $p_B$ to give a desired ratio}
 To achieve $S_A = r \cdot S_B$ solve
 \[ p_A(1-p_B) = r p_B(1-p_A) \]
-for $p_A$ given $p_B$ (or vice versa). The algebra gives
+for $p_A$ given $p_B$ (or vi. \]
+Solving for $p_A$ in terms of $p_B$ and $r$ gives
 \[ p_A = \frac{r p_B}{1 - p_B + r p_B}. \]
 This general formula produces the desired throughput ratio for any positive $r$ (within feasible probability bounds).
 
+\paragraph{Jain's fairness index (numerical examples)}
+Jain's index for two nodes with throughputs $S_A$ and $S_B$ is
+\[ J = \frac{(S_A+S_B)^2}{2(S_A^2+S_B^2)}. \]
+Using $S_A=p_A(1-p_B)$ and $S_B=p_B(1-p_A)$ we can compute $J$ numerically. Example table (fix $p_B=0.2$, vary $p_A$):
+\begin{center}
+\begin{tabular}{c c c c}
+\toprule
+$p_A$ & $S_A$ & $S_B$ & $J$ \\
+\midrule
+0.2 & $0.16$ & $0.16$ & $1.00$ \\
+0.4 & $0.32$ & $0.12$ & $0.89$ \\
+0.6 & $0.48$ & $0.08$ & $0.69$ \\
+0.8 & $0.64$ & $0.04$ & $0.50$ \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+The table shows how fairness degrades as A becomes more aggressive relative to B. If you want, I can generate more dense tables or plots for continuous $p_A$ ranges.
+
+\hrulefill
 \newpage
 
 \section{Question 10: Advanced Analysis of LAN Switching, ARP, and Multi-Subnet Routing}
