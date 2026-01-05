@@ -10,8 +10,7 @@ ICMP_ECHO_REQUEST = 8
 
 
 def get_icmp_error_message(icmp_type, icmp_code):
-    """Parse ICMP error codes and return corresponding error messages"""
-    if icmp_type == 3:  # Destination Unreachable
+    if icmp_type == 3:
         error_codes = {
             0: "Destination Network Unreachable",
             1: "Destination Host Unreachable",
@@ -31,9 +30,9 @@ def get_icmp_error_message(icmp_type, icmp_code):
             15: "Precedence Cutoff in Effect",
         }
         return error_codes.get(icmp_code, f"Destination Unreachable (Code {icmp_code})")
-    elif icmp_type == 4:  # Source Quench
+    elif icmp_type == 4:
         return "Source Quench"
-    elif icmp_type == 5:  # Redirect
+    elif icmp_type == 5: 
         redirect_codes = {
             0: "Redirect Datagram for the Network",
             1: "Redirect Datagram for the Host",
@@ -41,13 +40,13 @@ def get_icmp_error_message(icmp_type, icmp_code):
             3: "Redirect Datagram for the TOS & Host",
         }
         return redirect_codes.get(icmp_code, f"Redirect (Code {icmp_code})")
-    elif icmp_type == 11:  # Time Exceeded
+    elif icmp_type == 11:
         time_codes = {
             0: "Time to Live Exceeded in Transit",
             1: "Fragment Reassembly Time Exceeded",
         }
         return time_codes.get(icmp_code, f"Time Exceeded (Code {icmp_code})")
-    elif icmp_type == 12:  # Parameter Problem
+    elif icmp_type == 12: 
         return "Parameter Problem"
     else:
         return f"ICMP Type {icmp_type}, Code {icmp_code}"
@@ -59,8 +58,6 @@ def checksum(string):
     count = 0
 
     while count < countTo:
-        # Python 3: string is bytes, accessing string[i] yields an integer directly.
-        # We remove ord() here.
         thisVal = string[count + 1] * 256 + string[count]
         csum = csum + thisVal
         csum = csum & 0xFFFFFFFF
@@ -85,62 +82,45 @@ def receiveOnePing(mySocket, ID, timeout, destAddr):
         startedSelect = time.time()
         whatReady = select.select([mySocket], [], [], timeLeft)
         howLongInSelect = time.time() - startedSelect
-        if whatReady[0] == []:  # Timeout
+        if whatReady[0] == []: 
             return "Request timed out."
         timeReceived = time.time()
         recPacket, addr = mySocket.recvfrom(1024)
 
-        # Extract ICMP type and code
         icmp_type = recPacket[20]
         icmp_code = recPacket[21]
 
-        # Check if it's an ICMP Echo Reply (type 0)
-        if icmp_type == 0:  # Echo Reply
-            # Fill in start
-            # Fetch the ICMP header from the IP packet
-            # Skip IP header (20 bytes) and ICMP header (8 bytes) to get to data
-            icmpHeader = recPacket[20:28]  # ICMP header is 8 bytes starting at byte 20
-            # Unpack timestamp from data (starts at byte 28)
+        if icmp_type == 0: 
+            icmpHeader = recPacket[20:28] 
             timeSent = struct.unpack("d", recPacket[28 : 28 + struct.calcsize("d")])[0]
-            # Calculate RTT
-            delay = (timeReceived - timeSent) * 1000  # Convert to milliseconds
-            # Fill in end
+            delay = (timeReceived - timeSent) * 1000 
             timeLeft = timeLeft - howLongInSelect
             if timeLeft <= 0:
                 return "Request timed out."
             return delay
         else:
-            # Handle ICMP error messages
             error_msg = get_icmp_error_message(icmp_type, icmp_code)
             return "ICMP Error: " + error_msg
 
 
 def sendOnePing(mySocket, destAddr, ID):
-    # Header is type (8), code (8), checksum (16), id (16), sequence (16)
     myChecksum = 0
-    # Make a dummy header with a 0 checksum
-    # struct -- Interpret strings as packed binary data.
     header = struct.pack("bbHHh", ICMP_ECHO_REQUEST, 0, myChecksum, ID, 1)
     data = struct.pack("d", time.time())
-    # Calculate the checksum on the data and the dummy header.
     myChecksum = checksum((header + data))
-    # Get the right checksum, and put in the header
     if sys.platform == "darwin":
-        # Convert 16-bit integers from host to network byte order
         myChecksum = htons(myChecksum) & 0xFFFF
     else:
         myChecksum = htons(myChecksum)
     header = struct.pack("bbHHh", ICMP_ECHO_REQUEST, 0, myChecksum, ID, 1)
     packet = header + data
-    mySocket.sendto(packet, (destAddr, 1))  # AF_INET address must be tuple, not str
-    # Both LISTS and TUPLES consist of a number of objects
+    mySocket.sendto(packet, (destAddr, 1))
 
 
 def doOnePing(destAddr, timeout):
     icmp = getprotobyname("icmp")
-    # SOCK_RAW is a powerful socket type. For more details: http://sock-raw.org/papers/sock_raw
     mySocket = socket(AF_INET, SOCK_RAW, icmp)
-    myID = os.getpid() & 0xFFFF  # Return the current process i
+    myID = os.getpid() & 0xFFFF 
     sendOnePing(mySocket, destAddr, myID)
     delay = receiveOnePing(mySocket, myID, timeout, destAddr)
     mySocket.close()
@@ -148,18 +128,14 @@ def doOnePing(destAddr, timeout):
 
 
 def ping(host, timeout=1, count=4):
-    # timeout=1 means: If one second goes by without a reply from the server,
-    # the client assumes that either the client's ping or the server's pong is lost
     dest = gethostbyname(host)
     print("Pinging " + dest + " using Python:")
     print("")
 
-    # Initialize statistics
     rtts = []
     sent_packets = 0
     received_packets = 0
 
-    # Send ping requests to a server separated by approximately one second
     for i in range(count):
         sent_packets += 1
         delay = doOnePing(dest, timeout)
@@ -170,9 +146,8 @@ def ping(host, timeout=1, count=4):
             print("Reply from %s: time=%.2fms" % (dest, delay))
         else:
             print(delay)
-        time.sleep(1)  # one second
+        time.sleep(1) 
 
-    # Calculate and display statistics
     if rtts:
         min_rtt = min(rtts)
         max_rtt = max(rtts)
@@ -205,10 +180,8 @@ def ping(host, timeout=1, count=4):
 
 
 if __name__ == "__main__":
-    # Test with localhost first
     print("Testing with localhost:")
     ping("127.0.0.1", count=2)
 
-    # Test with Google's public IP directly (bypasses DNS)
     print("\nTesting with 8.8.8.8:")
     ping("8.8.8.8", count=2)

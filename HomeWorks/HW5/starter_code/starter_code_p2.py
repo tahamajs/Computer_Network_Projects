@@ -12,20 +12,21 @@ TIMEOUT = 2.0
 TRIES = 2
 
 def checksum(string):
-    # In this function we make the checksum of our packet
+
     csum = 0
     countTo = (len(string) // 2) * 2
     count = 0
 
     while count < countTo:
-        # PYTHON 3 FIX: string[count] is already an int, no need for ord()
+
         thisVal = string[count + 1] * 256 + string[count]
         csum = csum + thisVal
         csum = csum & 0xFFFFFFFF
         count = count + 2
 
     if countTo < len(string):
-        # PYTHON 3 FIX: Accessing the last byte directly
+
+        
         csum = csum + string[len(string) - 1]
         csum = csum & 0xFFFFFFFF
 
@@ -40,14 +41,13 @@ def build_packet():
     myChecksum = 0
     myID = os.getpid() & 0xFFFF
     
-    # Header is type (8), code (8), checksum (16), id (16), sequence (16)
+
     header = struct.pack("bbHHh", ICMP_ECHO_REQUEST, 0, myChecksum, myID, 1)
     data = struct.pack("d", time.time())
     
     myChecksum = checksum(header + data)
 
     if sys.platform == "darwin":
-        # Convert 16-bit integers from host to network byte order
         myChecksum = htons(myChecksum) & 0xFFFF
     else:
         myChecksum = htons(myChecksum)
@@ -108,23 +108,23 @@ def get_route(hostname):
                 except:
                     curr_host = addr[0]
 
-                if types == 11: # Time Exceeded
+                if types == 11:
                     print(
                         " %d  %s (%s)  %.2f ms"
                         % (ttl, curr_host, addr[0], (timeReceived - t) * 1000)
                     )
-                elif types == 3: # Destination Unreachable
+                elif types == 3:
                     print(
                         " %d  %s (%s)  %.2f ms"
                         % (ttl, curr_host, addr[0], (timeReceived - t) * 1000)
                     )
-                elif types == 0: # Echo Reply
+                elif types == 0: 
                     bytes_double = struct.calcsize("d")
                     if len(recvPacket) >= 28 + bytes_double:
                         timeSent = struct.unpack("d", recvPacket[28 : 28 + bytes_double])[0]
                         rtt = (timeReceived - timeSent) * 1000
                     else:
-                        # Fallback if packet is truncated (unlikely but possible)
+
                         rtt = (timeReceived - t) * 1000
                         
                     print(
