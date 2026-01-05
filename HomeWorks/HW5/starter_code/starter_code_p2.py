@@ -44,10 +44,8 @@ def build_packet():
     header = struct.pack("bbHHh", ICMP_ECHO_REQUEST, 0, myChecksum, myID, 1)
     data = struct.pack("d", time.time())
     
-    # PYTHON 3 FIX: Do not use str(). Pass bytes directly to checksum.
     myChecksum = checksum(header + data)
 
-    # Get the right checksum, and put in the header
     if sys.platform == "darwin":
         # Convert 16-bit integers from host to network byte order
         myChecksum = htons(myChecksum) & 0xFFFF
@@ -72,9 +70,7 @@ def get_route(hostname):
     print("")
 
     for ttl in range(1, MAX_HOPS):
-        # LOGIC FIX: Don't resolve hostname every iteration. Use dest_ip.
         
-        # Make a raw socket named mySocket
         icmp = getprotobyname("icmp")
         mySocket = socket(AF_INET, SOCK_RAW, icmp)
 
@@ -83,11 +79,9 @@ def get_route(hostname):
 
         for tries in range(TRIES):
             try:
-                # reset per-try timeout
                 timeLeft = TIMEOUT
 
                 d = build_packet()
-                # Send to the IP we resolved earlier, not the hostname again
                 mySocket.sendto(d, (dest_ip, 0))
                 t = time.time()
 
@@ -106,14 +100,9 @@ def get_route(hostname):
                 continue
 
             else:
-                # Fetch the icmp type from the IP packet
-                # The IP header is the first 20 bytes. 
-                # The ICMP header starts at byte 20.
-                # The "Type" field is the first byte of the ICMP header (index 20).
                 icmpHeader = recvPacket[20:28]
                 types, code, checksum_val, packetID, sequence = struct.unpack("bbHHh", icmpHeader)
 
-                # Resolve the responding host
                 try:
                     curr_host = gethostbyaddr(addr[0])[0]
                 except:
@@ -130,10 +119,7 @@ def get_route(hostname):
                         % (ttl, curr_host, addr[0], (timeReceived - t) * 1000)
                     )
                 elif types == 0: # Echo Reply
-                    # If we got a reply, we need to extract the time sent from the payload
-                    # Payload starts after the 28 bytes (20 IP + 8 ICMP)
                     bytes_double = struct.calcsize("d")
-                    # We need to make sure the packet is long enough to contain the timestamp
                     if len(recvPacket) >= 28 + bytes_double:
                         timeSent = struct.unpack("d", recvPacket[28 : 28 + bytes_double])[0]
                         rtt = (timeReceived - timeSent) * 1000
