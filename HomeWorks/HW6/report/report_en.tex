@@ -1021,3 +1021,19 @@ The architecture consists of three distinct subnets. Following the latest topolo
 
 
 \end{document}
+
+% English comparison notes for each question
+\section*{Comparison Notes (English)}
+Below are concise English notes for each question summarizing the main points, confirming the correctness of the solutions in the main text, and suggesting small optional additions.
+\begin{itemize}
+    \item \textbf{Question 1:} Link-layer (MAC) addresses change at each hop while IP addresses remain end-to-end. The step-by-step MAC/IP values in the solutions are correct. Optional: add a small diagram showing the two-hop rewrite.
+    \item \textbf{Question 2:} Slotted ALOHA efficiency follows $E=N p (1-p)^{N-1}$. Numeric evaluations are correct. Optional: contrast briefly with pure ALOHA for intuition.
+    \item \textbf{Question 3:} CSMA/CD timing and backoff analysis are correctly derived. Optional: include a short timing diagram (send, collision detection, jam, backoff).
+    \item \textbf{Question 4:} ALOHA success/collision counts are computed properly. Optional: show optimal $p$ values for small $N$ as a quick comparison to Question 2.
+    \item \textbf{Question 5:} The CRC division example and remainder are verified numerically. Optional: add a brief note on generator-polynomial selection and limitations.
+    \item \textbf{Question 6:} Switch learning behavior and MAC table updates are explained and correct. Optional: provide a short sample MAC table timeline (port, MAC, timestamp).
+    	extbf{Question 7:} ALOHA variants and their throughput differences are explained; numerical summaries are accurate. Optional: include a small table listing typical efficiencies.
+    	extbf{Question 8:} End-to-end argument and layer responsibilities are clear. Optional: add one-sentence summary mapping responsibilities to the OSI/Internet stack.
+    	extbf{Question 9:} Jain's fairness index calculations and the example table show the expected fairness degradation; results are consistent. Optional: add a plotted curve for continuous $p_A$ ranges.
+    	extbf{Question 10:} ARP, subnet isolation, and switch/router behaviors are correctly summarized. Optional: add a short note on broadcast domain changes after topology edits.
+\end{itemize}
