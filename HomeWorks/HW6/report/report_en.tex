@@ -47,10 +47,6 @@ This document provides complete, step-by-step solutions to Homework 6 for the Co
 
 
 
-
-
-
-
 \section{Question 1: Link Layer and Network Layer Addressing Analysis}
 
 \begin{tcolorbox}[colback=blue!5, colframe=blue!70!black, title=\textbf{Problem Scenario}]
@@ -169,15 +165,29 @@ On the right-side link, the "Physical Sender" is now the Router, and the "Physic
 
 \newpage
 
+\subsection{Answers for the Questions}
+\begin{itemize}
+    \item \textbf{(a)} Source MAC address at Point 1: \texttt{F3-C7-81-79-AB-1B} (Node A's MAC)
+    \item \textbf{(b)} Destination MAC address at Point 1: \texttt{52-36-EC-F2-10-58} (Router's Left Interface MAC)
+    \item \textbf{(c)} Source IP address at Point 1: \texttt{128.119.191.225} (Node A's IP)
+    \item \textbf{(d)} Destination IP address at Point 1: \texttt{128.119.227.34} (Node D's IP)
+    \item \textbf{(e)} Do MAC addresses change at Point 2? \textbf{No.}
+    \item \textbf{(f)} Do MAC addresses change at Point 4? \textbf{Yes.}
+    \item \textbf{(g)} Source MAC address at Point 4: \texttt{96-ED-0C-6E-E6-04} (Router's Right Interface MAC)
+    \item \textbf{(h)} Destination MAC address at Point 4: \texttt{83-07-89-76-7C-6F} (Node D's MAC)
+    \item \textbf{(i)} Do MAC addresses change at Point 5? \textbf{No.}
+\end{itemize}
+
+
 \section{Question 2: Slotted ALOHA Efficiency Analysis}
 
 \begin{tcolorbox}[colback=blue!5, colframe=blue!70!black, title=\textbf{Problem Statement \& Scenario}]
 Consider a network with exactly 2 active nodes ($N=2$). Each node has an infinite supply of frames to transmit (the queue is never empty).
-We aim to analyze the \textbf{Efficiency} of the \textbf{Slotted ALOHA} protocol.
+We aim to analyze the \textbf{Efficiency} of the \textbf{Slotted ALOHA} and \textbf{Pure ALOHA} protocols.
 \textbf{Key Assumptions:}
 \begin{itemize}
     \item Time is divided into discrete intervals called \textbf{Slots}.
-    \item Transmissions are synchronized to start only at the beginning of a slot.
+    \item Transmissions are synchronized to start only at the beginning of a slot (Slotted ALOHA).
     \item Frame size is fixed and equals the slot duration ($L$).
     \item If two nodes transmit simultaneously, a \textbf{Collision} occurs, and both frames are lost.
 \end{itemize}
@@ -198,13 +208,19 @@ In Slotted ALOHA, each node independently decides its action at the start of eve
 
 \subsubsection{Mathematical Formulation for $N$ Nodes}
 The probability that a specific node (e.g., Node 1) succeeds is the probability that it transmits while all others are silent:
-\[ P(\text{Node 1 succeeds}) = p \times (1-p)^{N-1} \]
+\[
+P(\text{Node 1 succeeds}) = p \times (1-p)^{N-1}
+\]
 Since there are $N$ identical nodes, the total system efficiency is:
-\[ E = N \cdot p (1-p)^{N-1} \]
+\[
+E = N \cdot p \cdot (1-p)^{N-1}
+\]
 
 \subsubsection{Simplified Formula for $N=2$}
 Substituting $N=2$:
-\[ E = 2 \cdot p (1-p)^{2-1} \]
+\[
+E = 2 \cdot p \cdot (1-p)^{2-1}
+\]
 \begin{equation}
 \boxed{E = 2p(1-p)}
 \end{equation}
@@ -241,14 +257,28 @@ The total efficiency is the sum of the success probabilities: $p(1-p) + p(1-p) =
 
 \textbf{Analysis:} Here, $p$ is relatively low, suggesting a higher probability of idle slots but fewer collisions.
 
-\textbf{Calculation:}
-\[ E = 2 \times 0.35 \times (1 - 0.35) \]
-\[ E = 0.70 \times 0.65 \]
-\[ E = 0.455 \]
-
-\begin{tcolorbox}[colback=green!5, colframe=green!40!black, title=\textbf{Answer (a)}]
+\textbf{Calculation for Slotted ALOHA:}
+\[
+E_{\text{Slotted}} = 2 \times 0.35 \times (1 - 0.35)
+\]
+\[
+E_{\text{Slotted}} = 0.70 \times 0.65 = 0.455
+\]
+\begin{tcolorbox}[colback=green!5, colframe=green!40!black, title=\textbf{Slotted ALOHA Answer (a)}]
 Efficiency: $0.455$ \\
 Rounded: \textbf{0.46}
+\end{tcolorbox}
+
+\textbf{Calculation for Pure ALOHA:}
+\[
+E_{\text{Pure}} = 2 \times 0.35 \times (1 - 0.35)^2
+\]
+\[
+E_{\text{Pure}} = 0.70 \times (0.65)^2 = 0.70 \times 0.4225 = 0.29575
+\]
+\begin{tcolorbox}[colback=green!5, colframe=green!40!black, title=\textbf{Pure ALOHA Answer (a)}]
+Efficiency: $0.29575$ \\
+Rounded: \textbf{0.30}
 \end{tcolorbox}
 
 \hrulefill
@@ -258,14 +288,28 @@ Rounded: \textbf{0.46}
 
 \textbf{Analysis:} With $p > 0.5$, nodes are slightly aggressive. Collisions will increase, but for only 2 nodes, the efficiency remains high.
 
-\textbf{Calculation:}
-\[ E = 2 \times 0.55 \times (1 - 0.55) \]
-\[ E = 1.10 \times 0.45 \]
-\[ E = 0.495 \]
-
-\begin{tcolorbox}[colback=green!5, colframe=green!40!black, title=\textbf{Answer (b)}]
+\textbf{Calculation for Slotted ALOHA:}
+\[
+E_{\text{Slotted}} = 2 \times 0.55 \times (1 - 0.55)
+\]
+\[
+E_{\text{Slotted}} = 1.10 \times 0.45 = 0.495
+\]
+\begin{tcolorbox}[colback=green!5, colframe=green!40!black, title=\textbf{Slotted ALOHA Answer (b)}]
 Efficiency: $0.495$ \\
 Rounded: \textbf{0.50}
+\end{tcolorbox}
+
+\textbf{Calculation for Pure ALOHA:}
+\[
+E_{\text{Pure}} = 2 \times 0.55 \times (1 - 0.55)^2
+\]
+\[
+E_{\text{Pure}} = 1.10 \times (0.45)^2 = 1.10 \times 0.2025 = 0.22275
+\]
+\begin{tcolorbox}[colback=green!5, colframe=green!40!black, title=\textbf{Pure ALOHA Answer (b)}]
+Efficiency: $0.22275$ \\
+Rounded: \textbf{0.22}
 \end{tcolorbox}
 
 \hrulefill
@@ -274,17 +318,27 @@ Rounded: \textbf{0.50}
 
 \subsubsection{Finding Maximum Efficiency for $N$ Nodes}
 To find the optimal transmission probability $p^*$, we differentiate the efficiency function with respect to $p$:
-\[ \frac{dE}{dp} = \frac{d}{dp} [N p (1-p)^{N-1}] \]
+\[
+\frac{dE}{dp} = \frac{d}{dp} [N p (1-p)^{N-1}]
+\]
 Using the product rule:
-\[ \frac{dE}{dp} = N(1-p)^{N-1} + N p (N-1)(1-p)^{N-2}(-1) \]
+\[
+\frac{dE}{dp} = N(1-p)^{N-1} + N p (N-1)(1-p)^{N-2}(-1)
+\]
 Setting the derivative to zero simplifies to:
-\[ 1 - Np = 0 \implies \mathbf{p^* = \frac{1}{N}} \]
+\[
+1 - Np = 0 \implies \mathbf{p^* = \frac{1}{N}}
+\]
 
 \subsubsection{Geometrical Limit ($N \to \infty$)}
 Substituting $p^* = 1/N$ back into the efficiency equation:
-\[ E_{max} = \left( 1 - \frac{1}{N} \right)^{N-1} \]
+\[
+E_{max} = \left( 1 - \frac{1}{N} \right)^{N-1}
+\]
 As $N$ approaches infinity, this limit is famously known as:
-\[ \lim_{N \to \infty} E_{max} = \frac{1}{e} \approx 0.368 \]
+\[
+\lim_{N \to \infty} E_{max} = \frac{1}{e} \approx 0.368
+\]
 This proves that even with infinite nodes, a slotted random access protocol can utilize at most \textbf{36.8\%} of the channel capacity.
 
 \subsection{4. Comparative Analysis: Pure vs. Slotted ALOHA}
@@ -314,7 +368,6 @@ Calculations confirm that Slotted ALOHA doubles the efficiency of the channel co
 
 
 \newpage
-
 \section{Question 3: CSMA/CD Collision and Backoff Dynamics}
 
 \begin{tcolorbox}[colback=blue!5, colframe=blue!70!black, title=\textbf{Problem Statement}]
@@ -346,9 +399,13 @@ Ethernet's Carrier Sense Multiple Access with Collision Detection (CSMA/CD) reli
 
 \textbf{Analysis:}
 Node B selected $K_B = 1$. Its wait time calculation is:
-\[ \text{Wait Time}_B = K_B \times \text{Slot Time} = 1 \times 512 = 512 \text{ bit times} \]
+\[
+\text{Wait Time}_B = K_B \times \text{Slot Time} = 1 \times 512 = 512 \text{ bit times}
+\]
 The collision handling ends at $t=512$. Therefore, the scheduled time is:
-\[ t_{\text{schedule\_B}} = t_{\text{end\_collision}} + \text{Wait Time}_B = 512 + 512 = 1024 \]
+\[
+t_{\text{schedule\_B}} = t_{\text{end\_collision}} + \text{Wait Time}_B = 512 + 512 = 1024
+\]
 
 \begin{tcolorbox}[colback=green!5, colframe=green!40!black, title=\textbf{Answer}]
 \textbf{1024 bit times}
@@ -361,7 +418,9 @@ The collision handling ends at $t=512$. Therefore, the scheduled time is:
 
 \textbf{Analysis:}
 Node A selected $K_A = 0$. Its wait time is:
-\[ \text{Wait Time}_A = 0 \times 512 = 0 \text{ bit times} \]
+\[
+\text{Wait Time}_A = 0 \times 512 = 0 \text{ bit times}
+\]
 Assuming negligible processing delay (inter-frame gap), Node A is ready to transmit immediately after the collision phase ends at $t=512$. Since it senses the channel is idle at its own location, it begins transmission.
 
 \begin{tcolorbox}[colback=green!5, colframe=green!40!black, title=\textbf{Answer}]
@@ -375,7 +434,9 @@ Assuming negligible processing delay (inter-frame gap), Node A is ready to trans
 
 \textbf{Analysis:}
 Signals travel at a finite speed. The propagation delay is given as $d_{prop} = 245$ bit times.
-\[ t_{\text{arrival\_at\_B}} = t_{\text{start\_A}} + d_{prop} = 512 + 245 = 757 \]
+\[
+t_{\text{arrival\_at\_B}} = t_{\text{start\_A}} + d_{prop} = 512 + 245 = 757
+\]
 
 \begin{tcolorbox}[colback=green!5, colframe=green!40!black, title=\textbf{Answer}]
 \textbf{757 bit times}
@@ -413,7 +474,6 @@ Why is the Slot Time set to 512 bits? This value is derived from the \textbf{Rou
 
 \subsection{6. Waste Analysis}
 The collision effectively wasted channel capacity. From $t=0$ until A's signal reaches B successfully (roughly $t=757$), no useful data was transferred. This "dead time" is the cost of the random access protocol, but the backoff algorithm successfully resolved the contention without manual intervention.
-
 
 
 \newpage
@@ -688,7 +748,7 @@ CRC ensures that corrupted packets are detected before reaching higher layers. T
 \begin{figure}[H]
     \centering
     % Placeholder for the image reference provided in the prompt
-    \includegraphics[width=0.8\textwidth]{image-6666.png}
+    % \includegraphics[width=0.8\textwidth]{image-6666.png} 
     \caption{Topology of Interconnected Self-Learning Switches}
     \label{fig:switch_topology}
 \end{figure}
@@ -1096,7 +1156,7 @@ This table mathematically demonstrates the trade-off: allowing one node to be mo
 \begin{figure}[H]
     \centering
     % Placeholder for the image reference provided in the prompt
-    \includegraphics[width=0.8\textwidth]{image-10.png}
+    % \includegraphics[width=0.8\textwidth]{image-10.png}
     \caption{Topology of the multi-subnet network with Router R1 and Switch S1.}
     \label{fig:network_topology}
 \end{figure}
