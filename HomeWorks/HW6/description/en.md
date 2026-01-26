@@ -104,7 +104,6 @@ Please round your answers to two decimal places.
 **(b)** Assuming a transmission probability , what is the maximum efficiency? 
 
 
-
 ---
 
 ### **Question 3**
