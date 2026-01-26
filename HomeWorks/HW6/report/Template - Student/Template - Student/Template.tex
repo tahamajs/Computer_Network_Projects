@@ -1,4 +1,6 @@
 \documentclass[12pt]{article}
+
+% Geometry package for margins and page layout
 \usepackage{geometry}
 \geometry{
 	letterpaper,
@@ -7,36 +9,55 @@
 	top=25mm,
 	bottom=30mm,
 }
-\usepackage{graphicx}
-\usepackage{tikz}
-\usepackage{tikzscale}
-\usepackage{pgfplots}
-\usepackage{amsmath,amssymb}
-\usepackage{enumitem}
-\usepackage{algorithm}
-\usepackage{algorithmicx}
-\usepackage{algpseudocode}
-\usepackage{subcaption}
-\usepackage{mathtools}
-\usepackage{amsthm}
-\usepackage{nccmath} %for fleqn
-\makeatletter
-\def\verbatim@font{\linespread{1}\normalfont\ttfamily}
-\makeatother
-\usepackage[breaklinks]{hyperref} 
+
+% Required packages
+\usepackage{graphicx} % For including graphics
+\usepackage{listings} % For listing code
+\usepackage{tikz} % For drawing figures
+\usepackage{pgfplots} % For plotting graphs
+\usepackage{tcolorbox} % For colored boxes (used in your document)
+\usepackage{amsmath,amssymb} % For math symbols and equations
+\usepackage{enumitem} % For customizing lists
+\usepackage{algorithm} % For algorithms
+\usepackage{algorithmicx} % For algorithms
+\usepackage{algpseudocode} % For algorithms
+\usepackage{subcaption} % For subfigures
+\usepackage{mathtools} % For advanced math features
+\usepackage{amsthm} % For theorems
+\usepackage{nccmath} % For fleqn
+\usepackage[breaklinks]{hyperref} % For hyperlinks in the document
 \hypersetup{
-	colorlinks   = true,
-	citecolor    = blue
+	colorlinks=true,
+	citecolor=blue,
+	linkcolor=blue
 }
-\hypersetup{linkcolor=blue}
-\usepackage[T1]{fontenc}
-\DeclarePairedDelimiter{\ceil}{\lceil}{\rceil}
-\mathchardef\mhyphen="2D
-\newcommand\makeset{\mathop{make\mhyphen set}}
-\newcommand\findset{\mathop{find\mhyphen set}}
-\newcommand*{\Comb}[2]{{}^{#1}C_{#2}}
+
+% For setting fonts
+\usepackage{xepersian}
+\settextfont[
+  Scale=1.2,
+  BoldFont = B Nazanin Bold.ttf
+]{B Nazanin.ttf}
+
+\setlatintextfont[Scale=1.1]{Latin Modern Roman}
+
+\setlength\parindent{0pt}
+
+% For custom commands
+\newcommand{\courseName}{شبکه‌های کامپیوتری}
+\newcommand{\studentName}{نام و نام خانوادگی: محمد طاها مجلسی}
+\newcommand{\homeworkName}{6 تمرین شماره}
+\newcommand{\studentNumber}{810101504 شماره دانشجویی}
+
+\renewcommand{\baselinestretch}{1.5} 
+
+% Set page styles
+\setlength{\headheight}{14.5pt}
+
+\pgfplotsset{compat=1.18} % Ensure compatibility with pgfplots
+
 \usepackage{mdframed}
-\usepackage{fancyhdr} 
+\usepackage{fancyhdr}
 \fancyhf{}
 \chead{\courseName}
 \lhead{\thepage}  
@@ -45,9 +66,7 @@
 \renewcommand{\footrulewidth}{0pt} 
 \fancypagestyle{first}{% 
 	\fancyhf{} % clear all header and footer fields 
-	\chead{
-		\small
-		} % except the center 
+	\chead{\small} % except the center 
 	\renewcommand{\headrulewidth}{0pt} 
 	\renewcommand{\footrulewidth}{0pt}
 } 
@@ -58,36 +77,23 @@
 	\renewcommand{\footrulewidth}{0pt}
 }
 \pagestyle{fancy} 
-	
-\usepackage{xepersian}
-%\settextfont[Scale=1.2]{B Nazanin.ttf}
-
-\settextfont[
-  Scale=1.2,
-  BoldFont = B Nazanin Bold.ttf
-]{B Nazanin.ttf}
-
-\setlatintextfont[Scale=1.1]{Latin Modern Roman}
-%\setdigitfont[Scale=1.4]{Times New Roman}
-\setlength\parindent{0pt}
-
-\newcommand{\courseName}{شبکه‌های کامپیوتری}
-\newcommand{\studentName}{نام و نام خانوادگی: محل درج نام و نام خانوادگی}
-\newcommand{\homeworkName}{تمرین شماره}
-\newcommand{\studentNumber}{شماره دانشجویی}
-
-\renewcommand{\baselinestretch}{1.5} 
 
 \begin{document}
+
+	% Cover page
 	\graphicspath{{../LaTeX_Common/cover/},{img/}}
 	\pagenumbering{gobble} 
 	\input{../LaTeX_Common/cover/hwcover.tex}
 
+	% Main content
 	\pagenumbering{arabic}  
-	\input{Content/1.tex}
+	\input{Template - Student/Content/HomeWork6}
+
+	% Bibliography
 	{
 		\small
 		\bibliographystyle{ieeetr-fa}
 		\bibliography{MyReferences}
 	}
+	
 \end{document}
