@@ -17,7 +17,7 @@
 \begin{figure}[H]
     \centering
     % نام فایل عکس خود را به جای image-name.jpg بنویسید
-    \includegraphics[width=0.7\textwidth]{nodes.png}
+    % \includegraphics[width=0.7\textwidth]{nodes.png}
     \label{fig:my-image-label}
 \end{figure}
 \begin{tcolorbox}[colback=blue!5, title=\textbf{صورت مسئله}]
@@ -439,8 +439,6 @@ E_{max} = \lim_{N \to \infty} (1 - \frac{1}{N})^{N-1} = \frac{1}{e} \approx 0.36
 
 
 
-
-
 \newpage
 \section{سوال ۳: برخورد و ارسالِ مجدد در \lr{CSMA/CD} (اترنت ۱۰Mbps)}
 
@@ -449,7 +447,7 @@ E_{max} = \lim_{N \to \infty} (1 - \frac{1}{N})^{N-1} = \frac{1}{e} \approx 0.36
 \[
 \tau = 245 \;\text{\lr{bit times}}
 \]
-است. هر دو گره در زمان \(t=0\) همزمان یک فریم اترنت را ارسال می‌کنند، برخورد رخ می‌دهد و سپس در الگوریتم \lr{CSMA/CD}
+است. هر دو گره در زمان \(t=0\) همزمان یک فریم \lr{اترنت} را ارسال می‌کنند، برخورد رخ می‌دهد و سپس در الگوریتم \lr{CSMA/CD}
 مقادیر متفاوتی برای پارامتر تصادفی \(K\) انتخاب می‌کنند:
 \[
 K_A=0,\qquad K_B=1.
@@ -458,9 +456,9 @@ K_A=0,\qquad K_B=1.
 
 \begin{tcolorbox}[colback=blue!5, title=\textbf{ثابت‌های استاندارد اترنت (۱۰Mbps)}]
 \begin{itemize}
-  \item \textbf{Jam Signal} با طول \(48\) \lr{bit times}
-  \item \textbf{Slot Time} برابر \(512\) \lr{bit times}
-  \item \textbf{Inter-Frame Gap (IFG)} برابر \(96\) \lr{bit times}
+  \item \textbf{$Jam Signal$} با طول \(48\) \lr{bit times}
+  \item \textbf{$Slot Time$} برابر \(512\) \lr{bit times}
+  \item \textbf{$Inter-Frame Gap (IFG)$} برابر \(96\) \lr{bit times}
 \end{itemize}
 \end{tcolorbox}
 
@@ -472,7 +470,7 @@ K_A=0,\qquad K_B=1.
 \caption{خط زمان رخدادها در سناریوی \(K_A=0\), \(K_B=1\)}
 \begin{tabular}{|c|l|}
 \hline
-\textbf{زمان (bit times)} & \textbf{رخداد} \\
+\textbf{زمان ($bit times$)} & \textbf{رخداد} \\
 \hline
 \(0\) & \lr{A} و \lr{B} شروع به ارسال می‌کنند. \\
 \hline
@@ -484,7 +482,7 @@ K_A=0,\qquad K_B=1.
 \hline
 \(634=538+96\) & \lr{A} پس از \lr{IFG}، ارسالِ مجدد را آغاز می‌کند. \\
 \hline
-\(805=293+512\) & \lr{B} پس از \lr{Backoff} (با \(K_B=1\)) به \lr{Step 2} برمی‌گردد (Carrier Sense). \\
+\(805=293+512\) & \lr{B} پس از \lr{Backoff} (با \(K_B=1\)) به \lr{Step 2} برمی‌گردد ($Carrier Sense$). \\
 \hline
 \(879=634+245\) & سیگنال ارسالِ مجدد \lr{A} به \lr{B} می‌رسد (کانال در سمت \lr{B} \lr{Busy} می‌شود). \\
 \hline
@@ -496,36 +494,36 @@ K_A=0,\qquad K_B=1.
 \subsection{(الف) \lr{B} ارسالِ مجدد خود را در چه زمانی \lr{schedule} می‌کند؟}
 پس از اتمام \lr{Jam} در \(t=293\)، گره \lr{B} با \(K_B=1\) به اندازه یک \lr{Slot Time} صبر می‌کند:
 \[
-t_{B,\text{backoff-done}} = 293 + 1\times 512 = 805.
+t_{B,\text{$backoff-done$}} = 293 + 1\times 512 = 805.
 \]
 بنابراین \lr{B} از زمان \(t=805\) به \lr{Step 2} (شنود کانال) بازمی‌گردد و \textbf{اگر کانال آزاد باشد} باید \lr{IFG} برابر \(96\) \lr{bit times} را نیز رعایت کند؛ پس زودترین شروع ارسالِ \lr{B}:
 \[
-t_{B,\min\;\text{tx}} = 805 + 96 = 901.
+t_{B,\min\;\text{$tx$}} = 805 + 96 = 901.
 \]
 
 \begin{tcolorbox}[colback=green!10, title=\textbf{پاسخ (الف)}]
 \[
-\boxed{t_{B,\text{schedule}}=805\;\text{bit times}}
-\quad\text{و زودترین شروع ارسال (با رعایت IFG):}\quad
-\boxed{t_{B,\min}=901\;\text{bit times}}
+\boxed{t_{B,\text{$schedule$}}=805\;\text{$bit times$}}
+\quad\text{و زودترین شروع ارسال (با رعایت $IFG$):}\quad
+\boxed{t_{B,\min}=901\;\text{$bit times$}}
 \]
 \end{tcolorbox}
 
 \subsection{(ب) \lr{A} در چه زمانی ارسالِ مجدد را آغاز می‌کند؟}
-با \(K_A=0\)، \lr{A} \textbf{Backoff} ندارد؛ اما طبق پروتکل باید پس از آزاد شدن کانال، \lr{IFG} را رعایت کند.
+با \(K_A=0\)، \lr{A} \textbf{$Backoff$} ندارد؛ اما طبق پروتکل باید پس از آزاد شدن کانال، \lr{IFG} را رعایت کند.
 
 آخرین بیت سیگنال \lr{B} (پس از پایان \lr{Jam} در \(t=293\)) بعد از \(\tau\) به \lr{A} می‌رسد:
 \[
-t_{\text{idle seen at A}} = 293 + 245 = 538.
+t_{\text{$idle seen at A$}} = 293 + 245 = 538.
 \]
 پس از \lr{IFG}:
 \[
-t_{A,\text{tx}} = 538 + 96 = 634.
+t_{A,\text{$tx$}} = 538 + 96 = 634.
 \]
 
 \begin{tcolorbox}[colback=green!10, title=\textbf{پاسخ (ب)}]
 \[
-\boxed{t_{A,\text{start retransmission}}=634\;\text{bit times}}
+\boxed{t_{A,\text{$start retransmission$}}=634\;\text{$bit times$}}
 \]
 \end{tcolorbox}
 
@@ -537,7 +535,7 @@ t_{A\rightarrow B} = 634 + 245 = 879.
 
 \begin{tcolorbox}[colback=green!10, title=\textbf{پاسخ (ج)}]
 \[
-\boxed{t_{A\rightarrow B}=879\;\text{bit times}}
+\boxed{t_{A\rightarrow B}=879\;\text{$bit times$}}
 \]
 \end{tcolorbox}
 
@@ -560,11 +558,6 @@ t_{A\rightarrow B} = 634 + 245 = 879.
 علت کلیدی: ضریب \(512\) در الگوریتم \lr{Binary Exponential Backoff} (به‌همراه \lr{IFG}=96) آن‌قدر بزرگ است که
 قبل از اقدام \lr{B} به ارسال، سیگنال \lr{A} به \lr{B} می‌رسد و \lr{B} را از \lr{Busy} شدن کانال آگاه می‌کند.
 \end{tcolorbox}
-
-
-
-
-
 
 
 
@@ -620,7 +613,7 @@ $$ \left( 1 - p(1-p)^3 \right)^3 \times p(1-p)^3 $$
 \textbf{تحلیل:}
 پروتکل \lr{ALOHA} حافظه ندارد. شماره اسلات اهمیتی ندارد. احتمال موفقیت سیستم در اسلات ۵ اً برابر با احتمال موفقیت سیستم در اسلات ۱ یا هر اسلات دیگری است. این همان $P(S_{any})$ است.
 
-\begin{tcolorbox}[colback=green!10, title=پاسخ]
+\begin{tcolorbox}[colback=green!10, title=\textbf{پاسخ (ب)}]
 $$ 4p(1-p)^3 $$
 \end{tcolorbox}
 
@@ -636,7 +629,7 @@ $$ 4p(1-p)^3 $$
 \end{itemize}
 بنابراین باید ۳ بار شکست بخوریم و بار چهارم پیروز شویم.
 
-\begin{tcolorbox}[colback=green!10, title=پاسخ]
+\begin{tcolorbox}[colback=green!10, title=\textbf{پاسخ (ج)}]
 $$ \left( 1 - 4p(1-p)^3 \right)^3 \times 4p(1-p)^3 $$
 \end{tcolorbox}
 
@@ -648,7 +641,7 @@ $$ \left( 1 - 4p(1-p)^3 \right)^3 \times 4p(1-p)^3 $$
 \textbf{تحلیل:}
 در پروتکل \lr{Slotted ALOHA}، کارایی به عنوان کسرِ بلندمدتِ اسلات‌های موفق تعریف می‌شود. این اً معادل احتمال موفقیت یک اسلات دلخواه ($P(S_{any})$) است.
 
-\begin{tcolorbox}[colback=green!10, title=پاسخ]
+\begin{tcolorbox}[colback=green!10, title=\textbf{پاسخ (د)}]
 $$ \text{\lr{Efficiency}} = 4p(1-p)^3 $$
 \end{tcolorbox}
 
@@ -667,128 +660,12 @@ $$ \text{\lr{Efficiency}} = 4p(1-p)^3 $$
 
 
 
-
-\newpage
-\section{سوال ۴: پروتکل \lr{Slotted ALOHA} با ۴ گره}
-
-\begin{tcolorbox}[colback=blue!5, title=\textbf{صورت مسئله}]
-چهار گره فعال \lr{A,B,C,D} (\(N=4\)) برای دسترسی به یک کانال مشترک از \lr{Slotted ALOHA} استفاده می‌کنند. هر گره همواره بسته برای ارسال دارد (حالت \lr{backlogged}). در هر اسلات، هر گره به‌صورت مستقل با احتمال \(p\) تلاش به ارسال می‌کند. اسلات‌ها با شماره‌های \(1,2,3,\dots\) نام‌گذاری شده‌اند.
-\end{tcolorbox}
-
-\subsection{پیش‌نیازهای احتمالاتی}
-در یک اسلات دلخواه:
-
-\begin{itemize}
-    \item \textbf{موفقیت گره \lr{A} در یک اسلات} زمانی رخ می‌دهد که \lr{A} ارسال کند و سه گره دیگر ساکت باشند:
-    \[
-    P(S_A)= p(1-p)^3.
-    \]
-    \item \textbf{موفقیت سیستم (موفقیت یکی از گره‌ها) در یک اسلات} زمانی رخ می‌دهد که دقیقاً یکی از ۴ گره ارسال کند:
-    \[
-    P(S_{\text{sys}})=4\,p(1-p)^3.
-    \]
-\end{itemize}
-
-\textbf{نکته کلیدی:} چون تصمیم‌گیری‌ها در هر اسلات مستقل است، رخدادهای موفقیت/عدم‌موفقیت در اسلات‌های مختلف مستقل بوده و فرایند «حافظه ندارد» (خاصیت \lr{memoryless}).
-
-\hrulefill
-
-\subsection{(الف) احتمال اینکه گره \lr{A} برای اولین بار در اسلات ۴ موفق شود}
-\textbf{ایده:} «اولین موفقیت \lr{A} در اسلات ۴» یعنی \lr{A} در اسلات‌های ۱ تا ۳ موفق نباشد و در اسلات ۴ موفق شود.  
-احتمال «موفق نشدن \lr{A} در یک اسلات» برابر \(1-P(S_A)\) است.
-
-پس:
-\[
-P(\text{\lr{A}'s 1st success in slot 4})
-=
-\bigl(1-P(S_A)\bigr)^3 \, P(S_A)
-=
-\left(1-p(1-p)^3\right)^3 \; p(1-p)^3.
-\]
-
-\begin{tcolorbox}[colback=green!10, title=\textbf{پاسخ (الف)}]
-\[
-\boxed{
-P = \left(1-p(1-p)^3\right)^3 \; p(1-p)^3
-}
-\]
-\end{tcolorbox}
-
-\hrulefill
-
-\subsection{(ب) احتمال اینکه در اسلات ۵ یک گره (یکی از \lr{A,B,C,D}) موفق شود}
-در \lr{Slotted ALOHA} شماره اسلات اهمیتی ندارد؛ احتمال موفقیت سیستم در هر اسلات ثابت است و برابر \(P(S_{\text{sys}})\).
-
-\begin{tcolorbox}[colback=green!10, title=\textbf{پاسخ (ب)}]
-\[
-\boxed{
-P = P(S_{\text{sys}})=4\,p(1-p)^3
-}
-\]
-\end{tcolorbox}
-
-\hrulefill
-
-\subsection{(ج) احتمال اینکه «اولین موفقیت سیستم» در اسلات ۴ رخ دهد}
-«اولین موفقیت سیستم در اسلات ۴» یعنی در اسلات‌های ۱ تا ۳ هیچ موفقیتی رخ ندهد (یا اسلات خالی باشد یا برخورد شود) و در اسلات ۴ موفقیت رخ دهد.
-
-احتمال «عدم موفقیت سیستم در یک اسلات»:
-\[
-P(\text{Fail}) = 1 - P(S_{\text{sys}})=1-4p(1-p)^3.
-\]
-
-پس:
-\[
-P(\text{System's 1st success in slot 4})
-=
-\bigl(1-P(S_{\text{sys}})\bigr)^3 \, P(S_{\text{sys}})
-=
-\left(1-4p(1-p)^3\right)^3 \; 4p(1-p)^3.
-\]
-
-\begin{tcolorbox}[colback=green!10, title=\textbf{پاسخ (ج)}]
-\[
-\boxed{
-P=\left(1-4p(1-p)^3\right)^3 \; 4p(1-p)^3
-}
-\]
-\end{tcolorbox}
-
-\hrulefill
-
-\subsection{(د) کارایی (\lr{Efficiency}/Throughput) سیستم چهارگرهی}
-در \lr{Slotted ALOHA} با گره‌های همیشه‌دارای‌بسته، «کارایی/توان‌گذردهی متوسط» برابر است با احتمال موفقیت در یک اسلات دلخواه (یعنی سهم اسلات‌های موفق در بلندمدت):
-\[
-\text{Efficiency} = P(S_{\text{sys}})=4\,p(1-p)^3.
-\]
-
-\begin{tcolorbox}[colback=green!10, title=\textbf{پاسخ (د)}]
-\[
-\boxed{
-\text{Efficiency} = 4\,p(1-p)^3
-}
-\]
-\end{tcolorbox}
-
-\subsection*{یادداشت کوتاه (اختیاری): بیشینه کارایی برای \(N=4\)}
-برای \(N\) گره، بیشینه توان‌گذردهی \(\,Np(1-p)^{N-1}\,\) در \(p^\ast=\frac{1}{N}\) رخ می‌دهد؛
-پس برای \(N=4\): \(p^\ast=0.25\) و
-\[
-E_{\max}=4\cdot 0.25\cdot (0.75)^3 = (0.75)^3 \approx 0.4219.
-\]
-
-
-
-
-
-
-
 \newpage
 \section{سوال ۵: بررسی افزونگی چرخشی (\lr{CRC})}
 \begin{figure}[H]
     \centering
     % نام فایل عکس خود را به جای image-name.jpg بنویسید
-    \includegraphics[width=0.8\textwidth]{crc2.png}
+    % \includegraphics[width=0.8\textwidth]{crc2.png}
     \caption{مقدمه $crc$}
     \label{fig:my-image-label}
 \end{figure}
@@ -814,13 +691,13 @@ $$ 1 \oplus 1 = 0, \quad 0 \oplus 0 = 0, \quad 1 \oplus 0 = 1 $$
 \begin{figure}[H]
     \centering
     % نام فایل عکس خود را به جای image-name.jpg بنویسید
-    \includegraphics[width=0.7\textwidth]{crc1.png}
+    % \includegraphics[width=0.7\textwidth]{crc1.png}
     \caption{مثال $crc$}
     \label{fig:my-image-label}
 \end{figure}
 \hrulefill
 
-\subsection{۵.۱ محاسبه باقیمانده ($R$)}
+\subsection{ محاسبه باقیمانده ($R$)}
 
 \textbf{گام ۱: آماده‌سازی مقسوم (\lr{Dividend})} \\
 داده $D$ برابر است با \lr{10011100}.
@@ -877,7 +754,7 @@ Step-by-step Division:
 
 \hrulefill
 
-\subsection{۵.۲ رشته نهایی ارسالی}
+\subsection{رشته نهایی ارسالی}
 
 رشته نهایی ($T$) با چسباندن باقیمانده محاسبه شده ($R$) به انتهای داده اصلی ($D$) به دست می‌آید.
 $$ T = D || R $$
@@ -945,20 +822,13 @@ $$ T = \text{\lr{10011100}} || \text{\lr{101}} $$
 
 
 
-
-
-
-
-
-
-
 \newpage
 \section{سوال ۶: استنتاج مکالمه‌ها از جدول سوئیچ‌های خودیادگیر (\lr{Self-Learning Switches})}
 
 \begin{figure}[H]
     \centering
-    \includegraphics[width=0.72\textwidth]{image-6666.png}
-    \caption{توپولوژی و جدول‌های یادگیری دو سوئیچ}
+    % \includegraphics[width=0.72\textwidth]{image-6666.png}
+    \caption{\lr{Topology} و جدول‌های یادگیری دو سوئیچ}
     \label{fig:switch-learning}
 \end{figure}
 
@@ -978,12 +848,12 @@ $$ T = \text{\lr{10011100}} || \text{\lr{101}} $$
     \item هر سوئیچ فقط \textbf{مبدأ} را یاد می‌گیرد (نه مقصد را).
     \item اگر مقصد ناشناخته باشد، \lr{Unknown Unicast} رخ می‌دهد و سوئیچ فریم را \lr{Flood} می‌کند (ممکن است از لینک بین‌سوئیچی هم عبور کند).
     \item اگر مقصد روی همان سوئیچ باشد و شناخته شده باشد، تبادل \textbf{محلی} می‌ماند و جدول سوئیچ دیگر آپدیت نمی‌شود.
-    \item چون جدول‌ها «آخرین زمان مشاهده» را نشان می‌دهند، اگر میزبانی بعداً دوباره فریمی بفرستد، مقدار قبلی \textbf{Overwrite} می‌شود (پس ممکن است مکالمه‌ی یک زمان قدیمی‌تر، در جدول با همان عدد دیده نشود).
+    \item چون جدول‌ها «آخرین زمان مشاهده» را نشان می‌دهند، اگر میزبانی بعداً دوباره فریمی بفرستد، مقدار قبلی \textbf{$Overwrite$} می‌شود (پس ممکن است مکالمه‌ی یک زمان قدیمی‌تر، در جدول با همان عدد دیده نشود).
 \end{enumerate}
 
 \hrulefill
 
-\subsection{6.1) در زمان \(t=5\) کدام دو میزبان ارتباط داشته‌اند؟}
+\subsection{ در زمان \(t=5\) کدام دو میزبان ارتباط داشته‌اند؟}
 \textbf{مشاهده از شکل:}
 در هر دو جدول (سوئیچ چپ و راست) برای میزبان \(K\) مقدار \(t=5\) ثبت شده است.
 
@@ -999,7 +869,7 @@ $$ T = \text{\lr{10011100}} || \text{\lr{101}} $$
 
 \hrulefill
 
-\subsection{6.2) در زمان \(t=6\) کدام دو میزبان ارتباط داشته‌اند؟}
+\subsection{ در زمان \(t=6\) کدام دو میزبان ارتباط داشته‌اند؟}
 \textbf{مشاهده از شکل:}
 در جدول سوئیچ راست، هر دو میزبان \(E\) و \(F\) دارای مقدار \(t=6\) هستند؛
 در حالی‌که در جدول سوئیچ چپ برای \(E\) و \(F\) مقادیر قدیمی‌تر دیده می‌شود.
@@ -1016,7 +886,7 @@ $$ T = \text{\lr{10011100}} || \text{\lr{101}} $$
 
 \hrulefill
 
-\subsection{6.3) در زمان \(t=3\) کدام دو میزبان ارتباط داشته‌اند؟}
+\subsection{ در زمان \(t=3\) کدام دو میزبان ارتباط داشته‌اند؟}
 \textbf{مشاهده از شکل:}
 برای میزبان \(L\) در هر دو جدول مقدار \(t=3\) ثبت شده است.
 
@@ -1033,7 +903,7 @@ $$ T = \text{\lr{10011100}} || \text{\lr{101}} $$
 
 \hrulefill
 
-\subsection{6.4) در زمان \(t=7\) کدام دو میزبان ارتباط داشته‌اند؟}
+\subsection{ در زمان \(t=7\) کدام دو میزبان ارتباط داشته‌اند؟}
 \textbf{مشاهده از شکل:}
 در جدول سوئیچ چپ، هر دو میزبان \(G\) و \(I\) مقدار \(t=7\) دارند؛
 در جدول سوئیچ راست، \(I\) دیده نمی‌شود و برای \(G\) مقدار قدیمی‌تری ثبت شده است.
@@ -1061,10 +931,6 @@ t=7:\; (G,I)
 و «ثبت دو میزبان با زمان یکسان فقط در یک سوئیچ» نشان‌دهنده ارتباط محلی روی همان سوئیچ است.
 \end{tcolorbox}
 
-
-
-
-
 \newpage
 \section{سوال ۷: اثبات بیشینه کارایی در پروتکل \lr{Pure ALOHA}}
 
@@ -1082,14 +948,14 @@ S_{\max}=\frac{1}{2e}
 
 \subsection{تعاریف و فرضیات مدل}
 \begin{itemize}
-    \item $T$: زمان ارسال یک فریم (Frame Time).
-    \item $G$: \lr{Offered Load} یا «میانگین تعداد \textbf{تلاش‌های ارسال} (شامل ارسال جدید و ارسال مجدد) در هر زمانِ یک فریم».  
-    \item $S$: \lr{Throughput} یا «میانگین تعداد فریم‌های \textbf{موفق} در هر زمانِ یک فریم».
-    \item فرض می‌کنیم تلاش‌های ارسال طبق یک فرآیند پواسون توزیع می‌شوند (تقریب استاندارد در تحلیل ALOHA).
+    \item \(T\): زمان ارسال یک فریم (\lr{Frame Time}).
+    \item \(G\): \lr{Offered Load} یا «میانگین تعداد \textbf{تلاش‌های ارسال} (شامل ارسال جدید و ارسال مجدد) در هر زمانِ یک فریم».  
+    \item \(S\): \lr{Throughput} یا «میانگین تعداد فریم‌های \textbf{موفق} در هر زمانِ یک فریم».
+    \item فرض می‌کنیم تلاش‌های ارسال طبق یک فرآیند پواسون توزیع می‌شوند (تقریب استاندارد در تحلیل \lr{ALOHA}).
 \end{itemize}
 
 \subsection{۱) بازه آسیب‌پذیر (\lr{Vulnerable Period}) در \lr{Pure ALOHA}}
-در \lr{Pure ALOHA} شروع ارسال‌ها همگام‌سازی نشده است؛ بنابراین اگر فریم ما در زمان $t_0$ شروع شود و مدت $T$ طول بکشد، هر فریم دیگری که شروعش در بازه
+در \lr{Pure ALOHA} شروع ارسال‌ها همگام‌سازی نشده است؛ بنابراین اگر فریم ما در زمان \(t_0\) شروع شود و مدت \(T\) طول بکشد، هر فریم دیگری که شروعش در بازه
 \[
 [t_0-T,\; t_0+T]
 \]
@@ -1099,22 +965,22 @@ S_{\max}=\frac{1}{2e}
 \]
 
 \subsection{۲) احتمال موفقیت ارسال}
-اگر $G$ متوسط تعداد تلاش‌های ارسال در هر بازه $T$ باشد، آنگاه متوسط تعداد تلاش‌های ارسال در بازه آسیب‌پذیر $2T$ برابر $2G$ است.
-در فرآیند پواسون، احتمال رخ دادن «صفر» تلاش ارسالِ دیگر در بازه $2T$ برابر است با:
+اگر \(G\) متوسط تعداد تلاش‌های ارسال در هر بازه \(T\) باشد، آنگاه متوسط تعداد تلاش‌های ارسال در بازه آسیب‌پذیر \(2T\) برابر \(2G\) است.
+در فرآیند پواسون، احتمال رخ دادن «صفر» تلاش ارسالِ دیگر در بازه \(2T\) برابر است با:
 \[
 P_{\text{succ}} = P(0 \text{ attempt in } 2T)=e^{-2G}.
 \]
-(این نتیجه و فرم نهایی آن در تحلیل‌های استاندارد ALOHA نیز آمده است. :contentReference[oaicite:1]{index=1})
+(این نتیجه و فرم نهایی آن در تحلیل‌های استاندارد \lr{ALOHA} نیز آمده است.)
 
 \subsection{۳) تابع توان عملیاتی}
 توان عملیاتی برابر است با «بار ورودی ضربدر احتمال موفقیت»:
 \[
 S(G)=G \, P_{\text{succ}}=G e^{-2G}.
 \]
-:contentReference[oaicite:2]{index=2}
+% :contentReference[oaicite:2]{index=2}
 
-\subsection{۴) بیشینه‌سازی $S(G)$}
-برای بیشینه کردن $S(G)$ نسبت به $G$ مشتق می‌گیریم:
+\subsection{۴) بیشینه‌سازی \(S(G)\)}
+برای بیشینه کردن \(S(G)\) نسبت به \(G\) مشتق می‌گیریم:
 \[
 \frac{dS}{dG}=\frac{d}{dG}\left(G e^{-2G}\right)=e^{-2G}(1-2G).
 \]
@@ -1126,7 +992,8 @@ e^{-2G}(1-2G)=0 \;\;\Rightarrow\;\; 1-2G=0 \;\;\Rightarrow\;\; G^\star=\frac{1}{
 \[
 S_{\max}=S\!\left(\frac{1}{2}\right)=\frac{1}{2}\,e^{-1}=\frac{1}{2e}\approx 0.184.
 \]
-پس بیشینه کارایی \lr{Pure ALOHA} حدود $18.4\%$ ظرفیت کانال است. :contentReference[oaicite:3]{index=3}
+پس بیشینه کارایی \lr{Pure ALOHA} حدود \(18.4\%\) ظرفیت کانال است.
+%  :contentReference[oaicite:3]{index=3}
 
 \begin{tcolorbox}[colback=green!10, title=\textbf{پاسخ نهایی}]
 \[
@@ -1138,11 +1005,13 @@ S_{\max}=S\!\left(\frac{1}{2}\right)=\frac{1}{2}\,e^{-1}=\frac{1}{2e}\approx 0.1
 
 
 
+
+
 \newpage
 \section{سوال ۸: آیا قابلیت اطمینان لایه پیوند، نیاز به \lr{TCP} را از بین می‌برد؟}
 
 \begin{tcolorbox}[colback=red!5, title=\textbf{پاسخ}]
-\textbf{خیر.} حتی اگر تمام لینک‌های فیزیکی مسیر ۱۰۰\% قابل اعتماد باشند، \lr{TCP} همچنان برای ایجاد قابلیت اطمینان \textbf{انتها-به-انتها} (\lr{End-to-End}) ضروری است. قابلیت اطمینان لایه پیوند فقط \textbf{گام‌به‌گام} (\lr{Hop-by-Hop}) است و نمی‌تواند تضمین کند که داده در کل مسیر از فرستنده تا گیرنده بدون اتلاف، بدون خرابی و با ترتیب صحیح برسد.
+\textbf{خیر.} حتی اگر تمام لینک‌های فیزیکی مسیر \(100\%\) قابل اعتماد باشند، \lr{TCP} همچنان برای ایجاد قابلیت اطمینان \textbf{انتها-به-انتها} (\lr{End-to-End}) ضروری است. قابلیت اطمینان لایه پیوند فقط \textbf{گام‌به‌گام} (\lr{Hop-by-Hop}) است و نمی‌تواند تضمین کند که داده در کل مسیر از فرستنده تا گیرنده بدون اتلاف، بدون خرابی و با ترتیب صحیح برسد.
 \end{tcolorbox}
 
 \subsection*{استدلال فنی (بر اساس \lr{End-to-End Argument})}
@@ -1163,16 +1032,12 @@ S_{\max}=S\!\left(\frac{1}{2}\right)=\frac{1}{2}\,e^{-1}=\frac{1}{2e}\approx 0.1
 \end{enumerate}
 
 \subsection*{جمع‌بندی}
-قابلیت اطمینان لایه پیوند، صرفاً خطاهای \textbf{روی یک لینک} را کاهش می‌دهد و یک بهینه‌سازی محلی است؛ اما تا وقتی امکان اتلاف/خرابی/بی‌نظمی در گره‌های میانی و لایه شبکه وجود دارد، \lr{TCP} برای تضمین تحویل قابل اعتماد \textbf{End-to-End} ضروری باقی می‌ماند.
-
-
-
-
+قابلیت اطمینان لایه پیوند، صرفاً خطاهای \textbf{روی یک لینک} را کاهش می‌دهد و یک بهینه‌سازی محلی است؛ اما تا وقتی امکان اتلاف/خرابی/بی‌نظمی در گره‌های میانی و لایه شبکه وجود دارد، \lr{TCP} برای تضمین تحویل قابل اعتماد \textbf{$End-to-End$} ضروری باقی می‌ماند.
 
 
 
 \newpage
-\section{سوال ۹: \lr{Slotted ALOHA} با دو گره (A و B) و احتمال‌های ارسال متفاوت}
+\section{سوال ۹: \lr{Slotted ALOHA} با دو گره (\lr{A} و \lr{B}) و احتمال‌های ارسال متفاوت}
 
 \begin{tcolorbox}[colback=blue!5, title=\textbf{صورت مسئله}]
 دو گره \lr{A} و \lr{B} از پروتکل \lr{Slotted ALOHA} برای دسترسی به کانال استفاده می‌کنند.  
@@ -1180,10 +1045,10 @@ S_{\max}=S\!\left(\frac{1}{2}\right)=\frac{1}{2}\,e^{-1}=\frac{1}{2e}\approx 0.1
 اگر هر دو در یک اسلات ارسال کنند، برخورد رخ می‌دهد و هیچ‌کدام موفق نمی‌شوند. اگر دقیقاً یکی ارسال کند، همان گره موفق است.
 \end{tcolorbox}
 
-\subsection{(الف) فرمول \lr{average throughput} گره A و \lr{total efficiency}}
-\textbf{Throughput گره \lr{A}} برابر است با احتمال اینکه \lr{A} ارسال کند و \lr{B} ساکت باشد:
+\subsection{(الف) فرمول \lr{average throughput} گره \lr{A} و \lr{total efficiency}}
+\textbf{$Throughput$ گره \lr{A}} برابر است با احتمال اینکه \lr{A} ارسال کند و \lr{B} ساکت باشد:
 \[
-S_A = P(\text{A transmits and B silent})
+S_A = P(\text{$A transmits and B silent$})
      = p_A(1-p_B).
 \]
 
@@ -1194,19 +1059,19 @@ S_B = p_B(1-p_A).
 
 \textbf{بازده کل / کارایی کل سیستم} (احتمال موفقیت یک اسلات، یعنی موفقیت یکی از دو گره) برابر مجموع این دو است:
 \[
-S_{\text{total}} = S_A + S_B
+S_{\text{$total$}} = S_A + S_B
 = p_A(1-p_B) + p_B(1-p_A).
 \]
 که با ساده‌سازی:
 \[
-S_{\text{total}} = p_A + p_B - 2p_Ap_B.
+S_{\text{$total$}} = p_A + p_B - 2p_Ap_B.
 \]
 
 \begin{tcolorbox}[colback=green!10, title=\textbf{پاسخ (الف)}]
 \[
 \boxed{S_A = p_A(1-p_B)}
 \qquad
-\boxed{S_{\text{total}} = p_A(1-p_B)+p_B(1-p_A)=p_A+p_B-2p_Ap_B}
+\boxed{S_{\text{$total$}} = p_A(1-p_B)+p_B(1-p_A)=p_A+p_B-2p_Ap_B}
 \]
 \end{tcolorbox}
 
@@ -1229,7 +1094,7 @@ S_B = p_B(1-p_A)=p_B(1-2p_B).
 \[
 1-p_B \stackrel{?}{=} 1-2p_B \;\;\Rightarrow\;\; p_B=0.
 \]
-پس برای مقادیر عملی (\(p_B>0\))، \textbf{شرط \(p_A=2p_B\) باعث دو برابر شدن throughput نمی‌شود.}
+پس برای مقادیر عملی (\(p_B>0\))، \textbf{شرط \(p_A=2p_B\) باعث دو برابر شدن $throughput$ نمی‌شود.}
 
 \textbf{حال اگر بخواهیم دقیقاً \(S_A = 2S_B\) برقرار شود:}
 \[
@@ -1266,13 +1131,13 @@ p_A(1+p_B)=2p_B
 p_A=2p,\qquad p_i=p \;\; \text{برای } i\neq A.
 \]
 
-\textbf{Throughput گره \lr{A}:}  
+\textbf{$Throughput$ گره \lr{A}:}  
 گره \lr{A} زمانی موفق است که خودش ارسال کند و هیچ‌یک از \(N-1\) گره دیگر ارسال نکنند:
 \[
 S_A = (2p)\,(1-p)^{N-1}.
 \]
 
-\textbf{Throughput هر گره دیگر (مثلاً یک گره معمولی):}  
+\textbf{$Throughput$ هر گره دیگر (مثلاً یک گره معمولی):}  
 یک گره معمولی زمانی موفق است که:
 \begin{itemize}
     \item خودش ارسال کند: \(p\)
@@ -1281,21 +1146,16 @@ S_A = (2p)\,(1-p)^{N-1}.
 \end{itemize}
 پس:
 \[
-S_{\text{other}} = p(1-2p)(1-p)^{N-2}.
+S_{\text{$other$}} = p(1-2p)(1-p)^{N-2}.
 \]
 
 \begin{tcolorbox}[colback=green!10, title=\textbf{پاسخ (ج)}]
 \[
 \boxed{S_A = 2p(1-p)^{N-1}}
 \qquad
-\boxed{S_{\text{other}} = p(1-2p)(1-p)^{N-2}}
+\boxed{S_{\text{$other$}} = p(1-2p)(1-p)^{N-2}}
 \]
 \end{tcolorbox}
-
-
-
-
-
 
 
 \newpage
@@ -1303,29 +1163,29 @@ S_{\text{other}} = p(1-2p)(1-p)^{N-2}.
 
 \begin{figure}[H]
     \centering
-    \includegraphics[width=0.7\textwidth]{image-10.png}
+    % \includegraphics[width=0.7\textwidth]{image-10.png}
 \end{figure}
 
 \begin{tcolorbox}[colback=blue!5, title=\textbf{توپولوژی مسئله (طبق صورت سؤال)}]
 \begin{itemize}
-    \item \textbf{Subnet 1:} میزبان‌های \lr{A} و \lr{B}.
-    \item \textbf{Subnet 2:} میزبان‌های \lr{C} و \lr{D} و همچنین \textbf{اینترفیس چپ روتر \lr{R1}}.
-    \item \textbf{Subnet 3:} میزبان‌های \lr{E} و \lr{F} و \textbf{اینترفیس راست روتر \lr{R1}}.
-    \item \textbf{S1:} روتر بین Subnet 1 و Subnet 2 با یک \lr{Switch} به نام \lr{S1} جایگزین شده است؛ بنابراین \textbf{Subnet 1 و Subnet 2 در یک دامنه لایه ۲ (یک Broadcast Domain) هستند}.
-    \item \textbf{R1:} روتر بین Subnet 2 و Subnet 3 است؛ بنابراین \textbf{Broadcastهای لایه ۲ (مثل ARP) از Subnet 2 به Subnet 3 عبور نمی‌کنند}.
+    \item \textbf{\lr{Subnet 1}:} میزبان‌های \lr{A} و \lr{B}.
+    \item \textbf{\lr{Subnet 2}:} میزبان‌های \lr{C} و \lr{D} و همچنین \textbf{اینترفیس چپ روتر \lr{R1}}.
+    \item \textbf{\lr{Subnet 3}:} میزبان‌های \lr{E} و \lr{F} و \textbf{اینترفیس راست روتر \lr{R1}}.
+    \item \textbf{\lr{S1}:} روتر بین \lr{Subnet 1} و \lr{Subnet 2} با یک \lr{Switch} به نام \lr{S1} جایگزین شده است؛ بنابراین \textbf{\lr{Subnet 1} و \lr{Subnet 2} در یک دامنه لایه ۲ (یک \lr{Broadcast Domain}) هستند}.
+    \item \textbf{\lr{R1}:} روتر بین \lr{Subnet 2} و \lr{Subnet 3} است؛ بنابراین \textbf{\lr{Broadcastهای لایه ۲} (مثل \lr{ARP}) از \lr{Subnet 2} به \lr{Subnet 3} عبور نمی‌کنند}.
 \end{itemize}
 \end{tcolorbox}
 
 % =========================================================
-\subsection{(الف) ارسال دیتاگرام IP از \lr{E} به \lr{F}}
+\subsection{(الف) ارسال دیتاگرام \lr{IP} از \lr{E} به \lr{F}}
 
 \textbf{پرسش:} آیا \lr{E} از روتر \lr{R1} کمک می‌گیرد؟ چرا؟  
-\textbf{پاسخ:} \textbf{خیر}؛ چون \lr{E} و \lr{F} در یک زیرشبکه (Subnet 3) هستند.
+\textbf{پاسخ:} \textbf{خیر}؛ چون \lr{E} و \lr{F} در یک زیرشبکه (\lr{Subnet 3}) هستند.
 
 \textbf{دلیل فنی:}
-میزبان \lr{E} با \lr{Subnet Mask} تشخیص می‌دهد که \lr{F} هم‌زیرشبکه است؛ پس بسته را \textbf{مستقیماً روی لینک محلی} ارسال می‌کند و نیازی به \lr{Gateway} ندارد. در نتیجه \lr{E} فقط در صورت نیاز، \textbf{MACِ خودِ \lr{F}} را با \lr{ARP} به‌دست می‌آورد.
+میزبان \lr{E} با \lr{Subnet Mask} تشخیص می‌دهد که \lr{F} هم‌زیرشبکه است؛ پس بسته را \textbf{مستقیماً روی لینک محلی} ارسال می‌کند و نیازی به \lr{Gateway} ندارد. در نتیجه \lr{E} فقط در صورت نیاز، \textbf{$MACِ$ خودِ \lr{F}} را با \lr{ARP} به‌دست می‌آورد.
 
-\begin{tcolorbox}[colback=green!10, title=\textbf{آدرس‌ها در فریم اترنت حامل دیتاگرام (E $\to$ F)}]
+\begin{tcolorbox}[colback=green!10, title=\textbf{آدرس‌ها در فریم اترنت حامل دیتاگرام (\lr{E} $\to$ \lr{F})}]
 \begin{itemize}
     \item \lr{Source IP} = \lr{IP(E)}
     \item \lr{Destination IP} = \lr{IP(F)}
@@ -1335,25 +1195,25 @@ S_{\text{other}} = p(1-2p)(1-p)^{N-2}.
 \end{tcolorbox}
 
 % =========================================================
-\subsection{(ب) ارسال دیتاگرام IP از \lr{E} به \lr{B} (مقصد خارج از Subnet 3)}
+\subsection{(ب) ارسال دیتاگرام \lr{IP} از \lr{E} به \lr{B} (مقصد خارج از \lr{Subnet 3})}
 
 \textbf{پرسش:} آیا \lr{E} برای یافتن \lr{MAC} میزبان \lr{B}، \lr{ARP} می‌زند؟ چرا؟  
 \textbf{پاسخ:} \textbf{خیر}؛ چون \lr{B} در زیرشبکه دیگری است و \lr{ARP} فقط در \textbf{لینک محلی} کاربرد دارد و از روتر عبور نمی‌کند.
 
 \textbf{دلیل فنی:}
-\lr{E} تشخیص می‌دهد مقصد خارج از Subnet 3 است، پس دیتاگرام IP را به \textbf{Default Gateway} خود (اینترفیس \lr{R1} در Subnet 3) تحویل می‌دهد. بنابراین \lr{E} باید \textbf{MAC اینترفیس \lr{R1} در Subnet 3} را بداند (نه MACِ \lr{B}). پس اگر لازم باشد \lr{ARP} را برای \lr{IP(R1\_Subnet3)} انجام می‌دهد.
+\lr{E} تشخیص می‌دهد مقصد خارج از \lr{Subnet 3} است، پس دیتاگرام \lr{IP} را به \textbf{$Default Gateway$} خود (اینترفیس \lr{R1} در \lr{Subnet 3}) تحویل می‌دهد. بنابراین \lr{E} باید \textbf{$MAC$ اینترفیس \lr{R1} در \lr{Subnet 3}} را بداند (نه \lr{MACِ \lr{B}}). پس اگر لازم باشد \lr{ARP} را برای \lr{IP(R1\_Subnet3)} انجام می‌دهد.
 
-\begin{tcolorbox}[colback=green!10, title=\textbf{آدرس‌ها در فریم اترنتی که به R1 تحویل می‌شود (E $\to$ R1)}]
+\begin{tcolorbox}[colback=green!10, title=\textbf{آدرس‌ها در فریم اترنتی که به \lr{R1} تحویل می‌شود (\lr{E} $\to$ \lr{R1})}]
 \begin{itemize}
     \item \lr{Source IP} = \lr{IP(E)}
-    \item \lr{Destination IP} = \lr{IP(B)} \;\;\textcolor{red}{(ثابت تا رسیدن به B)}
+    \item \lr{Destination IP} = \lr{IP(B)} \;\;\textcolor{red}{(ثابت تا رسیدن به \lr{B})}
     \item \lr{Source MAC} = \lr{MAC(E)}
     \item \lr{Destination MAC} = \lr{MAC(R1\_Subnet3)} \;\;\textcolor{blue}{(MAC گام بعدی)}
 \end{itemize}
 \end{tcolorbox}
 
 % =========================================================
-\subsection{(ج) ارسال دیتاگرام IP از \lr{A} به \lr{B} و \lr{ARP} در حضور \lr{S1}}
+\subsection{(ج) ارسال دیتاگرام \lr{IP} از \lr{A} به \lr{B} و \lr{ARP} در حضور \lr{S1}}
 
 فرض‌ها:
 \begin{itemize}
@@ -1362,32 +1222,32 @@ S_{\text{other}} = p(1-2p)(1-p)^{N-2}.
     \item \lr{A} یک \lr{ARP Request} را به صورت \lr{Broadcast} ارسال می‌کند.
 \end{itemize}
 
-\subsubsection{۱) رفتار سوئیچ S1 پس از دریافت ARP Request}
+\subsubsection{۱) رفتار سوئیچ \lr{S1} پس از دریافت \lr{ARP Request}}
 سوئیچ \lr{S1} دو کار انجام می‌دهد:
 \begin{enumerate}
-    \item \textbf{Learning:} \lr{MAC(A)} را روی پورت ورودی ثبت می‌کند.
-    \item \textbf{Flooding:} چون مقصد \lr{Broadcast} است (\lr{FF:FF:FF:FF:FF:FF})، فریم را روی \textbf{تمام پورت‌ها به جز پورت ورودی} پخش می‌کند (بنابراین به سمت \lr{B} و همچنین به سمت \lr{Subnet 2} و اینترفیس چپ \lr{R1} هم می‌رود).
+    \item \textbf{$Learning:$} \lr{MAC(A)} را روی پورت ورودی ثبت می‌کند.
+    \item \textbf{$Flooding:$} چون مقصد \lr{Broadcast} است (\lr{FF:FF:FF:FF:FF:FF})، فریم را روی \textbf{تمام پورت‌ها به جز پورت ورودی} پخش می‌کند (بنابراین به سمت \lr{B} و همچنین به سمت \lr{Subnet 2} و اینترفیس چپ \lr{R1} هم می‌رود).
 \end{enumerate}
 
-\subsubsection{۲) آیا R1 هم ARP Request را دریافت می‌کند؟ آیا به Subnet 3 می‌فرستد؟}
-\textbf{دریافت: بله.} چون این فریم در دامنه Broadcastِ \textbf{Subnet1+Subnet2} پخش شده و اینترفیس چپ \lr{R1} در Subnet 2 داخل همین دامنه است.  
+\subsubsection{۲) آیا \lr{R1} هم \lr{ARP Request} را دریافت می‌کند؟ آیا به \lr{Subnet 3} می‌فرستد؟}
+\textbf{دریافت: بله.} چون این فریم در دامنه \lr{Broadcast}ِ \textbf{\lr{Subnet 1} + \lr{Subnet 2}} پخش شده و اینترفیس چپ \lr{R1} در \lr{Subnet 2} داخل همین دامنه است.  
 
-\textbf{فوروارد به Subnet 3: خیر.} روترها \textbf{Broadcast لایه ۲} را بین اینترفیس‌ها عبور نمی‌دهند؛ بنابراین \lr{R1} این \lr{ARP Request} را به Subnet 3 نمی‌فرستد.
+\textbf{فوروارد به \lr{Subnet 3}: خیر.} روترها \textbf{$Broadcast$ لایه ۲} را بین اینترفیس‌ها عبور نمی‌دهند؛ بنابراین \lr{R1} این \lr{ARP Request} را به \lr{Subnet 3} نمی‌فرستد.
 
-\subsubsection{۳) آیا B برای پاسخ دادن، ARP Request جدا می‌فرستد تا MACِ A را بدست آورد؟}
-\textbf{خیر.} چون در \lr{ARP Request} ارسالیِ \lr{A}، فیلدهای \lr{Sender MAC/IP} وجود دارد. \lr{B} با دریافت درخواست، \lr{MAC(A)} را یاد می‌گیرد (ARP Caching) و سپس \lr{ARP Reply} را \textbf{Unicast} به \lr{A} ارسال می‌کند.
+\subsubsection{۳) آیا \lr{B} برای پاسخ دادن، \lr{ARP Request} جدا می‌فرستد تا \lr{MAC}ِ \lr{A} را بدست آورد؟}
+\textbf{خیر.} چون در \lr{ARP Request} ارسالیِ \lr{A}، فیلدهای \lr{Sender MAC/IP} وجود دارد. \lr{B} با دریافت درخواست، \lr{MAC(A)} را یاد می‌گیرد ($ARP Caching$) و سپس \lr{ARP Reply} را \textbf{$Unicast$} به \lr{A} ارسال می‌کند۔
 
-\subsubsection{۴) رفتار S1 پس از دریافت ARP Reply از B}
+\subsubsection{۴) رفتار \lr{S1} پس از دریافت \lr{ARP Reply} از \lr{B}}
 \begin{enumerate}
-    \item \textbf{Learning:} \lr{MAC(B)} را روی پورت ورودی ثبت/به‌روزرسانی می‌کند.
-    \item \textbf{Forwarding (Unicast):} چون \lr{S1} قبلاً \lr{MAC(A)} را در مرحله درخواست یاد گرفته است، پاسخ \lr{ARP Reply} را \textbf{فقط به پورت A} ارسال می‌کند و \lr{Flood} نمی‌کند.
+    \item \textbf{$Learning:$} \lr{MAC(B)} را روی پورت ورودی ثبت/به‌روزرسانی می‌کند.
+    \item \textbf{$Forwarding (Unicast):$} چون \lr{S1} قبلاً \lr{MAC(A)} را در مرحله درخواست یاد گرفته است، پاسخ \lr{ARP Reply} را \textbf{فقط به پورت $A$} ارسال می‌کند و \lr{Flood} نمی‌کند.
 \end{enumerate}
 
-\begin{tcolorbox}[colback=blue!5, title=\textbf{جمع‌بندی مطابق پاسخ صحیح}]
+\begin{tcolorbox}[colback=blue!5, title=\textbf{جمع‌بندی نهایی}]
 \begin{itemize}
-    \item (الف) \lr{E} برای \lr{E $\to$ F} از \lr{R1} کمک نمی‌گیرد و MAC مقصد، MACِ \lr{F} است.
-    \item (ب) \lr{E} برای \lr{E $\to$ B} هرگز MACِ \lr{B} را ARP نمی‌کند؛ MAC مقصد در فریم اول، MAC اینترفیس \lr{R1} در Subnet 3 است.
-    \item (ج) \lr{S1} درخواست ARP را یاد می‌گیرد و \lr{Flood} می‌کند؛ \lr{R1} درخواست را می‌بیند اما به Subnet 3 عبور نمی‌دهد؛ \lr{B} برای MACِ \lr{A} ARP جدا نمی‌زند؛ و \lr{S1} پاسخ ARP را \lr{Unicast} به \lr{A} فوروارد می‌کند.
+    \item (الف) \lr{E} برای \lr{E $\to$ F} از \lr{R1} کمک نمی‌گیرد و $MAC$ مقصد، $MACِ$ \lr{F} است.
+    \item (ب) \lr{E} برای \lr{E $\to$ B} هرگز $MACِ$ \lr{B} را \lr{ARP} نمی‌کند؛ $MAC$ مقصد در فریم اول، $MAC$ اینترفیس \lr{R1} در \lr{Subnet 3} است.
+    \item (ج) \lr{S1} درخواست \lr{ARP} را یاد می‌گیرد و \lr{Flood} می‌کند؛ \lr{R1} درخواست را می‌بیند اما به \lr{Subnet 3} عبور نمی‌دهد؛ \lr{B} برای \lr{MAC}ِ \lr{A} \lr{ARP} جدا نمی‌زند؛ و \lr{S1} پاسخ \lr{ARP} را \lr{Unicast} به \lr{A} فوروارد می‌کند.
 \end{itemize}
 \end{tcolorbox}
 

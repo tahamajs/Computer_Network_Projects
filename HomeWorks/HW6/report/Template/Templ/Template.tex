@@ -9,6 +9,8 @@
 	top=25mm,
 	bottom=30mm,
 }
+\usepackage{biblatex} % for using BibTeX or Biber
+\addbibresource{MyReferencesbiber.bib}  % this is your .bib file
 
 % Required packages
 \usepackage{graphicx} % For including graphics
@@ -33,13 +35,13 @@
 }
 
 % For setting fonts
-\usepackage{xepersian}
+\usepackage{xepersian} % Required for Persian fonts
 \settextfont[
   Scale=1.2,
   BoldFont = B Nazanin Bold.ttf
-]{B Nazanin.ttf}
+]{B Nazanin.ttf} % Specify the correct path for the font
 
-\setlatintextfont[Scale=1.1]{Latin Modern Roman}
+\setlatintextfont[Scale=1.1]{Times New Roman}
 
 \setlength\parindent{0pt}
 
@@ -87,7 +89,7 @@
 
 	% Main content
 	\pagenumbering{arabic}  
-	\input{Template - Student/Content/HomeWork6}
+	\input{Content/HomeWork6}
 
 	% Bibliography
 	{
