@@ -16,7 +16,7 @@ git clone <repo-url> CN
 cd CN
 ```
 
-2. Install minimal prerequisites (Ubuntu example)
+1. Install minimal prerequisites (Ubuntu example)
 
 ```bash
 sudo apt update
@@ -31,7 +31,7 @@ brew install python git basictex
 pip3 install --user matplotlib numpy
 ```
 
-3. Reproduce the CA_phase1 TCP experiment (smoke)
+1. Reproduce the CA_phase1 TCP experiment (smoke)
 
 ```bash
 cd 02_Assignments/CA_phase1
@@ -50,23 +50,67 @@ Notes:
 
 ---
 
-## Detailed repository layout
+## Prerequisites and installation pointers
 
-Top-level folders (short):
+Minimum software
 
-- `01_Study_Materials/` — books, slides, lecture notes
-- `02_Assignments/` — coursework (Homeworks, Computer_Assignments, CA_phase1, CA_phase0)
-- `03_Past_Courses/` — archived past materials and example solutions
-- `scripts/` — helper utilities (LaTeX wrappers, other converters)
-- `report/`, `repor/`, `results/` — report sources and generated outputs per assignment
+- Python 3.8+ (matplotlib, numpy)
+- LaTeX toolchain: `xelatex` (for Persian) or `latexmk`/`pdflatex` for English variants
+- ns-2 (for CA_phase1, CA_phase2) — tested with ns-2.35 or ns-2.36
+- (Optional) Mininet / P4 / BMv2 for CA1 examples and CA_PHASE2_mininet
 
-Per-assignment READMEs
+Installing ns-2 (high level guidance)
 
-- Each assignment folder (e.g., `02_Assignments/CA_phase1`) contains its own README with specific reproduction steps — read it first.
+- Use ns-allinone-2.35 or ns-allinone-2.36 and follow its README — building requires: gcc/g++, make, tcl/tk dev packages, perl, zlib, libx11-dev, and more.
+- Prefer Ubuntu 18.04/20.04 for known compatibility.
+
+Python dependencies
+
+- If a `requirements.txt` exists, run `pip3 install -r requirements.txt`
+- Otherwise: `pip3 install matplotlib numpy pandas` (pandas optional for CSV output)
+
+LaTeX dependencies
+
+- Install TeX Live or BasicTeX; for Persian support install `xepersian` and appropriate fonts.
 
 ---
 
-## CA_phase1 — full reproduction details (TCP Tahoe / Reno / Vegas)
+## Detailed repository layout
+
+Top-level folders:
+
+- `02_Assignments/` — Current coursework assignments (CA_phase0 to CA_phase2, Mininet, future phases)
+- `03_Past_Courses/` — Archived past course materials and example solutions
+- `04_Resources/` — Additional resources like course notes
+- `6.829_OCW/` — MIT 6.829 OCW materials (if any)
+- `Books/` — Reference books and logbooks
+- `CAs_last_term/` — Last term's computer assignments
+- `Exams/` — Exam materials and quizzes
+- `HomeWorks/` — Homework assignments (HW1 to HW6)
+- `LatexTemplate/` — LaTeX templates for reports
+- `Reports/` — Generated or additional reports
+- `Slides/` — Lecture slides and tutorials
+- `tutorials/` — Tutorial exercises, e.g., P4 exercises
+- `University_Assignments/` — Assignments from various universities
+
+Per-assignment READMEs
+
+- Each assignment folder contains its own README with specific reproduction steps — read it first.
+
+---
+
+## 02_Assignments
+
+This folder contains the main assignments for the current term.
+
+### CA_phase0
+
+- Location: `02_Assignments/CA_phase0`
+- Contents: Basic setup, description, and initial report.
+- README: `CA_phase0/README.md`
+- Usage: Follow the description for initial setup.
+
+### CA_phase1 — TCP Tahoe / Reno / Vegas Comparison
 
 Location: `02_Assignments/CA_phase1`
 
@@ -90,7 +134,7 @@ cd 02_Assignments/CA_phase1/codes
 python3 run_experiments.py --runs 10 --simtime 1000 --out ../results_full
 ```
 
-3. After runs finish, inspect `../results_full` and regenerate the report:
+1. After runs finish, inspect `../results_full` and regenerate the report:
 
 ```bash
 cd ../report && latexmk -pdf report.tex
@@ -142,6 +186,152 @@ Tips for successful runs
 - Use `--skip-sim` to debug parsing/plotting after you have traces.
 - Keep `results/` per-experiment and do not commit large `results_full/` into git; package outputs separately for submission.
 
+### CA_phase2 — TCP-Friendly UDP (TFRC-like) Project
+
+Location: `02_Assignments/CA_phase2`
+
+Goal: Implement a TCP-friendly rate control mechanism for UDP flows in NS-2 and evaluate it in a dumbbell topology.
+
+Layout:
+
+- `code/` — simulation code, analysis scripts, generated outputs
+  - `project2.tcl` — main NS-2 simulation script (three scenarios)
+  - `run_complete_analysis.sh` — runner for simulations, analysis, and visualization
+  - `scripts/` — Python/AWK scripts for analysis and plotting
+  - `plots/` — generated plots
+  - `logs/` — simulation logs
+  - `results/` — textual summaries
+- `report/` — LaTeX report and bibliography
+- `description/` — project prompt
+- `ns-allinone-2.36.rc2/` — local NS-2 distribution
+
+Quick start:
+
+```bash
+cd 02_Assignments/CA_phase2
+./run_all.sh
+```
+
+This runs simulations, generates plots, and builds the report.
+
+Hyperparameters: Change in `code/project2.tcl` (e.g., rates, intervals).
+
+### CA_PHASE2_mininet
+
+- Location: `02_Assignments/CA_PHASE2_mininet`
+- Contents: P4-based Mininet experiments, Docker setup, codes for simple_int.p4, send/receive scripts.
+- Usage: Follow `Codes/README.md` for running P4 exercises.
+
+### Other_phases_need_to_be
+
+#### Phase3
+
+- Location: `02_Assignments/Other_phases_need_to_be/Phase3`
+- Contents: Distance vector routing implementation in C++, AODV simulation in NS-2, analysis scripts.
+- Usage: Run `make` to build, `./run_sweep.sh` for experiments.
+
+#### Phase4
+
+- Location: `02_Assignments/Other_phases_need_to_be/Phase4`
+- Contents: Various routing algorithms (link state, path vector, etc.), wireless simulations, energy-aware AODV.
+- Usage: Use Makefiles and scripts for building and running simulations.
+
+---
+
+## 03_Past_Courses
+
+Archived materials from past courses.
+
+- `CN-Spring02/` — Sample solutions for socket programming, wireless simulation, routing protocols, TCP congestion control.
+- `HWs_last_term/` — Last term's homework assignments.
+
+---
+
+## 04_Resources
+
+- `CN Source/` — Additional course notes and resources.
+
+---
+
+## 6.829_OCW
+
+MIT 6.829 OCW materials (currently empty).
+
+---
+
+## Books
+
+- `LogBook/` — Personal logbook or notes.
+
+---
+
+## CAs_last_term
+
+Last term's computer assignments, including a Qt-based game project.
+
+---
+
+## Exams
+
+- `Exams/` — Exam papers.
+- `midterm/` — Midterm exams.
+- `WireShark Quiz/` — Wireshark-related quizzes.
+
+---
+
+## HomeWorks
+
+Homework assignments from HW1 to HW6.
+
+- `HW1/` — Basic networking concepts.
+- `HW2/` — Web server implementation (multithreaded).
+- `HW3/` — Reliable data transfer (RDT) protocols.
+- `HW4/` — Distance vector routing.
+- `HW5/` — Network analysis, traceroute implementation.
+- `HW6/` — Advanced topics, deep research.
+
+Each HW folder contains descriptions, starter code, and reports.
+
+---
+
+## LatexTemplate
+
+LaTeX templates for student reports, including Persian support.
+
+---
+
+## Reports
+
+Additional generated reports and LaTeX files.
+
+---
+
+## Slides
+
+Lecture slides organized by chapter, tutorials, and workshops.
+
+---
+
+## tutorials
+
+P4 tutorial exercises, including basic, advanced, and Mininet setups.
+
+---
+
+## University_Assignments
+
+Collection of assignments from various universities:
+
+- `Advanced_CN_Assignments/` — DNS, DNSSEC, traffic analysis, routing.
+- `CN_Lab_Assignments/` — Socket programming, IPC, device drivers.
+- `Course_Network_Assignment/` — Client-server, RDT, routing, P4.
+- `CUHK_CSCI4430/` — Network topology, transport protocols, CDN.
+- `IITD_CN_Assignments/` — NS-3 simulations, congestion control.
+- `IITD_COL334_CN/` — Internet architecture, file transfer.
+- `UoA_COMPSCI7039_CNA/` — Web servers, RDT, routing algorithms.
+
+Refer to each subdirectory's README for details.
+
 ---
 
 ## LaTeX pipeline and Persian text handling
@@ -172,52 +362,29 @@ If compilation fails, open the `.log` and paste the first error and surrounding 
 
 ---
 
-## Prerequisites and installation pointers
-
-Minimum software
-
-- Python 3.8+ (matplotlib, numpy)
-- LaTeX toolchain: `xelatex` (for Persian) or `latexmk`/`pdflatex` for English variants
-- ns-2 (for CA_phase1) — tested with ns-2.35
-- (Optional) Mininet / P4 / BMv2 for CA1 examples
-
-Installing ns-2 (high level guidance)
-
-- Use ns-allinone-2.35 and follow its README — building requires: gcc/g++, make, tcl/tk dev packages, perl, zlib, libx11-dev, and more.
-- Prefer Ubuntu 18.04/20.04 for known compatibility. If you want, I can add a step-by-step `scripts/install_ns2_ubuntu.sh` (dry-run) and commit it.
-
-Python dependencies
-
-- If a `requirements.txt` exists, run `pip3 install -r requirements.txt`
-- Otherwise: `pip3 install matplotlib numpy pandas` (pandas optional for CSV output)
-
-LaTeX dependencies
-
-- Install TeX Live or BasicTeX; for Persian support install `xepersian` and appropriate fonts (e.g., Far_Nazanin included under `report/Far_Nazanin/` if present).
-
----
-
 ## Troubleshooting (common errors & fixes)
 
 1. "ns: command not found"
 
 - Solution: install ns-2 or provide `--ns-path /path/to/ns`.
 
-2. Matplotlib import errors
+1. Matplotlib import errors
 
 - Solution: `pip3 install matplotlib` and ensure Python3 used by scripts is same as `python3` executable.
 
-3. LaTeX errors caused by `\lr{}` inside table preamble or macro arguments
+1. LaTeX errors caused by `\lr{}` inside table preamble or macro arguments
 
 - Solution: run `scripts/fix_lr_artifacts.py` and inspect the fixed file; revert to `.bak` if necessary.
 
-4. Missing PNGs in report
+1. Missing PNGs in report
 
-- Ensure `results/plots/*.png` exist; re-run `run_experiments.py` with `--skip-sim` disabled or regenerate plots using `--skip-sim` if traces are present.
+- Ensure `results/plots/*.png` exist; re-run experiments with `--skip-sim` disabled or regenerate plots using `--skip-sim` if traces are present.
 
-5. Permission denied when running scripts
+1. Permission denied when running scripts
 
 - Run: `chmod +x run_all.sh` or use `python3 script.py` directly.
+
+1. For P4/Mininet: Ensure Docker is installed and run `start_docker.sh`.
 
 If you encounter a different error, paste the exact error and the few lines of context; I will update scripts or instructions accordingly.
 
@@ -230,7 +397,7 @@ If you encounter a different error, paste the exact error and the few lines of c
 
 Example commit message:
 
-```
+```bash
 feat: add smoke-run helper and update README for CA_phase1
 
 - Adds run_all.sh wrapper
@@ -259,15 +426,4 @@ zip -r submission.zip codes report results/plots results/aggregate.json COMMIT_H
 
 ---
 
-## Next steps I can implement for you (pick one)
-
-- Add `scripts/install_deps.sh` (Ubuntu) to install Python, LaTeX and optional NS-2 build prerequisites
-- Add `scripts/install_ns2_ubuntu.sh` (dry-run) with step-by-step ns-allinone build commands
-- Translate `02_Assignments/Computer_Assignments/CA1/description/دستورالعمل نصب \... p4.pdf` into English and produce `scripts/install_p4.sh` (dry-run)
-- Run the full CA_phase1 pipeline here and return the LaTeX compiler log and any missing-figure diagnostics
-
-Tell me which of the above to implement and I'll create the scripts, run quick checks, and commit with a clear message.
-
----
-
-_Last updated: Dec 2025 — maintained by course author_
+Last updated: February 2026 — maintained by course author
