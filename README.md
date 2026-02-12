@@ -1,9 +1,42 @@
 # CN — Computer Networks (repository root)
 
-This repository collects course materials, assignments, experiments and tools used for the Computer Networks course.
-It is organized for reproducible experiments (NS-2, P4, Mininet), LaTeX reports (Persian and English), and practical assignment code (web servers, P4 examples).
+[![GitHub Repo](https://img.shields.io/badge/GitHub-Repository-blue)](https://github.com/your-repo)
+[![License](https://img.shields.io/badge/License-MIT-green)](LICENSE)
+[![NS-2](https://img.shields.io/badge/NS--2-2.36-orange)](https://www.isi.edu/nsnam/ns/)
 
-This README offers a detailed, actionable guide to reproduce the main experiments, build reports, and contribute safely.
+This repository is a comprehensive archive of **Computer Networks** course materials, including assignments, experiments, simulations, and reports. It emphasizes **reproducible research** with tools like NS-2, P4, Mininet, and LaTeX for Persian/English documentation.
+
+> **🎯 Goal**: Provide students and researchers with hands-on networking projects, from TCP congestion control to SDN implementations.
+
+---
+
+## 📋 Table of Contents
+
+- [Quick Start](#quick-start-3-steps)
+- [Prerequisites and Installation](#prerequisites-and-installation-pointers)
+- [Repository Layout](#detailed-repository-layout)
+- [02_Assignments](#02_assignments)
+  - [CA_phase0](#ca_phase0--network-topology-design-and-evaluation)
+  - [CA_phase1](#ca_phase1--tcp-congestion-control-comparison)
+  - [CA_phase2](#ca_phase2--tcp-friendly-udp-tfrc-like-project)
+  - [CA_PHASE2_mininet](#ca_phase2_mininet--p4-with-mininet-experiments)
+  - [Other_phases_need_to_be](#other_phases_need_to_be)
+- [03_Past_Courses](#03_past_courses)
+- [04_Resources](#04_resources)
+- [6.829_OCW](#6829_ocw)
+- [Books](#books)
+- [CAs_last_term](#cas_last_term)
+- [Exams](#exams)
+- [HomeWorks](#homeworks)
+- [LatexTemplate](#latextemplate)
+- [Reports](#reports)
+- [Slides](#slides)
+- [tutorials](#tutorials)
+- [University_Assignments](#university_assignments)
+- [LaTeX Pipeline](#latex-pipeline-and-persian-text-handling)
+- [Troubleshooting](#troubleshooting-common-errors--fixes)
+- [Contribution](#contribution--git-workflow)
+- [Packaging](#packaging-results-for-submission)
 
 ---
 
@@ -75,23 +108,25 @@ LaTeX dependencies
 
 ---
 
-## Detailed repository layout
+## 📁 Detailed repository layout
 
-Top-level folders:
+Top-level folders overview:
 
-- `02_Assignments/` — Current coursework assignments (CA_phase0 to CA_phase2, Mininet, future phases)
-- `03_Past_Courses/` — Archived past course materials and example solutions
-- `04_Resources/` — Additional resources like course notes
-- `6.829_OCW/` — MIT 6.829 OCW materials (if any)
-- `Books/` — Reference books and logbooks
-- `CAs_last_term/` — Last term's computer assignments
-- `Exams/` — Exam materials and quizzes
-- `HomeWorks/` — Homework assignments (HW1 to HW6)
-- `LatexTemplate/` — LaTeX templates for reports
-- `Reports/` — Generated or additional reports
-- `Slides/` — Lecture slides and tutorials
-- `tutorials/` — Tutorial exercises, e.g., P4 exercises
-- `University_Assignments/` — Assignments from various universities
+| Folder                  | Description                          | Key Contents                  |
+|-------------------------|--------------------------------------|-------------------------------|
+| `02_Assignments/`      | Current coursework assignments      | CA phases, simulations        |
+| `03_Past_Courses/`     | Archived coursework                 | Sample solutions              |
+| `04_Resources/`        | Course notes                        | CN Source                     |
+| `6.829_OCW/`           | MIT OCW materials                   | (Empty)                       |
+| `Books/`               | Reference books                     | LogBook                       |
+| `CAs_last_term/`       | Last term assignments               | Qt game                       |
+| `Exams/`               | Exams and quizzes                   | WireShark Quiz                |
+| `HomeWorks/`           | Homework sets                       | HW1-HW6                       |
+| `LatexTemplate/`       | Report templates                    | Persian support               |
+| `Reports/`             | Additional reports                  | LaTeX files                   |
+| `Slides/`              | Lecture slides                      | CH1-CH6, tutorials            |
+| `tutorials/`           | P4 exercises                        | Mininet setups                |
+| `University_Assignments/` | External uni assignments          | DNS, routing                  |
 
 Per-assignment READMEs
 
@@ -115,6 +150,17 @@ This folder contains the main assignments for the current term.
 Location: `02_Assignments/CA_phase1`
 
 Goal: Compare TCP variants on a dumbbell topology using NS-2, parse traces and produce a LaTeX report with plots and aggregated tables.
+
+**Topology Diagram**:
+
+```mermaid
+graph LR
+    N0[TCP Src] --> R1[Router1]
+    N1[UDP Src] --> R1
+    R1 --> R2[Router2]  // Bottleneck
+    R2 --> N3[TCP Sink]
+    R2 --> N4[UDP Sink]
+```
 
 Important scripts and purpose:
 
@@ -192,6 +238,17 @@ Location: `02_Assignments/CA_phase2`
 
 Goal: Implement a TCP-friendly rate control mechanism for UDP flows in NS-2 and evaluate it in a dumbbell topology.
 
+**Topology Diagram** (same as CA_phase1):
+
+```mermaid
+graph LR
+    N0[TCP Src] --> R1[Router1]
+    N1[UDP Src] --> R1
+    R1 --> R2[Router2]  // Bottleneck
+    R2 --> N3[TCP Sink]
+    R2 --> N4[UDP Sink]
+```
+
 Layout:
 
 - `code/` — simulation code, analysis scripts, generated outputs
@@ -238,18 +295,35 @@ Hyperparameters: Change in `code/project2.tcl` (e.g., rates, intervals).
 
 ---
 
-## 03_Past_Courses
+## 📜 03_Past_Courses
 
-Archived materials from past courses.
+Archived coursework from previous terms, including sample solutions, code, and reports for reference and learning.
 
-- `CN-Spring02/` — Sample solutions for socket programming, wireless simulation, routing protocols, TCP congestion control.
-- `HWs_last_term/` — Last term's homework assignments.
+### 🏫 CN-Spring02
+
+- **CAs/**: Computer Assignments with sample solutions.
+  - **V1/**: Advanced implementations (e.g., Socket Programming in C++, Wireless LAN Simulation with NS-3, Routing Protocols, TCP Congestion Control).
+  - **V2/**: Alternative versions with code and documentation.
+
+- **HWs/**: Homework assignments with descriptions and solutions.
+
+- **Midterm/**: Midterm exam materials.
+
+**Key Technologies**: C++, NS-3, TCL, LaTeX.
+
+**Usage**: Review solutions for best practices; run code with provided Makefiles.
+
+### 📝 HWs_last_term
+
+- Homework from the last term, covering topics like networking fundamentals, protocols, and implementations.
+
+**Contents**: Descriptions, starter code, reports.
 
 ---
 
-## 04_Resources
+## 📖 04_Resources
 
-- `CN Source/` — Additional course notes and resources.
+- **CN Source/**: Supplementary course notes, slides, and resources on Computer Networks topics (e.g., TCP/IP stack, routing algorithms).
 
 ---
 
@@ -261,21 +335,40 @@ MIT 6.829 OCW materials (currently empty).
 
 ## Books
 
-- `LogBook/` — Personal logbook or notes.
+Reference materials for Computer Networks.
+
+- **LogBook/**: Personal notes, logs, and study aids on course topics, experiments, and concepts.
+
+**Usage**: Use for quick references or to track learning progress.
 
 ---
 
 ## CAs_last_term
 
-Last term's computer assignments, including a Qt-based game project.
+Computer assignments from the last term.
+
+- **CA1/**: Qt-based multiplayer game with networking (TCP/UDP for communication).
+  - **base_codes/**: Source code and assets.
+  - **description/**: Assignment details.
+  - **release/**: Compiled binaries and resources.
+
+**Key Technologies**: Qt (C++), TCP/UDP sockets.
+
+**How to Run**: Install Qt, compile with qmake, run the game executable.
+
+**Insights**: Demonstrates real-time networking in games.
 
 ---
 
 ## Exams
 
-- `Exams/` — Exam papers.
-- `midterm/` — Midterm exams.
-- `WireShark Quiz/` — Wireshark-related quizzes.
+Exam materials for assessment and review.
+
+- **Exams/**: Final or other exam papers (currently empty).
+- **midterm/**: Midterm exam questions and solutions.
+- **WireShark Quiz/**: Quizzes on packet analysis using Wireshark.
+
+**Usage**: Study for exams, practice Wireshark skills.
 
 ---
 
@@ -283,12 +376,12 @@ Last term's computer assignments, including a Qt-based game project.
 
 Homework assignments from HW1 to HW6.
 
-- `HW1/` — Basic networking concepts.
-- `HW2/` — Web server implementation (multithreaded).
-- `HW3/` — Reliable data transfer (RDT) protocols.
-- `HW4/` — Distance vector routing.
-- `HW5/` — Network analysis, traceroute implementation.
-- `HW6/` — Advanced topics, deep research.
+- **HW1/** — 🌐 Basic networking concepts (OSI, TCP/IP).
+- **HW2/** — 🖥️ Web server implementation (multithreaded Python).
+- **HW3/** — 📡 Reliable data transfer (RDT) protocols (stop-and-wait, GBN).
+- **HW4/** — 🛤️ Distance vector routing (C implementation).
+- **HW5/** — 🔍 Network analysis, traceroute (Python).
+- **HW6/** — 🚀 Advanced topics, deep research.
 
 Each HW folder contains descriptions, starter code, and reports.
 
@@ -296,41 +389,67 @@ Each HW folder contains descriptions, starter code, and reports.
 
 ## LatexTemplate
 
-LaTeX templates for student reports, including Persian support.
+LaTeX templates for academic reports, with Persian language support.
+
+- **Template - Student/**: Main template folder.
+  - `LaTeX_Common/`: Common LaTeX utilities and styles.
+  - `Template - Student/`: Student-specific template files.
+
+**Usage**: Use for writing reports in LaTeX, supports xepersian for Persian text.
 
 ---
 
 ## Reports
 
-Additional generated reports and LaTeX files.
+Generated reports and LaTeX documents for various topics.
+
+- **13.tex**, **14.tex**, **4_4__5_1__5_2.tex**: Individual report files.
+- **CH3/**: Chapter 3 report (`chapter3.tex`).
+- **Day14/**: Day 14 report (`Day14.tex`), with `LaTeX_Common/` and `Template - Student/`.
+
+**Usage**: Compile with LaTeX for PDF reports.
 
 ---
 
 ## Slides
 
-Lecture slides organized by chapter, tutorials, and workshops.
+Lecture slides and presentation materials.
+
+- **CH1/** to **CH6/**: Slides for each chapter.
+- **lec/**: Lecture materials, including `estr/`.
+- **Lecture Slides/**: Main lecture presentations.
+- **PYQs/**: Previous Year Questions.
+- **tutorial/**: Tutorial slides (T01/ to T12/).
+- **Workshop/**: Workshop materials (Workshop - 1/ to 3/).
+
+**Usage**: View or present using PDF viewers.
 
 ---
 
 ## tutorials
 
-P4 tutorial exercises, including basic, advanced, and Mininet setups.
+Tutorial exercises and labs.
+
+- **exercises/**: Exercise materials.
+  - `simple_int/`: Simple P4 program for packet introspection.
+
+**Usage**: Follow tutorials for P4 and Mininet learning.
 
 ---
 
-## University_Assignments
+## 🌍 University_Assignments
 
-Collection of assignments from various universities:
+Collection of assignments from various universities' Computer Networks courses:
 
-- `Advanced_CN_Assignments/` — DNS, DNSSEC, traffic analysis, routing.
-- `CN_Lab_Assignments/` — Socket programming, IPC, device drivers.
-- `Course_Network_Assignment/` — Client-server, RDT, routing, P4.
-- `CUHK_CSCI4430/` — Network topology, transport protocols, CDN.
-- `IITD_CN_Assignments/` — NS-3 simulations, congestion control.
-- `IITD_COL334_CN/` — Internet architecture, file transfer.
-- `UoA_COMPSCI7039_CNA/` — Web servers, RDT, routing algorithms.
+- **Advanced_CN_Assignments/** — 🔐 DNS resolution, DNSSEC validation, network traffic analysis, dynamic routing protocols.
+- **CN_Lab_Assignments/** — 🔌 Socket programming (TCP/UDP), inter-process communication (pipes, queues), device drivers, RPC.
+- **Course_Network_Assignment/** — 🖥️ Client-server architectures, reliable data transfer, routing algorithms, P4 SDN.
+- **CUHK_CSCI4430/** — 🏗️ Network topology design, transport protocols, content delivery networks (CDN).
+- **IITD_CN_Assignments/** — 📊 NS-3 simulations for congestion control, network analysis.
+- **IITD_COL334_CN/** — 🌐 Internet architecture, distributed file transfer, reliable transport.
+- **UoA_COMPSCI7039_CNA/** — 🚀 Non-blocking web servers, alternating bit/Go-Back-N, routing (DV, Poison Reverse).
 
-Refer to each subdirectory's README for details.
+Each includes code, reports, and detailed READMEs. Great for comparative learning!
 
 ---
 
