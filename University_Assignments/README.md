@@ -1,32 +1,66 @@
-# University Assignments - Computer Networks
+# 🌐 University Assignments - Computer Networks
 
-This directory serves as a comprehensive collection of university assignments related to Computer Networks. It encompasses various courses and institutions, featuring a wide range of topics from fundamental networking concepts to advanced protocols, network programming, and simulations. Each subdirectory contains its own detailed `README.md` file with specific information about the assignments, technologies used, and project structure.
+[![Python](https://img.shields.io/badge/Python-3.8+-blue.svg)](https://www.python.org/)
+[![C++](https://img.shields.io/badge/C%2B%2B-11+-green.svg)](https://isocpp.org/)
+[![NS-3](https://img.shields.io/badge/NS--3-3.x-orange.svg)](https://www.nsnam.org/)
+[![P4](https://img.shields.io/badge/P4-16-red.svg)](https://p4.org/)
 
-## Contents Overview:
+This directory serves as a comprehensive collection of university assignments related to Computer Networks from various institutions. It covers fundamental to advanced topics, including network programming, simulations, routing, and SDN.
 
-- **`Advanced_CN_Assignments/`**
+## Table of Contents
 
-  - Contains advanced assignments focusing on topics such as DNS resolution, DNSSEC, network traffic analysis, and dynamic routing protocols. Refer to `Advanced_CN_Assignments/README.md` for details.
+- [Overview](#overview)
+- [Technologies Used](#technologies-used)
+- [Prerequisites](#prerequisites)
+- [Repository Layout](#repository-layout)
+- [Assignments Summary](#assignments-summary)
+- [Usage](#usage)
+- [Contributing](#contributing)
 
-- **`CN_Lab_Assignments/`**
+## Overview
 
-  - A collection of lab assignments covering fundamental concepts like ARP, socket programming (connection-oriented, UDP, Unix domain), inter-process communication (pipes, message queues, semaphores), I/O multiplexing, device drivers, and RPC. Refer to `CN_Lab_Assignments/README.md` for details.
+Encompasses assignments from multiple universities, featuring topics from socket programming to advanced protocols and simulations. Each subdirectory has its own detailed README.
 
-- **`Course_Network_Assignment/`**
+## Technologies Used
 
-  - Assignments for a computer networks course, including client-server communication, reliable data transfer protocols, Distance Vector and Link State routing, and P4 programming for software-defined networking. Refer to `Course_Network_Assignment/README.md` for details.
+- **Programming Languages**: Python, C++, Java
+- **Simulation Tools**: NS-3, Mininet
+- **Networking**: P4, TCP/UDP, Routing Protocols
+- **Documentation**: LaTeX, Markdown
 
-- **`CUHK_CSCI4430/`**
+## Prerequisites
 
-  - Assignments from the CUHK CSCI4430 Computer Networks course, covering topics such as network topology, reliable transport protocols, router implementation, and content delivery networks. Refer to `CUHK_CSCI4430/README.md` for details.
+- Python 3.8+
+- C++ compiler (g++)
+- NS-3 (for simulations)
+- LaTeX (for reports)
 
-- **`IITD_CN_Assignments/`**
+## Repository Layout
 
-  - Assignments from an IITD Computer Networks course, with a focus on network programming, NS-3 simulations for congestion control, and network analysis. Refer to `IITD_CN_Assignments/README.md` for details.
+| Folder | Description | Key Topics |
+| -------- | ------------- | ------------ |
+| `Advanced_CN_Assignments/` | Advanced assignments | DNS, DNSSEC, Traffic Analysis, Routing |
+| `CN_Lab_Assignments/` | Lab assignments | ARP, Sockets, IPC, RPC |
+| `Course_Network_Assignment/` | Course assignments | Client-Server, RDT, Routing, P4 |
+| `CUHK_CSCI4430/` | CUHK course | Topology, Transport, Routers, CDN |
+| `IITD_CN_Assignments/` | IITD course | NS-3, Congestion Control |
+| `IITD_COL334_CN/` | IITD COL334 | Internet Architecture, File Transfer |
+| `UoA_COMPSCI7039_CNA/` | UoA course | Web Servers, RDT, Routing |
 
-- **`IITD_COL334_CN/`**
+## Assignments Summary
 
-  - Course materials and assignments for IIT Delhi's COL334 Computer Networks, including internet architecture, distributed file transfer, and reliable data transfer with congestion control. Refer to `IITD_COL334_CN/README.md` for details.
+- **Advanced_CN_Assignments/**: DNS resolution, DNSSEC validation, network traffic analysis, dynamic routing.
+- **CN_Lab_Assignments/**: Socket programming, IPC, device drivers, RPC.
+- **Course_Network_Assignment/**: Reliable data transfer, routing algorithms, P4 SDN.
+- **CUHK_CSCI4430/**: Network topology, transport protocols, router implementation.
+- **IITD_CN_Assignments/**: Network programming, NS-3 simulations.
+- **IITD_COL334_CN/**: Internet architecture, distributed file transfer.
+- **UoA_COMPSCI7039_CNA/**: Non-blocking servers, Alternating Bit, Go-Back-N, Distance Vector.
 
-- **`UoA_COMPSCI7039_CNA/`**
-  - Assignments for the University of Auckland's COMPSCI7039 Computer Network Architecture course, covering non-blocking web servers, reliable data transfer (Alternating Bit, Go-Back-N), and routing algorithms (Distance Vector, Poison Reverse). Refer to `UoA_COMPSCI7039_CNA/README.md` for details.
+## Usage
+
+Navigate to each subdirectory and follow the README for setup and execution.
+
+## Contributing
+
+Assignments from various sources; refer to individual READMEs for authorship.
