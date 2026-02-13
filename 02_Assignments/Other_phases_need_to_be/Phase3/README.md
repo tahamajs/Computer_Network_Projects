@@ -125,21 +125,3 @@ Mobile nodes with AODV routing.
 ---
 
 This README provides a complete guide to Phase3. For further assistance, refer to the main repository README.
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
