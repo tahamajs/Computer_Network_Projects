@@ -1,0 +1,46 @@
+\documentclass[12pt]{article}
+\usepackage{geometry}
+\geometry{a4paper,left=18mm,right=18mm,top=20mm,bottom=22mm,headheight=15pt,footskip=12mm}
+\usepackage{graphicx}
+\usepackage{xcolor}
+\usepackage{amsmath,amssymb}
+\usepackage{enumitem}
+\setlist[itemize]{label=$\bullet$}
+\usepackage{mdframed}
+\usepackage{fancyhdr}
+\usepackage[breaklinks]{hyperref}
+\hypersetup{colorlinks=true,linkcolor=blue,citecolor=blue}
+
+\newcommand{\courseName}{شبکه‌های کامپیوتری}
+\newcommand{\homeworkName}{گزارش جلسه ۱۴: صف‌بندی ورودی و خروجی روتر}
+
+\pagestyle{fancy}
+\fancyhf{}
+\chead{\courseName}
+\lhead{\thepage}
+\rhead{\homeworkName}
+\renewcommand{\headrulewidth}{0.8pt}
+\renewcommand{\footrulewidth}{0pt}
+
+\usepackage{xepersian}
+\settextfont[
+  Path = ../LatexTemplate/Template - Student/Template - Student/,
+  Scale = 1.15,
+  BoldFont = B Nazanin Bold.ttf
+]{B Nazanin.ttf}
+\setlatintextfont[Scale=1.05]{Times New Roman}
+\setlength\parindent{0pt}
+\renewcommand{\baselinestretch}{1.4}
+
+\begin{document}
+\begin{mdframed}[roundcorner=3pt,linecolor=gray!60,linewidth=0.8pt,backgroundcolor=gray!3]
+\begin{center}
+{\large \textbf{دانشگاه تهران - دانشکده مهندسی برق و کامپیوتر}}\\[4pt]
+{\normalsize درس \textbf{\courseName} \quad-\quad \textbf{\homeworkName}}\\[4pt]
+{\small محمدطاها مجلسی کویی \quad-\quad 810105315}
+\end{center}
+\end{mdframed}
+\vspace{6pt}
+
+\input{14.tex}
+\end{document}
